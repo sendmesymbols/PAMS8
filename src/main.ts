@@ -137,6 +137,7 @@ import { openAoiCheckSettings } from '../MS/Engines/AoiCheckSettingsWidget';
 import { openCrossSectionSettings } from '../MS/Engines/CrossSectionSettingsWidget';
 import { openCompareSettings } from '../MS/Engines/CompareSettingsWidget';
 import { openGroundAppreciationSettings } from '../MS/Engines/GroundAppreciationSettingsWidget';
+import { openWargameSettings } from '../MS/Engines/WargameSettingsWidget';
 import { setSetting as setPlSetting } from '../MS/Support/SettingsBus';
 document.addEventListener('engine-log', (e: Event) => {
   const { engine, type, formatted } = (e as CustomEvent<EngineLogEntry>).detail;
@@ -2268,6 +2269,15 @@ initSiteFinderToggle({
   turnOn: () => (window as any).symbolEngine?.toggleGroundAppreciation?.(true),
   widgetId: 'ground-appreciation-settings',
   open: openGroundAppreciationSettings,
+});
+initSiteFinderToggle({
+  btnId: 'wargameBtn',
+  gearId: 'wargameSettingsBtn',
+  feature: 'wargame',
+  engine: () => (window as any).symbolEngine?.wargame,
+  turnOn: () => (window as any).symbolEngine?.toggleWargame?.(true),
+  widgetId: 'wargame-settings',
+  open: openWargameSettings,
 });
 
 // The button flips features.movementGuide through symbolEngine.toggleMovementGuide() (which publishes it on the

@@ -433,7 +433,8 @@
     "aoiCheck": false,
     "crossSection": false,
     "compare": false,
-    "groundAppreciation": false
+    "groundAppreciation": false,
+    "wargame": false
   },
   "collab": {
     "transport": "sse",
@@ -973,6 +974,37 @@
     "utcOffsetH": 5,
     "dDay": "",
     "timeNow": ""
+  },
+  "wargame": {
+    "serverUrl": "/wargame",
+    "apiKey": "",
+    "timeoutMs": 15000,
+    "pollMs": 1500,
+    "streamWaitMs": 5000,
+    "runs": "auto",
+    "maxRuns": 5000,
+    "seed": 7,
+    "inTimeShown": "n in 10",
+    "dataset": {
+      "bundle": "pk",
+      "orbat": "pk",
+      "doctrine": "pams"
+    },
+    "hLocal": "05:30",
+    "dDay": "",
+    "utcOffsetH": 5,
+    "fromH": -6,
+    "toH": 24,
+    "ground": "dry",
+    "pWet": null,
+    "visibility": "odds",
+    "areaMarginM": 3000,
+    "local": {
+      "bundleUrl": "/terrain-bundle",
+      "orbatUrl": "/MS/Data/Orbat/PK",
+      "doctrineUrl": "/MS/Data",
+      "examplesUrl": "/MS/Data/Wargame/Examples"
+    }
   },
   "compare": {
     "bundleUrl": "/terrain-bundle",

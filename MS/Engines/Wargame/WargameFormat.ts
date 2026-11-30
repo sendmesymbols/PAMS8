@@ -1,0 +1,161 @@
+// WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
+// on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
+
+import type { FindingSet, GateState, Info, Odds, RunStatus, StreamSettings, Trust } from './WargameContract';
+
+/** HTML-escape text that came from the user, the map or the service. */
+export function esc(s: unknown): string {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/** 1234 → "1,234", the same on every machine. */
+export function count(n: number): string {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/** Odds as the service gives them: "8 in 10". Null stays null: odds are never made up here. */
+export function oddsText(o: Odds | null | undefined): string | null {
+  if (!o || !(o.of > 0)) return null;
+  return `${Math.round(o.n)} in ${o.of}`;
+}
+
+/** Hours from H as a clock: 2.17 → "H+2:10", -1 → "H-1:00", 0 → "H". */
+export function hClock(h: number | null | undefined): string | null {
+  if (h == null || !Number.isFinite(h)) return null;
+  const m = Math.round(Math.abs(h) * 60);
+  if (m === 0) return 'H';
+  return `H${h < 0 ? '-' : '+'}${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** Hours from H as local time, given H as "HH:MM": 2.17 at 05:30 → "07:40" (next day marked "+1d"). */
+export function localClock(h: number | null | undefined, hLocal: string): string | null {
+  if (h == null || !Number.isFinite(h) || !/^\d{2}:\d{2}$/.test(hLocal)) return null;
+  const base = Number(hLocal.slice(0, 2)) * 60 + Number(hLocal.slice(3, 5));
+  const t = base + Math.round(h * 60);
+  const day = Math.floor(t / 1440), mm = ((t % 1440) + 1440) % 1440;
+  const s = `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`;
+  return day === 0 ? s : `${s} ${day > 0 ? '+' : ''}${day}d`;
+}
+
+/** What the current findings rest on, in words. */
+export function restsOn(set: Pick<FindingSet, 'basedOn' | 'steady'> | null, st?: Pick<StreamSettings, 'oddsFromRuns'> | null, running = false): string {
+  if (!set || set.basedOn <= 0) return running ? 'Working out run 0 (book rates)…' : 'No findings yet';
+  const n = set.basedOn;
+  if (n === 1) return 'Book rates, one run';
+  if (set.steady) return `Steady at ${count(n)} runs`;
+  if (st && n < st.oddsFromRuns) return `From ${count(n)} runs, odds not yet shown`;
+  return running ? `From ${count(n)} runs, still tightening` : `From ${count(n)} runs`;
+}
+
+/** Where a run stands, in words. */
+export function statusText(s: RunStatus | null): string {
+  if (!s) return '';
+  const of = s.of != null ? ` of ${count(s.of)}` : '';
+  switch (s.status) {
+    case 'queued': return 'Waiting for a free slot on the service';
+    case 'running': return s.stage === 'runs' ? `Running: ${count(s.done)}${of} runs` : `Running: ${stageWord(s.stage)}`;
+    case 'done': return s.stopped ? `Stopped here at ${count(s.basedOn)} runs` : `Done: ${count(s.basedOn)} runs`;
+    case 'cancelled': return 'Cancelled';
+    case 'failed': return `Failed${s.message ? `: ${s.message}` : ''}`;
+  }
+  return s.status;
+}
+
+export function stageWord(stage: string): string {
+  switch (stage) {
+    case 'read': return 'reading the data';
+    case 'ways': return 'working out the ways';
+    case 'sight': return 'working out what is seen';
+    case 'runs': return 'the runs';
+  }
+  return stage || 'starting';
+}
+
+export function gateWord(st: GateState | undefined): string {
+  switch (st) {
+    case 'pass': return 'Pass';
+    case 'warn': return 'Warn';
+    case 'fail': return 'Fail';
+  }
+  return 'Not checked';
+}
+
+/** The tone a gate state draws in (GroundGuideTokens tones). */
+export function gateTone(st: GateState | undefined): 'go' | 'slow' | 'nogo' | 'chk' {
+  return st === 'pass' ? 'go' : st === 'warn' ? 'slow' : st === 'fail' ? 'nogo' : 'chk';
+}
+
+export function trustWord(t: Trust): string {
+  switch (t) {
+    case 'strong': return 'Book rate or arithmetic';
+    case 'fitted': return 'Fitted model';
+    case 'judgement': return 'A judgement';
+    case 'tool': return 'As the plan check gave it';
+  }
+  return t;
+}
+
+/** Gate counts of a finding set, per course. */
+export function gateTally(set: FindingSet | null): Array<{ course: string; label: string; stopped: boolean; why?: string; pass: number; warn: number; fail: number; unchecked: number }> {
+  if (!set) return [];
+  return set.courses.map((c) => {
+    const t = { course: c.id, label: c.label, stopped: c.stopped, why: c.why, pass: 0, warn: 0, fail: 0, unchecked: 0 };
+    for (const f of set.findings) if (f.kind === 'gate' && f.course === c.id && f.gate) t[f.gate.st]++;
+    return t;
+  });
+}
+
+/** What PAMS8 loaded itself, for the data-match light. */
+export interface LocalVersions {
+  bundle?: { built?: string; dataVersion?: number; network?: string } | null;
+  orbat?: { version?: number; stamp?: string } | null;
+  doctrine?: Record<string, { version?: string; stamp?: string }> | null;
+}
+
+export interface DataMatch { state: 'match' | 'differs' | 'unknown'; lines: string[] }
+
+/**
+ * Compare the service's data and rules (info) with what PAMS8 loaded, for the datasets the scenario names. A dataset
+ * PAMS8 could not read itself is "not checked", never a match.
+ */
+export function dataMatch(info: Info | null, local: LocalVersions | null, keys: { bundle: string; orbat?: string; doctrine?: string }): DataMatch {
+  if (!info) return { state: 'unknown', lines: ['The service has not answered.'] };
+  const lines: string[] = [];
+  let differs = false, unknown = false;
+  const b = info.data?.bundles?.[keys.bundle];
+  if (!b) { differs = true; lines.push(`The service has no bundle "${keys.bundle}".`); }
+  else if (!local?.bundle) { unknown = true; lines.push('Terrain bundle: not checked here.'); }
+  else {
+    const d: string[] = [];
+    if (local.bundle.built && local.bundle.built !== b.built) d.push('built');
+    if (local.bundle.dataVersion != null && local.bundle.dataVersion !== b.dataVersion) d.push('data version');
+    if (local.bundle.network && b.network && local.bundle.network !== b.network) d.push('road network');
+    if (d.length) { differs = true; lines.push(`Terrain bundle differs: ${d.join(', ')}.`); }
+  }
+  if (keys.orbat) {
+    const o = info.data?.orbats?.[keys.orbat];
+    if (!o) { differs = true; lines.push(`The service has no ORBAT "${keys.orbat}".`); }
+    else if (!local?.orbat) { unknown = true; lines.push('ORBAT: not checked here.'); }
+    else if ((local.orbat.stamp && local.orbat.stamp !== o.stamp) || (local.orbat.version != null && local.orbat.version !== o.version)) {
+      differs = true; lines.push('ORBAT differs.');
+    }
+  }
+  if (keys.doctrine) {
+    const ds = info.data?.doctrine?.[keys.doctrine];
+    if (!ds) { differs = true; lines.push(`The service has no doctrine set "${keys.doctrine}".`); }
+    else if (!local?.doctrine) { unknown = true; lines.push('Doctrine: not checked here.'); }
+    else {
+      const names = new Set([...Object.keys(ds.files ?? {}), ...Object.keys(local.doctrine)]);
+      const off: string[] = [];
+      for (const n of [...names].sort()) {
+        const a = ds.files?.[n], l = local.doctrine[n];
+        if (!a || !l) { off.push(`${n} (${a ? 'not here' : 'not on the service'})`); continue; }
+        if ((l.stamp && l.stamp !== a.stamp) || (!l.stamp && l.version != null && l.version !== a.version)) off.push(n);
+      }
+      if (off.length) { differs = true; lines.push(`Rules differ: ${off.join(', ')}.`); }
+    }
+  }
+  if (differs) return { state: 'differs', lines };
+  if (unknown) return { state: 'unknown', lines };
+  return { state: 'match', lines: ['Data and rules match.'] };
+}

@@ -1,0 +1,591 @@
+{
+ "contract": 1,
+ "name": "Example 1: Bn defence, two up or three up (plains, Sialkot sector)",
+ "kind": "def",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.60682,
+    32.29669
+   ],
+   [
+    74.77698,
+    32.29669
+   ],
+   [
+    74.77698,
+    32.42331
+   ],
+   [
+    74.60682,
+    32.42331
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "05:30",
+  "dDay": "2026-12-15",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 24
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u-a",
+   "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    74.68127,
+    32.36904
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-b",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    74.68127,
+    32.35096
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-c",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    74.66532,
+    32.36904
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "depth"
+  },
+  {
+   "id": "u-d",
+   "side": "own",
+   "label": "D Coy",
+   "mover": "dismounted",
+   "at": [
+    74.66532,
+    32.35096
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "depth"
+  },
+  {
+   "id": "u-hq",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "wheeled",
+   "at": [
+    74.66,
+    32.36
+   ],
+   "orbatUnit": "inf-bn-std-hq",
+   "echelon": "16",
+   "role": "hq"
+  },
+  {
+   "id": "u-a3",
+   "side": "own",
+   "label": "A Coy (3 up)",
+   "mover": "dismounted",
+   "at": [
+    74.68127,
+    32.37628
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-b3",
+   "side": "own",
+   "label": "B Coy (3 up)",
+   "mover": "dismounted",
+   "at": [
+    74.68127,
+    32.36
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-c3",
+   "side": "own",
+   "label": "C Coy (3 up)",
+   "mover": "dismounted",
+   "at": [
+    74.68127,
+    32.34372
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-d3",
+   "side": "own",
+   "label": "D Coy (3 up)",
+   "mover": "dismounted",
+   "at": [
+    74.66319,
+    32.36
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "depth"
+  },
+  {
+   "id": "u-tk",
+   "side": "own",
+   "label": "Tk Sqn",
+   "mover": "tracked",
+   "at": [
+    74.64405,
+    32.36
+   ],
+   "orbatUnit": "armr-sqn-tk",
+   "echelon": "15",
+   "role": "cpen"
+  },
+  {
+   "id": "e-1",
+   "side": "en",
+   "label": "Armd Regt",
+   "mover": "tracked",
+   "at": [
+    74.75571,
+    32.34191
+   ],
+   "orbatUnit": "en-armd-regt",
+   "echelon": "16",
+   "confidence": "templated"
+  },
+  {
+   "id": "e-2",
+   "side": "en",
+   "label": "MIB",
+   "mover": "tracked",
+   "at": [
+    74.75571,
+    32.37809
+   ],
+   "orbatUnit": "en-mech-inf-bn",
+   "echelon": "16",
+   "confidence": "likely"
+  },
+  {
+   "id": "e-3",
+   "side": "en",
+   "label": "Inf Bn",
+   "mover": "dismounted",
+   "at": [
+    74.73444,
+    32.36
+   ],
+   "orbatUnit": "en-inf-bn",
+   "echelon": "16",
+   "confidence": "confirmed",
+   "seenAtH": -4
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Two up (IBB Annex U)",
+   "planId": "example-a",
+   "units": [
+    "u-a",
+    "u-b",
+    "u-c",
+    "u-d",
+    "u-hq",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "Bn frontage 3.6 km: within the normal 3-5 km in the plains.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "277",
+       "quote": "frontage of 3000-5000 metres"
+      }
+     ]
+    },
+    {
+     "name": "Force ratio",
+     "st": "pass",
+     "reason": "En 2.6 : 1 on Apch 1, short of the 3 : 1 an attack needs.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "248",
+       "quote": "keeping the usual 3:1 superiority"
+      }
+     ]
+    },
+    {
+     "name": "Moves in time",
+     "st": "warn",
+     "reason": "Tk Sqn reaches C Pen 2 six minutes after the En lead on Apch 1.",
+     "detail": {
+      "head": "C Pen by the Tk Sqn is 6 min late on Apch 1",
+      "items": [
+       "Tk Sqn leaguer to C Pen 2: 3.1 km at 8 km/h by night = 23 min, + 10 min to settle",
+       "En lead from his FUP to the FDL on Apch 1: 27 min at the book's night rate"
+      ],
+      "why": "The C Pen posn is reached after the En's lead could be on it.",
+      "fix": [
+       "Move the Tk leaguer 1 km forward, behind D Coy",
+       "Trigger the move at NAI 2, not at contact"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IPB",
+       "page": "18",
+       "quote": "16 KMPH (day) 8 KMPH (night, blacked out)"
+      }
+     ]
+    },
+    {
+     "name": "Mines in time",
+     "st": "pass",
+     "reason": "Protective minefield 2 x 1.1 km, 250 m deep: 9 h of the 14 h before H.",
+     "refs": [
+      {
+       "book": "IC",
+       "page": "596",
+       "quote": "Depth normally up to 250 to 300 metres"
+      }
+     ]
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "The Bn counter-attack can be launched 40 min after the decision.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "306",
+       "quote": "the battalion counter-attack must be launched within an hour"
+      }
+     ]
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "The example carries no terrain reading for this row."
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-tk",
+     "to": [
+      74.67063,
+      32.35096
+     ],
+     "label": "Tk Sqn to C Pen 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "option": "o1",
+       "enAt": [
+        74.68659,
+        32.35096
+       ]
+      }
+     },
+     "mounted": true,
+     "route": [
+      [
+       74.64405,
+       32.36
+      ],
+      [
+       74.65468,
+       32.35277
+      ],
+      [
+       74.67063,
+       32.35096
+      ]
+     ]
+    }
+   ],
+   "obstacles": [
+    {
+     "id": "mf1",
+     "kind": "minefield",
+     "state": "planned",
+     "ring": [
+      [
+       74.6834,
+       32.34191
+      ],
+      [
+       74.68605,
+       32.34191
+      ],
+      [
+       74.68605,
+       32.37809
+      ],
+      [
+       74.6834,
+       32.37809
+      ]
+     ]
+    }
+   ],
+   "demolitions": [],
+   "sensors": [
+    {
+     "id": "op1",
+     "kind": "op",
+     "at": [
+      74.6919,
+      32.36
+     ],
+     "eyeM": 2
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "label": "Three up",
+   "planId": "example-b",
+   "units": [
+    "u-a3",
+    "u-b3",
+    "u-c3",
+    "u-d3",
+    "u-hq",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "Frontage",
+     "st": "warn",
+     "reason": "Bn frontage 4.9 km: at the top of the normal 3-5 km.",
+     "detail": {
+      "head": "Frontage 4.9 km, the most the book allows in the plains",
+      "why": "Three Coys up spread the Bn to its widest normal frontage; any widening makes it an extended defence.",
+      "fix": [
+       "Narrow the front by 500 m",
+       "Ask Bde for the left flank to be held by the next Bn"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "277",
+       "quote": "frontage of 3000-5000 metres"
+      }
+     ]
+    },
+    {
+     "name": "C Pen posns",
+     "st": "fail",
+     "reason": "One C Pen posn planned; the book asks for two to three at Bn level.",
+     "detail": {
+      "head": "Only one C Pen posn behind three Coys up",
+      "items": [
+       "C Pen posns planned: 1",
+       "Asked for at Bn level: 2-3"
+      ],
+      "why": "With one Coy in depth there is nothing to block a penetration on the other flank.",
+      "fix": [
+       "Prepare a second C Pen posn for the Tk Sqn behind C Coy (3 up)",
+       "Go two up (course A)"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "309",
+       "quote": "minimum of two to three positions at the battalion and brigade level"
+      }
+     ]
+    },
+    {
+     "name": "Mines in time",
+     "st": "warn",
+     "reason": "Protective minefield on 4.9 km: 13 h of the 14 h before H, no slack.",
+     "refs": [
+      {
+       "book": "IC",
+       "page": "596",
+       "quote": "Depth normally up to 250 to 300 metres"
+      }
+     ]
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-tk",
+     "to": [
+      74.67063,
+      32.35096
+     ],
+     "label": "Tk Sqn to C Pen",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "option": "o1"
+      }
+     },
+     "mounted": true,
+     "route": null
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main: armour astride the Phillora road",
+   "prior": 0.6,
+   "force": [
+    "e-1",
+    "e-2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.75571,
+      32.34191
+     ],
+     [
+      74.71317,
+      32.34643
+     ],
+     [
+      74.68659,
+      32.35096
+     ],
+     [
+      74.64937,
+      32.35548
+     ]
+    ],
+    "widthM": [
+     3000,
+     1500,
+     1500,
+     1000
+    ]
+   },
+   "onto": [
+    74.68127,
+    32.35096
+   ]
+  },
+  {
+   "id": "o2",
+   "label": "Sp: infantry from the north-east",
+   "prior": 0.4,
+   "force": [
+    "e-3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.73444,
+      32.36
+     ],
+     [
+      74.70254,
+      32.37357
+     ],
+     [
+      74.68127,
+      32.36904
+     ]
+    ],
+    "widthM": [
+     500,
+     500,
+     500
+    ]
+   },
+   "onto": [
+    74.68127,
+    32.36904
+   ]
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "holdUntil",
+   "line": [
+    [
+     74.68552,
+     32.33287
+    ],
+    [
+     74.68552,
+     32.38713
+    ]
+   ],
+   "untilH": 12
+  },
+  {
+   "id": "s2",
+   "kind": "noPenBeyond",
+   "line": [
+    [
+     74.65468,
+     32.33287
+    ],
+    [
+     74.65468,
+     32.38713
+    ]
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reserveUncommittedUntil",
+   "untilH": 4
+  }
+ ],
+ "inputs": [
+  {
+   "path": "conditions.visibility",
+   "value": "odds",
+   "reason": "December mornings: haze and fog by the month's odds."
+  }
+ ]
+}

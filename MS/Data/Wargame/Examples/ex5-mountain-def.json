@@ -1,0 +1,396 @@
+{
+ "contract": 1,
+ "name": "Example 5: Mountain defence, ridge or valley (north of Kotli)",
+ "kind": "def",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    73.82227,
+    33.51478
+   ],
+   [
+    73.95163,
+    33.51478
+   ],
+   [
+    73.95163,
+    33.60522
+   ],
+   [
+    73.82227,
+    33.60522
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "05:00",
+  "dDay": "2027-01-20",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 36
+ },
+ "conditions": {
+  "ground": "wet",
+  "pWet": null,
+  "visibility": "fog"
+ },
+ "units": [
+  {
+   "id": "u-a",
+   "side": "own",
+   "label": "A Coy (ridge)",
+   "mover": "dismounted",
+   "at": [
+    73.87617,
+    33.57085
+   ],
+   "orbatUnit": "inf-coy-mtn-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-b",
+   "side": "own",
+   "label": "B Coy (ridge)",
+   "mover": "dismounted",
+   "at": [
+    73.87617,
+    33.54915
+   ],
+   "orbatUnit": "inf-coy-mtn-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-c",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    73.86,
+    33.56
+   ],
+   "orbatUnit": "inf-coy-mtn-rifle",
+   "echelon": "15",
+   "role": "res"
+  },
+  {
+   "id": "u-a2",
+   "side": "own",
+   "label": "A Coy (valley)",
+   "mover": "dismounted",
+   "at": [
+    73.87078,
+    33.56362
+   ],
+   "orbatUnit": "inf-coy-mtn-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-b2",
+   "side": "own",
+   "label": "B Coy (valley)",
+   "mover": "dismounted",
+   "at": [
+    73.87078,
+    33.55638
+   ],
+   "orbatUnit": "inf-coy-mtn-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-mule",
+   "side": "own",
+   "label": "Adm Pl (mules)",
+   "mover": "pack",
+   "at": [
+    73.84383,
+    33.56
+   ],
+   "orbatUnit": "inf-pl-mtn-adm",
+   "echelon": "14",
+   "role": "adm"
+  },
+  {
+   "id": "e-1",
+   "side": "en",
+   "label": "Inf Bn",
+   "mover": "dismounted",
+   "at": [
+    73.92468,
+    33.56
+   ],
+   "orbatUnit": "en-inf-bn",
+   "echelon": "16",
+   "confidence": "confirmed",
+   "seenAtH": -24
+  },
+  {
+   "id": "e-2",
+   "side": "en",
+   "label": "Ghatak Pl",
+   "mover": "dismounted",
+   "at": [
+    73.9139,
+    33.58261
+   ],
+   "orbatUnit": "en-inf-ghatak-pl",
+   "echelon": "14",
+   "confidence": "likely"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Two up on the ridge",
+   "planId": "example-a",
+   "units": [
+    "u-a",
+    "u-b",
+    "u-c",
+    "u-mule"
+   ],
+   "gates": [
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "Extended frontage on mountain ground, gaps covered by fire.",
+     "refs": [
+      {
+       "book": "MW",
+       "page": "148",
+       "quote": "Frontages are generally large which result in"
+      }
+     ]
+    },
+    {
+     "name": "Weapon angles",
+     "st": "warn",
+     "reason": "B Coy's MG bears onto the nullah at 9°, more than the MG's 8.5° in mountains.",
+     "detail": {
+      "head": "B Coy's MG fires too steeply down into the nullah",
+      "why": "Past the MG's depression the bottom of the nullah is dead ground.",
+      "fix": [
+       "Site an RR or mortar DF on the nullah floor"
+      ]
+     },
+     "refs": [
+      {
+       "book": "MW",
+       "page": "221"
+      }
+     ]
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "C Coy reaches either forward Coy in 55 min with the climb.",
+     "refs": [
+      {
+       "book": "MW",
+       "page": "81"
+      }
+     ]
+    },
+    {
+     "name": "Rear area",
+     "st": "unchecked",
+     "reason": "Rear-area measures against infiltration to be confirmed on the ground."
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  },
+  {
+   "id": "B",
+   "label": "Two up in the valley",
+   "planId": "example-b",
+   "units": [
+    "u-a2",
+    "u-b2",
+    "u-c",
+    "u-mule"
+   ],
+   "gates": [
+    {
+     "name": "Dominating ground",
+     "st": "fail",
+     "reason": "Both forward Coys are overlooked by the ridge 350 m above them within 600 m.",
+     "detail": {
+      "head": "The valley posns are overlooked from the ridge",
+      "items": [
+       "Ridge top 350 m above the posns",
+       "Within 600 m of A and B Coys"
+      ],
+      "why": "Whoever holds the ridge sees into and fires down onto both forward Coys.",
+      "fix": [
+       "Hold the ridge (course A)",
+       "Put at least a Pl SP on the ridge top"
+      ]
+     },
+     "refs": [
+      {
+       "book": "MW",
+       "page": "152"
+      }
+     ]
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "C Coy reaches either forward Coy in 25 min.",
+     "refs": [
+      {
+       "book": "MW",
+       "page": "81"
+      }
+     ]
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Up the nullah onto B Coy",
+   "prior": 0.5,
+   "force": [
+    "e-1"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.92468,
+      33.56
+     ],
+     [
+      73.89773,
+      33.55277
+     ],
+     [
+      73.87617,
+      33.54915
+     ]
+    ],
+    "widthM": [
+     500,
+     500,
+     500
+    ]
+   },
+   "onto": [
+    73.87617,
+    33.54915
+   ]
+  },
+  {
+   "id": "o2",
+   "label": "Along the ridge line from the north-east",
+   "prior": 0.3,
+   "force": [
+    "e-1"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.92468,
+      33.56
+     ],
+     [
+      73.90312,
+      33.57809
+     ],
+     [
+      73.87617,
+      33.57085
+     ]
+    ],
+    "widthM": [
+     500,
+     500,
+     500
+    ]
+   },
+   "onto": [
+    73.87617,
+    33.57085
+   ]
+  },
+  {
+   "id": "o3",
+   "label": "Ghatak Pl infiltrates to the mule track",
+   "prior": 0.2,
+   "force": [
+    "e-2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.9139,
+      33.58261
+     ],
+     [
+      73.87078,
+      33.58713
+     ],
+     [
+      73.84383,
+      33.56452
+     ]
+    ],
+    "widthM": [
+     100,
+     100,
+     100
+    ]
+   },
+   "onto": [
+    73.84383,
+    33.56
+   ]
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "holdUntil",
+   "line": [
+    [
+     73.8794,
+     33.53287
+    ],
+    [
+     73.8794,
+     33.58713
+    ]
+   ],
+   "untilH": 24
+  },
+  {
+   "id": "s2",
+   "kind": "lossesBelow",
+   "side": "own",
+   "pct": 25
+  }
+ ],
+ "inputs": [
+  {
+   "path": "conditions.visibility",
+   "value": "fog",
+   "reason": "January: fog in the valleys till 0900-1000 (MW)."
+  }
+ ]
+}

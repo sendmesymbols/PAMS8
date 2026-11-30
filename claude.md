@@ -529,6 +529,23 @@ MS/
   and the **C Tps battle** plans (`PlanCtps.ts`: `bg-ctps-*` BG options 1-3, `cbtgp-ctps-opt1..3` Cbt Gp options 1-3,
   `ctpsOverride` drops the Bn main-defence rows); the AOR reading carries `sz` (`aorSz`), the templates `sz-desert`.
   `node tools/planbuilder-test/szb.mjs` (79).
+- **Wargame** (`Engines/Wargame/`) — optional, off by default (`features.wargame`; top bar ♟ Wargame with ⚙; Ctrl+K;
+  lazy, in `LAZY_ENGINES`; built 29 Nov 2026, `Wargame_Plan.md` phase 1, `MS/Docs/23-wargame.md`). The board for GeoCore's
+  **wargame service** (`cmd/wargame` in D:\Projects\GeoCore, port 8748, tests 8749; contract 1 in its `docs/wargame.md`): the
+  forecasting runs there and knows nothing of PAMS8. `WargameScenario.ts` (pure) gathers the scenario from `planRecordsOf`
+  (units: unit symbols and posns with an echelon, as [lon, lat]; courses by `pbPlanId`), the last Check my plan (its rows are
+  the course's gates), the Ground Guide's `ipbApproachesAround` (only while the guide is on) and the Aprc (H, D Day, delay),
+  ORBAT ids only, and lists what is missing; `WargameClient.ts` talks HTTP (never throws, `X-API-Key`, `wargame:status` on
+  document) and follows a run on its server-sent stream, polling when no event comes within `streamWaitMs`. Docked board
+  (`WargameBoard.ts`), **Z** open / close, **Shift+Z** views (Board, Start), Esc: what the findings rest on ("Book rates, one
+  run" ... "Steady at 1,000 runs"), Stop here, a tile per course (a failed gate stops it), the findings soonest decision
+  first; Start: the scenario, the gaps, Runs Auto / 1 / a number, Run; lights for the service and for data and rules (the
+  board hashes its own bundle, ORBAT and doctrine copies against the service's `info`). Phase 1 has one service model,
+  `gate`. Run ids and the last scenario ride in the plan file (`registerPlanExtra('wargame')`). `/wargame/` dev proxy to
+  `WARGAME_URL` or :8748. `node tools/wargame-test/run.mjs` (86; with `WARGAME_TEST_URL` 96 against a running service).
+  Example scenarios (`MS/Data/Wargame/Examples/`, `index.json`; invented units and gates at real places) in the Start
+  view's **Play** list (`useExample(id)`, `wargame.local.examplesUrl`), drawn on the overlay layer `ms-wargame-example`
+  (`WargameExampleScene.ts` / `WargameExampleMap.ts`; never ordinary symbols, cleared on Gather or off); GeoCore's `scripts/wargame-play.ps1` plays them too.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

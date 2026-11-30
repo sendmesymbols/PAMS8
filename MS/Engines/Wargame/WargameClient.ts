@@ -1,0 +1,254 @@
+// WargameClient.ts -- talks to the wargame service (GeoCore `wargame`, contract 1). Every call is shaped like
+// RoadNetworkEngine._esri: an AbortController and a timeout, never throws, returns { ok, data } or
+// { ok: false, reason, error }. The key, when set, goes in X-API-Key. Availability changes are announced as a
+// `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
+// falls back to polling by itself when no event arrives within streamWaitMs.
+
+import type { EndEvent, FindingSet, Info, RunListItem, RunOptions, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
+
+export const WARGAME_STATUS_EVENT = 'wargame:status';
+
+export type WgAvailability = 'unknown' | 'available' | 'unavailable';
+export type WgReason = 'timeout' | 'network' | 'unavailable' | 'bad-request' | 'auth' | 'not-found' | 'conflict' | 'server' | 'parse';
+export type WgResult<T> = { ok: true; data: T; status: number } | { ok: false; reason: WgReason; error: string; status?: number; details?: string[] };
+
+export interface ClientConfig {
+  /** Base address: "/wargame" through the dev proxy, or "http://host:8748/wargame". */
+  serverUrl: string;
+  apiKey: string;
+  timeoutMs: number;
+  pollMs: number;
+  streamWaitMs: number;
+}
+
+export interface WatchHandlers {
+  onStage?: (e: StageEvent) => void;
+  onFindings?: (set: FindingSet) => void;
+  onStatus?: (s: RunStatus) => void;
+  onEnd?: (e: EndEvent) => void;
+  /** 'stream' while the event stream carries the run, 'poll' after the fallback took over. */
+  onMode?: (m: 'stream' | 'poll') => void;
+}
+
+const TERMINAL = new Set(['done', 'failed', 'cancelled']);
+
+export class WargameClient {
+  private _cfg: ClientConfig;
+  private _avail: WgAvailability = 'unknown';
+
+  constructor(cfg: ClientConfig) {
+    this._cfg = { ...cfg };
+  }
+
+  setConfig(cfg: Partial<ClientConfig>): void {
+    this._cfg = { ...this._cfg, ...cfg };
+  }
+
+  get availability(): WgAvailability {
+    return this._avail;
+  }
+
+  get serverUrl(): string {
+    return this._cfg.serverUrl;
+  }
+
+  private _url(path: string): string {
+    return `${String(this._cfg.serverUrl || '/wargame').replace(/\/+$/, '')}/v1${path}`;
+  }
+
+  private _headers(json: boolean): Record<string, string> {
+    const h: Record<string, string> = { Accept: 'application/json' };
+    if (json) h['Content-Type'] = 'application/json';
+    if (this._cfg.apiKey) h['X-API-Key'] = this._cfg.apiKey;
+    return h;
+  }
+
+  private _setAvail(state: WgAvailability, info: Info | null = null, reason = ''): void {
+    if (state === this._avail && state !== 'available') return;
+    const changed = state !== this._avail;
+    this._avail = state;
+    if (!changed) return;
+    try {
+      document.dispatchEvent(new CustomEvent(WARGAME_STATUS_EVENT, { detail: { state, info, reason }, bubbles: true }));
+    } catch { /* no document (Node) */ }
+  }
+
+  /** One request. Never throws. */
+  private async _req<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<WgResult<T>> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(1000, this._cfg.timeoutMs || 15000));
+    let resp: Response;
+    try {
+      resp = await fetch(this._url(path), {
+        method,
+        signal: controller.signal,
+        headers: this._headers(body !== undefined),
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch (e: any) {
+      clearTimeout(timer);
+      this._setAvail('unavailable', null, e?.name === 'AbortError' ? 'timeout' : 'network');
+      if (e?.name === 'AbortError') return { ok: false, reason: 'timeout', error: `No answer within ${this._cfg.timeoutMs} ms` };
+      return { ok: false, reason: 'network', error: 'The wargame service could not be reached' };
+    }
+    clearTimeout(timer);
+    let data: any = null;
+    try {
+      data = await resp.json();
+    } catch {
+      if (resp.ok) return { ok: false, reason: 'parse', error: 'The answer was not JSON', status: resp.status };
+    }
+    // a proxy with the service down (Vite's answers 500, others 502 / 503 / 504) sends no error of the service's shape
+    if (resp.status >= 500 && !data?.error) {
+      this._setAvail('unavailable', null, `HTTP ${resp.status}`);
+      return { ok: false, reason: 'unavailable', error: 'The wargame service is not answering', status: resp.status };
+    }
+    if (!resp.ok) {
+      const msg = String(data?.error?.message || `HTTP ${resp.status}`);
+      const details = Array.isArray(data?.error?.details) ? data.error.details.map(String) : undefined;
+      const reason: WgReason = resp.status === 400 ? 'bad-request' : resp.status === 401 || resp.status === 403 ? 'auth'
+        : resp.status === 404 ? 'not-found' : resp.status === 409 ? 'conflict' : resp.status === 503 ? 'unavailable' : 'server';
+      if (reason !== 'not-found' && reason !== 'bad-request' && reason !== 'conflict') this._setAvail(reason === 'auth' ? 'available' : 'unavailable', null, msg);
+      return { ok: false, reason, error: msg, status: resp.status, details };
+    }
+    return { ok: true, data: data as T, status: resp.status };
+  }
+
+  /** The service's info; also sets availability. */
+  async info(): Promise<WgResult<Info>> {
+    const r = await this._req<Info>('GET', '/info');
+    if (r.ok) this._setAvail('available', r.data);
+    return r;
+  }
+
+  validate(sc: Scenario): Promise<WgResult<ValidateResult>> {
+    return this._req<ValidateResult>('POST', '/scenarios/validate', sc);
+  }
+
+  start(sc: Scenario, options: RunOptions): Promise<WgResult<{ run: string; status: string }>> {
+    return this._req('POST', '/runs', { scenario: sc, options });
+  }
+
+  list(): Promise<WgResult<{ runs: RunListItem[] }>> {
+    return this._req('GET', '/runs');
+  }
+
+  status(id: string): Promise<WgResult<RunStatus>> {
+    return this._req<RunStatus>('GET', `/runs/${encodeURIComponent(id)}`);
+  }
+
+  findings(id: string): Promise<WgResult<FindingSet>> {
+    return this._req<FindingSet>('GET', `/runs/${encodeURIComponent(id)}/findings`);
+  }
+
+  stop(id: string): Promise<WgResult<{ run: string; status: string }>> {
+    return this._req('POST', `/runs/${encodeURIComponent(id)}/stop`);
+  }
+
+  /** Cancel a queued or running run; delete a finished one. */
+  cancel(id: string): Promise<WgResult<{ run: string; cancelled?: boolean; deleted?: boolean }>> {
+    return this._req('DELETE', `/runs/${encodeURIComponent(id)}`);
+  }
+
+  /**
+   * Follow a run: the event stream first (the current stage and findings arrive at once, then each new set), and
+   * polling when no event comes within streamWaitMs or the stream breaks before the end. Returns a function that
+   * stops following (the run itself goes on).
+   */
+  watch(id: string, h: WatchHandlers): () => void {
+    let stopped = false;
+    let lastRev = -1;
+    let ended = false;
+    let polling = false;
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const ctrl = new AbortController();
+    const findings = (set: FindingSet) => {
+      if (!set || typeof set.rev !== 'number' || set.rev <= lastRev) return;
+      lastRev = set.rev;
+      try { h.onFindings?.(set); } catch (e) { console.warn('[Wargame] findings handler', e); }
+    };
+    const end = (e: EndEvent) => {
+      if (ended) return;
+      ended = true;
+      try { h.onEnd?.(e); } catch (err) { console.warn('[Wargame] end handler', err); }
+    };
+
+    const poll = async () => {
+      if (stopped || ended) return;
+      const st = await this.status(id);
+      if (stopped) return;
+      if (st.ok) {
+        try { h.onStatus?.(st.data); } catch { /* handler */ }
+        if (st.data.rev > lastRev) {
+          const f = await this.findings(id);
+          if (!stopped && f.ok) findings(f.data);
+        }
+        if (TERMINAL.has(st.data.status)) {
+          end({ status: st.data.status, message: st.data.message });
+          return;
+        }
+      }
+      pollTimer = setTimeout(poll, Math.max(250, this._cfg.pollMs || 1500));
+    };
+    const toPoll = () => {
+      if (stopped || ended || polling) return;
+      polling = true;
+      ctrl.abort();
+      try { h.onMode?.('poll'); } catch { /* handler */ }
+      void poll();
+    };
+
+    const wait = setTimeout(toPoll, Math.max(500, this._cfg.streamWaitMs || 5000));
+    void (async () => {
+      let resp: Response;
+      try {
+        resp = await fetch(this._url(`/runs/${encodeURIComponent(id)}/events`), { headers: { ...this._headers(false), Accept: 'text/event-stream' }, signal: ctrl.signal });
+      } catch {
+        if (!stopped) toPoll();
+        return;
+      }
+      if (!resp.ok || !resp.body || !/event-stream/.test(resp.headers.get('Content-Type') ?? '')) {
+        if (!stopped) toPoll();
+        return;
+      }
+      try { h.onMode?.('stream'); } catch { /* handler */ }
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let cut: number;
+          while ((cut = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, cut);
+            buf = buf.slice(cut + 2);
+            let event = '', data = '';
+            for (const line of block.split('\n')) {
+              if (line.startsWith('event: ')) event = line.slice(7).trim();
+              else if (line.startsWith('data: ')) data += line.slice(6);
+            }
+            if (!event || !data) continue;
+            clearTimeout(wait);
+            let obj: any;
+            try { obj = JSON.parse(data); } catch { continue; }
+            if (event === 'stage') { try { h.onStage?.(obj); } catch { /* handler */ } }
+            else if (event === 'findings') findings(obj);
+            else if (event === 'end') { end(obj); return; }
+          }
+        }
+      } catch {
+        /* aborted or cut */
+      }
+      if (!stopped && !ended) toPoll(); // the stream broke before the end: carry on by polling
+    })();
+
+    return () => {
+      stopped = true;
+      clearTimeout(wait);
+      if (pollTimer) clearTimeout(pollTimer);
+      ctrl.abort();
+    };
+  }
+}

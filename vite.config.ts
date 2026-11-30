@@ -182,6 +182,13 @@ export default defineConfig(({ mode }) => {
                 rewrite: (p) => p.replace(/^\/geocore/, ''),
                 configure: connectTimeout(4000),
             },
+            // GeoCore's wargame service (a separate program, port 8748): the Wargame board's /wargame/v1/... calls,
+            // passed through as they are (the service answers under /wargame/). The run stream is server-sent events.
+            '/wargame/': {
+                target: process.env.WARGAME_URL || 'http://localhost:8748',
+                changeOrigin: true,
+                configure: connectTimeout(4000),
+            },
             '/roadnet': {
                 target: 'https://192.168.0.15:6443',
                 changeOrigin: true,

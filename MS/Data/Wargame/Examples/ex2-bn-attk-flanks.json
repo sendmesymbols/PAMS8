@@ -1,0 +1,571 @@
+{
+ "contract": 1,
+ "name": "Example 2: Bn attack, left flank, right flank or frontal (east of Kharian)",
+ "kind": "attk",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    73.83725,
+    32.74574
+   ],
+   [
+    74.00825,
+    32.74574
+   ],
+   [
+    74.00825,
+    32.85426
+   ],
+   [
+    73.83725,
+    32.85426
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "02:00",
+  "dDay": "2027-02-10",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 12
+ },
+ "conditions": {
+  "ground": "odds",
+  "pWet": 0.25,
+  "visibility": "clear"
+ },
+ "units": [
+  {
+   "id": "u-a",
+   "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    73.88,
+    32.80362
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "aslt"
+  },
+  {
+   "id": "u-b",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    73.88,
+    32.79638
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "aslt"
+  },
+  {
+   "id": "u-c",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    73.87145,
+    32.80362
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "ph2"
+  },
+  {
+   "id": "u-d",
+   "side": "own",
+   "label": "D Coy",
+   "mover": "dismounted",
+   "at": [
+    73.87145,
+    32.79638
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "res"
+  },
+  {
+   "id": "u-mor",
+   "side": "own",
+   "label": "Mor Pl",
+   "mover": "wheeled",
+   "at": [
+    73.86397,
+    32.8
+   ],
+   "orbatUnit": "inf-pl-std-mor",
+   "echelon": "14",
+   "role": "fire"
+  },
+  {
+   "id": "u-tk",
+   "side": "own",
+   "label": "Tk Sqn",
+   "mover": "tracked",
+   "at": [
+    73.89603,
+    32.77739
+   ],
+   "orbatUnit": "armr-sqn-tk",
+   "echelon": "15",
+   "role": "bof"
+  },
+  {
+   "id": "e-1",
+   "side": "en",
+   "label": "Coy on Obj",
+   "mover": "dismounted",
+   "at": [
+    73.93343,
+    32.8
+   ],
+   "orbatUnit": "en-inf-coy",
+   "echelon": "15",
+   "confidence": "confirmed",
+   "seenAtH": -12
+  },
+  {
+   "id": "e-2",
+   "side": "en",
+   "label": "Depth Coy",
+   "mover": "dismounted",
+   "at": [
+    73.94626,
+    32.81357
+   ],
+   "orbatUnit": "en-inf-coy",
+   "echelon": "15",
+   "confidence": "likely"
+  },
+  {
+   "id": "e-3",
+   "side": "en",
+   "label": "AFV Sqn (C attk)",
+   "mover": "tracked",
+   "at": [
+    73.97618,
+    32.8
+   ],
+   "orbatUnit": "en-armd-regt-afv-sqn",
+   "echelon": "15",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Left flank",
+   "planId": "example-a",
+   "units": [
+    "u-a",
+    "u-b",
+    "u-c",
+    "u-d",
+    "u-mor",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "FUP distance",
+     "st": "pass",
+     "reason": "FUP 1.1 km from the Obj.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "201",
+       "quote": "Forming Up Places should not be less than 1000-1200 metres from the objective"
+      }
+     ]
+    },
+    {
+     "name": "Assault frontage",
+     "st": "pass",
+     "reason": "550 m by night with two Coys up.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "248",
+       "quote": "Each battalion assaulting with two companies up would attack a frontage of 450-650 metres"
+      }
+     ]
+    },
+    {
+     "name": "Force ratio",
+     "st": "pass",
+     "reason": "3.4 : 1 at the Obj.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "248",
+       "quote": "keeping the usual 3:1 superiority"
+      }
+     ]
+    },
+    {
+     "name": "H-hour sum",
+     "st": "pass",
+     "reason": "SL to Obj secured in 1 h 14 min; fire lifts in step."
+    },
+    {
+     "name": "En counter-attack",
+     "st": "warn",
+     "reason": "His AFV Sqn can be on the Obj 40 min after it falls; own ATGM pairs need 50 min to site.",
+     "detail": {
+      "head": "AT on the Obj is 10 min behind his counter-attack",
+      "items": [
+       "En AFV Sqn, 4 km at 8 km/h by night = 30 min + 10 min to deploy",
+       "Own ATGM pairs forward from the FUP: 50 min"
+      ],
+      "why": "The Obj is open to his tanks for the first ten minutes after it falls.",
+      "fix": [
+       "Bring the ATGM pairs up behind the assault Coys",
+       "Put a DF tgt on his way in at the nullah"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IPB",
+       "page": "18",
+       "quote": "16 KMPH (day) 8 KMPH (night, blacked out)"
+      }
+     ]
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-a",
+     "to": [
+      73.93343,
+      32.8
+     ],
+     "label": "A, B Coys onto the Obj by the left",
+     "trigger": {
+      "kind": "time",
+      "atH": 0
+     },
+     "mounted": false,
+     "route": [
+      [
+       73.88,
+       32.80362
+      ],
+      [
+       73.90137,
+       32.8199
+      ],
+      [
+       73.92489,
+       32.81447
+      ],
+      [
+       73.93343,
+       32.8
+      ]
+     ]
+    },
+    {
+     "id": "m2",
+     "unit": "u-tk",
+     "to": [
+      73.92275,
+      32.81628
+     ],
+     "label": "Tk Sqn to fire posn (left)",
+     "trigger": {
+      "kind": "time",
+      "atH": -0.5
+     },
+     "mounted": true,
+     "route": null
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  },
+  {
+   "id": "B",
+   "label": "Right flank",
+   "planId": "example-b",
+   "units": [
+    "u-a",
+    "u-b",
+    "u-c",
+    "u-d",
+    "u-mor",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "FUP distance",
+     "st": "pass",
+     "reason": "FUP 1.2 km from the Obj.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "201",
+       "quote": "Forming Up Places should not be less than 1000-1200 metres from the objective"
+      }
+     ]
+    },
+    {
+     "name": "Approach",
+     "st": "warn",
+     "reason": "The right approach crosses a nullah: SLOW-GO for 1.2 km.",
+     "detail": {
+      "head": "1.2 km of SLOW-GO on the right approach",
+      "why": "On foot at the night rate the nullah adds 25 min before the SL.",
+      "fix": [
+       "Recce a crossing and mark it before last light"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IPB",
+       "page": "18",
+       "quote": "4 KMPH (day) 3.2 KMPH (night)"
+      }
+     ]
+    },
+    {
+     "name": "Force ratio",
+     "st": "pass",
+     "reason": "3.4 : 1 at the Obj.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "248",
+       "quote": "keeping the usual 3:1 superiority"
+      }
+     ]
+    },
+    {
+     "name": "Assault frontage",
+     "st": "pass",
+     "reason": "500 m by night with two Coys up.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "248",
+       "quote": "Each battalion assaulting with two companies up would attack a frontage of 450-650 metres"
+      }
+     ]
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-a",
+     "to": [
+      73.93343,
+      32.8
+     ],
+     "label": "A, B Coys onto the Obj by the right",
+     "trigger": {
+      "kind": "time",
+      "atH": 0
+     },
+     "mounted": false,
+     "route": [
+      [
+       73.88,
+       32.79638
+      ],
+      [
+       73.90137,
+       32.7801
+      ],
+      [
+       73.92489,
+       32.78553
+      ],
+      [
+       73.93343,
+       32.8
+      ]
+     ]
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  },
+  {
+   "id": "C",
+   "label": "Frontal",
+   "planId": "example-c",
+   "units": [
+    "u-a",
+    "u-b",
+    "u-c",
+    "u-d",
+    "u-mor",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "Force ratio",
+     "st": "fail",
+     "reason": "2.1 : 1 at the Obj: his depth Coy covers the frontal approach.",
+     "detail": {
+      "head": "Short of 3 : 1 on the frontal approach",
+      "items": [
+       "Own: 2 Coys assaulting + fire",
+       "En: Coy on the Obj + depth Coy firing onto the frontal approach"
+      ],
+      "why": "Frontally both En Coys bear on the assault; from a flank only one does.",
+      "fix": [
+       "Attack from a flank (course A or B)",
+       "Neutralise the depth Coy with the Tk Sqn first"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "248",
+       "quote": "keeping the usual 3:1 superiority"
+      }
+     ]
+    },
+    {
+     "name": "FUP distance",
+     "st": "pass",
+     "reason": "FUP 1.1 km from the Obj.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "201",
+       "quote": "Forming Up Places should not be less than 1000-1200 metres from the objective"
+      }
+     ]
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-a",
+     "to": [
+      73.93343,
+      32.8
+     ],
+     "label": "A, B Coys onto the Obj frontally",
+     "trigger": {
+      "kind": "time",
+      "atH": 0
+     },
+     "mounted": false,
+     "route": [
+      [
+       73.88,
+       32.8
+      ],
+      [
+       73.90672,
+       32.8
+      ],
+      [
+       73.93343,
+       32.8
+      ]
+     ]
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Holds and counter-attacks with the AFV Sqn",
+   "prior": 0.7,
+   "force": [
+    "e-1",
+    "e-2",
+    "e-3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.97618,
+      32.8
+     ],
+     [
+      73.95481,
+      32.79548
+     ],
+     [
+      73.93343,
+      32.8
+     ]
+    ],
+    "widthM": [
+     1500,
+     1000,
+     500
+    ]
+   },
+   "onto": [
+    73.93343,
+    32.8
+   ]
+  },
+  {
+   "id": "o2",
+   "label": "Falls back to the depth Coy",
+   "prior": 0.3,
+   "force": [
+    "e-1",
+    "e-2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.93343,
+      32.8
+     ],
+     [
+      73.94626,
+      32.81357
+     ]
+    ],
+    "widthM": [
+     500,
+     500
+    ]
+   },
+   "onto": [
+    73.94626,
+    32.81357
+   ]
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "capturedBy",
+   "at": [
+    73.93343,
+    32.8
+   ],
+   "byH": 2
+  },
+  {
+   "id": "s2",
+   "kind": "lossesBelow",
+   "side": "own",
+   "pct": 15
+  }
+ ],
+ "inputs": []
+}

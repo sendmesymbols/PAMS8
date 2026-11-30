@@ -143,6 +143,8 @@ import type Compare from './Compare/Compare';
 import './CompareSettingsWidget';
 import type GroundAppreciation from './GroundAppreciation/GroundAppreciation';
 import './GroundAppreciationSettingsWidget';
+import type Wargame from './Wargame/Wargame';
+import './WargameSettingsWidget';
 import './PlanBuilderSettingsWidget';
 import CommandPalette from '../Support/CommandPalette';
 // Each widget self-registers with the Ctrl+K palette + ⚙ Settings menu when
@@ -188,6 +190,7 @@ const LAZY_ENGINES = {
   crossSection: () => import('./CrossSection/CrossSection'),
   compare: () => import('./Compare/Compare'),
   groundAppreciation: () => import('./GroundAppreciation/GroundAppreciation'),
+  wargame: () => import('./Wargame/Wargame'),
 };
 export type LazyEngineName = keyof typeof LAZY_ENGINES;
 type LazyEngineClass<K extends LazyEngineName> = Awaited<ReturnType<(typeof LAZY_ENGINES)[K]>>['default'];
@@ -271,6 +274,11 @@ class SymbolEngine implements Evented {
   private _lazyWaiters: { [K in LazyEngineName]?: Array<(engine: LazyEngine<K>) => void> } = {};
   private _destroyed = false;
   private _aprcPlanExtra: (() => void) | null = null;
+  /** The Wargame board (forecasts from GeoCore's wargame service); null until `features.wargame` is on. */
+  private _wargame: Wargame | null = null;
+  /** Wargame run ids that came with a plan file while the board was off: handed over when it is turned on. */
+  private _wargamePending: unknown = null;
+  private _wargamePlanExtra: (() => void) | null = null;
   private _drawingCueEngine: DrawingCueEngine | null = null;
   private _mgrsEngine: MGRSEngine | null = null;
   private _visualizationEngine: VisualizationEngine | null = null;
@@ -538,6 +546,15 @@ class SymbolEngine implements Evented {
       load: (data) => {
         if (this._groundAppreciation?.isEnabled) this._groundAppreciation.loadPlanExtra(data);
         else this._aprcPending = data;
+      },
+    });
+    this._initWargame();
+    // the Wargame's run ids and last scenario ride in the plan file too; findings are fetched again from the service
+    this._wargamePlanExtra ??= this.serializationEngine.registerPlanExtra('wargame', {
+      save: () => (this._wargame?.isEnabled ? this._wargame.planExtra() : this._wargamePending),
+      load: (data) => {
+        if (this._wargame?.isEnabled) this._wargame.loadPlanExtra(data);
+        else this._wargamePending = data;
       },
     });
 
@@ -830,10 +847,13 @@ class SymbolEngine implements Evented {
     this._crossSection?.destroy();
     this._compare?.destroy();
     this._groundAppreciation?.destroy();
+    this._wargame?.destroy();
     this._toggleNotice?.destroy();
     this._toggleNotice = null;
     this._aprcPlanExtra?.();
     this._aprcPlanExtra = null;
+    this._wargamePlanExtra?.();
+    this._wargamePlanExtra = null;
     this._drawingCueEngine?.disable();
     this._mgrsEngine?.destroy();
     this._editEngine?.deactivate();
@@ -907,6 +927,7 @@ class SymbolEngine implements Evented {
     this._crossSection?.onViewChanged();
     this._compare?.onViewChanged();
     this._groundAppreciation?.onViewChanged();
+    this._wargame?.onViewChanged();
     // Re-attach drawing cue engine to the new view
     this._drawingCueEngine?.onViewChanged(newView);
     // Re-attach MGRS engine to the new view
@@ -1435,6 +1456,41 @@ class SymbolEngine implements Evented {
       this._aprcPending = null;
     }
     console.info('[SymbolEngine] GroundAppreciation loaded');
+  }
+
+  /**
+   * Create the Wargame board and enable it. Gated by `features.wargame` (off by default). It reads the plan on the map,
+   * the last plan check, the Ground Guide's approaches (only when the guide is on) and the Aprc, and talks to GeoCore's
+   * wargame service; it never turns another engine on by itself.
+   */
+  private _initWargame(force = false): void {
+    const features = (settingsData as any).features ?? {};
+    if (!force && features.wargame !== true) return;
+    if (!this._wargame) {
+      const Wargame = this._lazyClass('wargame', () => this._initWargame(true));
+      if (!Wargame) return;
+      const wg = new Wargame(() => this._getView(), {
+        records: () => this.serializationEngine?.planRecordsOf?.() ?? [],
+        planCheck: () => (this._deploymentBuilderEngine as any)?.planCheck ?? null,
+        guide: () => this._groundGuide,
+        turnOnGuide: () => void this.toggleGroundGuide(true),
+        limits: () => this._groundAppreciation?.limits?.() ?? null,
+        aprcClock: () => {
+          const o: any = this._groundAppreciation?.isEnabled ? this._groundAppreciation.options : null;
+          return o ? { hHour: o.hHour, dDay: o.dDay, utcOffsetH: o.utcOffsetH } : null;
+        },
+        threat: () => this._threatLngLat(),
+      });
+      this._wargame = wg;
+      wg.setOptions((settingsData as any).wargame ?? {});
+      this.emitEvent('wargameReady', { engine: wg });
+    }
+    this._wargame.enable();
+    if (this._wargamePending) {
+      this._wargame.loadPlanExtra(this._wargamePending);
+      this._wargamePending = null;
+    }
+    console.info('[SymbolEngine] Wargame loaded');
   }
 
   private _platoonGuideMenuRegistered = false;
@@ -2706,6 +2762,20 @@ class SymbolEngine implements Evented {
     return next;
   }
 
+  /** The Wargame board, or null while `features.wargame` is off (or its code is still loading). */
+  public get wargame(): Wargame | null {
+    return this._wargame;
+  }
+
+  /** Switch the Wargame board on or off (the `features.wargame` setting). Returns the state it is in now. */
+  public toggleWargame(on?: boolean): boolean {
+    const next = on ?? !(this._wargame?.isEnabled ?? false);
+    this.onSettingChanged(['features', 'wargame'], next);
+    setSetting(['features', 'wargame'], next);
+    EngineLogger.success('Symbol Engine', `Wargame ${next ? 'on' : 'off'}.`);
+    return next;
+  }
+
   /** Switch Compare on or off (the `features.compare` setting). Returns the state it is in now. */
   public toggleCompare(on?: boolean): boolean {
     const next = on ?? !(this._compare?.isEnabled ?? false);
@@ -3150,6 +3220,12 @@ class SymbolEngine implements Evented {
         } else {
           this._groundAppreciation?.disable();
         }
+      } else if (feature === 'wargame') {
+        if (value) {
+          this._initWargame(true);
+        } else {
+          this._wargame?.disable();
+        }
       } else if (feature === 'platoonGuide') {
         if (value) {
           this._initPlatoonGuide(true);
@@ -3274,6 +3350,9 @@ class SymbolEngine implements Evented {
 
     if (fullPath.startsWith('groundAppreciation.') && this._groundAppreciation) {
       this._groundAppreciation.setOptions((settingsData as any).groundAppreciation ?? {});
+    }
+    if (fullPath.startsWith('wargame.') && this._wargame) {
+      this._wargame.setOptions((settingsData as any).wargame ?? {});
     }
 
     if (fullPath.startsWith('platoonGuide.') && this._platoonGuide) {

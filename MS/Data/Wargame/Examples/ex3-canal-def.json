@@ -1,0 +1,443 @@
+{
+ "contract": 1,
+ "name": "Example 3: Bn defence on a canal (east of Lahore)",
+ "kind": "def",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.39257,
+    31.46574
+   ],
+   [
+    74.54011,
+    31.46574
+   ],
+   [
+    74.54011,
+    31.57426
+   ],
+   [
+    74.39257,
+    31.57426
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "04:45",
+  "dDay": "2027-03-05",
+  "utcOffsetH": 5,
+  "fromH": -12,
+  "toH": 18
+ },
+ "conditions": {
+  "ground": "odds",
+  "pWet": 0.2,
+  "visibility": "haze"
+ },
+ "units": [
+  {
+   "id": "u-a",
+   "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    74.44316,
+    31.53357
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-b",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    74.44316,
+    31.52
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-c",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    74.44316,
+    31.50643
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-d",
+   "side": "own",
+   "label": "D Coy",
+   "mover": "dismounted",
+   "at": [
+    74.42419,
+    31.52
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "depth"
+  },
+  {
+   "id": "u-a2",
+   "side": "own",
+   "label": "A Coy (2 up)",
+   "mover": "dismounted",
+   "at": [
+    74.44316,
+    31.52904
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-b2",
+   "side": "own",
+   "label": "B Coy (2 up)",
+   "mover": "dismounted",
+   "at": [
+    74.44316,
+    31.51096
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "fwd"
+  },
+  {
+   "id": "u-c2",
+   "side": "own",
+   "label": "C Coy (2 up)",
+   "mover": "dismounted",
+   "at": [
+    74.42735,
+    31.52723
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "depth"
+  },
+  {
+   "id": "u-d2",
+   "side": "own",
+   "label": "D Coy (2 up)",
+   "mover": "dismounted",
+   "at": [
+    74.42735,
+    31.51277
+   ],
+   "orbatUnit": "inf-coy-std-rifle",
+   "echelon": "15",
+   "role": "depth"
+  },
+  {
+   "id": "u-hq",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "wheeled",
+   "at": [
+    74.43157,
+    31.52
+   ],
+   "orbatUnit": "inf-bn-std-hq",
+   "echelon": "16",
+   "role": "hq"
+  },
+  {
+   "id": "e-1",
+   "side": "en",
+   "label": "Inf Bn (crossing)",
+   "mover": "dismounted",
+   "at": [
+    74.49269,
+    31.52452
+   ],
+   "orbatUnit": "en-inf-bn",
+   "echelon": "16",
+   "confidence": "likely"
+  },
+  {
+   "id": "e-2",
+   "side": "en",
+   "label": "Armd Regt",
+   "mover": "tracked",
+   "at": [
+    74.5243,
+    31.51096
+   ],
+   "orbatUnit": "en-armd-regt",
+   "echelon": "16",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Three Coys on the bank (IBB Annex V)",
+   "planId": "example-a",
+   "units": [
+    "u-a",
+    "u-b",
+    "u-c",
+    "u-d",
+    "u-hq"
+   ],
+   "gates": [
+    {
+     "name": "Canal",
+     "st": "pass",
+     "reason": "The canal runs 85° off the line to the En: laid along it."
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.9 km along the canal, within IBB Annex V's 2750-4115 m.",
+     "refs": [
+      {
+       "book": "IBB",
+       "page": "483"
+      }
+     ]
+    },
+    {
+     "name": "Obstacle value",
+     "st": "pass",
+     "reason": "Canal about 45 m wide with steep banks: NO-GO for tracks and wheels."
+    },
+    {
+     "name": "Bridges in sector",
+     "st": "warn",
+     "reason": "Two bridges in the sector: one prepared for demolition, one not.",
+     "detail": {
+      "head": "The rail bridge is not prepared for demolition",
+      "why": "An intact bridge in the sector gives his armour a way over the obstacle.",
+      "fix": [
+       "Prepare the rail bridge for demolition",
+       "Site an ATGM pair covering it"
+      ]
+     }
+    },
+    {
+     "name": "Mines in time",
+     "st": "pass",
+     "reason": "Minefields at the two likely crossing places: 8 h of the 12 h before H.",
+     "refs": [
+      {
+       "book": "IC",
+       "page": "596",
+       "quote": "Depth normally up to 250 to 300 metres"
+      }
+     ]
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [
+    {
+     "id": "d1",
+     "label": "Rd bridge (north)",
+     "at": [
+      74.44632,
+      31.5399
+     ],
+     "state": "prepared"
+    },
+    {
+     "id": "d2",
+     "label": "Rly bridge (south)",
+     "at": [
+      74.44632,
+      31.4983
+     ],
+     "state": "not prepared"
+    }
+   ],
+   "sensors": []
+  },
+  {
+   "id": "B",
+   "label": "Two up, depth behind the canal",
+   "planId": "example-b",
+   "units": [
+    "u-a2",
+    "u-b2",
+    "u-c2",
+    "u-d2",
+    "u-hq"
+   ],
+   "gates": [
+    {
+     "name": "Frontage",
+     "st": "warn",
+     "reason": "3.9 km of bank held by two Coys: 1.6 km gaps on the bank.",
+     "detail": {
+      "head": "1.6 km gaps on the bank between the forward Coys",
+      "why": "The obstacle is only as good as the fire that covers it; gaps this wide are uncovered at night.",
+      "fix": [
+       "Put a third Coy on the bank (course A)",
+       "Cover the gaps with patrols and DF"
+      ]
+     }
+    },
+    {
+     "name": "Mines in time",
+     "st": "fail",
+     "reason": "Minefields along 3.9 km of bank need 19 h; 12 h are available before H.",
+     "detail": {
+      "head": "The minefields cannot be laid in time",
+      "items": [
+       "Needed: 19 h",
+       "Available before H: 12 h"
+      ],
+      "why": "With two Coys up the gaps must be closed by mines, and there is not the time to lay them.",
+      "fix": [
+       "Ask for a second engineer Pl",
+       "Go three up and mine only the crossing places"
+      ]
+     },
+     "refs": [
+      {
+       "book": "IC",
+       "page": "596",
+       "quote": "Depth normally up to 250 to 300 metres"
+      }
+     ]
+    },
+    {
+     "name": "Canal",
+     "st": "pass",
+     "reason": "Laid along the canal."
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [
+    {
+     "id": "d1",
+     "label": "Rd bridge (north)",
+     "at": [
+      74.44632,
+      31.5399
+     ],
+     "state": "prepared"
+    }
+   ],
+   "sensors": []
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Assault crossing at the rail bridge",
+   "prior": 0.55,
+   "force": [
+    "e-1",
+    "e-2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.5243,
+      31.51096
+     ],
+     [
+      74.48215,
+      31.50191
+     ],
+     [
+      74.44632,
+      31.4983
+     ]
+    ],
+    "widthM": [
+     1500,
+     1000,
+     500
+    ]
+   },
+   "onto": [
+    74.44316,
+    31.50643
+   ]
+  },
+  {
+   "id": "o2",
+   "label": "Silent crossing in the gap north of B Coy",
+   "prior": 0.45,
+   "force": [
+    "e-1"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.49269,
+      31.52452
+     ],
+     [
+      74.46108,
+      31.52723
+     ],
+     [
+      74.44632,
+      31.52723
+     ]
+    ],
+    "widthM": [
+     500,
+     500,
+     500
+    ]
+   },
+   "onto": [
+    74.44316,
+    31.52723
+   ]
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "noPenBeyond",
+   "line": [
+    [
+     74.44632,
+     31.49287
+    ],
+    [
+     74.44632,
+     31.54713
+    ]
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "holdUntil",
+   "line": [
+    [
+     74.44632,
+     31.49287
+    ],
+    [
+     74.44632,
+     31.54713
+    ]
+   ],
+   "untilH": 12
+  }
+ ],
+ "inputs": []
+}

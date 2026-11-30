@@ -1,0 +1,989 @@
+# Wargame: a forecasting service in GeoCore and its board in PAMS8
+
+Status: **Phase 1 built and closed, 30 Nov 2026** (GeoCore `cmd/wargame` + `internal/wargame`, PAMS8
+`MS/Engines/Wargame`); phases 2 to 8 not started. Phase 1 checks on 30 Nov: Go vet and tests all pass;
+`tools/wargame-test/run.mjs` 74 of 74 against the service on 8749 with the real bundle, ORBAT and doctrine; in the
+harness the feature off loads no engine code, on it gathers the Bn Def sample, runs it after Check my plan (20 gate
+findings, steady at 300 runs) and, with the service stopped, says "Service not answering" while the other tools work.
+Written to be followed by a building agent, phase by phase.
+
+Mockup: Design canvas "Wargame Interface", nine boards (the board, start a run, one decision opened, courses
+compared, feature list, a new report, White cell, air and drones, sample scenario). Every figure on it is invented.
+
+Related: `PlanBuilder_Plan.md`, `Appreciation_Plan.md`, `IPB_Plan.md`, `15-ground-guide.md` (bundle format from
+line 2111), `Games.txt` (plan evaluation notes), GeoCore `README.md` and `ROADMAP.md`.
+
+**Handling.** The ORBAT is restricted and some doctrine sources are classified. Nothing from `MS/Data/Orbat/`, the
+doctrine JSON files or the books goes into a test fixture that leaves the machine, a log line, an error message
+returned over HTTP, a commit to a public remote, or any outside service. Fixtures are invented. See section 13.
+
+---
+
+## 0. For the building agent: how to use this plan
+
+1. Read sections 1 to 5 fully before writing code. Sections 6 to 10 are reference for the phase in hand.
+2. Build **one phase at a time** (section 11). A phase is done only when its acceptance list passes. Do not start
+   the next phase in the same change.
+3. Two repositories:
+   - `D:\Projects\GeoCore` (Go, module `geocore`): the service. It must build and pass its tests **with no file
+     from PAMS8 present**.
+   - `D:\Projects\PAMS8` (TypeScript): the board. Edit `MS/`, `src/`, `index.html`, `tools/`, docs. Never `MS2/`
+     or `MS3/`.
+4. Rules that override convenience:
+   - **Do not change the behaviour of anything already built** in either repository. The Ground Guide, Extended
+     View, Plan Builder, Check my plan, Aprc, the guides, the site finders, GeoCore's map, tile and routing
+     services stay as they are. Additive exports are listed in section 15 and need the user's OK first.
+   - **No new third-party dependency** in either repository without asking. Go: standard library plus the three
+     modules already in `go.mod`. PAMS8: nothing new.
+   - **Never restart or stop the GeoCore that is running on port 8738.** The wargame service is a different
+     process on a different port. Test on 8749.
+   - **Commit or push only when the user asks.** Stage only files you wrote.
+   - Every figure a verdict rests on has a rule with book and page, or a recorded decision. See section 14.
+   - Texts say **En** and **Own**, never "he" or "his". Never show "NCGDB" (say "1:50k map").
+5. Stop and ask the user when: a book figure cannot be found; a model needs data the files do not hold (section 15
+   lists the known gaps); an additive change to an existing engine is needed; a choice would change the contract
+   in section 5 after phase 1 has shipped.
+6. Go is not on the system PATH. Prefix it: `C:\Users\Legion\sdk\go1.27.3\go\bin`.
+
+---
+
+## 1. Goal
+
+Give the commander and the planning officer **forecasts with their causes**, on the real ground, from the plan
+already on the map:
+
+- when each decision must be taken at the latest, and how surely the move behind it is in time;
+- what conditions break the plan;
+- which change improves it, and by how much;
+- how the courses differ against each En option;
+- what a new report changes, mid-move.
+
+One scenario goes in. One kind of result comes out, the **finding**: answer, decide by, why, proof, fix.
+
+### What it is not
+
+- Not a replacement for any existing PAMS8 tool. It reads their output.
+- Not a predictor of battle outcomes. Combat figures are ranges from a fitted model, marked as such, and stay
+  switched off until their figures are cited (phase 6).
+- Not an overall score. Measures are kept apart; a failed gate is never ranked.
+- Not an exercise driver the size of JTLS. Two-sided play with cells is the last phase and is small.
+
+---
+
+## 2. Rulings (user, 29 Nov 2026). Binding.
+
+1. Everything already built stays in PAMS8.
+2. GeoCore has **no dependency on PAMS8**. Other applications will use the service.
+3. The Ground Guide and the other tools are not touched.
+4. GeoCore reads every JSON file, the ORBAT, the rules and the terrain bundle **by path**.
+5. Predictive analysis and forecasting live in GeoCore. They are long-running processes.
+6. The same inputs give the same outputs in both projects. Do not build a second copy of a PAMS8 tool "to compare".
+   One cheap agreement check is allowed (section 12).
+7. The system should be comprehensive: drones and air, Red / Blue teams and a White cell, re-planning on a new
+   report, unit relocation, modern equations, the spatial data in every model.
+
+8. Confirmed the same day: port 8748 (tests on 8749), the key Z, roads from the bundle's network files, triangular
+   sampling with one draw per unit per run (section 15).
+9. **The number of runs is the user's to set, from 1 upward, and results are streamed** as the runs complete
+   ("why not 1 run and stream results? runs should be configurable"). This replaces my earlier "2,000 runs, first
+   findings at 500". See sections 5.4 and 8.4.
+
+My advice the user has seen and not rejected: a new binary in the same Go module; job-style HTTP; strong equations
+first, combat later and marked indicative, cells last.
+
+---
+
+## 3. What exists and what is missing
+
+### 3.1 GeoCore (surveyed 29 Nov 2026)
+
+Reusable:
+
+| Package | Use |
+|---|---|
+| `cmd/geocore` (`config.go`, `serve.go`, `example_test.go`) | The patterns to mirror: YAML with `KnownFields(true)`, env and flags, `log/slog`, `signal.NotifyContext`, 10 s graceful shutdown, the example-file test |
+| `internal/military` | `Load`, `Record`, flag and crossing constants, `Config.Resolve`, `Spec.Blocks` / `Slows` / `Why` for road restrictions |
+| `internal/crs`, `internal/webmerc` | lon/lat to Web Mercator and tile arithmetic |
+| `internal/server` | Conventions only: `{"error":{"code","message","details":[]}}`, CORS, gzip. `authorize`, `writeJSON`, `jsonError` are private: copy the shape, do not export them |
+| `internal/vector`, `internal/notation` | Geometry operations, MGRS |
+| `internal/tilebuild/status.go` | The temp-file-then-rename write to copy |
+
+Missing, to be written new under `internal/wargame/`:
+
+- a reader for the terrain bundle (`manifest.json`, z/x/y PNG tiles, grids, feature tiles, `network/` files);
+- least-cost path and time fields on a raster grid;
+- line of sight and viewshed;
+- a job store and queue with progress, cancel and results;
+- caller roles (GeoCore's auth is allow or deny only);
+- its own config file and example test.
+
+Not available as assumed: `routing.Solution` gives an edge **count**, not the edge list; `*Graph` cannot be reached
+from a `*Service`; there is no bbox edge query. So the wargame builds its own road graph from the bundle's
+`network/edges.bin`, `nodes.bin` and `geom.bin` (section 6.4). This also means it needs only the bundle, not the
+file geodatabase.
+
+`ROADMAP.md` lists geoprocessing under "Explicitly out of scope". The owner has decided otherwise for this service
+(ruling 5). Phase 1 updates `ROADMAP.md` and `README.md` to say so.
+
+### 3.2 PAMS8 (surveyed 29 Nov 2026)
+
+Reused through existing public calls only:
+
+| Need | Call |
+|---|---|
+| Symbols on the map | `serializationEngine.planRecordsOf()` then `readSymbols(records)` (`PlanCheck.ts`): side, echelon, label, points (Web Mercator) |
+| A course | Graphics sharing `attrs.pbPlanId` (`pbRole`, `pbRecipe`, `pbMeta` beside it) |
+| Gates | `DeploymentBuilderEngine.planCheck` (the last `CheckReport`: `rows: Check[]` with `st`, `reason`, `detail`) |
+| Own moves and triggers | `CheckReport.whatIf` (`WhatIfResult.triggers`, `sups`, `cpen`) |
+| En options | `guide.ipbApproachesAround(point, { readFor, threatDeg, extras: true })`: `aas[]` (line, widths, narrows), `decision` (NAIs, TAIs, DPs, COAs) |
+| Success | `groundAppreciation.limits()` (`AprcLimits`), `options.hHour`, `options.utcOffsetH` |
+| Threat | SymbolEngine host hook, as Aprc gets it (`threat: () => this._threatLngLat()`) |
+| ORBAT ids | `PlanOrbat.unitForPlan`, `brief` |
+| Talking to a server | The `RoadNetworkEngine._esri` / `health` pattern: `AbortController`, timeout, never throws, status event |
+| Drawing | `SiteScan/SiteMap.ts` (`draw(MapSpec)`), or a hand-rolled layer like `GroundGuideIpbApchMap.ts` |
+| Look | `GroundGuideTokens.ts` (`FS`, `SURFACE`, `TEXT`, `LINE`, `ACCENT`, `ensureTokensCss()`) |
+| Docked panel | `MovePlannerPanel.ts` (fixed at the foot, tabs), `SitePanel.watchFootDock` |
+| Key notice | `GroundGuideKeyNotice` |
+
+Gaps found:
+
+- There is no public way to put a tool-drafted paragraph into the Aprc (`setText` marks text as the planner's own).
+- `planCheck` holds only the last check, so only one course has gates until a per-course call exists.
+- There is no public "En symbols in an area" helper; filter `readSymbols` output yourself, as Aprc does.
+- `RoadNetworkEngine` sends no token. The wargame client must.
+
+### 3.3 Data (surveyed 29 Nov 2026)
+
+The bundle, ORBAT and doctrine formats are specified in section 6 with the TypeScript decoder to read beside each.
+Known gaps that limit models are in section 15.
+
+---
+
+## 4. Architecture
+
+```
+PAMS8 (browser)                               GeoCore machine
++-----------------------------+   HTTP/JSON   +--------------------------------------+
+| existing tools (unchanged)  |               | geocore   :8738  tiles, routes       |
+| Wargame board  (new, lazy)  | <-----------> | wargame   :8748  scenarios, runs     |
+|  gathers scenario, sends,   |               |   reads by path: terrain bundle,     |
+|  draws findings             |               |   ORBAT folder, doctrine folder      |
++-----------------------------+               |   keeps: runs_dir/<run>/...          |
+                                              +--------------------------------------+
+```
+
+- Two processes on the server. A long run never slows tiles or routes.
+- The scenario names datasets by a configured key (`"bundle": "pk"`), never by path.
+- The board works when the service is out of reach: it says so and nothing else in PAMS8 changes.
+- Both can run on one laptop with no network.
+
+### 4.1 GeoCore layout (new files only)
+
+```
+cmd/wargame/                 main.go  config.go  serve.go  example_test.go
+wargame.example.yaml
+docs/wargame.md              the contract and the operator's guide (GeoCore stands alone)
+internal/wargame/
+  contract/    scenario.go finding.go state.go validate.go version.go    JSON types, contract number
+  data/bundle/ manifest.go tiles.go rules.go grids.go features.go roads.go version.go
+  data/orbat/  orbat.go
+  data/doctrine/ doctrine.go speeds.go
+  geo/         merc.go sun.go geom.go
+  grid/        window.go cost.go chamfer.go astar.go field.go
+  sight/       los.go viewshed.go
+  move/        rates.go offroad.go road.go column.go queue.go
+  sample/      rng.go dist.go
+  model/       model.go registry.go  +  one file per model (section 7)
+  run/         engine.go store.go branch.go state.go
+  finding/     decide.go why.go discovery.go levers.go compare.go
+  api/         server.go handlers.go auth.go errors.go
+  testbundle/  a Go helper that writes a small synthetic bundle, ORBAT and doctrine set (invented figures)
+```
+
+### 4.2 PAMS8 layout (new files only)
+
+```
+MS/Engines/Wargame/
+  Wargame.ts              default export; lifecycle, host hooks, keys
+  WargameContract.ts      types mirroring contract 1 (pure)
+  WargameScenario.ts      builds the scenario from records, check, approaches, limits (pure)
+  WargameFormat.ts        findings to words, odds as "n in 10", clock times (pure)
+  WargameClient.ts        HTTP: info, validate, run, poll, findings, state, branch, compare
+  WargameBoard.ts         the docked board and its views
+  WargameMap.ts           bands, routes, decision points, drone orbits
+  WargameClock.ts         the battle clock and lanes
+MS/Engines/WargameSettingsManifest.ts
+MS/Engines/WargameSettingsWidget.ts
+MS/Data/WargameDoctrine.json     the figures the models add (section 14)
+tools/wargame-test/run.mjs  doctrine.mjs  fixtures.mjs
+MS/Docs/23-wargame.md
+```
+
+---
+
+## 5. The contract
+
+Contract number **1**. Additive changes keep the number; anything else raises it. The service answers
+`/wargame/v1/...` for contract 1. All positions are `[lon, lat]` WGS84. All times inside a run are **hours from H**
+as numbers (`-1.0` is H minus 1 hour). Errors use GeoCore's shape:
+`{"error":{"code":400,"message":"...","details":["..."]}}`. Error text never contains file paths or data values.
+
+### 5.1 Addresses
+
+| Method and path | Purpose | Phase |
+|---|---|---|
+| `GET /healthz`, `GET /readyz` | Liveness; ready when data is loaded. Open | 1 |
+| `GET /wargame/v1/info` | Service, contract, models, and the version of every dataset | 1 |
+| `GET /wargame/v1/schema` | JSON Schema of the scenario and the finding | 1 |
+| `POST /wargame/v1/scenarios/validate` | Problems in a scenario, no run | 1 |
+| `POST /wargame/v1/runs` | Start a run. `202` with `{run, status}` | 1 |
+| `GET /wargame/v1/runs` | List runs (name, kind, when, status, parent) | 1 |
+| `GET /wargame/v1/runs/{id}` | Status, stage, runs done, how many runs the findings rest on, whether they are steady | 1 |
+| `GET /wargame/v1/runs/{id}/events` | The stream: stage, progress and each new set of findings as it is ready | 1 |
+| `POST /wargame/v1/runs/{id}/stop` | Stop here and keep the findings reached so far (`done`, not `cancelled`) | 1 |
+| `DELETE /wargame/v1/runs/{id}` | Cancel a running run; delete a finished one | 1 |
+| `GET /wargame/v1/runs/{id}/findings` | All findings, soonest decision first | 1 |
+| `GET /wargame/v1/runs/{id}/findings/{fid}` | One finding in full: proof, levers, sample runs | 2 |
+| `GET /wargame/v1/runs/{id}/state?h=3.0` | The picture at a clock time: bands, positions, lanes | 2 |
+| `POST /wargame/v1/compare` | Runs compared: gates, measures, course by En option, regret, flip point | 5 |
+| `POST /wargame/v1/runs/{id}/branch` | A new run from a clock time with a report, order, inject or change | 7 |
+| `POST /wargame/v1/games` and `/games/{id}/orders`, `/clock`, `/injects`, `/overrules`; `GET /games/{id}/picture`, `/events` | Two-sided play | 8 |
+| `POST /wargame/v1/batches` | Analyst batch: planned variations of one scenario | 8 |
+| `POST /wargame/v1/runs/{id}/actuals` | What happened, for the forecast-against-results record | 8 |
+
+Results are **streamed**. `GET /runs/{id}/events` is a server-sent event stream (`text/event-stream`, no write
+timeout on this address, a comment line every 15 s to keep it open). Events, each with a rising `rev`:
+
+| Event | Data |
+|---|---|
+| `stage` | `{stage, done, of}` |
+| `findings` | `{rev, basedOn, steady, findings: [...]}`: the whole current set, replacing the last |
+| `end` | `{status}` |
+
+A client that connects late receives the current `stage` and the latest `findings` first, then live events. A
+client that reconnects sends `Last-Event-ID` and is treated the same way. Polling `GET /runs/{id}` and
+`GET /runs/{id}/findings` gives the same content and is the fallback where a proxy buffers the stream; the board
+falls back by itself when no event arrives within `streamWaitMs`.
+
+### 5.2 `info`
+
+```json
+{ "service": "geocore-wargame", "version": "0.1.0", "contract": 1,
+  "data": {
+    "bundles":  { "pk": { "name": "...", "built": "2026-...", "dataVersion": 2, "network": "<sha prefix>" } },
+    "orbats":   { "pk": { "version": 3, "stamp": "<sha256 of the file set>" } },
+    "doctrine": { "pams": { "files": { "IpbDoctrine.json": { "version": "...", "stamp": "<sha256>" } } } } },
+  "models": [ { "id": "timespace", "version": "1", "trust": "strong", "enabled": true } ],
+  "limits": { "maxRuns": 10000, "maxAreaKm2": 2500 } }
+```
+
+The board compares these with what it loaded itself (bundle `built`, `network.json` `dataVersion`, ORBAT
+`index.json` version, each doctrine file's version) and shows **data and rules match** or names what differs.
+
+### 5.3 Scenario
+
+```json
+{ "contract": 1,
+  "name": "Bn Def two up",
+  "kind": "def",
+  "data": { "bundle": "pk", "orbat": "pk", "doctrine": "pams" },
+  "area": { "ring": [[lon, lat], "..."] },
+  "clock": { "hLocal": "05:30", "dDay": "2026-12-04", "utcOffsetH": 5, "month": 12, "fromH": -6, "toH": 24 },
+  "conditions": { "ground": "dry", "pWet": null, "visibility": "odds" },
+  "units": [
+    { "id": "u1", "side": "own", "label": "A Coy", "sidc": "...", "echelon": "15", "mover": "dismounted",
+      "orbatUnit": "inf-...", "at": [lon, lat], "outline": [[lon, lat], "..."], "role": "fwdL" },
+    { "id": "e1", "side": "en", "label": "Tk Sqn", "echelon": "15", "mover": "tracked", "orbatUnit": "en-...",
+      "at": [lon, lat], "confidence": "likely", "seenAtH": -2.0 } ],
+  "courses": [
+    { "id": "A", "label": "Two up", "planId": "<pbPlanId>", "units": ["u1", "u2", "u3", "u4"],
+      "gates": [ { "name": "Reserve reach", "st": "warn", "reason": "..." } ],
+      "moves": [ { "id": "m1", "unit": "u4", "to": [lon, lat], "label": "Reserve to C Pen 2",
+                   "trigger": { "kind": "decision", "needBy": { "enAt": [lon, lat], "option": "o2" } },
+                   "route": null, "mounted": false } ],
+      "obstacles":   [ { "id": "ob1", "kind": "minefield", "ring": ["..."], "state": "built" } ],
+      "demolitions": [ { "id": "d1", "label": "Bridge B", "at": [lon, lat], "state": "reserved" } ],
+      "sensors":     [ { "id": "s1", "kind": "op", "at": [lon, lat], "eyeM": 1.6 } ],
+      "fires":       [],
+      "supply":      null } ],
+  "enOptions": [
+    { "id": "o1", "label": "Apch 1", "prior": 0.6, "force": ["e1", "e2"],
+      "avenue": { "line": [[lon, lat], "..."], "widthM": [900, 700, "..."] }, "onto": [lon, lat] } ],
+  "success": [
+    { "id": "s1", "kind": "holdUntil", "line": [[lon, lat], "..."], "untilH": 24 },
+    { "id": "s2", "kind": "lossesBelow", "side": "own", "pct": 20 } ],
+  "inputs": [ { "path": "detect.meanTimeMin.op", "value": 6, "reason": "commander's figure" } ] }
+```
+
+Rules:
+
+- `kind`: `def`, `attk`, `wdr`, `delay`, `adv`.
+- `mover` uses the bundle's profile ids (`dismounted`, `wheeled`, `tracked`, ...). Unknown ids fail validation.
+- `confidence` on an En unit: `confirmed`, `likely`, `templated`. It sets the spread of where that unit starts.
+- `conditions.ground`: `dry`, `wet` or `odds`. `odds` needs `pWet` (section 15, gap 1).
+- `success.kind`: `holdUntil`, `lossesBelow`, `noPenBeyond`, `delayFor`, `capturedBy`, `reserveUncommittedUntil`,
+  `clearOfLineBy`. Unknown kinds fail validation.
+- `inputs` are the user's own figures. Each appears in every proof that used it, marked **Your input**.
+- The scenario carries ORBAT **ids**, never ORBAT content.
+- Validation returns every problem at once, each with the JSON path.
+
+### 5.4 Run request and status
+
+```json
+POST /runs   { "scenario": { "..." }, "options": { "runs": "auto", "maxRuns": 5000, "seed": 7, "course": null,
+                                                 "models": null } }
+GET  /runs/{id}
+{ "run": "r-0014", "status": "running", "stage": "runs", "stages": ["read", "ways", "sight", "runs"],
+  "done": 340, "of": null, "basedOn": 300, "steady": false, "rev": 6, "startedAt": "...", "parent": null,
+  "seed": 7, "versions": { "...as info.data..." } }
+```
+
+`status`: `queued`, `running`, `done`, `failed`, `cancelled`.
+
+`options.runs` is the user's:
+
+- **a whole number from 1** up to the server's `max_runs`: exactly that many runs;
+- **`"auto"`** (the default): run until the findings are steady, or `maxRuns` is reached (section 8.4).
+
+`basedOn` is the number of runs the current findings rest on. `steady` is true when further runs have stopped
+changing them. `of` is null for `auto`.
+
+### 5.5 Finding
+
+```json
+{ "id": "f-reserve-cpen2", "kind": "decision", "model": "timespace", "trust": "strong", "course": "A",
+  "title": "Release the reserve to C Pen 2",
+  "answer": { "text": "In time 8 in 10 if released by H+2:10.", "odds": { "n": 8, "of": 10 },
+              "range": [35, 50], "unit": "min" },
+  "decideByH": 2.17,
+  "why": [ { "driver": "reserve.route.wetTrack", "text": "The wet stretch of track", "share": 0.55 } ],
+  "failsWhen": { "text": "En leads on Apch 2, Bridge B stands and the release is after H+2:20.",
+                 "conditions": [ { "input": "enOption", "is": "o2" } ], "coverage": 0.82, "density": 0.9 },
+  "fix": [ { "id": "x1", "text": "Release at H+1:55", "odds": { "n": 9, "of": 10 }, "cost": "...",
+             "change": { "moves": [ { "id": "m1", "releaseAtH": 1.92 } ] } } ],
+  "proof": [
+    { "kind": "rule",  "basis": "R", "text": "...", "book": "<source id>", "page": "<page>", "quote": "..." },
+    { "kind": "model", "basis": "U", "text": "Sampled arrival times", "equation": "...", "paper": "..." },
+    { "kind": "data",  "text": "30 m elevation", "layer": "elev_hi/elev_lo", "dataDate": "..." },
+    { "kind": "input", "text": "Your input: ...", "path": "..." },
+    { "kind": "decision", "basis": "E", "text": "...", "decided": "...", "searched": "..." } ],
+  "map": { "lines": [], "polys": [], "marks": [] },
+  "runs": { "n": 2000, "seed": 7, "sample": [12, 480, 1733] } }
+```
+
+- `kind`: `decision`, `watch`, `failsWhen`, `measure`, `gate`.
+- `trust`: `strong`, `fitted`, `judgement`, `tool`. It is the weakest trust among the models the finding rests on.
+- `odds` are always "n in 10" or "n in 20" from the run share, rounded to the nearest whole n. Never a percentage
+  with decimals.
+- `odds`, `range`, `why` shares and `failsWhen` are **null until enough runs exist** to state them
+  (`stream.oddsFromRuns`, a method setting). Below that the answer gives the book-rate time and deadline only, and
+  its text says "at book rates, one run" or "from n runs, odds not yet shown". A finding never shows odds from a
+  handful of runs.
+- A finding with no `proof` entry of kind `rule`, `data` or `decision` fails the service's own test.
+
+### 5.6 State at a clock time
+
+```json
+{ "h": 3.0, "light": "night", "weather": { "vis": "fog likely" },
+  "bands": [ { "side": "en", "option": "o1", "likely": [[lon, lat], "..."], "possible": [[lon, lat], "..."] } ],
+  "units": [ { "id": "u4", "at": [lon, lat], "state": "moving", "move": "m1" } ],
+  "lanes": { "en": [], "own": [], "fires": [], "air": [], "supply": [], "weather": [], "light": [] } }
+```
+
+`likely` holds the middle half of runs, `possible` 9 runs in 10. With a role (phase 8) the state is that side's
+picture, not the truth.
+
+---
+
+## 6. Data readers (Go)
+
+Write each reader from this specification. The TypeScript file named beside it is the reference to read, not code
+to translate line by line. All tile and grid readers are safe for concurrent use and hold a byte-capped cache.
+
+### 6.1 Bundle
+
+- `manifest.json`: require `format == "pams-terrain-bundle"`, `version == 1`, `tileSize > 0`, `zoom.max >= zoom.min`,
+  four `bounds` (W, S, E, N degrees), `distScaleM > 0`, `profiles` an array. Keep `built`, `dataVersion`,
+  `sources[]` (id, name, dataDate, released, licence) for proofs. Reference: `GroundGuide.ts` `_validate`.
+- Tiles: `<layer>/{z}/{x}/{y}.png`, Web Mercator XYZ, y grows south, 256 px, 8-bit greyscale (accept RGB or
+  palette and take R). A missing file means no coverage, not an error. Reference: `TerrainTileCache.ts`
+  (`mercatorToTilePixel`, `tileUrl`).
+- Analyses read at `zoom.max` (13, about 16 m at 30° N). When the area needs more cells than `grid_max_cells`
+  (config, default 12 million), step down one zoom and say so in the finding's proof.
+
+| Layer | Decode | Reference |
+|---|---|---|
+| `class` | code, key of `rules.json` `classes`; 255 no data | `GroundGuide._read` |
+| `dist_<profile>` | metres = v × `distScaleM`; 0 inside NO-GO; 254 at or beyond the cap; 255 no data | `MovementGuideProbe.distAt` |
+| `elev_hi`, `elev_lo` | metres = hi × 256 + lo − 500; hi 255 no data | `GroundGuideOcoka.buildGrid` |
+| `route` | bit 7 MSR; bits 5-6 load tier; bits 0-4 type | `GroundGuideSections.ts` |
+| `cc` | concealment v >> 4; cover v & 15 | `decodeCc` |
+| `wet` | 0 normal .. 5 permanent water | `wetStep` |
+| `soil`, `rci_dry`, `rci_wet` | texture / cone index with flags | `decodeSoil`, `decodeRci` |
+| `bld` | density v & 7; size (v >> 3) & 7; height v >> 6 | `sightTables` |
+| `bank`, `hut`, `terrain`, `landform` | codebooks in `rules.json` `grotbc.layers` | as named in the survey |
+
+- `rules.json`: `classes`, `profiles` (`nogo`, `caution`, `requires`, `marginal`), `marginalIgnore`, `grotbc.*`
+  (`tankable`, `soilStrength`, `banks`, `coverSplit`, `layers`). Going for a class and profile: in `nogo` → NO-GO;
+  in `caution` → SLOW-GO; with `requires`, anything not listed → NO-GO; else GO. Reference: `classStep`.
+- Grids (`climate/`, `visibility/`, `wind/`, `population/`): header JSON plus raw little-endian binary,
+  `layers × rows × cols`, row 0 north, value = raw / layer scale. Climate and visibility: int16, no data −32768,
+  1/12°, on the manifest bounds. Wind: int16 at grid points, 0.25°, scale 100, bilinear. Population: uint16, no data
+  65535, own bounds. References: `ClimateGrid`, `parseVisibility`, `parseWind`, `GroundGuidePopulation.ts`.
+- Feature tiles `features/10/{x}/{y}.json`: `{q: 4096, p: [[kind, qx, qy, attrs?]], l: [[kind, [qx0, qy0, ...],
+  attrs?]]}`, tile-local, y down. Kinds 20-32 are crossings (20 bridge, 26 ford, 25 ferry ...); 202 canal, 203
+  river. Reference: `GroundGuideFeatures.ts` `_decode`.
+
+### 6.2 ORBAT
+
+Folder with `index.json`, `weapons.json` and unit files. Read `units[]` (`id`, `side`, `echelon`, `strength`,
+`children[]` with `role`, `count`, `unit`; `weapons[]` with `count` and `weapon` id; `vehicles[]`) and
+`weapons[]` (`id`, `type`, `planRangeM {min, eff, max, plan}`). Merge own files with first id winning, as
+`PlanOrbat.mergeOwn` does. Provide `Brief(id)`: Coys, Pls per Coy, weapons with counts and ranges, vehicles,
+whether mounted. Never log or return unit rows; findings name a unit by the label the scenario gave it.
+
+### 6.3 Doctrine
+
+A figure is `{value?, basis, src, refs?[{book, page, quote, role, checked}], decided?, searched?, calc?, note?}`.
+The reader:
+
+- reads a figure by file and dotted path (`IpbDoctrine.json`, `rates.vehicleKmh.go`);
+- returns the value **with** its basis and first `rule` ref, so a model cannot use a figure without carrying its
+  proof;
+- fails a model's `Prepare` when a required figure is missing, with the path named;
+- treats basis letters per file (`basisCodes` / `basisKey`), mapping them to the proof kinds of section 5.5.
+
+Files read: `MovementSpeeds.json`, `IpbDoctrine.json`, `OcokaDoctrine.json`, `PlanDoctrine.json`,
+`MoveDoctrine.json`, `GunDoctrine.json`, `AdminDoctrine.json`, `WargameDoctrine.json`. Only the last is new.
+
+### 6.4 Roads
+
+From `network/`: `network.json` (must be `format: "pams-road-network"`, `version: 2`, `edge.bytes: 52`),
+`edges.bin` (52-byte little-endian records, layout in `internal/military` and `network.py` lines 55-63, including
+`src`, `dst`, `km`, `kmh`, `clazz`, `flags`, `load`, `tier`, `xing`, `close`, `width`, `g0`, `gn`), `nodes.bin`
+(float32 lon, lat per node), `geom.bin` (float32 lon, lat inner vertices), `names.json`.
+
+Build an adjacency graph in memory once per bundle. Restrictions reuse `military.Spec` where a `military.Record`
+can be filled from the same bytes. Route solving is plain Dijkstra or A* limited to the scenario area plus a
+margin (config `road_margin_km`, default 30); a supply route may ask for the whole graph.
+
+---
+
+## 7. Models
+
+Every model is a plug-in:
+
+```go
+type Model interface {
+    ID() string
+    Version() string
+    Trust() contract.Trust           // strong | fitted | judgement | tool
+    Needs() []string                 // model ids that must run first
+    Prepare(ctx context.Context, w *World, s *contract.Scenario) (Prepared, error) // once: ways, viewsheds
+    Sample(r *sample.Stream, p Prepared, d *Draw)      // per run: the sampled inputs, each with a name
+    Evaluate(p Prepared, d *Draw, o *Outcome)          // per run: outcomes
+    Findings(ctx context.Context, a *Aggregate) []contract.Finding
+}
+```
+
+`Sample` records every sampled input by name. Sections 9.2 and 9.3 need those names.
+
+Each entry below gives: the question, the method, its figures, its trust, and its tests. "Figure" means a path in a
+doctrine file; where the path is new it goes in `WargameDoctrine.json` under section 14's rules.
+
+### Phase 2: movement and time
+
+**M1 `timespace`. Who arrives first, and how surely.** Trust: strong.
+- A way is a list of segments, each with length, going (GO / SLOW-GO), slope and whether it is road.
+- Time along a way: `T = T0 + Σ L_k / v_k + Σ delays`. `v_k` comes from the mover's rate for that going and for
+  the light at the moment the segment is entered (`MovementSpeeds.json` movers, `IpbDoctrine.json` `rates`). Foot
+  movers in mountains add the climb and descent minutes of `IpbDoctrine.json` `rates.mountain`.
+- Sampling: each rate is a range in the books. Per run and per unit draw one quantile `u` and take every segment's
+  rate at that quantile of a triangular distribution over the range. The mode is the planning figure where one is
+  printed, else the middle. One draw per unit keeps a slow unit slow all the way.
+- An own move also adds the reaction time from order to movement and the settle time at the new position
+  (existing figures in `PlanDoctrine.json` `moves`; reference `PlanWhatIf.ts`).
+- In time: `releaseH + D_own <= T_en(needBy)`. The **decision deadline** is the latest release time for which
+  the share of runs in time is at least `decide.inTimeAt` (new figure, a method setting).
+- Tests: on a flat synthetic bundle the mean time equals length over the modal rate; widening a range widens the
+  spread and never moves a deterministic input; night after last light uses night rates; deadline falls when the
+  En rate rises.
+
+**M2 `reach`. Where could the En be now.** Trust: strong.
+- A time field (Dijkstra, eight neighbours) from the sighting over the cost grid, with roads burnt in as fast
+  cells. Two fields: the fastest book rate and the modal rate. The band at time `t` is the set of cells reached.
+- Tests: on open flat ground the band is a disc of radius rate × time within one cell; a river with one bridge
+  delays the far bank until the bridge is reached.
+
+**M3 `capacity`. How much force an approach carries.** Trust: strong.
+- Elements abreast = least free width along the avenue ÷ the frontage of the element (`OcokaDoctrine.json`
+  `frontage`). Time for a column to pass a narrows = (column length + gaps) ÷ rate. On roads use the Move
+  Planner's time-past-a-point rule (`MoveDoctrine.json`).
+- Tests: halving the width halves the elements abreast; a longer column takes proportionally longer.
+
+**M4 `queue`. Waiting at defiles.** Trust: strong.
+- For each bridge, narrows or shared road: arrivals over time against the service rate. Wait = backlog ÷ rate.
+  Priority between columns follows the Move Planner's order.
+- Tests: no wait when arrivals are below the rate; the wait grows linearly with the excess.
+
+**M5 `weather`. Going and sight by the month's odds.** Trust: fitted.
+- Visibility: per run draw fog, haze or clear from the bundle's visibility grid shares for the month at the area's
+  centre. Fog and haze cut sensor ranges and hold air (figures in `OcokaDoctrine.json`, `IpbDoctrine.json`
+  `annexA`).
+- Ground: `dry` or `wet` as the scenario says; `odds` uses the scenario's `pWet` (section 15, gap 1). Wet uses the
+  `afterRain` factors of `MovementSpeeds.json` and the wet cone index layer.
+- Tests: the share of fog runs matches the grid value within sampling error; a wet run is never faster.
+
+**M6 `light`. Day and night.** Trust: strong.
+- First and last light from date, latitude and longitude (the NOAA solar position equations, civil twilight) with
+  the scenario's UTC offset. Never use the machine's time zone.
+- Tests: known dates at a known latitude within two minutes of published tables.
+
+### Phase 3: seeing and being seen
+
+**M7 `detect`. Will a sensor see the target.** Trust: fitted.
+- Along the target's way, at each step: is it within the sensor's range for the light and visibility, and what is
+  the chance of an unbroken line of sight (section 8.3). Detection is a rate: `λ(t) = P_los(t) / τ`, where `τ` is
+  the mean time to detect a target in clear view. `P(detected by t) = 1 − exp(−∫ λ dt)`.
+- Figures: ranges from `OcokaDoctrine.json`; `τ` per sensor and target kind is new (`detect.meanTimeMin.*`).
+- Tests: no line of sight gives zero; longer exposure never lowers the chance; a closer OP never does worse.
+
+**M8 `dronewatch`. Time on station and what is covered.** Trust: strong (arithmetic and geometry).
+- On station = endurance − 2 × distance ÷ cruise speed − launch and recovery. With `n` airframes, the gap per
+  cycle follows. Ground seen = viewshed from the orbit height within the sensor's reach.
+- Figures: drone endurance, speed, height and reach come from the scenario's `inputs` or the ORBAT; when absent the
+  finding says which figure is missing and gives no number (section 15, gap 2).
+
+**M9 `look`. Which NAI is worth an OP or a flight.** Trust: fitted.
+- Value of knowing the En option by time `t`: `Σ_o p(o) · best outcome given o − best outcome not knowing`.
+  Multiply by the chance that the sensor shows it by `t` (M7). Rank the candidates.
+
+**M10 `exposure`. When the En sees an Own move.** M7 with the sides exchanged. Trust: fitted.
+
+### Phase 4: obstacles, reserve, supply
+
+**M11 `obstacle`. Delay bought.** Trust: fitted.
+- Delay = min(breach time by the means the En holds, time round the obstacle on the cost grid) − the time without
+  it. Breach times are book ranges (`PlanDoctrine.json` `crossing`, engineer tables). State whether the obstacle
+  is covered by own fire (from the gates).
+
+**M12 `interdict`. Which bridges to blow.** Trust: strong.
+- Candidates: crossings on the En's ways. Choose up to `k` to make the En's quickest time, over all options, as
+  long as possible. Rank candidates by single-removal gain, then try every set of size up to 3 among the best 25;
+  greedy beyond that. Show the cost to own reserve and supply routes with the same set removed.
+- Method reference: Israeli and Wood, "Shortest-path network interdiction", Networks 40 (2), 2002.
+
+**M13 `reserve`. Where the reserve sits.** Trust: strong.
+- Candidates on a lattice over usable ground (going for the mover, room, cover). For each, the time to every task
+  position at 9 runs in 10. Choose the least worst-case time. Show the best five with what each gives up.
+
+**M14 `release`.** The deadline of M1 for each reserve move. Trust: strong.
+
+**M15 `supply`. Days in hand.** Trust: strong (arithmetic); its consumption rates are book figures.
+- Per unit and per class of supply: `S(t+Δ) = S(t) − rate(posture, intensity) · Δ + delivered`. Delivered = lift
+  × payload × trips, trip time from M1 on roads. Report the first class and unit to fall below half, and when.
+
+**M16 `msr`. The weakest link.** Trust: strong.
+- Maximum flow from the supply source to the units over the road graph, capacities from class and width
+  (`MoveDoctrine.json`). The minimum cut is the weakest link. Give the way round it and its extra time.
+
+**M17 `casevac`.** Load and time against the evacuation limits. Trust: fitted. Until phase 6 the casualty load is a
+scenario input.
+
+### Phase 6: fire, combat, air (off until their figures are cited)
+
+**M18 `ratio`. Combat power on each frontage, hour by hour.** Trust: fitted.
+**M19 `attrition`. Losses.** Trust: fitted. Time-stepped heterogeneous Lanchester difference equations, direct and
+indirect fire apart, modified by terrain, light and weather. The loss per step is drawn from a Poisson distribution
+round the equation's value so that losses are whole.
+**M20 `breakpoint`.** Trust: judgement. The commander's casualty limit from the success tests stands in.
+**M21 `fires`.** Time under fire in each killing area, shift time, ammunition. Trust: strong.
+**M22 `adcover`.** Share of each air avenue seen by the air defence within its reach. Trust: strong.
+**M23 `salvo`.** What gets through a defence that can engage a given number at once (Hughes, "A salvo model of
+warships in missile combat", Naval Research Logistics 42, 1995). Trust: judgement until hit figures exist.
+**M24 `airsupport`.** Time from request, sorties, weather hold. Trust: fitted.
+
+Rule for this phase: each coefficient is a figure in `WargameDoctrine.json` with a book or paper and page. A model
+whose figures are not all cited stays `enabled: false` and the board shows "needs figures", never a number. I have
+not verified any combat coefficient; none is to be taken from memory.
+
+### Phase 7: change
+
+**M25 `tracker`. En option odds after a report.** Trust: fitted. Section 9.5.
+
+---
+
+## 8. The run engine
+
+### 8.1 Stages
+
+`read` (data, validation) → `ways` (cost grids, own and En ways, road routes) → `sight` (viewsheds for sensors) →
+`runs` (run 0 at book rates, then sampling and evaluation, with findings published at each checkpoint: section
+8.4a). Progress is reported per stage; `runs` reports runs done.
+
+### 8.2 Grids and ways
+
+- Window: the scenario area plus a margin, assembled from tiles at one zoom into flat arrays (class, elevation,
+  distance to NO-GO for each mover present).
+- Cost per cell for a mover: 1 on GO, `slowCost` on SLOW-GO, impassable on NO-GO, raised near NO-GO when the
+  clearance is under half the frontage. Reference and default figures: `findAvenue` in `GroundGuideOcoka.ts`
+  (lines 950-1174) and the corridor cost in `GroundGuideIpbCorridors.ts` (lines 427-519).
+- A* with eight neighbours, no corner cutting between two NO-GO cells, start and goal snapped to passable ground
+  within four cells.
+- Ground metres per cell = cell size × cos(latitude). Never treat Web Mercator units as metres.
+- A way given in the scenario (an IPB avenue, a drawn route) is used as given and only timed.
+
+### 8.3 Line of sight
+
+- A ray stepped one cell at a time over bilinear elevation, with earth curvature and refraction
+  (`k = 0.13`, `R = 6371008.8 m`).
+- Sight is a chance: terrain clearance within a 1 m tolerance, times the chance of passing each surface blocker
+  (crops by month, trees, buildings from `bld`) from `OcokaDoctrine.json` `surfaceBlockers`.
+- Reference: `analyseSight` and `sightTo` in `GroundGuideOcoka.ts` (lines 337-540), `sightTables` (211-243).
+- A viewshed is that ray to every cell within range, computed once per sensor in the `sight` stage.
+
+### 8.4 Sampling
+
+- Generator: `math/rand/v2` PCG. The stream for (seed, run index, model id) is derived by hashing the three, so
+  the result does not depend on the number of workers or on which models ran.
+- Distributions: triangular over a book range; Bernoulli for states; Poisson for counts. Each choice is a named
+  method setting in `WargameDoctrine.json`.
+- Levers and branches use **the same seeds** as the run they are compared with, so a difference is the change and
+  not the dice.
+- With `n` runs a share near one half is known to about `1 / sqrt(n)`; the finding rounds odds to whole tenths
+  for that reason.
+
+### 8.4a One run first, then the stream
+
+- **Run 0 is the book-rate run.** Every range is taken at its planning figure (the mode), every state at its most
+  likely value, no dice. It is computed first and its findings are published at once. It answers "what do the
+  books say": times, deadlines, the picture on the clock. It carries no odds. With `runs: 1` this is the whole
+  result, and it must agree with the times the existing PAMS8 tools print for the same ways and rates.
+- **Then the sampled runs**, published at checkpoints: after 10, 30, 100, 300, 1,000 runs and every 1,000 after
+  (`stream.checkpoints`, a method setting). At each checkpoint the whole finding set is recomputed from runs
+  0..n−1 **in run-index order**, whatever order the workers finished them in, and sent as one `findings` event.
+- **Steady.** A checkpoint is steady when, against the one before it, no finding's odds moved by more than one
+  tenth and no deadline moved by more than `stream.steadyMin` minutes, and at least `stream.steadyFromRuns` runs
+  exist. `auto` stops at the first steady checkpoint, or at `maxRuns`.
+- **Stop here.** `POST /runs/{id}/stop` ends the run after the batch in hand and keeps the last published
+  findings. The run is `done`, with `basedOn` saying how many runs it rests on.
+- A lever, a branch and a comparison use as many runs as the run they are compared with, with the same seeds.
+- The figures `stream.oddsFromRuns`, `stream.checkpoints`, `stream.steadyMin`, `stream.steadyFromRuns` and the
+  default `maxRuns` are method settings in `WargameDoctrine.json` (basis M), with the reasoning written beside
+  each. Propose values and state them to the user in phase 2; do not bury them in code.
+
+### 8.5 Work and storage
+
+- A worker pool of cores − 1. One job at a time by default (`max_jobs`); others queue.
+- Cancel through `context`; checked between batches of runs.
+- `runs_dir/<run>/`: `scenario.json`, `meta.json` (status, stage, seed, versions, parent), `draws.bin` and
+  `outcomes.bin` (per-run arrays), `findings.json`, `events.jsonl`. Every write is temp file then rename.
+- On start, a run found `running` on disk is marked `failed: interrupted`.
+- The run record is the audit trail: inputs, seed, data versions, who asked, every overrule and inject.
+
+---
+
+## 9. From runs to findings
+
+### 9.1 Decisions
+
+A finding of kind `decision` exists for each own move with a trigger, each reserved demolition, each supply lift.
+Its deadline comes from M1 (or the model that owns it). Findings are sorted by `decideByH`.
+
+### 9.2 Why
+
+For the outcome of a finding (the margin in minutes, or in time yes / no) and each sampled input: sort the runs by
+the input, cut into ten bins, and take the variance of the bin means over the total variance. Report the three
+largest as shares that add to at most 1, with "everything else" as the rest. Name each driver in words through a
+table of input names.
+
+### 9.3 Fails when
+
+Among the runs that fail a success test, find the smallest set of conditions that holds most of them: a tree of
+depth at most three on the sampled inputs, chosen to maximise coverage (share of failed runs inside) while density
+(share of runs inside that fail) stays above `discovery.minDensity`. Report the conditions in words with both
+shares.
+
+### 9.4 Fix
+
+Each finding kind has a fixed list of candidate changes (release earlier in steps; another route; another start
+position from M13; blow or keep a bridge; add a sensor from M9). Each is evaluated with the same seeds. A lever is
+shown only when it improves the odds by more than the run-to-run spread, with its cost in words.
+
+### 9.5 Branching and a new report
+
+A run's particles are its individual runs. To branch at clock time `h`:
+
+1. take each parent run's state at `h`;
+2. weight it by how well it agrees with the report (the reported kind of force within the report's position error;
+   "likely" and "doubtful" leave weight on runs that disagree, by figures in `WargameDoctrine.json`
+   `report.weight.*`);
+3. resample the runs by weight (the bootstrap particle filter: Gordon, Salmond and Smith, 1993);
+4. continue each from `h` with fresh draws for what has not yet happened.
+
+The En option odds after the report are the shares of the resampled runs. "What changed" is the difference between
+the parent's findings and the branch's: deadlines that moved, odds that moved, units that can still be in time.
+An order (move a unit), an inject and a lever are the same operation with a different delta.
+
+### 9.6 Comparing courses
+
+1. **Gates first.** A course with a failed gate is listed as failed and not ranked.
+2. **Measures kept apart**, one row each, with how it is worked out. "Better" is marked only where the two
+   courses' ranges do not overlap at the 8-in-10 level.
+3. **Course by En option.** The share of runs meeting the aim. Mark each course's worst option. Name the course
+   that is safest against the worst (maximin), the best for each option, and the largest regret (Savage).
+4. **Weights, only when the user sets them** (0 to 3 per measure). Show the ranking and the weight ratio at which
+   it flips. The service never proposes weights.
+5. **The difference in words**, built from 2 and 3.
+
+---
+
+## 10. The board in PAMS8
+
+- Optional, off by default: `features.wargame`. Lazy: an entry in `LAZY_ENGINES`, `import type` only in
+  `SymbolEngine.ts`. Follow the Aprc engine as the worked example (`_initGroundAppreciation`,
+  `toggleGroundAppreciation`, the `onSettingChanged` branches, `destroy`, `onViewChanged`).
+- Settings block `wargame`: `serverUrl` (default `/wargame`), `apiKey` (empty), `timeoutMs`, `pollMs`,
+  `streamWaitMs`, `runs` (`"auto"` or any whole number from 1), `maxRuns`, `seed`, `inTimeShown` ("n in 10"),
+  `dataset` (`bundle`, `orbat`, `doctrine` keys). The Start view has the same Runs control: Auto, 1 (book rates),
+  or a number typed in.
+- While a run streams, the board shows what it rests on, for example "Book rates, one run", "From 300 runs, still
+  tightening" or "Steady at 1,000 runs", and a **Stop here** button. Findings are replaced in place as each set
+  arrives; a deadline or odds that changed since the last set is marked for a few seconds.
+  Manifest and widget pair, registered with the Ctrl+K palette.
+- Top bar: a split button "Wargame" with its gear, wired with `initSiteFinderToggle` in `src/main.ts`.
+  `vite.config.ts`: a `/wargame` proxy to `WARGAME_URL` or `http://localhost:8748`.
+- Keys, only while the feature is on: **Z** opens and closes the board, **Shift+Z** walks its views, **Esc**
+  closes. Z is free today (checked 29 Nov 2026). One window key listener in capture phase that ignores typing
+  targets and Ctrl / Meta / Alt, removed on disable. A mode key shows the key notice.
+- The board is docked at the map's foot (as the Move Planner's panel) and never covers the plan unasked. Views:
+  **Board** (tiles, decisions, clock), **Start** (the scenario gathered, what is missing, Run), **Finding**,
+  **Compare**, **Report** (phase 7), **Air** (phase 6), **Cells** (phase 8).
+- It never turns another engine on. With the Ground Guide off it says "No En options: turn on the Ground Guide,
+  or draw an approach" and offers both.
+- The map layer `ms-wargame`: bands, routes, decision points, orbits. Web Mercator in, 2D and 3D. Rebuilt on
+  `onViewChanged`. Cleared on disable.
+- Colours and sizes from `GroundGuideTokens.ts`. Map labels follow the guide's label rules.
+- Client: one request function shaped like `RoadNetworkEngine._esri`: `AbortController`, timeout, never throws,
+  returns `{ok, data}` or `{ok: false, reason}`. The key goes in `X-API-Key`. A status event
+  `wargame:status` on `document`.
+- The scenario builder is pure (`WargameScenario.ts`): it takes records, the last check, the approaches view, the
+  limits and the options, and returns the scenario plus a list of what is missing. It converts Web Mercator to
+  lon/lat itself. Node tests cover it.
+- Every text that carries user or symbol labels into HTML goes through `Utils.escapeHtml()`.
+- A run number and its scenario ride in the plan file through `registerPlanExtra('wargame', ...)`, so a saved plan
+  reopens with its runs listed. Findings are fetched again from the service, never stored in the plan.
+
+---
+
+## 11. Phases
+
+Each phase lists what is built, in which repository, and what must be true to call it done. "Go checks" means
+`go vet ./... && go test ./... -count=1` in GeoCore with all existing tests still passing. "PAMS8 checks" means
+`node tools/wargame-test/run.mjs` passing, `tsc -p tsconfig.build.json` showing no error in touched files, and
+`vite build` succeeding.
+
+### Phase 1: scenario, service, the board, run record
+
+GeoCore:
+- `cmd/wargame` with `wargame.example.yaml` and its example test (every key present; the example loads).
+  Config keys: `listen`, `tls`, `auth` (`api_keys`, `allow_ips`, `roles`), `data` (`bundles`, `orbats`,
+  `doctrine`: key to path), `runs_dir`, `max_jobs`, `workers`, `tile_cache_mb`, `grid_max_cells`,
+  `road_margin_km`, `max_runs`, `max_area_km2`, `cors_origins`, `log`, timeouts.
+- `contract/` types, the JSON Schema, validation that reports every problem.
+- `data/` readers for the manifest, rules, tiles, grids, ORBAT, doctrine; version stamps.
+- `run/` store and queue; `api/` with `info`, `schema`, `validate`, `runs` (start, list, status, cancel, stop),
+  `findings`, and the `events` stream with run 0 published first (section 8.4a).
+- One model, `gate`: it turns the course's gates into findings (kind `gate`) and stops a course with a failed
+  gate. This proves the whole path without any equation.
+- `testbundle/` helper; `docs/wargame.md`; `README.md` and `ROADMAP.md` updated.
+
+PAMS8:
+- The engine, settings, top-bar button, key, client, the Start and Board views (tiles and the decision list render
+  what the service returns), the data-match light, `tools/wargame-test/run.mjs`, `MS/Docs/23-wargame.md`, a
+  `CLAUDE.md` entry.
+
+Done when:
+- GeoCore builds and passes Go checks with PAMS8 absent (use the synthetic bundle).
+- `wargame serve` on 8749 answers `info` with the real bundle, ORBAT and doctrine paths configured.
+- An invalid scenario returns all its problems with paths; no file path appears in any response.
+- The same scenario and seed give byte-identical `findings.json` twice, and with 1 and 8 workers, **at every
+  checkpoint** and at the end.
+- `runs: 1` returns the book-rate findings with no odds. `runs: 37` runs exactly 37.
+- The stream delivers `stage`, then `findings` with rising `rev`, then `end`; a client connecting half way gets
+  the current stage and latest findings first; with the stream blocked, polling returns the same content.
+- A stopped run is `done` with the last published findings and the right `basedOn`.
+- A cancelled run stops within two seconds and is marked `cancelled`.
+- In the PAMS8 harness: feature off loads no wargame code (check the network panel); on, the board gathers a
+  built Bn defence, shows what is missing, runs, and lists the gate findings; with the service stopped the board
+  says so and every other tool works.
+- PAMS8 checks pass.
+
+### Phase 2: time and space, reach, capacity, weather, light
+
+GeoCore: `geo/sun.go`, `grid/`, `move/`, `sample/`, roads graph, models M1 to M6, `state` endpoint, finding detail
+endpoint, the `why` shares.
+PAMS8: map bands, the battle clock with lanes En / Own moves / Weather / Light, the Finding view (answer, why,
+proof), `WargameDoctrine.json` with the figures these models add, `tools/wargame-test/doctrine.mjs`.
+
+Done when:
+- Every model test named in section 7 passes on the synthetic bundle.
+- On the real bundle (test gated by `WARGAME_TEST_BUNDLE`), an En avenue from `ipbApproachesAround` is timed and
+  the book-rate time printed by the Decision tab lies inside the run's range.
+- The agreement check of section 12 passes for ways and rates.
+- A deadline finding opens with at least one `rule`, one `data` and one `model` proof row.
+- With `runs: 1`, the En arrival time equals the book-rate time the Decision tab prints for the same avenue, to
+  the minute.
+- An `auto` run of a Bn scenario reaches steady; record how many runs it took and the wall time to run 0, to the
+  first odds and to steady in `docs/wargame.md` (no target is promised here).
+
+### Phase 3: seeing
+
+GeoCore: `sight/`, M7 to M10. PAMS8: sensors gathered from OP symbols and scenario inputs, the "where to look"
+finding, exposure on own moves.
+Done when: section 7 tests pass; a viewshed from a hill on the synthetic bundle matches a hand-built expectation;
+the agreement check passes for line of sight; a missing drone figure yields a finding that names the figure and
+gives no number.
+
+### Phase 4: obstacles, reserve, supply
+
+GeoCore: M11 to M17, the road graph's maximum flow. PAMS8: obstacles and demolitions gathered from symbols
+(minefields, ditches, bridges marked for demolition), supply lane, reserve candidates on the map.
+Done when: tests pass; removing the only bridge on the synthetic bundle makes the far bank unreachable by vehicles
+and the finding says so; the reserve location never lies on NO-GO for its mover; a supply stock never goes
+negative (it stops at zero with a "ran out at" time).
+
+### Phase 5: break my plan, courses compared, to the Aprc
+
+GeoCore: `finding/discovery.go`, `levers.go`, `compare.go`, the `compare` endpoint. PAMS8: Compare view, levers in
+the Finding view, "Copy for the Aprc" as text.
+Done when: on a synthetic scenario built to fail under one known condition, "fails when" names that condition; a
+lever is shown only when it beats the spread; a course with a failed gate never appears in a ranking; with all
+weights equal and one course better on every measure, that course ranks first and no flip point is shown.
+
+### Phase 6: combat, fires, air and air defence
+
+GeoCore: M18 to M24, each behind `enabled`. PAMS8: the Air view, the Fires and Air lanes, losses tile.
+Done when: every coefficient has a cited figure checked by `verify.py`, or its model is off and the board shows
+"needs figures"; losses are whole numbers and never exceed strength; with equal forces and equal coefficients the
+two sides' mean losses agree within sampling error; every combat finding carries trust `fitted` or `judgement`
+and the words "not yet checked against results".
+
+### Phase 7: new report, branch, move a unit, tracker
+
+GeoCore: `run/branch.go`, M25, the `branch` endpoint, finding differences. PAMS8: the Report view, "move a unit and
+see" (drag, then a branch with that order), the decision alarm (a notice when a deadline is within a set time of
+the board's clock).
+Done when: a branch with no delta reproduces the parent's findings; a "confirmed" report on option 2 moves the
+odds toward option 2 and never away; a report consistent with no parent run returns "no run agrees with this
+report" and the reach from the sighting instead of an empty result; only findings that depend on the delta are
+recomputed (assert by counting model calls).
+
+### Phase 8: cells, analyst batch, forecast against results
+
+GeoCore: roles from `auth.roles` carried in the request context; `games` (one seeded truth advanced on a game
+clock; each side's picture from M7 detections with the delay a report takes); orders, injects, overrules with a
+required reason; server-sent events for cells; `batches`; `actuals` and the calibration report.
+PAMS8: the Cells view (Blue, Red, White), the after-action table.
+Done when: a Blue key can never read the truth or Red's picture (test every address with every role); every
+overrule and inject is in the run record with who and why; the calibration report states for each forecast kind
+how often the actual fell inside the 8-in-10 range; a proposed change to a spread is written as a proposal for
+the user and never applied to a doctrine file by the service.
+
+---
+
+## 12. Testing
+
+- **Go unit tests** beside the code, on the synthetic bundle from `testbundle/`. No test needs PAMS8.
+- **Real-data tests** gated by `WARGAME_TEST_BUNDLE`, `WARGAME_TEST_ORBAT`, `WARGAME_TEST_DOCTRINE`; skipped when
+  unset. They print counts and times only, never data.
+- **Determinism test**: same scenario and seed, twice, and with 1 and 8 workers: identical bytes at every
+  checkpoint. A run of `n` and the first `n` runs of a longer run with the same seed give the same findings.
+- **The one agreement check** (ruling 6). `tools/wargame-test/fixtures.mjs` in PAMS8 runs the pure TypeScript
+  functions on a small invented grid and writes cases to a folder: `findAvenue` (ways and their cost), the spot
+  speed, `sightTo`. A Go test reads the folder named by `WARGAME_PARITY_FIXTURES` and requires the same way length
+  within one cell per hundred, the same speed within 1 %, the same sight chance within 0.02. Skipped when unset.
+  This is the only place the two are compared.
+- **PAMS8 pure tests**: `tools/wargame-test/run.mjs` (scenario builder on the plan fixtures in
+  `tools/planbuilder-test/fixtures`, formatting, contract types) and `doctrine.mjs` (section 14).
+- **Harness check** after each PAMS8 change: turn the feature on in the dev harness, run, read the console for
+  errors, confirm the other engines still open. After editing `index.html`, syntax-check its inline scripts.
+
+---
+
+## 13. Security and handling
+
+- The service holds plans and reads the ORBAT. Access control is on from phase 1: keys and allowed addresses as
+  GeoCore does, plus `auth.roles` (`planner`, `blue`, `red`, `white`, `analyst`, `admin`). With no key configured
+  it listens on `127.0.0.1` only and refuses to start on another address.
+- A scenario names datasets by key. No request field is ever used as a file path.
+- Logs carry run ids, stages, counts and times. Never unit rows, strengths, ranges, positions or key values.
+- Error messages name the JSON path at fault, never a file path or a data value.
+- Fixtures and the synthetic bundle are invented. Do not copy rows from the real ORBAT or doctrine into tests.
+- Runs are kept under `runs_dir`; deleting a run deletes its folder. The folder is not served.
+
+---
+
+## 14. Figures and their backing
+
+- Movement rates, frontages, ranges, engineer times and the like are **read from the existing doctrine files**.
+  They are not copied into a new file.
+- Figures the models add go in `MS/Data/WargameDoctrine.json`, in the same shape as `GunDoctrine.json`:
+  `{value, basis, src, refs[{book, page, quote, role, checked}], decided, searched, calc}` with `basisCodes`
+  R (Pakistani book), U (US doctrine or a published paper), S (civil standard), M (method setting, not a military
+  rule), E (decision: `decided` + `searched`, shown as "Decision, no book figure").
+- `python tools/doctrine-refs/verify.py MS/Data/WargameDoctrine.json` must pass; `--write` records `checked`.
+- `tools/wargame-test/doctrine.mjs` fails on any figure with no basis, an R / U / S figure with no ref, an E figure
+  with no `decided` and `searched`, or an unchecked ref.
+- A model cannot read a figure without its proof (section 6.3), so an unbacked figure cannot reach a finding.
+- Where a pamphlet prints a figure and a model computes one, **the pamphlet's figure drives and the model's is
+  shown beside it**.
+- The trust label of a model is fixed in its code and reviewed with the user; it is not a setting.
+
+---
+
+## 15. Open items. Ask the user; do not decide alone.
+
+Data gaps:
+
+1. **Daily rain odds.** The bundle holds monthly normals, not how many days in the month it rains. Until a
+   rain-day layer is added to the bundle, `conditions.ground: "odds"` needs `pWet` from the user.
+2. **Drone and air defence figures.** Endurance, cruise speed, sensor reach, and how many targets a weapon engages
+   at once. Check the ORBAT first; if absent, they are scenario inputs.
+3. **Hit and kill chances.** The ORBAT has ranges only. Combat models stay off until figures with sources exist.
+4. **Bridge load classes** are recorded for few bridges. A crossing of unknown class is "not known" for vehicles,
+   never passable by default.
+5. **Supply consumption rates** by posture. Look in the logistics books already in the library; cite or ask.
+6. **Detection times.** `detect.meanTimeMin.*` has no book figure I know of. Search the books and published
+   models; record the decision.
+
+Additive changes to existing code, each needing the user's OK:
+
+- A. A public method on `GroundAppreciation` to receive wargame-drafted paragraphs marked as such (today "Copy for
+  the Aprc" is text only).
+- B. A per-course Check my plan call, so every course has gates (today only the last check is readable).
+- C. A row for chapter 23 in `MS/Docs/README.md` (documentation only).
+
+Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
+
+- The service's default port 8748, test port 8749.
+- The key Z for the board.
+- Roads from the bundle's own network files, not GeoCore's routing service.
+- Triangular sampling over book ranges with one draw per unit per run.
+- ~~Default 2,000 runs with first findings at 500.~~ Replaced the same day by the user: the number of runs is
+  configurable from 1, the default is `auto`, and results are streamed from the first run (ruling 9).
+
+---
+
+## 16. Risks
+
+| Risk | What limits it |
+|---|---|
+| Combat odds read as fact | Trust labels on every figure; combat off until cited; "runs, not battles" on the tile |
+| A templated En gives a templated answer | Confidence per En unit widens the spread; "where to look" says what would narrow it |
+| Setup takes too long to be used | The scenario is gathered from the map; the Start view lists only what is missing |
+| The two code bases disagree | One agreement check on ways, speed and sight (section 12) |
+| Scope grows without end | Eight phases, each with a "done" list; cells last |
+| A long run starves the map service | Separate process; one job at a time by default |
+| Restricted data leaks | Section 13; ids only in the scenario; invented fixtures |
+| Results cannot be reproduced | Seed, data versions and inputs kept with every run |

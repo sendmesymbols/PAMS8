@@ -351,7 +351,7 @@
       #adminAreaBtn.ms-btn-active,
       #aoiCheckBtn.ms-btn-active,
       #crossSectionBtn.ms-btn-active,
-      #groundAppreciationBtn.ms-btn-active,
+      #groundAppreciationBtn.ms-btn-active, #wargameBtn.ms-btn-active,
       #compareBtn.ms-btn-active {
         border-color: var(--ms-accent) !important;
         color: var(--ms-accent) !important;
@@ -2125,6 +2125,11 @@
         <div class="infobar-split">
           <button class="ms-btn infobar-btn" id="groundAppreciationBtn" aria-pressed="false" title="Aprc: the appreciation of the situation drafted from the map. Gr and Weather (gen description, apchs, ITGs, obs, cover, met, deductions) from the terrain data through the Ground Guide; en and own from the symbols; courses from Check my plan. What you write stays yours; proposals print only once accepted. Exports Word, PDF, text and Briefing slides. Turns it on and opens its sheet (Alt+A opens or closes it)."><span class="infobar-icon">📝</span>Aprc</button>
           <button class="ms-btn infobar-btn infobar-gear" id="groundAppreciationSettingsBtn" aria-label="Aprc settings" aria-expanded="false" title="Aprc settings: copy, marking, figures, deck, echelon, mover. Same settings as Ctrl+K → Aprc."><span class="infobar-icon">⚙</span></button>
+        </div>
+        <!-- Wargame on/off (features.wargame) + its board, and its settings; wired in src/main.ts. -->
+        <div class="infobar-split">
+          <button class="ms-btn infobar-btn" id="wargameBtn" aria-pressed="false" title="Wargame: forecasts from the wargame service, played on the plan on the map. Gathers the scenario (the plan, its last Check my plan, the En approaches from the Ground Guide), runs it and lists the findings as they stream in: the gates first (phase 1), decide-by times later. Turns it on and opens its board (Z opens or closes it, Shift+Z walks its views)."><span class="infobar-icon">♟</span>Wargame</button>
+          <button class="ms-btn infobar-btn infobar-gear" id="wargameSettingsBtn" aria-label="Wargame settings" aria-expanded="false" title="Wargame settings: service address, runs, seed, H, ground, visibility. Same settings as Ctrl+K → Wargame."><span class="infobar-icon">⚙</span></button>
         </div>
         <!-- Movement Guide on/off (features.movementGuide) and its settings; wired in src/main.ts. -->
         <div class="infobar-split">

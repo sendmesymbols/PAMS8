@@ -1,0 +1,215 @@
+// WargameContract.ts -- the wargame service's contract number 1, as TypeScript types (pure: no imports).
+// The service is GeoCore's `wargame` program (docs/wargame.md there); this file mirrors its JSON and nothing else.
+// Positions are [lon, lat] WGS 84; times inside a run are hours from H.
+
+export const CONTRACT = 1;
+
+export type LonLat = [number, number];
+export type ScenarioKind = 'def' | 'attk' | 'wdr' | 'delay' | 'adv';
+export type GateState = 'pass' | 'warn' | 'fail' | 'unchecked';
+export type Trust = 'strong' | 'fitted' | 'judgement' | 'tool';
+export type RunStatusWord = 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+export type FindingKind = 'decision' | 'watch' | 'failsWhen' | 'measure' | 'gate';
+
+export interface Scenario {
+  contract: 1;
+  name: string;
+  kind: ScenarioKind;
+  data: { bundle: string; orbat?: string; doctrine?: string };
+  area: { ring: LonLat[] };
+  clock: { hLocal: string; dDay?: string; utcOffsetH: number; month?: number; fromH: number; toH: number };
+  conditions: { ground: 'dry' | 'wet' | 'odds'; pWet: number | null; visibility: 'odds' | 'clear' | 'haze' | 'fog' };
+  units: ScenarioUnit[];
+  courses: Course[];
+  enOptions: EnOption[];
+  success: Success[];
+  inputs?: UserInput[];
+}
+
+export interface ScenarioUnit {
+  id: string;
+  side: 'own' | 'en';
+  label: string;
+  sidc?: string;
+  echelon?: string;
+  mover: string;
+  orbatUnit?: string;
+  at: LonLat;
+  outline?: LonLat[];
+  role?: string;
+  confidence?: 'confirmed' | 'likely' | 'templated';
+  seenAtH?: number;
+}
+
+export interface Gate {
+  name: string;
+  st: GateState;
+  reason: string;
+  detail?: { head?: string; items?: string[]; why?: string; fix?: string[] };
+  refs?: Array<{ book: string; page?: string; quote?: string }>;
+}
+
+export interface Move {
+  id: string;
+  unit: string;
+  to: LonLat;
+  label: string;
+  trigger: { kind: string; needBy?: { enAt?: LonLat; option?: string }; atH?: number };
+  route: LonLat[] | null;
+  mounted?: boolean;
+}
+
+export interface Course {
+  id: string;
+  label: string;
+  planId?: string;
+  units: string[];
+  gates: Gate[];
+  moves: Move[];
+  obstacles: Array<{ id: string; kind: string; ring: LonLat[]; state: string }>;
+  demolitions: Array<{ id: string; label: string; at: LonLat; state: string }>;
+  sensors: Array<{ id: string; kind: string; at: LonLat; eyeM?: number }>;
+  fires: unknown[];
+  supply: unknown | null;
+}
+
+export interface EnOption {
+  id: string;
+  label: string;
+  prior?: number | null;
+  force: string[];
+  avenue?: { line: LonLat[]; widthM?: number[] };
+  onto?: LonLat;
+}
+
+export interface Success {
+  id: string;
+  kind: 'holdUntil' | 'lossesBelow' | 'noPenBeyond' | 'delayFor' | 'capturedBy' | 'reserveUncommittedUntil' | 'clearOfLineBy';
+  line?: LonLat[];
+  at?: LonLat;
+  side?: 'own' | 'en';
+  pct?: number;
+  untilH?: number;
+  byH?: number;
+  forH?: number;
+}
+
+export interface UserInput { path: string; value: unknown; reason: string }
+
+export interface RunOptions {
+  runs: 'auto' | number;
+  maxRuns?: number;
+  seed?: number;
+  course?: string | null;
+  models?: string[] | null;
+}
+
+export interface Odds { n: number; of: number }
+
+export interface Proof {
+  kind: 'rule' | 'model' | 'data' | 'input' | 'decision';
+  basis?: string;
+  text: string;
+  book?: string;
+  page?: string;
+  quote?: string;
+  equation?: string;
+  paper?: string;
+  layer?: string;
+  dataDate?: string;
+  path?: string;
+  decided?: string;
+  searched?: string;
+}
+
+export interface Finding {
+  id: string;
+  kind: FindingKind;
+  model: string;
+  trust: Trust;
+  course: string | null;
+  title: string;
+  answer: { text: string; odds: Odds | null; range: [number, number] | null; unit: string };
+  decideByH: number | null;
+  why: Array<{ driver: string; text: string; share: number }> | null;
+  failsWhen: { text: string; conditions: unknown[]; coverage: number; density: number } | null;
+  fix: Array<{ id: string; text: string; odds: Odds | null; cost: string; change: unknown }>;
+  proof: Proof[];
+  map: { lines: unknown[]; polys: unknown[]; marks: unknown[] };
+  runs: { n: number; seed: number; sample: number[] };
+  gate?: { name: string; st: GateState };
+}
+
+export interface CourseState { id: string; label: string; stopped: boolean; why?: string }
+
+export interface FindingSet {
+  rev: number;
+  basedOn: number;
+  steady: boolean;
+  book: boolean;
+  findings: Finding[];
+  courses: CourseState[];
+}
+
+export interface StreamSettings {
+  oddsFromRuns: number;
+  checkpoints: number[];
+  every: number;
+  steadyMin: number;
+  steadyFromRuns: number;
+  defaultMaxRuns: number;
+  source: string;
+}
+
+export interface BundleVersion { name: string; built: string; dataVersion: number; network?: string; profiles: string[] }
+export interface OrbatVersion { version: number; stamp: string }
+export interface DoctrineVersion { files: Record<string, { version: string; stamp: string }> }
+
+export interface RunStatus {
+  run: string;
+  name: string;
+  kind: string;
+  status: RunStatusWord;
+  stage: string;
+  stages: string[];
+  done: number;
+  of: number | null;
+  basedOn: number;
+  steady: boolean;
+  rev: number;
+  runs: 'auto' | number;
+  maxRuns: number;
+  seed: number;
+  workers: number;
+  stopped: boolean;
+  message?: string;
+  startedAt?: string;
+  endedAt?: string;
+  createdAt: string;
+  parent: string | null;
+  models: string[];
+  stream: StreamSettings;
+  versions: { bundle?: BundleVersion; orbat?: OrbatVersion; doctrine?: DoctrineVersion };
+}
+
+export interface RunListItem { run: string; name: string; kind: string; status: RunStatusWord; createdAt: string; basedOn: number; parent: string | null }
+
+export interface Info {
+  service: string;
+  version: string;
+  contract: number;
+  ready: boolean;
+  data: {
+    bundles: Record<string, BundleVersion>;
+    orbats: Record<string, OrbatVersion>;
+    doctrine: Record<string, DoctrineVersion>;
+  };
+  models: Array<{ id: string; version: string; trust: Trust; enabled: boolean }>;
+  limits: { maxRuns: number; maxAreaKm2: number };
+}
+
+export interface Problem { path: string; message: string }
+export interface ValidateResult { valid: boolean; problems: Problem[] }
+
+export interface StageEvent { stage: string; done: number; of: number | null }
+export interface EndEvent { status: RunStatusWord; message?: string }

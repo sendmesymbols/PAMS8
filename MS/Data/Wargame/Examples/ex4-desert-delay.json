@@ -1,0 +1,387 @@
+{
+ "contract": 1,
+ "name": "Example 4: Delay in the desert (Cholistan)",
+ "kind": "delay",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    72.65747,
+    29.03669
+   ],
+   [
+    72.92477,
+    29.03669
+   ],
+   [
+    72.92477,
+    29.16331
+   ],
+   [
+    72.65747,
+    29.16331
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "06:00",
+  "dDay": "2026-12-01",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 30
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "clear"
+ },
+ "units": [
+  {
+   "id": "u-rec",
+   "side": "own",
+   "label": "Recce Sqn",
+   "mover": "tracked",
+   "at": [
+    72.81169,
+    29.1
+   ],
+   "orbatUnit": "armr-recce-sqn",
+   "echelon": "15",
+   "role": "screen"
+  },
+  {
+   "id": "u-mib",
+   "side": "own",
+   "label": "Mech Inf Coy",
+   "mover": "tracked",
+   "at": [
+    72.77056,
+    29.10904
+   ],
+   "orbatUnit": "inf-coy-mib-rifle",
+   "echelon": "15",
+   "role": "dl1"
+  },
+  {
+   "id": "u-lat",
+   "side": "own",
+   "label": "LAT Coy",
+   "mover": "wheeled",
+   "at": [
+    72.77056,
+    29.09096
+   ],
+   "orbatUnit": "inf-coy-lat-jeep",
+   "echelon": "15",
+   "role": "dl1"
+  },
+  {
+   "id": "u-tk",
+   "side": "own",
+   "label": "Tk Sqn",
+   "mover": "tracked",
+   "at": [
+    72.71916,
+    29.1
+   ],
+   "orbatUnit": "armr-sqn-tk",
+   "echelon": "15",
+   "role": "res"
+  },
+  {
+   "id": "e-1",
+   "side": "en",
+   "label": "IAB lead",
+   "mover": "tracked",
+   "at": [
+    72.89393,
+    29.1
+   ],
+   "orbatUnit": "en-iab",
+   "echelon": "18",
+   "confidence": "templated"
+  },
+  {
+   "id": "e-2",
+   "side": "en",
+   "label": "Recce Sqn",
+   "mover": "wheeled",
+   "at": [
+    72.86309,
+    29.10904
+   ],
+   "orbatUnit": "en-indep-recce-sqn",
+   "echelon": "15",
+   "confidence": "likely",
+   "seenAtH": -2
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Successive delay lines",
+   "planId": "example-a",
+   "units": [
+    "u-rec",
+    "u-mib",
+    "u-lat",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "DL spacing",
+     "st": "pass",
+     "reason": "Delay lines 4.2 km apart: each forces a fresh deployment.",
+     "refs": [
+      {
+       "book": "MIB",
+       "page": "233"
+      }
+     ]
+    },
+    {
+     "name": "Mines on sand",
+     "st": "warn",
+     "reason": "Loose sand on DL 2: mines laid by hand, not by the MML.",
+     "detail": {
+      "head": "Mechanical mine laying fails in loose sand on DL 2",
+      "why": "Laying by hand halves the length laid in the time.",
+      "fix": [
+       "Mine only the dhar gaps on DL 2"
+      ]
+     },
+     "refs": [
+      {
+       "book": "DW",
+       "page": "65",
+       "quote": "Mechanical mine laying is not successful in loose sand"
+      }
+     ]
+    },
+    {
+     "name": "Reserve",
+     "st": "pass",
+     "reason": "Tk Sqn can be committed within 2 h of the decision.",
+     "refs": [
+      {
+       "book": "DW",
+       "page": "27",
+       "quote": "within 2 -- 6 hours"
+      }
+     ]
+    },
+    {
+     "name": "Time and space",
+     "st": "pass",
+     "reason": "Three DLs at the En's contested rate give 14 h against the 12 h ordered."
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-mib",
+     "to": [
+      72.72738,
+      29.10904
+     ],
+     "label": "Mech Inf Coy back to DL 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "option": "o1"
+      }
+     },
+     "mounted": true,
+     "route": null
+    },
+    {
+     "id": "m2",
+     "unit": "u-lat",
+     "to": [
+      72.72738,
+      29.09096
+     ],
+     "label": "LAT Coy back to DL 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "option": "o1"
+      }
+     },
+     "mounted": true,
+     "route": null
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  },
+  {
+   "id": "B",
+   "label": "Alternate delay lines",
+   "planId": "example-b",
+   "units": [
+    "u-rec",
+    "u-mib",
+    "u-lat",
+    "u-tk"
+   ],
+   "gates": [
+    {
+     "name": "DL spacing",
+     "st": "pass",
+     "reason": "Alternate DLs 4.2 km apart.",
+     "refs": [
+      {
+       "book": "MIB",
+       "page": "233"
+      }
+     ]
+    },
+    {
+     "name": "Disengagement",
+     "st": "warn",
+     "reason": "LAT Coy (jeep borne) disengages under his tank fire on DL 1.",
+     "detail": {
+      "head": "Jeep-borne LAT Coy breaks contact under tank fire",
+      "why": "Wheels are slower than his tanks off the track on sand.",
+      "fix": [
+       "Give DL 1 to the Mech Inf Coy alone"
+      ]
+     }
+    },
+    {
+     "name": "Time and space",
+     "st": "pass",
+     "reason": "Two pairs of DLs give 13 h against the 12 h ordered."
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u-lat",
+     "to": [
+      72.6842,
+      29.09096
+     ],
+     "label": "LAT Coy leap-frogs to DL 3",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "option": "o1"
+      }
+     },
+     "mounted": true,
+     "route": null
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": []
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "IAB on the track to Fort Abbas",
+   "prior": 0.7,
+   "force": [
+    "e-1",
+    "e-2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      72.89393,
+      29.1
+     ],
+     [
+      72.83225,
+      29.10452
+     ],
+     [
+      72.77056,
+      29.1
+     ],
+     [
+      72.66775,
+      29.1
+     ]
+    ],
+    "widthM": [
+     3000,
+     3000,
+     3000,
+     3000
+    ]
+   }
+  },
+  {
+   "id": "o2",
+   "label": "IAB round the south through the dunes",
+   "prior": 0.3,
+   "force": [
+    "e-1"
+   ],
+   "avenue": {
+    "line": [
+     [
+      72.89393,
+      29.1
+     ],
+     [
+      72.84253,
+      29.05478
+     ],
+     [
+      72.75,
+      29.05026
+     ],
+     [
+      72.66775,
+      29.07287
+     ]
+    ],
+    "widthM": [
+     3000,
+     1500,
+     1500,
+     3000
+    ]
+   }
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "delayFor",
+   "forH": 12
+  },
+  {
+   "id": "s2",
+   "kind": "lossesBelow",
+   "side": "own",
+   "pct": 20
+  },
+  {
+   "id": "s3",
+   "kind": "clearOfLineBy",
+   "line": [
+    [
+     72.66775,
+     29.06383
+    ],
+    [
+     72.66775,
+     29.13617
+    ]
+   ],
+   "byH": 18
+  }
+ ],
+ "inputs": []
+}

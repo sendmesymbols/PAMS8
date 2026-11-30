@@ -1,0 +1,47 @@
+{
+ "format": "pams8-wargame-examples",
+ "version": 1,
+ "note": "Example scenarios (contract 1) to try the Wargame board and GeoCore's wargame service. Invented units and gates at real places; not a plan.",
+ "examples": [
+  {
+   "id": "ex1-bn-def-plains",
+   "file": "ex1-bn-def-plains.json",
+   "name": "Example 1: Bn defence, two up or three up (plains, Sialkot sector)",
+   "kind": "def",
+   "courses": 2,
+   "about": "Bn defence in the plains: two up against three up. Course B fails a gate and is stopped; course A warns on a late counter-penetration move."
+  },
+  {
+   "id": "ex2-bn-attk-flanks",
+   "file": "ex2-bn-attk-flanks.json",
+   "name": "Example 2: Bn attack, left flank, right flank or frontal (east of Kharian)",
+   "kind": "attk",
+   "courses": 3,
+   "about": "Night attack by a Bn: three courses. Frontal fails its force-ratio gate and stops; left flank warns on the En counter-attack."
+  },
+  {
+   "id": "ex3-canal-def",
+   "file": "ex3-canal-def.json",
+   "name": "Example 3: Bn defence on a canal (east of Lahore)",
+   "kind": "def",
+   "courses": 2,
+   "about": "Canal defence: three up on the bank or two up with depth. Course B cannot lay its mines in time and stops."
+  },
+  {
+   "id": "ex4-desert-delay",
+   "file": "ex4-desert-delay.json",
+   "name": "Example 4: Delay in the desert (Cholistan)",
+   "kind": "delay",
+   "courses": 2,
+   "about": "Desert delay: successive or alternate DLs, both pass with warnings; a 12 h delay to win."
+  },
+  {
+   "id": "ex5-mountain-def",
+   "file": "ex5-mountain-def.json",
+   "name": "Example 5: Mountain defence, ridge or valley (north of Kotli)",
+   "kind": "def",
+   "courses": 2,
+   "about": "Mountain Bn defence: the ridge warns on a weapon angle; the valley fails because the ridge overlooks it."
+  }
+ ]
+}
