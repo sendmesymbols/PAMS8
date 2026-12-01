@@ -3,15 +3,17 @@
 // (WargameClient), follows the run as its findings stream in, and lists them on the board (WargameBoard). It never
 // turns another engine on by itself and changes nothing in the tools it reads. With the service out of reach it says
 // so and nothing else in PAMS8 changes. Keys while it is on: Z opens and closes the board, Shift+Z walks its views,
-// Esc closes it.
+// Esc closes it (or stops picking a place on the map). Phase 7: a new report, orders and moves set off at the clock
+// time go to the service as a branch of the run (the Report view; drag an Own unit to order it), a lever can be tried
+// the same way, and the decision alarm names the decisions due within wargame.alarmMin of the clock.
 
 import { GroundGuideKeyNotice } from '../GroundGuide/GroundGuideKeyNotice';
 import type { PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import { WargameBoard, type BoardState, type BoardView, type CompareView } from './WargameBoard';
+import { VIEW_LABEL, WargameBoard, type BoardState, type BoardView, type CompareView, type ReportView } from './WargameBoard';
 import { WargameClient, type WgResult } from './WargameClient';
-import type { CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
+import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, Report, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
 import { WargameMap } from './WargameMap';
-import { aprcText, dataMatch, type DataMatch, type LocalVersions } from './WargameFormat';
+import { alarmText, aprcText, dataMatch, dueSoon, type DataMatch, type LocalVersions } from './WargameFormat';
 import { buildScenario, planCentre, type Built } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
@@ -51,6 +53,29 @@ export interface WargameOptions {
    * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>.
    */
   inputs: Array<{ path: string; value: number; reason?: string }>;
+  /** Phase 7: the decision alarm: a notice when the clock is this many minutes or fewer before a deadline (0: off). */
+  alarmMin: number;
+  /** Phase 7: how far off a report's place may be, metres, as the Report view starts it. */
+  reportErrorM: number;
+}
+
+/** Phase 7: the report and orders being written in the Report view (nothing is sent until Run the branch). */
+interface ReportDraft {
+  who: string;
+  option: string;
+  at: LonLat | null;
+  errorM: number;
+  seenAtH: number | null;
+  confidence: Report['confidence'];
+  text: string;
+  label: string;
+  course: string;
+  orders: Array<{ unit: string; label: string; to: LonLat }>;
+  setOff: string[];
+  picking: string;
+  drag: boolean;
+  busy: boolean;
+  error: string | null;
 }
 
 /** One example scenario listed in the examples folder's index.json. */
@@ -78,6 +103,8 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   areaMarginM: 3000,
   local: { bundleUrl: '/terrain-bundle', orbatUrl: '/MS/Data/Orbat/PK', doctrineUrl: '/MS/Data', examplesUrl: '/MS/Data/Wargame/Examples' },
   inputs: [],
+  alarmMin: 30,
+  reportErrorM: 500,
 };
 
 /** What the engine reads from the host; every hook may return null. */
@@ -199,6 +226,14 @@ export default class Wargame {
   private _boardNote: string | null = null;
   private _boardNoteTimer: ReturnType<typeof setTimeout> | null = null;
   private _aprcFallback: string | null = null;
+  /** Phase 7: the Report view's draft, and the alarms already given (finding id @ deadline). */
+  private _draft: ReportDraft = Wargame._emptyDraft(500);
+  private _alarmed = new Set<string>();
+
+  private static _emptyDraft(errorM: number): ReportDraft {
+    return { who: '', option: '', at: null, errorM, seenAtH: null, confidence: 'likely', text: '', label: '', course: '', orders: [], setOff: [],
+      picking: '', drag: false, busy: false, error: null };
+  }
 
   constructor(getView: () => any, host: WargameHost) {
     this._host = host;
@@ -223,7 +258,197 @@ export default class Wargame {
       compare: () => void this.compare(),
       setWeight: (m, w) => this.setWeight(m, w),
       copyAprc: () => void this.copyForAprc(),
+      reportSet: (f, v) => this._reportSet(f, v),
+      pick: (what) => this._pick(what),
+      toggleDrag: () => { this._draft.drag = !this._draft.drag; this._draw(); this._render(); },
+      removeOrder: (i) => { this._draft.orders.splice(i, 1); this._draw(); this._render(); },
+      setOff: (m, on) => { this._draft.setOff = on ? [...new Set([...this._draft.setOff, m])] : this._draft.setOff.filter((x) => x !== m); this._render(); },
+      clearReport: () => { Object.assign(this._draft, { who: '', option: '', at: null, seenAtH: null, text: '', error: null }); this._map.pick(null); this._draft.picking = ''; this._draw(); this._render(); },
+      branch: () => void this.branch(),
+      toParent: () => void this.toParent(),
+      tryLever: (fid, xid) => void this.tryLever(fid, xid),
     });
+  }
+
+  // ── Phase 7: a new report, orders, a lever, as a branch of the run ──
+
+  /** A field of the draft, as the Report view sends it. */
+  private _reportSet(field: string, value: string): void {
+    const d = this._draft;
+    switch (field) {
+      case 'who': d.who = value; break;
+      case 'option': d.option = value; break;
+      case 'errorM': { const n = Number(value); if (Number.isFinite(n) && n > 0) d.errorM = Math.min(50000, Math.round(n)); break; }
+      case 'seenAtH': { const n = Number(value); d.seenAtH = value === '' || !Number.isFinite(n) ? null : n; break; }
+      case 'confidence': if (value === 'confirmed' || value === 'likely' || value === 'doubtful') d.confidence = value; break;
+      case 'text': d.text = value.slice(0, 500); break;
+      case 'label': d.label = value.slice(0, 200); break;
+      case 'course': d.course = value; d.setOff = []; break;
+    }
+    d.error = null;
+    this._draw();
+    this._render();
+  }
+
+  /** The next click on the map: where the report puts the En ("report") or where a unit is ordered to ("order:<id>"). */
+  private _pick(what: string): void {
+    const d = this._draft;
+    if (d.picking === what) { this._map.pick(null); d.picking = ''; this._render(); return; }
+    d.picking = what;
+    this._map.pick((at) => {
+      d.picking = '';
+      if (what === 'report') d.at = at;
+      else if (what.startsWith('order:')) this._order(what.slice(6), at);
+      this._draw();
+      this._render();
+    });
+    this._render();
+  }
+
+  /** An order (from a drag or a pick): the unit to a new place, released at the clock time; one order per unit. */
+  private _order(unit: string, to: LonLat): void {
+    const u = (this._lastScenario?.units ?? []).find((x) => x.id === unit && x.side === 'own');
+    if (!u) return;
+    this._draft.orders = [...this._draft.orders.filter((o) => o.unit !== unit), { unit, label: u.label || unit, to }];
+  }
+
+  /** The Report view's state for the board. */
+  private _reportView(): ReportView | null {
+    const sc = this._lastScenario;
+    const run = this._run;
+    const d = this._draft;
+    const courses = (sc?.courses ?? []).map((c) => ({ id: c.id, label: c.label }));
+    if (!d.course || !courses.some((c) => c.id === d.course)) d.course = courses[0]?.id ?? '';
+    const course = (sc?.courses ?? []).find((c) => c.id === d.course);
+    const inCourse = new Set(course?.units ?? []);
+    const profiles = this._info?.data?.bundles?.[this._opts.dataset.bundle]?.profiles;
+    return {
+      parent: run ? { run: run.run, done: run.status === 'done', basedOn: run.basedOn } : null,
+      atH: this._clockH,
+      who: d.who, option: d.option, at: d.at, errorM: d.errorM, seenAtH: d.seenAtH ?? this._clockH, confidence: d.confidence, text: d.text,
+      label: d.label, course: d.course, orders: d.orders, setOff: d.setOff,
+      enUnits: (sc?.units ?? []).filter((u) => u.side === 'en').map((u) => ({ id: u.id, label: u.label || u.id })),
+      ownUnits: (sc?.units ?? []).filter((u) => u.side === 'own' && (!course || inCourse.has(u.id))).map((u) => ({ id: u.id, label: u.label || u.id })),
+      kinds: Array.isArray(profiles) && profiles.length ? profiles : ['tracked', 'wheeled', 'dismounted'],
+      options: (sc?.enOptions ?? []).map((o) => ({ id: o.id, label: o.label || o.id })),
+      courses,
+      moves: (sc?.courses ?? []).flatMap((c) => (c.moves ?? []).map((m) => ({ id: m.id, label: m.label || m.id, course: c.id }))),
+      picking: d.picking, drag: d.drag, busy: d.busy, error: d.error,
+    };
+  }
+
+  /** The draft as a branch request at the clock time; a string says what is missing. */
+  private _requestFromDraft(): BranchRequest | string {
+    const d = this._draft;
+    const req: BranchRequest = { atH: this._clockH };
+    if (d.label.trim()) req.label = d.label.trim();
+    const sc = this._lastScenario;
+    if (d.who || d.option || d.at) {
+      if (!d.option && !d.at) return 'Say where the En was seen (Pick on the map) or which option he is on.';
+      const rep: Report = { confidence: d.confidence };
+      if (d.who.startsWith('unit:')) rep.unit = d.who.slice(5);
+      else if (d.who.startsWith('kind:')) rep.kind = d.who.slice(5);
+      if (d.option) rep.option = d.option;
+      if (d.at) { rep.at = d.at; rep.errorM = d.errorM; }
+      rep.seenAtH = Math.min(d.seenAtH ?? this._clockH, this._clockH);
+      if (d.text.trim()) rep.text = d.text.trim();
+      req.report = rep;
+    }
+    const orders = [...d.orders.map((o) => ({ unit: o.unit, to: o.to })), ...d.setOff.map((m) => ({ move: m }))];
+    if (orders.length) req.orders = orders;
+    if ((orders.length || (sc?.courses.length ?? 0) > 1) && d.course) req.course = d.course;
+    return req;
+  }
+
+  /**
+   * Send a branch of the run on the board (POST /runs/{id}/branch): the draft's report, orders and moves set off at the
+   * clock time, or the request given. The branch is followed like any run and its Board says what changed.
+   */
+  async branch(req?: BranchRequest): Promise<string | null> {
+    const run = this._run;
+    const d = this._draft;
+    if (!this._enabled || !run) return null;
+    const r0 = req ?? this._requestFromDraft();
+    if (typeof r0 === 'string') { d.error = r0; this._render(); return null; }
+    if (run.status !== 'done') { d.error = `Run ${run.run} is still going: Stop here or let it end first.`; this._render(); return null; }
+    d.busy = true;
+    d.error = null;
+    this._render();
+    try {
+      const r = await this._client.branch(run.run, r0);
+      if (!r.ok) {
+        d.error = r.reason === 'bad-request' && r.details?.length ? `The service refused the branch: ${r.details.join('; ')}`
+          : r.reason === 'conflict' ? `The service cannot branch ${run.run}: ${r.error}.` : r.reason === 'not-found' ? `The service no longer has run ${run.run}: play it again.` : `Could not send the branch: ${r.error}`;
+        return null;
+      }
+      const id = r.data.run;
+      this._history.push({ run: id, name: `${run.name} / ${r0.label ?? `branch at ${r0.atH}`}`, createdAt: new Date().toISOString() });
+      if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
+      if (!req) {
+        const keep = { errorM: d.errorM, confidence: d.confidence, course: d.course, drag: d.drag };
+        this._draft = { ...Wargame._emptyDraft(keep.errorM), ...keep };
+        this._map.pick(null);
+      }
+      this._startFollowing(id, true);
+      this._board.setView('board');
+      return id;
+    } finally {
+      this._draft.busy = false;
+      this._render();
+    }
+  }
+
+  /** Back to the run the branch on the board continued. */
+  async toParent(): Promise<void> {
+    const p = this._run?.parent;
+    if (!p) return;
+    this._startFollowing(null, true);
+    await this._resume(p);
+    this._board.setView('board');
+  }
+
+  /** Try a finding's lever as a branch: the change from the window's start (a plan change, not one made mid-move). */
+  async tryLever(fid: string, xid: string): Promise<string | null> {
+    const f = this._set?.findings.find((x) => x.id === fid);
+    const x = f?.fix.find((k) => k.id === xid);
+    if (!f || !x || !x.change) return null;
+    const w = this._window();
+    return this.branch({ atH: w.fromH, label: `Lever: ${x.text}`.slice(0, 200), ...(f.course ? { course: f.course } : {}), change: x.change as BranchRequest['change'] });
+  }
+
+  /** Clear what the board shows of the last run before following another (keeping the changed-row marks for a branch). */
+  private _startFollowing(id: string | null, branch: boolean): void {
+    this._unwatch?.();
+    this._unwatch = null;
+    this._set = null;
+    this._run = null;
+    this._state = null;
+    this._detail = null;
+    this._compare = { ...this._compare, data: null, error: null };
+    this._compareKey = '';
+    this._aprcFallback = null;
+    this._alarmed.clear();
+    if (branch) this._board.expectBranch();
+    else this._board.resetChanges();
+    if (id) this._follow(id);
+  }
+
+  /** The decision alarm: a notice for each decision newly within alarmMin of the clock; moving the clock back re-arms it. */
+  private _checkAlarm(): void {
+    const min = this._opts.alarmMin;
+    if (!(min > 0) || !this._set) return;
+    const { due } = dueSoon(this._set, this._clockH, min);
+    const keys = new Set(due.map((d) => `${d.f.id}@${d.f.decideByH}`));
+    for (const k of [...this._alarmed]) if (!keys.has(k)) this._alarmed.delete(k);
+    const fresh = due.filter((d) => !this._alarmed.has(`${d.f.id}@${d.f.decideByH}`));
+    if (!fresh.length) return;
+    for (const d of fresh) this._alarmed.add(`${d.f.id}@${d.f.decideByH}`);
+    const hLocal = this._lastScenario?.clock.hLocal ?? this._opts.hLocal;
+    try {
+      this._notice ??= new GroundGuideKeyNotice({ zIndex: 2147483000 });
+      this._notice.show({ mode: fresh.length > 1 ? `${fresh.length} decisions due` : 'Decision due', text: alarmText(fresh[0], hLocal), warn: true,
+        keys: [['Z', this._board.isOpen ? 'the board lists them' : 'open the board']] }, 8000);
+    } catch { /* the notice is a nicety */ }
   }
 
   /**
@@ -337,6 +562,9 @@ export default class Wargame {
     next.seed = Math.round(num(next.seed, d.seed, -9e15, 9e15));
     next.utcOffsetH = num(next.utcOffsetH, d.utcOffsetH, -12, 14);
     next.areaMarginM = num(next.areaMarginM, d.areaMarginM, 0, 50000);
+    next.alarmMin = Math.round(num(next.alarmMin, d.alarmMin, 0, 600));
+    next.reportErrorM = Math.round(num(next.reportErrorM, d.reportErrorM, 1, 50000));
+    if (!this._draft.orders.length && !this._draft.at) this._draft.errorM = next.reportErrorM;
     next.inputs = Array.isArray(next.inputs) ? next.inputs.filter((i) => i && typeof i.path === 'string' && /^[A-Za-z0-9_.]+$/.test(i.path) && typeof i.value === 'number' && Number.isFinite(i.value)) : [];
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
@@ -532,6 +760,15 @@ export default class Wargame {
   private readonly _onKey = (e: KeyboardEvent): void => {
     if (!this._enabled || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
     const k = e.key?.toLowerCase();
+    // phase 7: Esc first stops picking a place on the map
+    if (e.key === 'Escape' && this._map.picking) {
+      e.preventDefault();
+      e.stopPropagation();
+      this._map.pick(null);
+      this._draft.picking = '';
+      this._render();
+      return;
+    }
     if (k === 'z') {
       e.preventDefault();
       e.stopPropagation();
@@ -556,7 +793,7 @@ export default class Wargame {
       this._notice ??= new GroundGuideKeyNotice({ zIndex: 2147483000 });
       const open = this._board.isOpen;
       this._notice.show({
-        mode: open ? `Wargame: ${this._board.view === 'board' ? 'Board' : this._board.view === 'start' ? 'Start' : 'Finding'}` : 'Wargame board closed',
+        mode: open ? `Wargame: ${VIEW_LABEL[this._board.view] ?? this._board.view}` : 'Wargame board closed',
         keys: open ? [['Z', 'close the board'], ['Shift Z', 'next view'], ['Esc', 'close']] : [['Z', 'open the board'], ['Shift Z', 'open on the next view']],
       });
     } catch { /* the notice is a nicety */ }
@@ -707,17 +944,10 @@ export default class Wargame {
       this._lastScenario = sc;
       this._history.push({ run: id, name: sc.name, createdAt: new Date().toISOString() });
       if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
-      this._set = null;
-      this._run = null;
-      this._state = null;
-      this._detail = null;
-      this._compare = { ...this._compare, data: null, error: null };
-      this._compareKey = '';
-      this._aprcFallback = null;
       this._clockH = 0;
       this._map.clear();
-      this._board.resetChanges();
-      this._follow(id);
+      this._draft = Wargame._emptyDraft(this._opts.reportErrorM);
+      this._startFollowing(id, false);
       this._board.setView('board');
       return id;
     } finally {
@@ -755,6 +985,7 @@ export default class Wargame {
         this._render();
         this._readState(400); // the picture at the clock time, over the runs this set rests on
         if (this._detail && this._board.view === 'finding') void this.openFinding(this._detail.id, false);
+        this._checkAlarm();
       },
       onStatus: (s) => { this._run = s; this._render(); },
       onEnd: () => { void refresh(); this._unwatch = null; },
@@ -774,6 +1005,7 @@ export default class Wargame {
       if (this._set) this._readState(0);
     }
     this._render();
+    this._checkAlarm();
   }
 
   /** The clock's window: the scenario's fromH..toH. */
@@ -791,6 +1023,7 @@ export default class Wargame {
     this._clockH = Math.max(w.fromH, Math.min(w.toH, Math.round(h * 4) / 4));
     this._render();
     this._readState(250);
+    this._checkAlarm();
   }
 
   /** The battle clock's time, hours from H. */
@@ -854,6 +1087,28 @@ export default class Wargame {
       ? this._detail.data?.finding ?? this._set?.findings.find((x) => x.id === this._detail!.id) ?? null
       : null;
     this._map.draw(this._state, f);
+    // phase 7: while the Report view is open, the report's place, the orders not yet sent, the Own units to drag
+    const d = this._draft;
+    const inReport = this._board.isOpen && this._board.view === 'report' && !!this._run;
+    if (!inReport) {
+      this._map.setHandles([], null);
+      this._map.setOrders([]);
+      this._map.setReport(null);
+      if (d.picking) { this._map.pick(null); d.picking = ''; }
+      return;
+    }
+    const sc = this._lastScenario;
+    const course = (sc?.courses ?? []).find((c) => c.id === d.course) ?? sc?.courses[0];
+    const inCourse = new Set(course?.units ?? []);
+    const placeOf = (id: string, at: LonLat): LonLat => (this._state?.units ?? []).find((u) => u.id === id && u.side === 'own')?.at ?? at;
+    const own = (sc?.units ?? []).filter((u) => u.side === 'own' && (!course || inCourse.has(u.id)));
+    this._map.setHandles(d.drag ? own.map((u) => ({ id: u.id, label: u.label || u.id, at: placeOf(u.id, u.at) })) : [],
+      d.drag ? (id, at) => { this._order(id, at); this._draw(); this._render(); } : null);
+    this._map.setOrders(d.orders.map((o) => {
+      const u = own.find((x) => x.id === o.unit) ?? (sc?.units ?? []).find((x) => x.id === o.unit);
+      return { label: o.label, from: u ? placeOf(u.id, u.at) : o.to, to: o.to };
+    }));
+    this._map.setReport(d.at ? { at: d.at, errorM: d.errorM } : null);
   }
 
   /** Stop here: the run ends after the batch in hand and keeps its findings. */
@@ -918,6 +1173,18 @@ export default class Wargame {
       aprcText: this._aprcFallback,
       // phase 6: which models the service holds off for want of cited figures
       models: this._client.availability === 'available' ? (this._info?.models ?? null) : null,
+      // phase 7: the Report view, and the decisions due at the clock time
+      report: this._reportView(),
+      alarm: this._alarmState(),
     });
+  }
+
+  /** The decision alarm for the board: due within alarmMin of the clock, and passed. */
+  private _alarmState(): BoardState['alarm'] {
+    const min = this._opts.alarmMin;
+    if (!this._set || !this._run) return null;
+    const hLocal = this._lastScenario?.clock.hLocal ?? this._opts.hLocal;
+    const { due, passed } = dueSoon(this._set, this._clockH, min > 0 ? min : -1);
+    return { due: due.map((d) => ({ id: d.f.id, title: d.f.title, minutes: d.minutes, text: alarmText(d, hLocal) })), passed: passed.map((f) => f.id), alarmMin: min };
   }
 }

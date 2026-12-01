@@ -1000,6 +1000,8 @@
     "visibility": "odds",
     "areaMarginM": 3000,
     "inputs": [],
+    "alarmMin": 30,
+    "reportErrorM": 500,
     "local": {
       "bundleUrl": "/terrain-bundle",
       "orbatUrl": "/MS/Data/Orbat/PK",

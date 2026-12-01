@@ -1,7 +1,7 @@
 // WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
 // on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
 
-import type { CompareResult, Finding, FindingSet, GateState, Info, Odds, RunStatus, StreamSettings, Trust } from './WargameContract';
+import type { CompareResult, Finding, FindingChange, FindingSet, GateState, Info, Odds, Report, RunStatus, StreamSettings, Trust } from './WargameContract';
 
 /** HTML-escape text that came from the user, the map or the service. */
 export function esc(s: unknown): string {
@@ -165,12 +165,23 @@ export function dataMatch(info: Info | null, local: LocalVersions | null, keys: 
  * planner pastes into a paragraph and edits as his own. Decisions soonest first with their deadline, odds, when they
  * fail and what makes them surer; what to watch; the courses compared. Every line says it is a forecast from runs.
  */
-export function aprcText(set: FindingSet | null, run: Pick<RunStatus, 'run' | 'seed'> | null, compare: CompareResult | null, hLocal: string): string {
+export function aprcText(set: FindingSet | null, run: (Pick<RunStatus, 'run' | 'seed'> & Partial<Pick<RunStatus, 'parent' | 'branch'>>) | null, compare: CompareResult | null, hLocal: string): string {
   if (!set || !set.findings.length) return '';
   const L: string[] = [];
   const letters = 'abcdefghijklmnopqrstuvwxyz';
   const rest = restsOn(set);
   L.push(`WARGAME FORECAST (${rest}${run ? `; run ${run.run}, seed ${run.seed}` : ''}). Runs, not battles: times and odds are forecasts from the books' rates over the ground, not results.`);
+  // phase 7: a branch says what it is and what changed from the run before it
+  const head = run ? branchHead({ parent: run.parent ?? null, branch: run.branch }) : '';
+  if (head) {
+    L.push(`${head}.`);
+    const w = run?.branch?.weighed;
+    if (w && !w.noneAgree && w.options.length) L.push(`   En options after it: ${w.options.map((o) => `${o.label} ${tenths(o.after)} (was ${tenths(o.before)})`).join('; ')}.`);
+    if (set.changes?.length) {
+      L.push('', 'WHAT CHANGED');
+      set.changes.forEach((c, i) => L.push(`   ${letters[i % 26]}. ${c.title}: ${c.text}`));
+    }
+  }
   const when = (f: Finding) => {
     const by = hClock(f.decideByH);
     const local = localClock(f.decideByH, hLocal);
@@ -206,4 +217,66 @@ export function aprcText(set: FindingSet | null, run: Pick<RunStatus, 'run' | 's
     if (compare.byOption?.notJudged.length) L.push(`   Not judged by the runs yet: ${compare.byOption.notJudged.join('; ')}.`);
   }
   return L.join('\n');
+}
+
+// ── Phase 7: a new report, an order, the decision alarm ──
+
+/** A share as n in 10 (the board never shows a percentage with decimals). */
+export function tenths(share: number | null | undefined): string {
+  if (share == null || !Number.isFinite(share)) return '–';
+  return `${Math.round(share * 10)} in 10`;
+}
+
+/**
+ * The decision alarm: decisions whose deadline is no more than alarmMin minutes after the clock (soonest first), and
+ * those whose deadline the clock has passed. A finding with no deadline never alarms.
+ */
+export function dueSoon(set: Pick<FindingSet, 'findings'> | null, h: number, alarmMin: number): { due: Array<{ f: Finding; minutes: number }>; passed: Finding[] } {
+  const due: Array<{ f: Finding; minutes: number }> = [];
+  const passed: Finding[] = [];
+  if (!set || !Number.isFinite(h)) return { due, passed };
+  for (const f of set.findings) {
+    if (f.kind !== 'decision' || f.decideByH == null || !Number.isFinite(f.decideByH)) continue;
+    const m = Math.round((f.decideByH - h) * 60);
+    if (m < 0) passed.push(f);
+    else if (m <= alarmMin) due.push({ f, minutes: m });
+  }
+  due.sort((a, b) => a.minutes - b.minutes);
+  return { due, passed };
+}
+
+/** The alarm in words: "Decide within 25 min: Res Coy to C Pen 1, by H+2:10 (07:40)". */
+export function alarmText(x: { f: Finding; minutes: number }, hLocal: string): string {
+  const by = hClock(x.f.decideByH);
+  const local = localClock(x.f.decideByH, hLocal);
+  const when = x.minutes === 0 ? 'Decide now' : `Decide within ${x.minutes} min`;
+  return `${when}: ${x.f.title}${x.f.course ? ` (Course ${x.f.course})` : ''}, by ${by}${local ? ` (${local})` : ''}.`;
+}
+
+/** What a branch is, in words: "Branch of r-0012 at H+2:00: Rpt 14 (report, 1 order)". */
+export function branchHead(run: Pick<RunStatus, 'parent' | 'branch'> | null): string {
+  const b = run?.branch;
+  if (!run?.parent || !b) return '';
+  const what: string[] = [];
+  if (b.report) what.push('a report');
+  if (b.orders?.length) what.push(`${b.orders.length} order${b.orders.length > 1 ? 's' : ''}`);
+  if (b.change) what.push('a lever');
+  return `Branch of ${run.parent} at ${hClock(b.atH)}${b.label ? `: ${b.label}` : ''}${what.length ? ` (${what.join(', ')})` : ' (no change: a replay)'}`;
+}
+
+/** A report in words, naming units and options by their labels. */
+export function reportWords(rep: Report, units: Array<{ id: string; label: string }>, options: Array<{ id: string; label: string }>): string {
+  const who = rep.unit ? `En ${units.find((u) => u.id === rep.unit)?.label ?? rep.unit}` : rep.kind ? `An En ${rep.kind} force` : 'The En';
+  const parts: string[] = [];
+  if (rep.at) parts.push(`seen within ${count(rep.errorM ?? 0)} m of ${rep.at[1].toFixed(4)}, ${rep.at[0].toFixed(4)}`);
+  if (rep.option) parts.push(`on ${options.find((o) => o.id === rep.option)?.label ?? rep.option}`);
+  return `${who} ${parts.join(', ')}${rep.seenAtH != null ? ` at ${hClock(rep.seenAtH)}` : ''} (${rep.confidence})`;
+}
+
+/** The tone a change draws in (GroundGuideTokens tones): later deadlines and better odds go, earlier and worse slow. */
+export function changeTone(c: FindingChange): 'go' | 'slow' | 'nogo' | 'chk' {
+  if (c.what === 'passed') return 'nogo';
+  if (c.what === 'deadline' && c.before != null && c.after != null) return c.after >= c.before ? 'go' : 'slow';
+  if (c.what === 'odds' && c.before != null && c.after != null) return c.after >= c.before ? 'go' : 'slow';
+  return 'chk';
 }

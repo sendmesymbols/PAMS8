@@ -26,6 +26,82 @@ export interface Scenario {
   inputs?: UserInput[];
   /** Phase 6 (additive): the air avenues named, for the air defence and air support models. */
   air?: { avenues: AirAvenue[] };
+  /** Phase 7 (additive): the reports a branch applied, oldest first, and the clock time of the latest branch. */
+  reports?: Report[];
+  nowH?: number;
+}
+
+/**
+ * Phase 7: a new report of the En: a unit (or kind of force, a mover id) seen within errorM metres of `at` at
+ * `seenAtH`, or the option he is on, graded confirmed / likely / doubtful.
+ */
+export interface Report {
+  unit?: string;
+  kind?: string;
+  option?: string;
+  at?: LonLat;
+  errorM?: number;
+  seenAtH?: number;
+  confidence: 'confirmed' | 'likely' | 'doubtful';
+  text?: string;
+}
+
+/** Phase 7: an order given at the branch's clock time: move an Own unit there now, or set a planned move off now. */
+export interface Order {
+  unit?: string;
+  to?: LonLat;
+  move?: string;
+  mounted?: boolean;
+  route?: LonLat[];
+  label?: string;
+}
+
+/** Phase 7: a lever's change as a finding's fix gives it. */
+export interface LeverChange {
+  moves?: Array<{ id: string; releaseAtH: number }>;
+  units?: Array<{ id: string; at: LonLat }>;
+  demolitions?: Array<{ label?: string; at: LonLat }>;
+}
+
+/** Phase 7: POST /runs/{id}/branch. */
+export interface BranchRequest {
+  atH: number;
+  label?: string;
+  course?: string;
+  report?: Report;
+  orders?: Order[];
+  change?: LeverChange;
+}
+
+/** Phase 7: what a branch changed, in its run status. */
+export interface BranchInfo {
+  atH: number;
+  label?: string;
+  course?: string;
+  report?: Report;
+  orders?: Order[];
+  change?: LeverChange;
+  /** What the report did to the parent's runs. */
+  weighed?: {
+    agree: number;
+    of: number;
+    effective: number;
+    noneAgree: boolean;
+    options: Array<{ id: string; label: string; before: number; after: number }>;
+  };
+  restated: string[];
+  reused: string[];
+  reprepared: string[];
+}
+
+/** Phase 7: one difference between a branch's findings and its parent's. */
+export interface FindingChange {
+  finding: string;
+  title: string;
+  what: 'deadline' | 'odds' | 'order' | 'passed' | 'new' | 'gone';
+  before?: number;
+  after?: number;
+  text: string;
 }
 
 /**
@@ -261,6 +337,8 @@ export interface FindingSet {
   book: boolean;
   findings: Finding[];
   courses: CourseState[];
+  /** Phase 7 (additive): on a branch, what differs from the parent's findings. */
+  changes?: FindingChange[];
 }
 
 export interface StreamSettings {
@@ -299,6 +377,8 @@ export interface RunStatus {
   endedAt?: string;
   createdAt: string;
   parent: string | null;
+  /** Phase 7 (additive): what the branch changed from its parent. */
+  branch?: BranchInfo;
   models: string[];
   stream: StreamSettings;
   versions: { bundle?: BundleVersion; orbat?: OrbatVersion; doctrine?: DoctrineVersion };

@@ -1,19 +1,54 @@
 // WargameBoard.ts -- the Wargame board, docked at the map's foot (as the Move Planner's panel). Views: Board (what the
 // findings rest on, Stop here, the battle clock, a tile per course with its gates, the decision list), Start (the
 // scenario gathered from the map, what is missing, the runs to play, Run), Finding (one finding opened: answer,
-// why, fails when, levers, proof, the sample runs), Compare (phase 5: the courses side by side, your weights) and Air
-// (phase 6: the air defence's cover of each air avenue, close air support and what gets through the AD).
+// why, fails when, levers, proof, the sample runs), Compare (phase 5: the courses side by side, your weights), Report
+// (phase 7: a new report, orders and moves set off, sent as a branch of the run) and Air (phase 6: the air defence's
+// cover of each air avenue, close air support and what gets through the AD). A branch's Board says what changed.
 // It renders what the engine hands it; every text from the map, the user or the service goes through esc().
 
 import { ensureTokensCss, TONE } from '../GroundGuide/GroundGuideTokens';
 import { CLOCK_CSS, clockHtml, type ClockView } from './WargameClock';
-import type { CompareResult, Finding, FindingDetail, FindingSet, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
+import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
 import type { Built } from './WargameScenario';
-import { esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, trustWord, type DataMatch } from './WargameFormat';
+import { branchHead, changeTone, esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
 
-export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'air';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'air'];
-const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', air: 'Air' };
+export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air';
+export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air'];
+export const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', report: 'Report', air: 'Air' };
+
+/**
+ * Phase 7: the Report view's state: the report being written, the orders not yet sent (drag a unit or pick its new
+ * place), the planned moves to set off now, and what the branch would continue.
+ */
+export interface ReportView {
+  /** The run a branch continues (the run on the board), whether it has ended, and the clock time it would branch at. */
+  parent: { run: string; done: boolean; basedOn: number } | null;
+  atH: number;
+  /** Who was seen: "" any En, "unit:<id>", "kind:<mover>". */
+  who: string;
+  option: string;
+  at: LonLat | null;
+  errorM: number;
+  seenAtH: number;
+  confidence: 'confirmed' | 'likely' | 'doubtful';
+  text: string;
+  label: string;
+  course: string;
+  orders: Array<{ unit: string; label: string; to: LonLat }>;
+  setOff: string[];
+  /** What the scenario offers to choose from. */
+  enUnits: Array<{ id: string; label: string }>;
+  ownUnits: Array<{ id: string; label: string }>;
+  kinds: string[];
+  options: Array<{ id: string; label: string }>;
+  courses: Array<{ id: string; label: string }>;
+  moves: Array<{ id: string; label: string; course: string }>;
+  /** "" not picking; "report"; "order:<unit id>". */
+  picking: string;
+  drag: boolean;
+  busy: boolean;
+  error: string | null;
+}
 
 /** Phase 6: the models whose findings the Air view gathers. */
 const AIR_MODELS = new Set(['adcover', 'airsupport', 'salvo']);
@@ -71,6 +106,10 @@ export interface BoardState {
   aprcText: string | null;
   /** Phase 6: the service's models (GET /info), for the models that need figures; null before the service answers. */
   models?: BoardModel[] | null;
+  /** Phase 7: the Report view. */
+  report?: ReportView | null;
+  /** Phase 7: the decision alarm at the clock time: decisions due within the set time, and the ids of those passed. */
+  alarm?: { due: Array<{ id: string; title: string; minutes: number; text: string }>; passed: string[]; alarmMin: number } | null;
 }
 
 export interface BoardActions {
@@ -100,6 +139,21 @@ export interface BoardActions {
   setWeight(measure: string, w: number | null): void;
   /** Phase 5: copy the findings and the comparison as text for the Aprc. */
   copyAprc(): void;
+  /** Phase 7: a field of the report or the branch ("who", "option", "errorM", "seenAtH", "confidence", "text", "label", "course"). */
+  reportSet(field: string, value: string): void;
+  /** Phase 7: the next click on the map is where the report puts the En (or, with a unit, where it is ordered to). */
+  pick(what: string): void;
+  /** Phase 7: show the Own units on the map to drag. */
+  toggleDrag(): void;
+  removeOrder(i: number): void;
+  setOff(move: string, on: boolean): void;
+  clearReport(): void;
+  /** Phase 7: send the report, orders and moves set off as a branch of the run on the board. */
+  branch(): void;
+  /** Phase 7: back to the run a branch continued. */
+  toParent(): void;
+  /** Phase 7: try a finding's lever as a branch at the clock time. */
+  tryLever(fid: string, xid: string): void;
 }
 
 export const DOCK_EVENT = 'ms-dock-change';
@@ -173,6 +227,15 @@ const CSS = `
 .ms-wg-tbl th{color:#c3cbd3;font-weight:600}
 .ms-wg-ta{width:100%;min-height:120px;padding:6px 8px;border-radius:7px;border:1px solid #5d6772;background:#14181d;color:#f1f3f6;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
 .ms-wg-tbl select{padding:2px 4px;border-radius:5px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit}
+.ms-wg-form{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center}
+.ms-wg-form label{color:#c3cbd3;font-size:12.5px}
+.ms-wg-form select,.ms-wg-form input[type=text],.ms-wg-form input[type=number]{padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit;max-width:100%}
+.ms-wg-form input[type=text]{width:100%}
+.ms-wg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.ms-wg-box{padding:9px 11px;border-radius:9px;background:#20262e;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
+.ms-wg-box h4{margin:0;font-size:13.5px;color:#fff}
+.ms-wg-chg{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:start}
+.ms-wg-alarm{padding:8px 11px;border-radius:8px;background:#3a2a12;border:1px solid #ee8a1f;color:#fff}
 ${CLOCK_CSS}`;
 
 function ensureCss(): void {
@@ -193,6 +256,7 @@ export class WargameBoard {
   private _sig = new Map<string, string>();
   private _changed = new Map<string, number>();
   private _lastRev = -1;
+  private _branchNext = false;
   private _chgTimer: ReturnType<typeof setTimeout> | null = null;
   private _ro: ResizeObserver | null = null;
 
@@ -260,8 +324,10 @@ export class WargameBoard {
 
   /** Mark findings whose answer, odds or deadline changed since the set before, for a few seconds. */
   private _noteChanges(set: FindingSet | null): void {
-    if (!set || set.rev === this._lastRev) return;
-    const first = this._lastRev < 0 || !this._sig.size;
+    if (!set || (set.rev === this._lastRev && !this._branchNext)) return;
+    // phase 7: a branch's first set is compared with the run it came from, so what the report changed is marked
+    const first = (this._lastRev < 0 && !this._branchNext) || !this._sig.size;
+    this._branchNext = false;
     this._lastRev = set.rev;
     const now = Date.now();
     for (const f of set.findings) {
@@ -285,6 +351,13 @@ export class WargameBoard {
     this._sig.clear();
     this._changed.clear();
     this._lastRev = -1;
+    this._branchNext = false;
+  }
+
+  /** Phase 7: a branch (or its parent again) comes next: mark its findings that differ from the set shown now. */
+  expectBranch(): void {
+    this._lastRev = -1;
+    this._branchNext = true;
   }
 
   private _dock(): void {
@@ -331,6 +404,13 @@ export class WargameBoard {
       case 'map': this._act.toggleMap(); break;
       case 'compare': this._act.compare(); break;
       case 'aprc': this._act.copyAprc(); break;
+      case 'pick': this._act.pick(t.dataset.what ?? 'report'); break;
+      case 'drag': this._act.toggleDrag(); break;
+      case 'unorder': this._act.removeOrder(Number(t.dataset.i)); break;
+      case 'clear-report': this._act.clearReport(); break;
+      case 'branch': this._act.branch(); break;
+      case 'parent': this._act.toParent(); break;
+      case 'lever': if (t.dataset.fid && t.dataset.x) this._act.tryLever(t.dataset.fid, t.dataset.x); break;
     }
   }
 
@@ -352,6 +432,10 @@ export class WargameBoard {
     } else if (t?.dataset?.runsN !== undefined) {
       const n = Math.round(Number(t.value));
       if (n >= 1) this._act.setRuns(n);
+    } else if (t?.dataset?.rep !== undefined) {
+      this._act.reportSet(t.dataset.rep, t.type === 'checkbox' ? String(t.checked) : t.value);
+    } else if (t?.dataset?.setoff !== undefined) {
+      this._act.setOff(t.dataset.setoff, t.checked);
     }
   }
 
@@ -378,7 +462,7 @@ export class WargameBoard {
       }
     }
     const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._view === 'compare' ? this._compareView(s)
-      : this._view === 'air' ? this._airView(s) : this._findingView(s);
+      : this._view === 'air' ? this._airView(s) : this._view === 'report' ? this._reportView(s) : this._findingView(s);
     el.innerHTML = this._head(s) + `<div class="ms-wg-b">${body}</div>` + this._foot();
     if (keepFocus) (el.querySelector(`[data-act="${keepFocus}"],[name="${keepFocus}"]`) as HTMLElement | null)?.focus?.();
   }
@@ -425,6 +509,14 @@ export class WargameBoard {
       parts.push(`<div class="ms-wg-msg">No run yet. Open <b>Start</b> (<span class="ms-wg-k">Shift</span><span class="ms-wg-k">Z</span>) to gather the plan on the map and run it.</div>`);
     }
     if (s.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.error)}</div>`);
+    if (s.report?.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.report.error)}</div>`);
+    // phase 7: a branch says what it is and what changed; the alarm names the decisions due soon at the clock time
+    const br = this._branchBlock(s);
+    if (br) parts.push(br);
+    if (s.alarm?.due.length) {
+      parts.push(`<div class="ms-wg-alarm" role="alert"><b>Decisions due</b> within ${esc(s.alarm.alarmMin)} min of the clock (${esc(hClock(s.clock?.h ?? 0))}):`
+        + `<ul class="ms-wg-ul">${s.alarm.due.map((d) => `<li data-act="finding" data-fid="${esc(d.id)}" style="cursor:pointer">${esc(d.text)}</li>`).join('')}</ul></div>`);
+    }
     if (s.clock) {
       parts.push(clockHtml(s.clock));
       parts.push(`<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="map" aria-pressed="${s.mapOn}">${s.mapOn ? 'Hide on map' : 'Show on map'}</button>`
@@ -452,7 +544,10 @@ export class WargameBoard {
     const by = hClock(f.decideByH);
     const local = localClock(f.decideByH, s.hLocal);
     const odds = oddsText(f.answer.odds);
-    const side = [by ? `Decide by ${by}${local ? ` (${local})` : ''}` : '', odds ? `${odds}` : '', f.course ? `Course ${f.course}` : ''].filter(Boolean).map(esc).join('<br>');
+    const due = s.alarm?.due.find((d) => d.id === f.id);
+    const passed = s.alarm?.passed.includes(f.id);
+    const side = [by ? `Decide by ${by}${local ? ` (${local})` : ''}` : '', due ? (due.minutes === 0 ? 'Due now' : `Due in ${due.minutes} min`) : passed ? 'Deadline passed at the clock' : '',
+      odds ? `${odds}` : '', f.course ? `Course ${f.course}` : ''].filter(Boolean).map(esc).join('<br>');
     const fix = f.fix.length ? ` Fix: ${f.fix.map((x) => esc(x.text)).join('; ')}.` : '';
     const proof = f.proof.map((p) => p.kind === 'rule' && p.book ? `${p.book}${p.page ? ` p ${p.page}` : ''}` : '').filter(Boolean);
     const sub = `${esc(trustWord(f.trust))}${proof.length ? ` · ${esc(proof.join(', '))}` : ''}${fix}`;
@@ -624,7 +719,10 @@ export class WargameBoard {
       parts.push(`<div class="ms-wg-msg ms-warn"><b>Fails when</b> ${esc(f.failsWhen.text)}`
         + `<div class="ms-wg-meta">${Math.round(f.failsWhen.coverage * 100)} % of the failing runs are inside these conditions; ${Math.round(f.failsWhen.density * 100)} % of the runs inside them fail.</div></div>`);
     }
-    if (f.fix.length) parts.push(`<div class="ms-wg-msg"><b>Levers</b> <span class="ms-wg-meta">each worked out on the same runs; shown only when it beats the run-to-run spread</span><ul class="ms-wg-ul">${f.fix.map((x) => `<li>${esc(x.text)}${x.odds ? `: in time ${esc(oddsText(x.odds))}` : ''}${x.cost ? `. Cost: ${esc(x.cost)}` : ''}</li>`).join('')}</ul></div>`);
+    const canTry = s.run?.status === 'done' && s.service.state !== 'unavailable';
+    if (f.fix.length) parts.push(`<div class="ms-wg-msg"><b>Levers</b> <span class="ms-wg-meta">each worked out on the same runs; shown only when it beats the run-to-run spread. Try it plays the lever as a branch of this run (same seeds) and says what changed</span><ul class="ms-wg-ul">${f.fix.map((x) => `<li>${esc(x.text)}${x.odds ? `: in time ${esc(oddsText(x.odds))}` : ''}${x.cost ? `. Cost: ${esc(x.cost)}` : ''}${x.change && canTry ? ` <button class="ms-wg-btn" data-act="lever" data-fid="${esc(f.id)}" data-x="${esc(x.id)}">Try it</button>` : ''}</li>`).join('')}</ul></div>`);
+    // phase 7: a lever tried as a branch that the service refused says why here, where it was tried
+    if (s.report?.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.report.error)}</div>`);
     parts.push(`<div><b>What it rests on</b><div class="ms-wg-pf">${f.proof.map((p) => this._proof(p)).join('')}</div></div>`);
     const smp = d.data?.samples ?? [];
     if (smp.length) {
@@ -649,6 +747,101 @@ export class WargameBoard {
     const src = [p.book ? `${p.book}${p.page ? ` p ${p.page}` : ''}` : '', p.quote ? `"${p.quote}"` : '', p.equation ?? '', p.layer ? `layer ${p.layer}` : '',
       p.dataDate ? `data ${p.dataDate}` : '', p.decided ? `decided: ${p.decided}` : '', p.searched ? `searched: ${p.searched}` : '', p.path ?? ''].filter(Boolean);
     return `<div class="ms-wg-pr"><span class="ms-wg-pk">${esc(kind[p.kind] ?? p.kind)}${p.basis ? ` (${esc(p.basis)})` : ''}</span><div>${esc(p.text)}${src.length ? `<br><i>${src.map(esc).join(' · ')}</i>` : ''}</div></div>`;
+  }
+
+  /** Phase 7: on a branch: what it is, back to its parent, the En options before and after, what changed. */
+  private _branchBlock(s: BoardState): string {
+    const head = branchHead(s.run);
+    if (!head) return '';
+    const b = s.run!.branch!;
+    const parts: string[] = [`<div class="ms-wg-rest"><b>${esc(head)}</b><span class="ms-wg-sp"></span><button class="ms-wg-btn" data-act="parent">Back to ${esc(s.run!.parent)}</button>`
+      + `<button class="ms-wg-btn" data-act="view" data-v="report">Another report…</button></div>`];
+    const w = b.weighed;
+    if (w?.noneAgree) {
+      parts.push(`<div class="ms-wg-msg ms-warn"><b>No run agrees with the report</b>: none of the ${esc(w.of)} runs puts that force there then. Where it could be from the sighting is shown${b.report?.confidence !== 'confirmed' ? '; the report is not confirmed, so the findings before it stand' : ''}.</div>`);
+    } else if (w?.options?.length) {
+      parts.push(`<div class="ms-wg-meta"><b>En options after the report</b> (${esc(w.agree)} of ${esc(w.of)} runs agree; about ${esc(Math.round(w.effective))} different runs drawn again): `
+        + w.options.map((o) => {
+          const tone = o.after > o.before + 0.05 ? TONE.go.text : o.after < o.before - 0.05 ? TONE.slow.text : '#f1f3f6';
+          return `<span style="color:${tone};font-weight:650">${esc(o.label)} ${esc(tenths(o.after))}</span> (was ${esc(tenths(o.before))})`;
+        }).join('; ') + `</div>`);
+    }
+    const ch = s.set?.changes ?? [];
+    if (s.set && b && (b.report || b.orders?.length || b.change)) {
+      if (!ch.length) parts.push(`<div class="ms-wg-meta">No deadline moved by more than the steady step and no odds by a tenth.</div>`);
+      else {
+        parts.push(`<div class="ms-wg-chg" role="list" aria-label="What changed">${ch.map((c) => {
+          const tone = TONE[changeTone(c)];
+          const word = { deadline: 'Deadline', odds: 'Odds', order: 'Order', passed: 'Passed', new: 'New', gone: 'Gone' }[c.what] ?? c.what;
+          return `<span class="ms-wg-chip" style="background:${tone.fill};color:${tone.fg}">${esc(word)}</span><div data-act="finding" data-fid="${esc(c.finding)}" style="cursor:pointer"><b>${esc(c.title)}</b>: ${esc(c.text)}</div>`;
+        }).join('')}</div>`);
+      }
+    }
+    if (b.restated?.length || b.reused?.length) {
+      parts.push(`<div class="ms-wg-meta">Worked out again: ${esc(b.restated.join(', ') || 'none')}. Carried over unchanged: ${esc(b.reused.length)} model${b.reused.length === 1 ? '' : 's'}.</div>`);
+    }
+    return `<div class="ms-wg-box">${parts.join('')}</div>`;
+  }
+
+  /**
+   * Phase 7: the Report view. A new report (who, where within what error, when seen, how sure), orders (drag an Own
+   * unit on the map, or pick it here and click its new place) and planned moves set off now, sent together as a branch
+   * of the run on the board at the clock time. Nothing is sent until Run the branch.
+   */
+  private _reportView(s: BoardState): string {
+    const r = s.report;
+    const parts: string[] = [];
+    if (s.service.state === 'unavailable') parts.push(this._down(s));
+    if (!r || !r.parent) {
+      return parts.join('') + `<div class="ms-wg-msg">No run to branch from: play the plan first (Start), then send a report or an order here at the clock time.</div>`;
+    }
+    const local = localClock(r.atH, s.hLocal);
+    parts.push(`<div class="ms-wg-rest"><b>A new report or order at ${esc(hClock(r.atH))}${local ? ` (${esc(local)})` : ''}</b>`
+      + `<span class="ms-wg-meta">the Board's clock; it branches run ${esc(r.parent.run)} (${esc(r.parent.basedOn)} runs, the same seeds)</span></div>`);
+    if (!r.parent.done) parts.push(`<div class="ms-wg-msg ms-warn">Run ${esc(r.parent.run)} is still going: Stop here (Board) or let it end before branching from it.</div>`);
+    const opt = (v: string, label: string, cur: string) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const who = `<select data-rep="who" aria-label="Who was seen">${opt('', 'The En (any)', r.who)}`
+      + (r.enUnits.length ? `<optgroup label="En units">${r.enUnits.map((u) => opt(`unit:${u.id}`, u.label, r.who)).join('')}</optgroup>` : '')
+      + (r.kinds.length ? `<optgroup label="A kind of force">${r.kinds.map((k) => opt(`kind:${k}`, k, r.who)).join('')}</optgroup>` : '') + `</select>`;
+    const option = `<select data-rep="option" aria-label="On option">${opt('', 'Not said', r.option)}${r.options.map((o) => opt(o.id, o.label, r.option)).join('')}</select>`;
+    const where = r.at
+      ? `${esc(r.at[1].toFixed(5))}, ${esc(r.at[0].toFixed(5))} <button class="ms-wg-btn" data-act="pick" data-what="report">Pick again</button>`
+      : `<button class="ms-wg-btn" data-act="pick" data-what="report"${r.picking === 'report' ? ' aria-pressed="true"' : ''}>${r.picking === 'report' ? 'Click the map… (Esc)' : 'Pick on the map'}</button>`;
+    const conf = (['confirmed', 'likely', 'doubtful'] as const).map((c) => `<label style="display:inline-flex;gap:4px;margin-right:10px"><input type="radio" name="ms-wg-conf" data-rep="confidence" value="${c}"${r.confidence === c ? ' checked' : ''}>${c[0].toUpperCase()}${c.slice(1)}</label>`).join('');
+    const report = `<div class="ms-wg-box"><h4>Report</h4><div class="ms-wg-form">`
+      + `<label>Seen</label><div>${who}</div>`
+      + `<label>On option</label><div>${option}</div>`
+      + `<label>Where</label><div>${where}</div>`
+      + `<label>Within (m)</label><div><input type="number" min="1" max="50000" step="50" data-rep="errorM" value="${esc(r.errorM)}" aria-label="How far off the place may be, metres"></div>`
+      + `<label>Seen at (h from H)</label><div><input type="number" step="0.25" data-rep="seenAtH" value="${esc(r.seenAtH)}" aria-label="When seen, hours from H"> <span class="ms-wg-meta">${esc(hClock(r.seenAtH))}${localClock(r.seenAtH, s.hLocal) ? ` (${esc(localClock(r.seenAtH, s.hLocal))})` : ''}</span></div>`
+      + `<label>How sure</label><div>${conf}</div>`
+      + `<label>As sent</label><div><input type="text" maxlength="500" data-rep="text" value="${esc(r.text)}" placeholder="The report in the sender's words (optional)"></div>`
+      + `</div><div class="ms-wg-meta">Confirmed: a run that puts the En elsewhere then keeps no weight. Likely and doubtful keep some (WargameDoctrine report.weight, a decision: the books grade reports and give no number). A place needs Within; an option alone needs no place.</div>`
+      + `<div><button class="ms-wg-btn" data-act="clear-report">Clear the report</button></div></div>`;
+    const crs = r.courses.length > 1 ? `<div class="ms-wg-form"><label>Course</label><div><select data-rep="course" aria-label="Course the orders are for">${r.courses.map((c) => opt(c.id, `${c.id}: ${c.label}`, r.course)).join('')}</select></div></div>` : '';
+    const own = r.ownUnits.map((u) => {
+      const picking = r.picking === `order:${u.id}`;
+      return `<button class="ms-wg-crs" data-act="pick" data-what="order:${esc(u.id)}" aria-pressed="${picking}" title="Then click where it is ordered to">${picking ? 'Click the map… (Esc)' : `Move ${esc(u.label)}…`}</button>`;
+    }).join(' ');
+    const pending = r.orders.length
+      ? `<ul class="ms-wg-ul">${r.orders.map((o, i) => `<li>${esc(o.label)} to ${esc(o.to[1].toFixed(4))}, ${esc(o.to[0].toFixed(4))}, released at ${esc(hClock(r.atH))} <button class="ms-wg-x" data-act="unorder" data-i="${i}" aria-label="Take this order back">✕</button></li>`).join('')}</ul>`
+      : `<div class="ms-wg-meta">No order yet.</div>`;
+    const moves = r.moves.filter((m) => !r.course || m.course === r.course);
+    const setOff = moves.length
+      ? moves.map((m) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-setoff="${esc(m.id)}"${r.setOff.includes(m.id) ? ' checked' : ''}>Set off now: ${esc(m.label)}</label>`).join('')
+      : `<div class="ms-wg-meta">The course plans no moves.</div>`;
+    const orders = `<div class="ms-wg-box"><h4>Orders</h4>${crs}`
+      + `<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="drag" aria-pressed="${r.drag}">${r.drag ? 'Hide the units to drag' : 'Drag units on the map'}</button><span class="ms-wg-meta">Drag an Own unit to its new place, or:</span></div>`
+      + `<div style="display:flex;gap:6px;flex-wrap:wrap">${own || '<span class="ms-wg-meta">No Own units in the scenario.</span>'}</div>`
+      + pending + `<div><b style="font-size:12.5px">Planned moves</b>${setOff}</div>`
+      + `<div class="ms-wg-meta">An order is released at the clock time: the move is then in time or late, not a decision.</div></div>`;
+    parts.push(`<div class="ms-wg-cols">${report}${orders}</div>`);
+    const any = (r.who || r.option || r.at) || r.orders.length || r.setOff.length;
+    parts.push(`<div class="ms-wg-rest"><span class="ms-wg-meta">Name</span><input type="text" maxlength="200" data-rep="label" value="${esc(r.label)}" placeholder="Rpt 14" style="padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit;width:160px">`
+      + `<button class="ms-wg-btn ms-pri" data-act="branch"${!r.parent.done || r.busy || s.service.state === 'unavailable' ? ' disabled' : ''}>${r.busy ? 'Sending…' : any ? 'Run the branch' : 'Replay at this time'}</button>`
+      + `<span class="ms-wg-meta">${any ? 'The runs that agree are drawn again; what has not yet happened is drawn afresh; only what the change touches is worked out again.' : 'Nothing set: a replay gives the same findings.'}</span></div>`);
+    if (r.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(r.error)}</div>`);
+    return parts.join('');
   }
 
   private _start(s: BoardState): string {

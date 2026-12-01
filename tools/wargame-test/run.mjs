@@ -331,6 +331,26 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 5: the Aprc text gives each decision with its local time, fails-when and lever', /DECISIONS[\s\S]*a\. Res Coy to C Pen 1 \(Course A\)/.test(t) && t.includes('Decide by H+2:10 (07:40)') && t.includes('if the ground is wet') && t.includes('Lever: Release 20 min earlier, by H+1:50 (in time 10 in 10); cost: 20 min less to decide.'), t);
   check('Phase 5: the Aprc text lists what to watch and the courses compared', t.includes('TO WATCH') && t.includes('COURSES COMPARED') && t.includes('Not judged by the runs yet: holding a line'), t);
   check('Phase 5: no findings, no text', F.aprcText(null, null, null, '05:30') === '' && F.aprcText({ ...set, findings: [] }, null, null, '05:30') === '');
+
+  // ── Phase 7: the decision alarm, a branch in words, what changed ──
+  const due = F.dueSoon(set, 1.75, 30);
+  check('Phase 7: a decision 25 min after the clock is due with a 30 min alarm; none with 20', due.due.length === 1 && due.due[0].minutes === 25 && F.dueSoon(set, 1.75, 20).due.length === 0, JSON.stringify(due.due.map((d) => d.minutes)));
+  check('Phase 7: a deadline the clock has passed is listed as passed, never as due', F.dueSoon(set, 2.5, 30).passed.length === 1 && F.dueSoon(set, 2.5, 30).due.length === 0);
+  check('Phase 7: a watch finding never alarms', F.dueSoon({ findings: [set.findings[1]] }, 0, 600).due.length === 0);
+  check('Phase 7: the alarm in words, with the local time', F.alarmText(due.due[0], '05:30') === 'Decide within 25 min: Res Coy to C Pen 1 (Course A), by H+2:10 (07:40).', F.alarmText(due.due[0], '05:30'));
+  const brRun = { run: 'r-2', seed: 7, parent: 'r-1', branch: { atH: 2, label: 'Rpt 14', report: { option: 'o2', confidence: 'likely' }, orders: [{ move: 'm1' }],
+    weighed: { agree: 312, of: 999, effective: 300.5, noneAgree: false, options: [{ id: 'o1', label: 'Apch 1', before: 0.6, after: 0.2 }, { id: 'o2', label: 'Apch 2', before: 0.4, after: 0.8 }] },
+    restated: ['timespace', 'tracker'], reused: ['gate'], reprepared: [] } };
+  check('Phase 7: a branch in words', F.branchHead(brRun) === 'Branch of r-1 at H+2:00: Rpt 14 (a report, 1 order)' && F.branchHead({ parent: null }) === '' && F.branchHead({ parent: 'r-1', branch: { atH: 0, restated: [], reused: [], reprepared: [] } }) === 'Branch of r-1 at H: (no change: a replay)'.replace('H: ', 'H '), F.branchHead(brRun));
+  check('Phase 7: shares as n in 10, never decimals', F.tenths(0.38) === '4 in 10' && F.tenths(1) === '10 in 10' && F.tenths(null) === '–');
+  check('Phase 7: an earlier deadline and worse odds draw in amber, later and better in green, passed in red',
+    F.changeTone({ what: 'deadline', before: 2.2, after: 1.9 }) === 'slow' && F.changeTone({ what: 'odds', before: 0.6, after: 0.8 }) === 'go' && F.changeTone({ what: 'passed' }) === 'nogo' && F.changeTone({ what: 'new' }) === 'chk');
+  check('Phase 7: a report in words names the unit and option by label', F.reportWords({ unit: 'e1', option: 'o2', at: [70.05, 30.07], errorM: 500, seenAtH: 1.75, confidence: 'likely' }, [{ id: 'e1', label: 'Tk Sqn' }], [{ id: 'o2', label: 'Apch 2' }])
+    === 'En Tk Sqn seen within 500 m of 30.0700, 70.0500, on Apch 2 at H+1:45 (likely)');
+  const bset = { ...set, changes: [{ finding: 'f', title: 'Res Coy to C Pen 1', what: 'deadline', before: 2.17, after: 1.9, text: 'Decide by H+1:54 (was H+2:10): 16 min earlier.' }] };
+  const bt = F.aprcText(bset, brRun, null, '05:30');
+  check('Phase 7: the Aprc text of a branch says what it is, the options after the report and what changed',
+    bt.includes('Branch of r-1 at H+2:00: Rpt 14') && bt.includes('Apch 2 8 in 10 (was 4 in 10)') && /WHAT CHANGED[\s\S]*a\. Res Coy to C Pen 1: Decide by H\+1:54/.test(bt), bt.slice(0, 600));
 }
 
 // ── Phase 4: obstacles, bridges to blow, the supply source and medical sites from the map ──
@@ -525,6 +545,67 @@ if (url) {
       check('service: every combat finding says it is not yet checked against results', fs6.filter((f) => ['ratio', 'attrition', 'breakpoint', 'salvo'].includes(f.model) && !f.id.startsWith('f-needs-')).every((f) => /Not yet checked against results/.test(f.answer.text) && ['fitted', 'judgement'].includes(f.trust)));
       if (!quiet) console.log(`INFO  phase 6 run of 30: ${((Date.now() - t6) / 1000).toFixed(1)} s; ${fs6.filter((f) => ['fires', 'adcover', 'airsupport', 'ratio'].includes(f.model)).map((f) => `\n      [${f.model}] ${f.answer.text.slice(0, 300)}`).join('')}`);
     }
+  }
+  // Phase 7: a new report, an order, a branch (POST /runs/{id}/branch). Two approaches and a move of the reserve.
+  {
+    const t7 = Date.now();
+    const who = sc2.units.filter((u) => u.side === 'own' && sc2.courses[0].units.includes(u.id))[0].label;
+    const frame = { anchor: merc(centre[0], centre[1]), bearing: 0, k: 1 / Math.cos((centre[1] * Math.PI) / 180), pivot: { x: 0, y: 0 } };
+    const whatIf = { triggers: [{ id: 'cpen-main', trigger: 'Penetration on 1 (main)', who, from: who, to: 'C Pen posn', route: { pts: [{ x: 0, y: 0 }, { x: 0, y: 1000 }, { x: 500, y: 2000 }], lengthM: 2100, min: 30, slowPct: 0, coveredPct: null, detour: false, blocked: false }, min: 30, enemyMin: 60, st: 'pass', reason: '', coveredBy: '' }] };
+    const aa2 = { id: 4, viable: true, line: [merc(centre[0] + 0.04, centre[1] + 0.06), merc(centre[0] + 0.03, centre[1] + 0.03), merc(centre[0] + 0.005, centre[1] + 0.005)], alongM: [0, 3500, 7000], widthM: [1200, 900, 600], onto: merc(centre[0], centre[1]) };
+    const sc7 = S.buildScenario({ records: plan, check: { ...check1, whatIf, frame }, apchs: { aas: [aa, aa2] }, options: { ...OPTS, hLocal: '10:00', movers, maxAreaKm2: inf.body.limits?.maxAreaKm2 } }).scenario;
+    const ended = async (id) => {
+      let st = null;
+      for (let i = 0; i < 3000; i++) {
+        st = (await get(`/runs/${id}`)).body;
+        if (!['queued', 'running'].includes(st.status)) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return st;
+    };
+    const findings = async (id) => (await get(`/runs/${id}/findings`)).body;
+    const r7 = await post('/runs', { scenario: sc7, options: { runs: 150, seed: 7 } });
+    const st7 = await ended(r7.body.run);
+    const fs7 = await findings(r7.body.run);
+    check('service: phase 7 parent run done, with two options and the reserve\'s move', st7.status === 'done' && sc7.enOptions.length === 2 && sc7.courses[0].moves.length === 1, `${st7.status} ${sc7.enOptions.length} ${sc7.courses[0].moves.length}`);
+    const pb = `/runs/${r7.body.run}/branch`;
+    const b0 = await post(pb, { atH: 1 });
+    const s0 = await ended(b0.body.run);
+    const f0 = await findings(b0.body.run);
+    check('service: a branch with no change replays the parent: the same findings, nothing worked out again', b0.status === 202 && s0.status === 'done' && s0.parent === r7.body.run && JSON.stringify(f0.findings) === JSON.stringify(fs7.findings) && s0.branch.restated.length === 0,
+      `${b0.status} ${s0.status} restated ${s0.branch?.restated}`);
+    const o2 = sc7.enOptions[1].id;
+    const b1 = await post(pb, { atH: 1, label: 'Rpt 1', report: { option: o2, confidence: 'confirmed', text: 'Tks seen on the eastern track' } });
+    const s1 = await ended(b1.body.run);
+    const f1 = await findings(b1.body.run);
+    const sh1 = s1.branch?.weighed?.options.find((o) => o.id === o2);
+    check('service: a confirmed report on an option puts every run on it; the tracker finding says so with the report as your input',
+      !!sh1 && sh1.after === 1 && sh1.before < 1 && f1.findings.some((f) => f.id === 'f-tracker' && f.proof.some((p) => p.kind === 'input' && /eastern track/.test(p.text))), JSON.stringify(s1.branch?.weighed));
+    const mv1 = f1.findings.find((f) => f.model === 'timespace' && f.course);
+    check('service: after it the reserve\'s move is timed against that option only, and the branch says what changed',
+      !!mv1 && /timed against/.test(mv1.answer.text) && Array.isArray(f1.changes), mv1?.answer?.text);
+    const mid = sc7.courses[0].moves[0].id;
+    const b2 = await post(pb, { atH: 0.5, course: sc7.courses[0].id, orders: [{ move: mid }] });
+    const s2 = await ended(b2.body.run);
+    const f2 = await findings(b2.body.run);
+    const mv2 = f2.findings.find((f) => f.model === 'timespace' && f.course);
+    check('service: an order sets the move off: no longer a decision, in time or late at that release',
+      s2.status === 'done' && !!mv2 && mv2.kind === 'measure' && /Released at H\+0:30 by an order/.test(mv2.answer.text) && (f2.changes ?? []).some((c) => c.what === 'order'), mv2?.answer?.text);
+    check('service: the order works out again only what reads moves (gate, light and weather carried over)',
+      ['gate', 'light', 'weather'].every((m) => s2.branch.reused.includes(m)) && s2.branch.reprepared.includes('timespace'), `reused ${s2.branch?.reused} reprepared ${s2.branch?.reprepared}`);
+    const b5 = await post(pb, { atH: 1, report: { kind: 'tracked', at: [centre[0] - 0.09, centre[1] - 0.09], errorM: 200, seenAtH: 0.5, confidence: 'confirmed' } });
+    const s5 = await ended(b5.body.run);
+    const f5 = await findings(b5.body.run);
+    check('service: a report no run agrees with says so and gives the reach from the sighting',
+      s5.branch?.weighed?.noneAgree === true && f5.findings[0]?.id === 'f-tracker' && f5.findings.some((f) => f.model === 'reach' && f.map.marks.length), JSON.stringify(f5.findings.map((f) => f.id)));
+    const b6 = await post(pb, { atH: 1, report: { option: o2, confidence: 'likely' } });
+    const s6 = await ended(b6.body.run);
+    const sh6 = s6.branch?.weighed?.options.find((o) => o.id === o2);
+    check('service: a likely report moves the odds toward its option, not all the way (report.weight.likely)', !!sh6 && sh6.after > sh6.before && sh6.after < 1, JSON.stringify(sh6));
+    const bad = await post(pb, { atH: 99, report: { confidence: 'sure' } });
+    check('service: a bad branch is refused with every problem and its path', bad.status === 400 && /atH/.test(JSON.stringify(bad.body)) && /report\.confidence/.test(JSON.stringify(bad.body)), JSON.stringify(bad.body).slice(0, 300));
+    check('service: a branch of a run the service does not have is 404', (await post('/runs/r-999999/branch', { atH: 1 })).status === 404);
+    if (!quiet) console.log(`INFO  phase 7 (a run of 150 and six branches): ${((Date.now() - t7) / 1000).toFixed(1)} s; ${[s1, s2, s5, s6].map((s) => `\n      [${s.run}] ${s.branch?.weighed ? `agree ${s.branch.weighed.agree}/${s.branch.weighed.of}, ` : ''}restated ${s.branch?.restated?.join(',')}`).join('')}`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

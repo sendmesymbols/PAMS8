@@ -319,6 +319,37 @@ reading (`guide.ipbAir()`: Extended View on, its air reading on) with the band i
 Route drawn is read only with that band, else named as missing. Your inputs: `air.flightMin`, `air.requestH`,
 `air.raid` (the salvo model, when its figures exist).
 
+## Phase 7: a new report, an order, a branch (1 Dec 2026)
+
+The **Report** view (Shift+Z walks to it; also "Another report…" on a branch's Board) sends a **branch** of the run on
+the board at the battle clock's time (GeoCore `POST /runs/{id}/branch`, see its `docs/wargame.md`). Nothing is sent
+until **Run the branch**; with nothing set it is a replay (the same findings).
+
+- **Report.** Who was seen (the En, one of his units, or a kind of force), the option he is on, where (Pick on the map,
+  one click; Esc stops picking) within how many metres, when seen, how sure (confirmed / likely / doubtful), the words
+  as sent. The service weighs every run of the parent by whether it puts that force there then and draws the runs
+  again by weight; the En options' odds after the report are the shares of the runs drawn. A confirmed report leaves no
+  weight on a run that disagrees; likely and doubtful leave `WargameDoctrine.json report.weight.likely` /
+  `report.weight.doubtful` (0.25 / 0.75, a decision: the books grade reports, A-F and 1-6, and give no number).
+- **Orders.** "Drag units on the map" shows the course's Own units as handles on the `ms-wargame` layer: drag one to
+  its new place (the map does not pan while a handle is held), or press "Move …" and click the place. Planned moves can
+  be set off now. An order is released at the clock time: the move is then in time or late at that release (a measure),
+  not a decision.
+- **The branch's Board** says what it is ("Branch of r-0017 at H+1:00: Rpt 14 (a report)"), has **Back to** its parent,
+  gives each option's odds before and after, the runs that agree, then **what changed**: deadlines that moved (green
+  later, amber earlier), odds that moved by a tenth, decisions an order released, deadlines the clock has passed,
+  findings new or gone; rows that changed flash. A report no run agrees with says so and shows where the force could be
+  from the sighting. "Worked out again" names the models the change touched (the others carry over unchanged).
+- **Try it** on a lever (Finding view) plays the lever's change as a branch from the window's start, on the same seeds,
+  and the Board says what it changed. A unit moved by a lever has its planned moves found on the ground from its new
+  place (the plan's drawn route started where it was).
+- **Decision alarm.** When the battle clock comes within `wargame.alarmMin` (30 min; 0 off) of a decision's deadline a
+  notice names it once (moving the clock back arms it again); the Board lists the decisions due and the rows say "Due
+  in n min" or "Deadline passed at the clock".
+- After a report, an option no run is left on no longer sets a move's deadline ("After the report no run has the En on
+  Apch 2: the move is timed against Apch 4 only"); a move that was to beat only that option has nothing left to beat.
+- **Copy for the Aprc** on a branch adds what it is, the options after the report and what changed.
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -333,10 +364,10 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/Wargame/WargameContract.ts` | Contract 1 as TypeScript types (pure) |
 | `MS/Engines/Wargame/WargameScenario.ts` | The scenario from the map, with what is missing (pure) |
 | `MS/Engines/Wargame/WargameFormat.ts` | Odds, clock times, what the findings rest on, the data-match light (pure) |
-| `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel; the stream with polling as the fallback |
-| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare, Air) |
+| `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel, compare, branch; the stream with polling as the fallback |
+| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare, Report, Air) |
 | `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes and the clock-time slider (pure HTML) |
-| `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding |
+| `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding; Phase 7 the Own units to drag, a report's place and error, orders not yet sent, one click to pick a place |
 | `MS/Data/WargameDoctrine.json` | The figures the service's models add (section 14 of the plan) |
 | `tools/wargame-test/doctrine.mjs`, `fixtures.mjs` | Every wargame figure backed; the agreement check's cases |
 | `MS/Engines/WargameSettingsManifest.ts`, `WargameSettingsWidget.ts` | Settings, Ctrl+K |
@@ -357,3 +388,10 @@ refused, a run it does not have 404, and (Phase 6) the combat models off with th
 gun area, an AD fire unit, a killing zone and an air avenue played to its fires, AD cover and air support findings,
 the needs-figures findings carrying no number (197 checks). `node tools/wargame-test/doctrine.mjs` (322) checks the
 wargame's figures, the needed (N) ones and the phase 6 figures the service reads; `node tools/wargame-test/fixtures.mjs <folder>` writes the agreement check's cases.
+
+Phase 7 in `run.mjs`: the decision alarm (due within the set time, passed, a watch never alarms), a branch in words,
+shares as n in 10, the tones of the changes, a report in words, the Aprc text of a branch; with the service, a run with
+two approaches and the reserve's move branched six ways: a replay (the same findings, nothing worked out again), a
+confirmed report on an option (every run on it, the move timed against it only), an order setting the move off
+(released, gate / light / weather carried over), a report no run agrees with (the reach from the sighting), a likely
+report (toward its option, not all the way), a bad request and a missing run.

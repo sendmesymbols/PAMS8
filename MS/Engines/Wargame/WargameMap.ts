@@ -1,6 +1,8 @@
 // WargameMap.ts -- the Wargame's map layer `ms-wargame`: the En bands at the clock time (likely filled, possible
 // outlined), where the units are then, and the open finding's ways and marks. Positions come as [lon, lat]; the layer
 // is in WGS 84 and the view projects it, in 2D and 3D. Rebuilt on the host's view switch, removed on disable.
+// Phase 7: while the Report view is open, the Own units are handles to drag ("move a unit and see"), a report's place
+// is marked with its error circle, the orders not yet sent are dashed lines, and one click can pick a place.
 
 import Graphic from '@arcgis/core/Graphic';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
@@ -77,13 +79,143 @@ const POLY_STYLE: Record<string, { c: number[]; fill: number; dash: string }> = 
 /** Label text in a map label: plain, short. */
 const short = (s: string | undefined, n = 40) => (s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+/** Phase 7: an Own unit the Report view lets the user drag. */
+export interface MapHandle { id: string; label: string; at: LonLat }
+/** Phase 7: an order not yet sent: from where the unit is to where it is ordered. */
+export interface MapOrder { label: string; from: LonLat; to: LonLat }
+
+/** A ring r metres round p (an equirectangular offset: within a fraction of a per cent at report errors). */
+function circle(p: LonLat, r: number): LonLat[] {
+  const cos = Math.max(0.01, Math.cos((p[1] * Math.PI) / 180));
+  const out: LonLat[] = [];
+  for (let k = 0; k <= 36; k++) {
+    const a = (k * 10 * Math.PI) / 180;
+    out.push([p[0] + (r * Math.sin(a)) / (111320 * cos), p[1] + (r * Math.cos(a)) / 111320]);
+  }
+  return out;
+}
+
 export class WargameMap {
   private _layer: GraphicsLayer | null = null;
   private _view: any = null;
   private _state: RunState | null = null;
   private _finding: Finding | null = null;
+  // phase 7
+  private _handles: MapHandle[] = [];
+  private _orders: MapOrder[] = [];
+  private _report: { at: LonLat; errorM: number } | null = null;
+  private _drag: { id: string; from: LonLat; at: LonLat } | null = null;
+  private _hover: string | null = null;
+  private _onDrop: ((id: string, at: LonLat) => void) | null = null;
+  private _onPick: ((at: LonLat) => void) | null = null;
+  private _evts: Array<{ remove(): void }> = [];
+  private _evView: any = null;
+  private _hoverSeq = 0;
+  private _raf = 0;
 
   constructor(private readonly _getView: () => any) {}
+
+  /** Phase 7: the Own units to drag (empty: none), and what a drop does. */
+  setHandles(handles: MapHandle[], onDrop: ((id: string, at: LonLat) => void) | null): void {
+    this._handles = handles;
+    this._onDrop = onDrop;
+    if (!handles.length) { this._drag = null; this._hover = null; if (!this._onPick) this._cursor(''); }
+    this._bind();
+    this._paint();
+  }
+
+  /** Phase 7: the orders not yet sent, drawn as dashed lines. */
+  setOrders(orders: MapOrder[]): void {
+    this._orders = orders;
+    this._paint();
+  }
+
+  /** Phase 7: the report's place and error circle (null: none). */
+  setReport(rep: { at: LonLat; errorM: number } | null): void {
+    this._report = rep;
+    this._paint();
+  }
+
+  /** Phase 7: the next click on the map gives a place (cb null cancels). */
+  pick(cb: ((at: LonLat) => void) | null): void {
+    this._onPick = cb;
+    this._cursor(cb ? 'crosshair' : '');
+    this._bind();
+  }
+
+  get picking(): boolean {
+    return !!this._onPick;
+  }
+
+  private _cursor(c: string): void {
+    try {
+      const el = this._getView()?.container as HTMLElement | undefined;
+      if (el) el.style.cursor = c;
+    } catch { /* no view */ }
+  }
+
+  /** Listen on the view while there is something to drag or a place to pick; let go otherwise. */
+  private _bind(): void {
+    const view = this._getView();
+    const want = !!view && (this._handles.length > 0 || !!this._onPick);
+    if (!want || this._evView !== view) {
+      for (const h of this._evts) { try { h.remove(); } catch { /* gone */ } }
+      this._evts = [];
+      this._evView = null;
+    }
+    if (!want || this._evView === view || typeof view.on !== 'function') return;
+    this._evView = view;
+    const toLonLat = (e: { x: number; y: number }): LonLat | null => {
+      try {
+        const p = view.toMap({ x: e.x, y: e.y });
+        return p && Number.isFinite(p.longitude) ? [p.longitude, p.latitude] : null;
+      } catch { return null; }
+    };
+    this._evts.push(view.on('immediate-click', (e: any) => {
+      if (!this._onPick) return;
+      const at = toLonLat(e);
+      if (!at) return;
+      e.stopPropagation();
+      const cb = this._onPick;
+      this.pick(null);
+      cb(at);
+    }));
+    this._evts.push(view.on('pointer-move', (e: any) => {
+      if (!this._handles.length || this._drag || !this._layer) return;
+      const seq = ++this._hoverSeq;
+      Promise.resolve(view.hitTest(e, { include: [this._layer] })).then((r: any) => {
+        if (seq !== this._hoverSeq) return;
+        const hit = (r?.results ?? []).find((x: any) => x?.graphic?.attributes?.kind === 'handle');
+        this._hover = hit ? String(hit.graphic.attributes.id) : null;
+        if (!this._onPick) this._cursor(this._hover ? 'grab' : '');
+      }).catch(() => undefined);
+    }));
+    this._evts.push(view.on('drag', (e: any) => {
+      if (e.action === 'start') {
+        const h = this._hover ? this._handles.find((x) => x.id === this._hover) : null;
+        if (!h || !this._onDrop) return;
+        e.stopPropagation();
+        this._drag = { id: h.id, from: h.at, at: h.at };
+        this._cursor('grabbing');
+        return;
+      }
+      if (!this._drag) return;
+      e.stopPropagation();
+      const at = toLonLat(e);
+      if (at) this._drag.at = at;
+      if (e.action === 'end') {
+        const d = this._drag;
+        this._drag = null;
+        this._cursor(this._hover ? 'grab' : '');
+        this._paint();
+        if (d && (d.at[0] !== d.from[0] || d.at[1] !== d.from[1])) this._onDrop?.(d.id, d.at);
+        return;
+      }
+      if (!this._raf && typeof requestAnimationFrame === 'function') {
+        this._raf = requestAnimationFrame(() => { this._raf = 0; this._paint(); });
+      }
+    }));
+  }
 
   /** Draw the picture at a clock time and the open finding (either may be null). */
   draw(state: RunState | null, finding: Finding | null): void {
@@ -95,16 +227,26 @@ export class WargameMap {
   /** The host switched views (2D / 3D): the layer moves to the new view's map. */
   onViewChanged(): void {
     this._detach();
+    this._bind();
     this._paint();
   }
 
   clear(): void {
     this._state = null;
     this._finding = null;
+    this._handles = [];
+    this._orders = [];
+    this._report = null;
+    this._drag = null;
+    this.pick(null);
     this._layer?.removeAll();
   }
 
   destroy(): void {
+    this._handles = [];
+    this._onPick = null;
+    this._bind();
+    if (this._raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._raf);
     this._detach();
     this._layer?.destroy();
     this._layer = null;
@@ -130,7 +272,7 @@ export class WargameMap {
   }
 
   private _paint(): void {
-    if (!this._state && !this._finding) {
+    if (!this._state && !this._finding && !this._handles.length && !this._orders.length && !this._report) {
       this._layer?.removeAll();
       return;
     }
@@ -188,6 +330,27 @@ export class WargameMap {
       g.push(new Graphic({ geometry: pt(u.at), symbol: { type: 'simple-marker', style: 'circle', size: u.state === 'moving' ? 10 : 8,
         color: rgba(c, u.state === 'waiting' ? 0.45 : 0.95), outline: { color: [255, 255, 255, 0.9], width: 1.2 } } as any }));
       g.push(label(u.at, `${short(u.label, 20)} (${u.state})`, c));
+    }
+    // phase 7: the report's place and error, the orders not yet sent, the Own units to drag
+    if (this._report) {
+      g.push(new Graphic({ geometry: ring(circle(this._report.at, this._report.errorM)), symbol: { type: 'simple-fill', color: rgba(EN, 0.08), outline: { color: rgba(EN, 0.95), width: 1.5, style: 'dash' } } as any }));
+      g.push(new Graphic({ geometry: pt(this._report.at), symbol: { type: 'simple-marker', style: 'diamond', size: 13, color: rgba(EN, 0.95), outline: { color: [255, 255, 255, 0.95], width: 1.5 } } as any }));
+      g.push(label(this._report.at, `Reported (within ${Math.round(this._report.errorM)} m)`, EN));
+    }
+    for (const o of this._orders) {
+      g.push(new Graphic({ geometry: line([o.from, o.to]), symbol: { type: 'simple-line', color: rgba(OWN, 0.95), width: 2.5, style: 'dash' } as any }));
+      g.push(new Graphic({ geometry: pt(o.to), symbol: { type: 'simple-marker', style: 'circle', size: 12, color: rgba(OWN, 0.95), outline: { color: [255, 255, 255, 0.95], width: 1.5 } } as any }));
+      g.push(label(o.to, `Order: ${short(o.label, 24)}`, OWN));
+    }
+    for (const h of this._handles) {
+      const dragging = this._drag?.id === h.id;
+      g.push(new Graphic({ geometry: pt(h.at), attributes: { kind: 'handle', id: h.id },
+        symbol: { type: 'simple-marker', style: 'circle', size: 18, color: rgba(OWN, dragging ? 0.08 : 0.18), outline: { color: rgba(OWN, 1), width: 2.5 } } as any }));
+      if (!dragging) g.push(label(h.at, `${short(h.label, 20)}: drag to move`, OWN));
+    }
+    if (this._drag) {
+      g.push(new Graphic({ geometry: line([this._drag.from, this._drag.at]), symbol: { type: 'simple-line', color: rgba(OWN, 0.95), width: 2.5, style: 'dash' } as any }));
+      g.push(new Graphic({ geometry: pt(this._drag.at), symbol: { type: 'simple-marker', style: 'circle', size: 14, color: rgba(OWN, 0.95), outline: { color: [255, 255, 255, 0.95], width: 1.5 } } as any }));
     }
     layer.removeAll();
     layer.addMany(g);

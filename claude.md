@@ -595,6 +595,19 @@ MS/
   (`pbMeta.arty` / `.ad`), killing areas (25242300 / 25242302 / 25151300), `guide.ipbAir()` avenues (an LLTR only with
   its band). Air view, Losses and *Off: needs figures* tiles, Fires and Air lanes. Contract additive (`fires` items,
   `air.avenues`, `needsFigures`). `run.mjs` 160, with the service 197; `doctrine.mjs` 322.
+  **Phase 7** (1 Dec 2026, a new report, an order, a branch): GeoCore `POST /runs/{id}/branch` (`run/branch.go`): a new
+  run from a clock time of a run that has ended and is held, with a `report` (unit / kind seen within `errorM` at
+  `seenAtH`, or the `option`; confirmed / likely / doubtful), `orders` (a unit to a place now, or a planned move set off
+  now: `trigger.atH`, the move then a measure "in time n in 10 at that release") or a lever's `change`. Model `tracker`
+  (M25) draws each run's En option from the priors; a report weighs the parent's runs (agree: the run's lead within the
+  error then) and systematic resampling draws them again (`report.weight.likely` 0.25 / `.doubtful` 0.75, E: the books
+  grade reports with no number); what has happened is kept (`model.Timed`), the rest drawn afresh on the branch run's
+  stream. Only what the change touches is prepared / stated again (`model/scope.go`, per-model draw and outcome spans
+  in every run); a report no run agrees with gives "No run agrees" and the reach from the sighting. After a report an
+  option no run is on drops out of the moves' deadlines; a unit moved by a lever loses its drawn routes. Status
+  `branch` (weighed, restated / reused / reprepared), finding set `changes`. PAMS8: the Report view (pick the place,
+  drag an Own unit's handle to order it, set planned moves off), the branch's Board (what changed, Back to the parent),
+  "Try it" on a lever, the decision alarm (`wargame.alarmMin` 30 min). `run.mjs` 169, with the service 218.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

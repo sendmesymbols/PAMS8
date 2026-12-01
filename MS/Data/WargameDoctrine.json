@@ -100,6 +100,24 @@
       "note": "Proposed 30 Nov 2026 (Wargame plan 7, M1: decide.inTimeAt, a method setting)."
     }
   },
+  "report": {
+    "weight": {
+      "likely": {
+        "value": 0.25,
+        "basis": "E",
+        "src": "Phase 7 (Wargame plan 9.5, M25): a run that disagrees with a likely report keeps a quarter of the weight of one that agrees, so the report counts four to one. 'Likely' stands for the grade 2, probably true, of the books' scale; a planner who grades a report otherwise gives the weight as the scenario input report.weight.likely. A confirmed report (grade 1, confirmed by other sources) keeps no weight on a run that disagrees: that is the grade's meaning, not a figure.",
+        "decided": "2026-12-01, for the wargame's phase 7: four to one for probably true, a round figure between a report that settles the matter (confirmed, 0) and one that barely moves it (doubtful, 0.75)",
+        "searched": "SO's Handbook 2019 Sec 8 p 806 (Grading of Info: source A-F, accuracy 1 Cfm by other sources, 2 Probably true, 3 Possibly true, 4 Doubtfully true, 5 Improbable, 6 Truth cannot be judged), p 819 (CFM / UNCFM); SD Vol II p 8.819 (the same table); Glossary of Military Terms pp 119 (confirmation), 190-191 (evaluation); IC p 19; Mech Inf Bn p 87; ATP 2-01.3; FM 6-50; FM 3-09; FM 3-09.21 (1 Dec 2026: grading, reliability, credibility, probably true, doubtful, estimative, likelihood, any probability word beside a percentage). The books grade a report and attach no number to any grade; no table of probability words (ICD 203, JP 2-0, AJP-2.1) is in the library."
+      },
+      "doubtful": {
+        "value": 0.75,
+        "basis": "E",
+        "src": "Phase 7: a run that disagrees with a doubtful report keeps three quarters of the weight of one that agrees, so the report moves the odds only a little. 'Doubtful' stands for the grade 4, doubtfully true, of the books' scale; the scenario input report.weight.doubtful replaces it.",
+        "decided": "2026-12-01, for the wargame's phase 7: four to three for doubtfully true, so a doubtful report never decides an option by itself",
+        "searched": "As report.weight.likely: SO's Handbook 2019 Sec 8 pp 806, 819; SD Vol II p 8.819; Glossary of Military Terms pp 119, 190-191 and the US manuals in Material/Literature/2. Online (1 Dec 2026): grades with no number."
+      }
+    }
+  },
   "move": {
     "reactionMin": {
       "value": 0,

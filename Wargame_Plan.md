@@ -1,7 +1,7 @@
 # Wargame: a forecasting service in GeoCore and its board in PAMS8
 
 Status: **Phases 1 to 5 built and committed (30 Nov - 1 Dec 2026); Phase 6 built and committed 1 Dec 2026;
-phases 7 and 8 not started.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); phase 8 not started.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1058,6 +1058,48 @@ Done when: a branch with no delta reproduces the parent's findings; a "confirmed
 odds toward option 2 and never away; a report consistent with no parent run returns "no run agrees with this
 report" and the reach from the sighting instead of an empty result; only findings that depend on the delta are
 recomputed (assert by counting model calls).
+
+**Phase 7 as built (1 Dec 2026).** All four acceptance checks pass (GeoCore `run/phase7_test.go`:
+`TestBranchWithNoDeltaReproducesParent`, `TestReportMovesOddsTowardItsOption`, `TestReportNoRunAgreesGivesReach`,
+`TestBranchRecomputesOnlyWhatTheChangeTouches`; `api/branch_test.go`).
+- GeoCore `POST /wargame/v1/runs/{id}/branch` (contract 1, additive: `BranchRequest`, `Report`, `Order`, `LeverChange`;
+  the run status's `branch` with `weighed` and the models restated, reused and prepared again; the finding set's
+  `changes`; the scenario's `reports` and `nowH`). A branch is an ordinary run with a `parent`: status, stream, state,
+  finding detail and compare all work on it. Only a run that has ended and is still held can be branched (409 else).
+- M25 `tracker` (fitted): each run draws the option the En takes from the priors (equal when none), run 0 the most
+  likely. A report weighs each sampled run: it agrees when its option's force holds the unit or kind seen and its lead,
+  where that run times him, is within the report's error at the time seen (before H at the lead's own place or the
+  approach's start; an option with no approach only at the lead's own place). Systematic resampling (Kitagawa 1996)
+  by weight; run 0 continues run 0 with the most likely option after the report. Its finding "En options after the
+  report" gives each option n in 10 with what it was, the runs that agree and the effective number of runs (Kish).
+- What has already happened is kept (`model.Timed`): the En lead's speed once past H, an Own unit's once an order
+  released its move before the branch's clock; every input a model does not classify is kept with the run (taken as
+  already happened). Fresh draws come from the branch run's own stream (seed, index, model), so a replay is the parent.
+- Only what the change touches is worked out again: `model/scope.go` gives each model the scenario parts its Prepare
+  reads, those only its findings read (`now`, `reports`) and the models its findings use; a model not listed reads
+  everything. Per run, a model whose inputs and whose needs' are the parent run's, not prepared again, takes its
+  outcomes from it (the engine records where each model's inputs and outcomes sit in every run).
+- Changes from this plan: an order or a lever releases a move at a time (`trigger.atH`): the move is then a measure,
+  "in time n in 10 at that release", with when it is late, no longer a decision. After a report, an option no run is
+  left on no longer sets a move's deadline (a move to beat only that option has nothing left to beat); before any
+  report every option counts, as before. A unit a lever or order puts somewhere new has its planned moves' drawn routes
+  dropped (found on the ground from the new place): without it "the reserve at its best site" changed nothing, since
+  a given route is timed as given. A deadline before the branch's clock says what releasing now gives. A lever is tried
+  from the window's start (a plan change, not one made mid-move).
+- Figures: `WargameDoctrine.json report.weight.likely` 0.25 and `report.weight.doubtful` 0.75 (E: the books grade
+  reports, SO's Handbook Sec 8 p 806 and SD Vol II p 8.819, A-F and 1-6, with no number for any grade; no table of
+  probability words is in the library); confirmed keeps 0 by the grade's meaning. The scenario's inputs of those paths
+  replace them.
+- PAMS8: the Report view (who was seen, the option, the place picked on the map with its error, when seen, how sure,
+  the words as sent; orders by dragging an Own unit's handle on the map or picking its new place; planned moves set
+  off now; Run the branch), the branch's Board (what it is, Back to the parent, the options before and after, the
+  changes, what was worked out again; rows that changed flash), "Try it" on a lever, the decision alarm
+  (`wargame.alarmMin`, 30 min: a notice once as a deadline comes within it, the board lists the decisions due and marks
+  those passed), Copy for the Aprc says what a branch changed. `run.mjs` 169, with the service 218.
+- Real data: a run of 150 and six branches in 2.6 s. In the harness on Example 1: a confirmed report on Sp Attk put
+  every run on it (70 of 199 agree; was 4 in 10); a dragged RR made an order branch; on the test plan "Try it" on the
+  reserve's best site gave the lever's own 6 min and moved the deadline 33 min later.
+- Open (to confirm): the report weights 0.25 / 0.75; the alarm's 30 min default.
 
 ### Phase 8: cells, analyst batch, forecast against results
 

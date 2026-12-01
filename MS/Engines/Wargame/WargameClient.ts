@@ -4,7 +4,7 @@
 // `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
 // falls back to polling by itself when no event arrives within streamWaitMs.
 
-import type { CompareResult, EndEvent, FindingDetail, FindingSet, Info, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
+import type { BranchRequest, CompareResult, EndEvent, FindingDetail, FindingSet, Info, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
 
 export const WARGAME_STATUS_EVENT = 'wargame:status';
 
@@ -159,6 +159,14 @@ export class WargameClient {
     const body: { runs: string[]; weights?: Record<string, number> } = { runs };
     if (weights && Object.keys(weights).length) body.weights = weights;
     return this._req<CompareResult>('POST', '/compare', body);
+  }
+
+  /**
+   * Phase 7: a new run from a clock time of a run that has ended, with a new report, orders or a lever's change. The
+   * answer names the branch; follow it like any run.
+   */
+  branch(id: string, req: BranchRequest): Promise<WgResult<{ run: string; status: string; parent: string }>> {
+    return this._req('POST', `/runs/${encodeURIComponent(id)}/branch`, req);
   }
 
   stop(id: string): Promise<WgResult<{ run: string; status: string }>> {
