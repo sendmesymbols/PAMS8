@@ -67,7 +67,7 @@
       "value": 100,
       "basis": "M",
       "src": "Odds are shown in whole tenths. With n runs a share near one half is known to about 1/sqrt(n): one tenth at 100 runs. Below 100 runs a finding gives the book-rate time and deadline only and says how many runs it rests on.",
-      "note": "Proposed 30 Nov 2026 (Wargame plan 8.4a): confirm or change."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "checkpoints": {
       "value": [
@@ -79,31 +79,31 @@
       ],
       "basis": "M",
       "src": "Findings are published after these many runs (run 0, the book-rate run, is always published first). Roughly a factor of three apart, so each set is visibly firmer than the last without flooding the board.",
-      "note": "Proposed 30 Nov 2026 (Wargame plan 8.4a)."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "every": {
       "value": 1000,
       "basis": "M",
       "src": "After the last checkpoint, a set is published every 1,000 runs.",
-      "note": "Proposed 30 Nov 2026."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "steadyMin": {
       "value": 5,
       "basis": "M",
       "src": "A set is steady only when no deadline moved by more than 5 minutes since the last set (and no odds by more than a tenth). Five minutes is finer than any decision a commander's watch keeper times.",
-      "note": "Proposed 30 Nov 2026."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "steadyFromRuns": {
       "value": 300,
       "basis": "M",
       "src": "No set counts as steady before 300 runs: at 300 a share near one half is known to about 0.06, inside the tenth the odds are shown in.",
-      "note": "Proposed 30 Nov 2026."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "defaultMaxRuns": {
       "value": 5000,
       "basis": "M",
       "src": "Runs: auto stops at the first steady set, or at 5,000 runs when the request gives no cap.",
-      "note": "Proposed 30 Nov 2026 (the plan's example request)."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     }
   },
   "decide": {
@@ -111,7 +111,7 @@
       "value": 0.8,
       "basis": "M",
       "src": "A move's deadline is the latest release that 8 runs in 10 make in time (the board shows odds as n in 10). Higher would leave the commander more margin and an earlier deadline; lower a later one.",
-      "note": "Proposed 30 Nov 2026 (Wargame plan 7, M1: decide.inTimeAt, a method setting)."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     }
   },
   "report": {
@@ -121,14 +121,16 @@
         "basis": "E",
         "src": "Phase 7 (Wargame plan 9.5, M25): a run that disagrees with a likely report keeps a quarter of the weight of one that agrees, so the report counts four to one. 'Likely' stands for the grade 2, probably true, of the books' scale; a planner who grades a report otherwise gives the weight as the scenario input report.weight.likely. A confirmed report (grade 1, confirmed by other sources) keeps no weight on a run that disagrees: that is the grade's meaning, not a figure.",
         "decided": "2026-12-01, for the wargame's phase 7: four to one for probably true, a round figure between a report that settles the matter (confirmed, 0) and one that barely moves it (doubtful, 0.75)",
-        "searched": "SO's Handbook 2019 Sec 8 p 806 (Grading of Info: source A-F, accuracy 1 Cfm by other sources, 2 Probably true, 3 Possibly true, 4 Doubtfully true, 5 Improbable, 6 Truth cannot be judged), p 819 (CFM / UNCFM); SD Vol II p 8.819 (the same table); Glossary of Military Terms pp 119 (confirmation), 190-191 (evaluation); IC p 19; Mech Inf Bn p 87; ATP 2-01.3; FM 6-50; FM 3-09; FM 3-09.21 (1 Dec 2026: grading, reliability, credibility, probably true, doubtful, estimative, likelihood, any probability word beside a percentage). The books grade a report and attach no number to any grade; no table of probability words (ICD 203, JP 2-0, AJP-2.1) is in the library."
+        "searched": "SO's Handbook 2019 Sec 8 p 806 (Grading of Info: source A-F, accuracy 1 Cfm by other sources, 2 Probably true, 3 Possibly true, 4 Doubtfully true, 5 Improbable, 6 Truth cannot be judged), p 819 (CFM / UNCFM); SD Vol II p 8.819 (the same table); Glossary of Military Terms pp 119 (confirmation), 190-191 (evaluation); IC p 19; Mech Inf Bn p 87; ATP 2-01.3; FM 6-50; FM 3-09; FM 3-09.21 (1 Dec 2026: grading, reliability, credibility, probably true, doubtful, estimative, likelihood, any probability word beside a percentage). The books grade a report and attach no number to any grade; no table of probability words (ICD 203, JP 2-0, AJP-2.1) is in the library.",
+        "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: keep 0.25 / 0.75)."
       },
       "doubtful": {
         "value": 0.75,
         "basis": "E",
         "src": "Phase 7: a run that disagrees with a doubtful report keeps three quarters of the weight of one that agrees, so the report moves the odds only a little. 'Doubtful' stands for the grade 4, doubtfully true, of the books' scale; the scenario input report.weight.doubtful replaces it.",
         "decided": "2026-12-01, for the wargame's phase 7: four to three for doubtfully true, so a doubtful report never decides an option by itself",
-        "searched": "As report.weight.likely: SO's Handbook 2019 Sec 8 pp 806, 819; SD Vol II p 8.819; Glossary of Military Terms pp 119, 190-191 and the US manuals in Material/Literature/2. Online (1 Dec 2026): grades with no number."
+        "searched": "As report.weight.likely: SO's Handbook 2019 Sec 8 pp 806, 819; SD Vol II p 8.819; Glossary of Military Terms pp 119, 190-191 and the US manuals in Material/Literature/2. Online (1 Dec 2026): grades with no number.",
+        "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: keep 0.25 / 0.75)."
       }
     }
   },
@@ -260,19 +262,19 @@
       "value": 0.8,
       "basis": "M",
       "src": "A set of conditions is named only when at least 8 in 10 of the runs inside it fail: a set where failing is merely common does not say when the plan breaks. The same 8 in 10 as decide.inTimeAt.",
-      "note": "Proposed 1 Dec 2026: confirm or change."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "minCoverage": {
       "value": 0.5,
       "basis": "M",
       "src": "The set named must hold at least half of the failed runs; a set that explains fewer leaves most failures unexplained and is not named.",
-      "note": "Proposed 1 Dec 2026: confirm or change."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "minFails": {
       "value": 10,
       "basis": "M",
       "src": "No search on fewer than 10 failed runs: with fewer, any condition can look decisive by chance.",
-      "note": "Proposed 1 Dec 2026: confirm or change."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     }
   },
   "lever": {
@@ -281,13 +283,13 @@
       "value": 2,
       "basis": "M",
       "src": "A lever is shown only when it improves the share of runs in time by more than twice the binomial standard error of that share, sqrt(p (1 - p) / n): a smaller gain may be the dice, not the change.",
-      "note": "Proposed 1 Dec 2026: confirm or change."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     },
     "releaseStepsMin": {
       "value": [10, 20, 30],
       "basis": "M",
       "src": "A release earlier than the deadline is tried in steps of 10, 20 and 30 minutes; the smallest that beats the spread is shown, with the minutes it takes from the time to decide as its cost.",
-      "note": "Proposed 1 Dec 2026: confirm or change."
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     }
   },
   "reserve": {
@@ -615,14 +617,16 @@
       "basis": "E",
       "src": "The losses at the book's rates take the fighting at the posn the En falls on as intense, from his arrival to the end of the window, unless the user gives casevac.intensity (1 low, 2 moderate, 3 intense). The book's rates (LSF p 50) are a day's planning average for casualty evacuation; intense is the heaviest the book gives.",
       "decided": "1 Dec 2026, for the wargame's losses model at the book's rates. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
-      "searched": "LSF pp 50-51 (rates by arm and intensity, no rule for which intensity a fight is), IBB p 35 (wastage by month, intense or normal), SZB pp 4, 26-27, the US texts (FM 4-02.4, FM 8-10-4, FM 63-21): no rule ties an intensity to a posn under attack."
+      "searched": "LSF pp 50-51 (rates by arm and intensity, no rule for which intensity a fight is), IBB p 35 (wastage by month, intense or normal), SZB pp 4, 26-27, the US texts (FM 4-02.4, FM 8-10-4, FM 63-21): no rule ties an intensity to a posn under attack.",
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A stand-in under the owner's ruling; to be replaced when a book gives the figure."
     },
     "enAtOwnRates": {
       "value": "the same planning rates by arm as Own",
       "basis": "E",
       "src": "The En's losses are worked out at the same planning rates by arm as Own: no book gives his casualty rates. Losses at these rates do not depend on the other side's numbers.",
       "decided": "1 Dec 2026, for the wargame's losses model at the book's rates. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
-      "searched": "KYE 2019 and parts 1-3, SO's Handbook Sec 13 (the threat), Indian Military, IDD: no Indian casualty or loss rate. KYE pdf 102 gives only Indian fire-effect aims (60 % damage, 30 % casualties)."
+      "searched": "KYE 2019 and parts 1-3, SO's Handbook Sec 13 (the threat), Indian Military, IDD: no Indian casualty or loss rate. KYE pdf 102 gives only Indian fire-effect aims (60 % damage, 30 % casualties).",
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A stand-in under the owner's ruling; to be replaced when a book gives the figure."
     },
     "breakpoint": {
       "neutralizedPct": {
@@ -642,7 +646,8 @@
               "how": "pdftotext of Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
             }
           }
-        ]
+        ],
+        "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A US figure: no Pakistani book gives a breakpoint; to be replaced when a book gives the figure."
       },
       "ineffectivePct": {
         "value": 30,
@@ -661,7 +666,8 @@
               "how": "pdftotext of Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
             }
           }
-        ]
+        ],
+        "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A US figure: no Pakistani book gives a breakpoint; to be replaced when a book gives the figure."
       }
     },
     "stepMin": {
@@ -861,14 +867,16 @@
         "basis": "E",
         "src": "A missile whose kill chance the books do not print (Anza, RBS-70, FN-6, QW-II) takes the Stinger's 70 % (IBB p 81), the only one printed; the finding names each weapon that takes it. The real figure may differ, either way.",
         "decided": "1 Dec 2026, for the wargame's salvo model. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
-        "searched": "SO's Handbook Secs 1-13, IBB, OoW I-III, DW, MW, GSP, MIB, IPB, SD Vol I-II, KYE, the US texts; terms probability, kill, salvo, reload (1 Dec 2026). AD guns are left out of the salvo model: no kill chance for any gun."
+        "searched": "SO's Handbook Secs 1-13, IBB, OoW I-III, DW, MW, GSP, MIB, IPB, SD Vol I-II, KYE, the US texts; terms probability, kill, salvo, reload (1 Dec 2026). AD guns are left out of the salvo model: no kill chance for any gun.",
+        "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A stand-in under the owner's ruling; to be replaced when a book gives the figure."
       },
       "perLauncher": {
         "value": 1,
         "basis": "E",
         "src": "Each missile launcher (a MANPADS or a fire unit's launcher, as the ORBAT counts them) engages one aircraft at a time. The only figure printed is a Med AD Bty's two targets at once (SO's Handbook Sec 3 p 310: 57 mm guns, a battery, with no kill chance).",
         "decided": "1 Dec 2026, for the wargame's salvo model. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
-        "searched": "SO's Handbook Sec 3 (pp 308-319), IBB pp 81-83, ATP 3-90.5 p 8-1 (an Avenger carries eight Stingers, no rate of engagement), FM 3-96, KYE (1 Dec 2026)."
+        "searched": "SO's Handbook Sec 3 (pp 308-319), IBB pp 81-83, ATP 3-90.5 p 8-1 (an Avenger carries eight Stingers, no rate of engagement), FM 3-96, KYE (1 Dec 2026).",
+        "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A stand-in under the owner's ruling; to be replaced when a book gives the figure."
       }
     },
     "sorties": {
@@ -876,6 +884,21 @@
       "basis": "N",
       "src": "Sorties a day a formation can expect, and the aircraft's turnaround (air support model: not given).",
       "searched": "SD Vol II pp 251, 629, 1126 (only an example: 'In DS up to 4 hrs per ac'), 1217-1228, 1241-1287; KYE pp 427-428; ATP 3-21.20 C-34-C-54; FM 3-09 App E; ATP 3-91 8-211 (1 Dec 2026)."
+    }
+  },
+  "calibration": {
+    "note": "Phase 8 (Wargame_Plan.md section 11): the calibration report, which states for each forecast kind how often what happened fell inside the 8-in-10 range. A change to a spread it suggests is written as a proposal for the user; the service never writes a doctrine file.",
+    "minActuals": {
+      "value": 10,
+      "basis": "M",
+      "src": "A forecast kind is judged only once it has this many actuals: with fewer, a share inside the 8-in-10 range says little (at 10 actuals, 6 inside is already unlikely, about 4 in 100, were the ranges right; 8 or 9 is what they forecast).",
+      "note": "Proposed 1 Dec 2026 (Wargame plan phase 8): confirm or change."
+    },
+    "alpha": {
+      "value": 0.05,
+      "basis": "M",
+      "src": "A kind's share is called off (ranges too narrow or too wide) when a share this far from 8 in 10 would come by chance less than 5 times in 100 were the ranges right (the two-sided binomial test).",
+      "note": "Proposed 1 Dec 2026 (Wargame plan phase 8): confirm or change."
     }
   },
   "fires": {
@@ -896,7 +919,8 @@
             "how": "pdftotext of Material/Literature/2. Online/FM 3-09.21 (2001).pdf"
           }
         }
-      ]
+      ],
+      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"). A US figure: no Pakistani book gives a shift time; to be replaced when a book gives the figure."
     }
   }
 }

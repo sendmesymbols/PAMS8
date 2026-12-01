@@ -3282,18 +3282,47 @@ export class PlanBuildTab {
     if (this._check) this._host.log(`Intelligent Deployment: checked ${rd.note}: ${this._check.title}`, true);
   }
 
+  /** Check my plan's options as the tab holds them: the En, the ground, the threat and front, the posn kinds given. */
+  private _checkOpts(kinds: Record<string, PosnKind>): Parameters<typeof checkPlan>[2] {
+    const override = this._enEch !== 'auto' || this._enType !== 'auto'
+      ? { echelon: this._enEch !== 'auto' ? this._enEch : undefined, type: this._enType !== 'auto' ? this._enType : undefined }
+      : null;
+    return {
+      threat: this._startPoint(false), front: this._front, kinds, enemyOverride: override, terrain: this._ground,
+      ground: this._terrain ? this._probe : null, orbat: this._orbat, recipes: Object.fromEntries([...this._recipes, ...[...this._ph2.values()].map((t) => [t.id, t] as const)]) as any,
+    };
+  }
+
+  /**
+   * Check my plan on records a caller gives (the Wargame's gates for each course, Wargame_Plan.md change B), with the
+   * tab's En, ground, threat and front as set and the posn kinds corrected in it. Nothing in the tab changes: its last
+   * check, message and map products stay as they were. Null with the reason when the doctrine has not loaded or there
+   * is nothing to read.
+   */
+  public checkRecords(records: DrawnRead['records']): { report: CheckReport | null; note: string } {
+    if (this._destroyed) return { report: null, note: 'the Intelligent Deployment tab is closed' };
+    if (this._loadState !== 'ready') return { report: null, note: this._loadState === 'failed' ? 'the Intelligent Deployment doctrine failed to load' : 'the Intelligent Deployment doctrine has not loaded yet' };
+    if (!records.length) return { report: null, note: 'none of its symbols are on the map' };
+    const smallId = readSymbols(records).find((s) => s.pbRecipe && [...SMALL_TASKS, 'crossing', 'advance', 'withdrawal'].includes(this._recipes.get(baseId(s.pbRecipe))?.task ?? ''))?.pbRecipe;
+    if (smallId) {
+      const r = this._smallReport(records, smallId);
+      return { report: r.report, note: r.report ? `read as drawn (${r.name})` : r.msg };
+    }
+    this._probe?.begin();
+    try {
+      const report = checkPlan(records as any, this._doc, this._checkOpts({ ...this._checkKinds }));
+      return { report, note: report.title };
+    } catch (e) {
+      return { report: null, note: `the check failed: ${e instanceof Error ? e.message : String(e)}` };
+    }
+  }
+
   private _runCheck(): void {
     const recs = this._checkRecs;
     if (!recs || !recs.length) return;
     this._probe?.begin();
-    const override = this._enEch !== 'auto' || this._enType !== 'auto'
-      ? { echelon: this._enEch !== 'auto' ? this._enEch : undefined, type: this._enType !== 'auto' ? this._enType : undefined }
-      : null;
     try {
-      this._check = checkPlan(recs as any, this._doc, {
-        threat: this._startPoint(false), front: this._front, kinds: this._checkKinds, enemyOverride: override, terrain: this._ground,
-        ground: this._terrain ? this._probe : null, orbat: this._orbat, recipes: Object.fromEntries([...this._recipes, ...[...this._ph2.values()].map((t) => [t.id, t] as const)]) as any,
-      });
+      this._check = checkPlan(recs as any, this._doc, this._checkOpts(this._checkKinds));
     } catch (e) {
       this._check = null;
       this._msg = `Check my plan failed: ${e instanceof Error ? e.message : String(e)}`;
@@ -3309,6 +3338,22 @@ export class PlanBuildTab {
    * with the same rows the build uses; the report shown as Check my plan shows a defence's.
    */
   private _checkBuiltSmall(records: DrawnRead['records'], recipeId: string): void {
+    const r = this._smallReport(records, recipeId);
+    if (!r.report) {
+      // as before the split: a plan with nothing to read keeps the last check, a missing reader drops it
+      if (!r.keep) this._check = null;
+      if (r.msg) this._msg = r.msg;
+      if (r.msg || !r.keep) this._render();
+      return;
+    }
+    this._check = r.report;
+    if (this._mode === 'check') this._drawCheck(this._check);
+    this._host.log(`Intelligent Deployment: checked ${r.name} as drawn`, true);
+    this._render();
+  }
+
+  /** The report of an ambush, patrol, recce, crossing, advance or withdrawal read as drawn; the tab is not changed. */
+  private _smallReport(records: DrawnRead['records'], recipeId: string): { report: CheckReport | null; msg: string; name: string; keep: boolean } {
     const syms = readSymbols(records).filter((s) => s.pbRole && s.pbRecipe === recipeId);
     const base0 = this._recipes.get(baseId(recipeId));
     // an advance read with the report lines' spacing and the march's H as set (as the build lays it)
@@ -3320,14 +3365,14 @@ export class PlanBuildTab {
         : base0?.layout === 'delay' && /-alt$/.test(recipeId) ? withDelayTechnique(base0, 'alternate') : base0;
     // the delay as now set in the tab (it is not carried on the plan's id)
     if (base?.task === 'withdrawal' && this._wdrDelayH !== null) base = { ...base, wdrDelayH: this._wdrDelayH };
-    if (!base || !syms.length) { this._msg = 'Nothing of that plan to read.'; this._render(); return; }
+    if (!base || !syms.length) return { report: null, msg: 'Nothing of that plan to read.', name: recipeId, keep: true };
     const mfd = /-mf(-en)?(-gun)?(-ad)?$/.test(recipeId) ? withMinefield(base, this._doc) : base;
     // the artillery and AD it was built with (pbMeta.arty, .ad): their gun areas and FUs back on the plan so their
     // symbols are read
     const meta = syms.find((s) => s.pbMeta)?.pbMeta;
     const gun = meta?.arty && mfd.task === 'crossing' ? withArty(mfd, this._doc, meta.arty) : mfd;
     const recipe = meta?.ad && gun.task === 'crossing' ? withAd(gun, this._doc, meta.ad) : gun;
-    if (!this._terrain || !this._probe) { this._check = null; this._msg = `${recipe.name}: reading it as drawn needs terrain data.`; this._render(); return; }
+    if (!this._terrain || !this._probe) return { report: null, msg: `${recipe.name}: reading it as drawn needs terrain data.`, name: recipe.name, keep: false };
     const drawn: Record<string, { pts: [number, number][]; base?: { start: [number, number]; mid: [number, number]; end: [number, number] } }> = {};
     for (const s of syms) {
       if (drawn[s.pbRole!]) continue;
@@ -3336,22 +3381,20 @@ export class PlanBuildTab {
     // the plan's click (its pivot: the KZ target, the SP, H) as drawn, else its first symbol
     const anchorPt: [number, number] = drawn[recipe.pivot ?? '']?.pts[0] ?? [syms[0].pts[0].x, syms[0].pts[0].y];
     const inp = this._fitInput(recipe, { x: anchorPt[0], y: anchorPt[1] }, 0, {});
-    if (!inp) return;
+    if (!inp) return { report: null, msg: '', name: recipe.name, keep: true };
     this._probe.begin();
     const out = recipe.task === 'crossing' ? checkCrossing(inp, drawn) : recipe.task === 'advance' ? checkAdvance(inp, drawn) : recipe.task === 'withdrawal' ? checkWithdrawal(inp, drawn) : checkSmallOp(inp, drawn);
-    if (!out) { this._check = null; this._msg = `${recipe.name}: not read (no terrain reader).`; this._render(); return; }
+    if (!out) return { report: null, msg: `${recipe.name}: not read (no terrain reader).`, name: recipe.name, keep: false };
     const st = (n: string) => out.rows.filter((r) => r.st === n).length;
-    this._check = {
+    const report = {
       task: recipe.task as any, title: `${recipe.name}: read as drawn, ${st('fail')} fail, ${st('warn')} warn`,
       read: [`${out.read.length} of its symbols read by their roles: ${out.read.slice(0, 12).join(', ')}${out.read.length > 12 ? '…' : ''}`, 'Read as drawn: nothing moved, no site searched; the build\'s rows'],
       unclear: out.missing.length ? [`not on the map: ${out.missing.join(', ')}`] : [],
       posns: [], slots: [], rows: out.rows, groups: [], enemy: null, terrain: null, threat: null, frame: null, fit: null, whatIf: null,
       confirm: out.confirm, assumptions: [], mapped: null,
       small: (out as any).small, crossing: (out as any).crossing, withdrawal: (out as any).reading, pending: out.pending,
-    } as any;
-    if (this._mode === 'check') this._drawCheck(this._check!);
-    this._host.log(`Intelligent Deployment: checked ${recipe.name} as drawn`, true);
-    this._render();
+    } as any as CheckReport;
+    return { report, msg: '', name: recipe.name, keep: false };
   }
 
   private _drawCheck(r: CheckReport): void {

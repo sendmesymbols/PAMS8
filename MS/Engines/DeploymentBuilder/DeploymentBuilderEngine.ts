@@ -164,6 +164,8 @@ interface BuildTabLike {
   viewChanged(): void;
   /** The Mgr panel closed (false) or opened again (true): the tab's map products hide and come back with it. */
   setVisible?(on: boolean): void;
+  /** Check my plan on given records, headless (the Wargame's per-course gates); the tab's own check is not changed. */
+  checkRecords?(records: DrawnRead['records']): { report: unknown | null; note: string };
   destroy(): void;
 }
 
@@ -795,6 +797,25 @@ class DeploymentBuilderEngine {
     }
     const records = ser.planRecordsOf() as DrawnRead['records'];
     return { records, note: `every symbol on the map (${records.length})` };
+  }
+
+  /**
+   * Check my plan on one built plan (Wargame_Plan.md change B, the Wargame's gates for each course): the symbols that
+   * share its pbPlanId, with every symbol drawn by hand (no pbPlanId: the En, a front), read with the Intelligent
+   * Deployment tab's En, ground and threat as set. Another plan's symbols are left out. The tab's own last check and
+   * what it shows are not changed. The report is null, with the reason, while the tab has not been opened this session
+   * (its doctrine and terrain reader load there).
+   */
+  public checkCourse(planId: string): { report: unknown | null; note: string } {
+    const ser: any = this._serializationEngine;
+    if (!ser?.planRecordsOf) return { report: null, note: 'the plan reader is not available' };
+    const id = String(planId ?? '').trim();
+    if (!id) return { report: null, note: 'no plan named' };
+    if (!this._buildTab?.checkRecords) return { report: null, note: 'the Intelligent Deployment tab has not been opened this session' };
+    const all = ser.planRecordsOf() as DrawnRead['records'];
+    const planOf = (r: DrawnRead['records'][number]) => String(r.attrs?.pbPlanId ?? '');
+    if (!all.some((r) => planOf(r) === id)) return { report: null, note: 'none of its symbols are on the map' };
+    return this._buildTab.checkRecords(all.filter((r) => !planOf(r) || planOf(r) === id));
   }
 
   /**

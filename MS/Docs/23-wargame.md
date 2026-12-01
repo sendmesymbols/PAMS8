@@ -152,7 +152,7 @@ dashed: possible), where the units are then (waiting, moving, arrived), and the 
 3D; follows the host's view switch; cleared when the feature is turned off.
 
 **Figures** (`MS/Data/WargameDoctrine.json`, read by the service): the stream's pacing (`stream.*`, basis M, the values
-the service ran on in phase 1, for you to confirm), `decide.inTimeAt` 0.8 (M), `move.reactionMin` 0 (E: no book
+the service ran on in phase 1, confirmed by you on 1 Dec 2026), `decide.inTimeAt` 0.8 (M, confirmed the same day), `move.reactionMin` 0 (E: no book
 figure for order to moving off; your own goes in the scenario's inputs), `light.twilightZenithDeg` 96 (E: first and
 last light as civil twilight, as the Aprc), and the method choices the service makes reading ways (`way.*`, M).
 `node tools/wargame-test/doctrine.mjs` checks every figure is backed; `python tools/doctrine-refs/verify.py
@@ -272,8 +272,8 @@ which it would flip. The difference in words heads the view.
 **Copy for the Aprc.** On the Board and in Compare: the decisions soonest first with their local times, when they
 fail and their levers, what to watch, and the courses compared, as plain lettered lines headed "WARGAME FORECAST
 (what it rests on)". It goes to the clipboard; when the browser refuses the clipboard the text is shown in a box to
-copy by hand. Paste it into the Aprc paragraph and make it your own: the Aprc marks pasted text as yours (the Aprc
-taking it as drafted text is change A of the plan, not built).
+copy by hand. Paste it into the Aprc paragraph and make it your own: the Aprc marks pasted text as yours. To have the
+Aprc hold it as the wargame's draft instead, use **Send to the Aprc** (below).
 
 ## Phase 6: fires, air, air defence and combat (1 Dec 2026)
 
@@ -344,7 +344,8 @@ until **Run the branch**; with nothing set it is a replay (the same findings).
   as sent. The service weighs every run of the parent by whether it puts that force there then and draws the runs
   again by weight; the En options' odds after the report are the shares of the runs drawn. A confirmed report leaves no
   weight on a run that disagrees; likely and doubtful leave `WargameDoctrine.json report.weight.likely` /
-  `report.weight.doubtful` (0.25 / 0.75, a decision: the books grade reports, A-F and 1-6, and give no number).
+  `report.weight.doubtful` (0.25 / 0.75, a decision: the books grade reports, A-F and 1-6, and give no number; kept by
+  you on 1 Dec 2026).
 - **Orders.** "Drag units on the map" shows the course's Own units as handles on the `ms-wargame` layer: drag one to
   its new place (the map does not pan while a handle is held), or press "Move …" and click the place. Planned moves can
   be set off now. An order is released at the clock time: the move is then in time or late at that release (a measure),
@@ -357,12 +358,63 @@ until **Run the branch**; with nothing set it is a replay (the same findings).
 - **Try it** on a lever (Finding view) plays the lever's change as a branch from the window's start, on the same seeds,
   and the Board says what it changed. A unit moved by a lever has its planned moves found on the ground from its new
   place (the plan's drawn route started where it was).
-- **Decision alarm.** When the battle clock comes within `wargame.alarmMin` (30 min; 0 off) of a decision's deadline a
+- **Decision alarm.** When the battle clock comes within `wargame.alarmMin` (30 min, confirmed 1 Dec 2026; 0 off) of a decision's deadline a
   notice names it once (moving the clock back arms it again); the Board lists the decisions due and the rows say "Due
   in n min" or "Deadline passed at the clock".
 - After a report, an option no run is left on no longer sets a move's deadline ("After the report no run has the En on
   Apch 2: the move is timed against Apch 4 only"); a move that was to beat only that option has nothing left to beat.
 - **Copy for the Aprc** on a branch adds what it is, the options after the report and what changed.
+
+## Send to the Aprc and each course's gates (1 Dec 2026)
+
+Changes A and B of the plan, with the open figures settled the same day (each figure's `note` in
+`WargameDoctrine.json` says so: the stream's pacing, `decide.inTimeAt`, `discovery.*`, `lever.*`, the report weights,
+the alarm, `fires.shiftMin`, the breakpoint marks and the combat stand-ins, which still give way to a book figure).
+
+- **Send to the Aprc** (beside Copy for the Aprc on the Board and in Compare; off while the Aprc is off: the board
+  never turns it on). The same words as the text, as paragraphs in the Aprc sheet under a **Wargame Forecast** heading
+  in COURSES, just before Course Adopted: *What It Rests On* (the run, its seed, "runs, not battles"), then *Decisions
+  (Soonest First)*, *The Aim against Each En Option*, *To Watch* and *Courses Compared*, a sub-paragraph per finding.
+  Each is a proposal marked YOU JUDGE: the fair copy prints it only once you accept it. Sending again replaces them:
+  what changed is marked (and an acceptance of changed words goes), a finding no longer sent goes unless you wrote in
+  it, and your own words are never overwritten (they are marked "Wargame forecast changed since"). A Read keeps the
+  forecast where it is; Undo in the sheet takes a send back. Host API: `groundAppreciation.takeDrafts('wargame',
+  items, { basis })`, `dropDrafts('wargame')`; the board's `wargame.sendToAprc()`.
+- **Each course its own gates.** Gather runs Check my plan on every built plan on the map by itself
+  (`deploymentBuilderEngine.checkCourse(planId)`: the plan's symbols and those drawn by hand, never another plan's,
+  with the Intelligent Deployment tab's En, ground, threat and front as set; the tab's own last check is not changed).
+  Each course takes its own check's gates and what-if moves. A course whose check could not run says why: usually
+  that the Intelligent Deployment tab has not been opened this session (its doctrine and terrain reader load there);
+  open it once and Gather again. The course the last check was made on still takes that check's gates.
+
+## Phase 8: cells, the analyst's batch, forecasts against results (1 Dec 2026)
+
+The **Cells** view (the board's seventh view; Shift+Z walks to it) plays a game GeoCore's service holds (see its
+`docs/wargame.md`). Which cell this key plays is the service's answer (`whoami`): Blue, Red or White by the key's
+role; on a service with no keys every caller is admin and plays White. The board shows what the service gives the key
+and nothing more.
+
+- **White** makes a game from the scenario gathered (Start): the course Blue plays, the En's option (or drawn from
+  the priors), a seed (the same seed and scenario give the same truth), each cell's report delay (your figure: how
+  long a sighting takes to reach the cell; no book gives one), where the clock starts. White sees the truth or either
+  cell's picture, moves the clock (+15 min, +30 min, +1 h, +2 h, or to a time; forward only), injects a report to a
+  cell or a change of conditions, rules that a cell has seen or not seen a unit (or the En's option), and ends the
+  game. An inject and a ruling are not sent without their reason; the cells are not told of a ruling, only what it
+  does to their picture.
+- **Blue** sees its own course's units, the En as known at the start (faded on the map) until his lead is reported,
+  then the lead where he was when the report left; it orders units (Move … then a click on the map, or a planned move
+  set off) at the game clock, and the truth is worked out again. **Red** sees its own force and the Own units its
+  posts have seen on the move, and chooses the En's option at or before H.
+- **After action**: White's record (an analyst's once the game has ended) as a table, every entry with the clock,
+  who (cell and key), what and why, under a summary: the option and who set it, when each cell first had a report of
+  the other side, the injects and rulings given. A cell has its own log instead.
+- The map layer shows the picture shown in the view, and the orders not yet sent.
+- What it rests on is said in the picture's notes: the report delay, the sensors (no `detect.meanTimeMin` in the
+  scenario's inputs means Blue's sensors report nothing), only the En's lead moved.
+
+The analyst's **batch** (`POST /batches`), **actuals** (`POST /runs/{id}/actuals`) and **calibration** (`GET
+/calibration`) are the service's; the board has no view of them yet. The calibration's method settings are
+`WargameDoctrine.json calibration.minActuals` (10) and `calibration.alpha` (0.05), proposed.
 
 ## The plan file
 

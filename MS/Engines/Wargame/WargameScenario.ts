@@ -39,6 +39,14 @@ export interface BuildInput {
   records: PlanRecord[];
   /** The last Check my plan (a PlanCheck CheckReport), or null. */
   check?: any | null;
+  /**
+   * Change B: Check my plan on each built course (by pbPlanId; a CheckReport each, run headless with the tab's En,
+   * ground and threat). A course with one takes its gates and moves from it; the others fall back to `check`.
+   * Absent: only `check` is read, as before.
+   */
+  checks?: Record<string, any> | null;
+  /** Why a course's own check could not be run (by pbPlanId), said in its gap. */
+  checkWhy?: Record<string, string> | null;
   /** guide.ipbApproachesAround(...) (an IpbApchView), or null. */
   apchs?: any | null;
   /** groundAppreciation.limits() (AprcLimits), or null. */
@@ -618,30 +626,63 @@ export function buildScenario(input: BuildInput): Built {
   // ── Phase 6: the air avenues: the Ground Guide's IPB air reading (its routes and band of heights) ──
   const airAvenues = gatherAir(syms, input.air, notes, missing);
 
-  // ── gates: the last Check my plan's rows, for the course it was made on ──
+  // ── gates: each built course's own Check my plan (change B, when given), else the last Check my plan's rows for
+  //    the course it was made on ──
   let gates = 0;
-  const rows: Gate[] = gatesFromCheck(input.check);
-  if (!rows.length) {
-    missing.push({ id: 'gates', text: 'No plan check yet: the gates come from it.', fix: 'Deployment Mgr → Intelligent Deployment → Check my plan.', blocking: false });
-  } else if (courses.length) {
-    const planId = String(input.check?.planId ?? input.check?.mapped?.planId ?? '');
-    const target = courses.find((c) => c.planId && c.planId === planId) ?? courses[0];
-    target.gates = rows;
-    gates = target.gates.length;
-    if (courses.length > 1) {
-      notes.push(`The gates are the last plan check's, given to course ${target.id} (${target.label}).`);
-      for (const c of courses) if (c !== target) missing.push({ id: `gates-${c.id}`, text: `Course ${c.id} (${c.label}) has no gates: only the last plan check can be read.`, fix: 'Check that plan last to give it its gates.', blocking: false });
+  const lastPlanId = String(input.check?.planId ?? input.check?.mapped?.planId ?? '');
+  const lastTarget = courses.length ? (courses.find((c) => c.planId && c.planId === lastPlanId) ?? courses[0]) : null;
+  const ownCheck = (c: Course): any | null => (c.planId && input.checks?.[c.planId]) || null;
+  const checkFor = (c: Course): any | null => ownCheck(c) ?? (c === lastTarget ? input.check ?? null : null);
+  if (!input.checks) {
+    const rows: Gate[] = gatesFromCheck(input.check);
+    if (!rows.length) {
+      missing.push({ id: 'gates', text: 'No plan check yet: the gates come from it.', fix: 'Deployment Mgr → Intelligent Deployment → Check my plan.', blocking: false });
+    } else if (lastTarget) {
+      const target = lastTarget;
+      target.gates = rows;
+      gates = target.gates.length;
+      if (courses.length > 1) {
+        notes.push(`The gates are the last plan check's, given to course ${target.id} (${target.label}).`);
+        for (const c of courses) if (c !== target) missing.push({ id: `gates-${c.id}`, text: `Course ${c.id} (${c.label}) has no gates: only the last plan check can be read.`, fix: 'Check that plan last to give it its gates.', blocking: false });
+      }
+    }
+  } else {
+    const why = (c: Course): string => (c.planId && input.checkWhy?.[c.planId]) || 'its plan check could not be run';
+    const own: Course[] = [];
+    for (const c of courses) {
+      const rows = gatesFromCheck(checkFor(c));
+      if (!rows.length) continue;
+      c.gates = rows;
+      gates += rows.length;
+      if (gatesFromCheck(ownCheck(c)).length) own.push(c);
+      else notes.push(`Course ${c.id} (${c.label}) takes the last plan check's gates: ${why(c)}.`);
+    }
+    if (!gates) {
+      const whys = [...new Set(courses.filter((c) => c.planId).map(why))];
+      missing.push(whys.length
+        ? { id: 'gates', text: `No course has gates: ${whys.join('; ')}.`, fix: 'Open Deployment Mgr → Intelligent Deployment once (its doctrine loads there), then Gather again; or run Check my plan there.', blocking: false }
+        : { id: 'gates', text: 'No plan check yet: the gates come from it.', fix: 'Deployment Mgr → Intelligent Deployment → Check my plan.', blocking: false });
+    } else {
+      if (own.length) {
+        const who = own.length === courses.length && own.length > 1 ? 'Each course' : own.map((c) => `Course ${c.id}`).join(', ');
+        notes.push(`${who} checked on its own symbols (Check my plan with the Intelligent Deployment tab's En, ground and threat as set): its gates and moves are that check's.`);
+      }
+      for (const c of courses) if (!c.gates.length) missing.push({ id: `gates-${c.id}`, text: `Course ${c.id} (${c.label}) has no gates: ${why(c)}.`, fix: 'Open Deployment Mgr → Intelligent Deployment once (its doctrine loads there), then Gather again; or check that plan last.', blocking: false });
     }
   }
 
-  // ── Own moves: the last Check my plan's what-if (Sup / C Pen moves with their routes), on the checked course ──
+  // ── Own moves: each course's Check my plan what-if (Sup / C Pen moves with their routes): its own check, else the
+  //    last check for the course it was made on ──
   let movesN = 0;
-  const wi = input.check?.whatIf;
-  const frame = input.check?.frame;
-  if (courses.length && Array.isArray(wi?.triggers) && frame?.anchor) {
-    const planId = String(input.check?.planId ?? input.check?.mapped?.planId ?? '');
-    const target = courses.find((c) => c.planId && c.planId === planId) ?? courses[0];
-    let shelled = 0;
+  let shelled = 0;
+  for (const target of courses) {
+    const ck = checkFor(target);
+    const wi = ck?.whatIf;
+    const frame = ck?.frame;
+    if (!Array.isArray(wi?.triggers) || !frame?.anchor) continue;
+    // with each course checked on its own, a move is one of that course's units (another course's of the same name is not)
+    const mine = input.checks ? own.filter((u) => target.units.includes(u.id)) : [];
+    const pool = mine.length ? mine : own;
     for (const t of wi.triggers) {
       const pts = Array.isArray(t?.route?.pts) ? t.route.pts : [];
       if (String(t?.id ?? '').startsWith('shell-')) { shelled++; continue; } // a move under shelling has no En arrival to beat
@@ -649,7 +690,7 @@ export function buildScenario(input: BuildInput): Built {
       const line = pts.map((p: any) => toLonLat(planToWorld(frame, p)));
       if (line.length === 1) line.unshift(line[0]);
       const who = String(t.who ?? '').trim();
-      const unit = own.find((u) => u.label === who) ?? nearestUnit(own, line[0]);
+      const unit = pool.find((u) => u.label === who) ?? nearestUnit(pool, line[0]);
       if (!unit) continue;
       const to = line[line.length - 1];
       movesN++;
@@ -658,9 +699,9 @@ export function buildScenario(input: BuildInput): Built {
         trigger: { kind: 'decision', needBy: { enAt: to } }, route: line, mounted: !!t.route.mounted,
       });
     }
-    if (movesN) notes.push(`${movesN} Own move${movesN > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found; each must beat the En on whichever approach reaches the place first.`);
-    if (shelled) notes.push(`${shelled} move${shelled > 1 ? 's' : ''} under shelling left out: no En arrival to time them against.`);
   }
+  if (movesN) notes.push(`${movesN} Own move${movesN > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found; each must beat the En on whichever approach reaches the place first.`);
+  if (shelled) notes.push(`${shelled} move${shelled > 1 ? 's' : ''} under shelling left out: no En arrival to time them against.`);
 
   // ── En options: the Ground Guide's approaches, else approaches drawn on the map ──
   const enIds = en.map((u) => u.id);
@@ -726,7 +767,7 @@ export function buildScenario(input: BuildInput): Built {
   if (dDay && month && Number(dDay.slice(5, 7)) !== month) month = undefined; // the date decides
   if (!o.dataset?.bundle) missing.push({ id: 'dataset', text: 'No terrain bundle named.', fix: 'Set wargame.dataset.bundle to the key the service knows.', blocking: true });
 
-  const kind: ScenarioKind = o.kind ?? (input.check?.task === 'attack' ? 'attk' : 'def');
+  const kind: ScenarioKind = o.kind ?? ((input.check ?? courses.map(checkFor).find(Boolean))?.task === 'attack' ? 'attk' : 'def');
   const counts = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 

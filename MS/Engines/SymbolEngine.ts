@@ -1472,9 +1472,13 @@ class SymbolEngine implements Evented {
       const wg = new Wargame(() => this._getView(), {
         records: () => this.serializationEngine?.planRecordsOf?.() ?? [],
         planCheck: () => (this._deploymentBuilderEngine as any)?.planCheck ?? null,
+        // change B: Check my plan on one course (null while the Intelligent Deployment tab has not been opened)
+        checkCourse: (planId) => (this._deploymentBuilderEngine as any)?.checkCourse?.(planId) ?? null,
         guide: () => this._groundGuide,
         turnOnGuide: () => void this.toggleGroundGuide(true),
         limits: () => this._groundAppreciation?.limits?.() ?? null,
+        // change A: the forecast into the Aprc as drafted paragraphs (null while the Aprc is off)
+        takeAprc: (items, o) => (this._groundAppreciation?.isEnabled ? this._groundAppreciation.takeDrafts('wargame', items, o) : null),
         aprcClock: () => {
           const o: any = this._groundAppreciation?.isEnabled ? this._groundAppreciation.options : null;
           return o ? { hHour: o.hHour, dDay: o.dDay, utcOffsetH: o.utcOffsetH } : null;

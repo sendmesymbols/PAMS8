@@ -4,7 +4,7 @@
 // `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
 // falls back to polling by itself when no event arrives within streamWaitMs.
 
-import type { BranchRequest, CompareResult, EndEvent, FindingDetail, FindingSet, Info, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
+import type { BranchRequest, CompareResult, EndEvent, FindingDetail, FindingSet, GameEntry, GameInject, GameOrders, GameOverrule, GameRecord, GameRequest, GameStatus, Info, Picture, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult, WhoAmI } from './WargameContract';
 
 export const WARGAME_STATUS_EVENT = 'wargame:status';
 
@@ -176,6 +176,141 @@ export class WargameClient {
   /** Cancel a queued or running run; delete a finished one. */
   cancel(id: string): Promise<WgResult<{ run: string; cancelled?: boolean; deleted?: boolean }>> {
     return this._req('DELETE', `/runs/${encodeURIComponent(id)}`);
+  }
+
+  // ── Phase 8: the caller's role and two-sided play ──
+
+  /** The role of this key and the cell it plays (blue, red, white; "" for a role that plays none). */
+  whoami(): Promise<WgResult<WhoAmI>> {
+    return this._req<WhoAmI>('GET', '/whoami');
+  }
+
+  games(): Promise<WgResult<{ games: GameStatus[] }>> {
+    return this._req('GET', '/games');
+  }
+
+  game(id: string): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('GET', `/games/${encodeURIComponent(id)}`);
+  }
+
+  /** White: a new game from a scenario (one course for Blue, a seed for the truth). */
+  createGame(req: GameRequest): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('POST', '/games', req);
+  }
+
+  /** A cell's picture (the service gives a cell its own only, never past the game clock); White may ask for any. */
+  picture(id: string, side?: 'blue' | 'red' | 'truth', h?: number): Promise<WgResult<Picture>> {
+    const q: string[] = [];
+    if (side) q.push(`side=${side}`);
+    if (h !== undefined && Number.isFinite(h)) q.push(`h=${encodeURIComponent(String(Math.round(h * 1000) / 1000))}`);
+    return this._req<Picture>('GET', `/games/${encodeURIComponent(id)}/picture${q.length ? `?${q.join('&')}` : ''}`);
+  }
+
+  /** White's whole record (an analyst's once the game has ended). */
+  record(id: string): Promise<WgResult<GameRecord>> {
+    return this._req<GameRecord>('GET', `/games/${encodeURIComponent(id)}/record`);
+  }
+
+  gameOrders(id: string, req: GameOrders): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('POST', `/games/${encodeURIComponent(id)}/orders`, req);
+  }
+
+  /** White: the game clock on to a time, or by hours (never back). */
+  gameClock(id: string, req: { toH?: number; byH?: number }): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('POST', `/games/${encodeURIComponent(id)}/clock`, req);
+  }
+
+  gameInject(id: string, req: GameInject): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('POST', `/games/${encodeURIComponent(id)}/injects`, req);
+  }
+
+  gameOverrule(id: string, req: GameOverrule): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('POST', `/games/${encodeURIComponent(id)}/overrules`, req);
+  }
+
+  gameEnd(id: string, why = ''): Promise<WgResult<GameStatus>> {
+    return this._req<GameStatus>('POST', `/games/${encodeURIComponent(id)}/end`, { why });
+  }
+
+  /**
+   * Follow a game: the cell's stream (its status and entries so far, then each as it comes), and polling of the
+   * status when no event comes within streamWaitMs or the stream breaks. Returns a function that stops following.
+   */
+  followGame(id: string, h: { onStatus?(st: GameStatus): void; onEntry?(e: GameEntry): void; onEnd?(st: GameStatus): void; onMode?(m: 'stream' | 'poll'): void }): () => void {
+    let stopped = false;
+    let ended = false;
+    let polling = false;
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const ctrl = new AbortController();
+    const call = (f: (() => void) | undefined) => { try { f?.(); } catch (e) { console.warn('[Wargame] game handler', e); } };
+    const poll = async () => {
+      if (stopped || ended) return;
+      const st = await this.game(id);
+      if (stopped) return;
+      if (st.ok) {
+        call(() => h.onStatus?.(st.data));
+        if (st.data.status === 'ended') { ended = true; call(() => h.onEnd?.(st.data)); return; }
+      }
+      pollTimer = setTimeout(poll, Math.max(500, this._cfg.pollMs || 1500));
+    };
+    const toPoll = () => {
+      if (stopped || ended || polling) return;
+      polling = true;
+      ctrl.abort();
+      call(() => h.onMode?.('poll'));
+      void poll();
+    };
+    const wait = setTimeout(toPoll, Math.max(500, this._cfg.streamWaitMs || 5000));
+    void (async () => {
+      let resp: Response;
+      try {
+        resp = await fetch(this._url(`/games/${encodeURIComponent(id)}/events`), { headers: { ...this._headers(false), Accept: 'text/event-stream' }, signal: ctrl.signal });
+      } catch {
+        if (!stopped) toPoll();
+        return;
+      }
+      if (!resp.ok || !resp.body || !/event-stream/.test(resp.headers.get('Content-Type') ?? '')) {
+        if (!stopped) toPoll();
+        return;
+      }
+      call(() => h.onMode?.('stream'));
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let cut: number;
+          while ((cut = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, cut);
+            buf = buf.slice(cut + 2);
+            let event = '', data = '';
+            for (const line of block.split('\n')) {
+              if (line.startsWith('event: ')) event = line.slice(7).trim();
+              else if (line.startsWith('data: ')) data += line.slice(6);
+            }
+            if (!event || !data) continue;
+            clearTimeout(wait);
+            let obj: any;
+            try { obj = JSON.parse(data); } catch { continue; }
+            if (event === 'status') call(() => h.onStatus?.(obj));
+            else if (event === 'entry') call(() => h.onEntry?.(obj));
+            else if (event === 'end') { ended = true; call(() => h.onEnd?.(obj)); return; }
+          }
+        }
+      } catch {
+        /* aborted or cut */
+      }
+      if (!stopped && !ended) toPoll();
+    })();
+    return () => {
+      stopped = true;
+      clearTimeout(wait);
+      if (pollTimer) clearTimeout(pollTimer);
+      ctrl.abort();
+    };
   }
 
   /**

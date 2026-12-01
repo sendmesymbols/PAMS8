@@ -154,6 +154,30 @@ const withGates = built3.scenario.courses.find((c) => c.gates.length);
 check('two plans: the gates go to the plan checked', withGates && withGates.planId === 'pb-2');
 check('two plans: the other is said to have no gates', built3.missing.some((m) => m.id.startsWith('gates-') && !m.blocking));
 
+// change B (Wargame_Plan.md): each built plan checked on its own gives each course its own gates and moves
+{
+  const checkA = { ...check1, rows: [{ name: 'Frontage', st: 'pass', reason: 'A within the row' }] };
+  const checkB = { ...check1, rows: [{ name: 'Frontage', st: 'fail', reason: 'B too wide' }, { name: 'Depth', st: 'warn', reason: 'B shallow' }] };
+  const b4 = S.buildScenario({ records: two, check: { ...check1, planId: 'pb-2' }, checks: { 'pb-1': checkA, 'pb-2': checkB }, options: OPTS });
+  const of = (b, id) => b.scenario.courses.find((c) => c.planId === id);
+  check('change B: each course takes its own check\'s gates', of(b4, 'pb-1').gates.length === 1 && of(b4, 'pb-1').gates[0].reason === 'A within the row' && of(b4, 'pb-2').gates.length === 2 && of(b4, 'pb-2').gates[0].st === 'fail');
+  check('change B: no course lacks gates; the notes say each was checked on its own', !b4.missing.some((m) => m.id.startsWith('gates')) && b4.notes.some((x) => x.startsWith('Each course checked on its own symbols')), b4.notes.join(' | '));
+  check('change B: the gates are counted over the courses', b4.counts.gates === 3, String(b4.counts.gates));
+  const why = 'the Intelligent Deployment tab has not been opened this session';
+  const b5 = S.buildScenario({ records: two, check: { ...check1, planId: 'pb-2' }, checks: {}, checkWhy: { 'pb-1': why, 'pb-2': why }, options: OPTS });
+  const m1 = b5.missing.find((m) => m.id === `gates-${of(b5, 'pb-1').id}`);
+  check('change B: a course whose own check could not run says why and how to fix it', !!m1 && m1.text.includes(why) && /Intelligent Deployment once/.test(m1.fix ?? ''), m1?.text);
+  check('change B: the last check still gates the course it was made on, and says so', of(b5, 'pb-2').gates.length === 3 && b5.notes.some((x) => x.includes('takes the last plan check\'s gates')));
+  check('change B: without per-course checks the scenario is as before', JSON.stringify(S.buildScenario({ records: two, check: { ...check1, planId: 'pb-2' }, options: OPTS })) === JSON.stringify(built3));
+  const anchor = merc(centre[0], centre[1]);
+  const frame = { anchor, bearing: 0, k: 1 / Math.cos((centre[1] * Math.PI) / 180), pivot: { x: 0, y: 0 } };
+  const trig = { triggers: [{ id: 'cpen-main', trigger: 'Penetration on 1', who: 'Nobody by that name', from: '', to: 'C Pen posn', route: { pts: [{ x: 0, y: 0 }, { x: 0, y: 1000 }], lengthM: 1000, min: 15, slowPct: 0, coveredPct: null, detour: false, blocked: false }, min: 15, enemyMin: 60, st: 'pass', reason: '', coveredBy: '' }] };
+  const b6 = S.buildScenario({ records: two, check: null, checks: { 'pb-1': { ...checkA, whatIf: trig, frame }, 'pb-2': { ...checkB, whatIf: trig, frame } }, options: OPTS });
+  const k1 = of(b6, 'pb-1'), k2 = of(b6, 'pb-2');
+  check('change B: each course gets the moves of its own check, made by one of its own units', k1.moves.length === 1 && k2.moves.length === 1 && k1.units.includes(k1.moves[0].unit) && k2.units.includes(k2.moves[0].unit) && k1.moves[0].id !== k2.moves[0].id,
+    JSON.stringify([k1.moves.map((m) => m.unit), k2.moves.map((m) => m.unit)]));
+}
+
 // movers
 const sym = (sidc, side = 'own', extra = {}) => ({ id: 'x', key: '', name: '', geo: 'Point', sidc, side, status: sidc[6], hqtf: sidc[7], ech: '15', label: 'X', pts: [merc(70, 30)], base: null, ...extra });
 check('mover: armour tracked', S.moverFor(sym('10031000151205000000'), 'own').mover === 'tracked');
@@ -351,6 +375,18 @@ const url = process.env.WARGAME_TEST_URL;
   const bt = F.aprcText(bset, brRun, null, '05:30');
   check('Phase 7: the Aprc text of a branch says what it is, the options after the report and what changed',
     bt.includes('Branch of r-1 at H+2:00: Rpt 14') && bt.includes('Apch 2 8 in 10 (was 4 in 10)') && /WHAT CHANGED[\s\S]*a\. Res Coy to C Pen 1: Decide by H\+1:54/.test(bt), bt.slice(0, 600));
+
+  // ── change A: the same forecast as paragraphs for the Aprc sheet ("Send to the Aprc") ──
+  const dr = F.aprcDrafts(set, { run: 'r-1', seed: 7 }, cmp, '05:30');
+  const decs = dr?.items.find((i) => i.key === 'decisions');
+  check('change A: the drafts say what they rest on first, then one sub-paragraph per finding keyed by its id, in the text\'s words',
+    dr?.items[0].key === 'rests-on' && /^A forecast from the wargame \(Steady at 300 runs; run r-1, seed 7\)\. Runs, not battles/.test(dr.items[0].text) && decs?.children.length === 1 && decs.children[0].key === 'f' && t.includes(`a. ${decs.children[0].text}`) && dr.items.some((i) => i.key === 'watch') && dr.items.find((i) => i.key === 'courses')?.children.some((c) => /Not judged by the runs yet/.test(c.text)),
+    JSON.stringify(dr?.items.map((i) => i.key)));
+  check('change A: the heading\'s basis names the run and says it is a forecast', dr.basis.some((b) => b.kind === 'calc' && /run r-1, seed 7/.test(b.text)) && dr.basis.some((b) => b.kind === 'rule' && /Runs, not battles/.test(b.text)));
+  check('change A: no findings, nothing to send', F.aprcDrafts(null, null, null, '05:30') === null && F.aprcDrafts({ ...set, findings: [] }, null, null, '05:30') === null);
+  const bd = F.aprcDrafts(bset, brRun, null, '05:30');
+  check('change A: a branch sends what it is, the options after the report and what changed',
+    /Branch of r-1 at H\+2:00: Rpt 14/.test(bd.items[0].text) && bd.items[0].text.includes('Apch 2 8 in 10 (was 4 in 10)') && bd.items[1].key === 'changed' && /Decide by H\+1:54/.test(bd.items[1].children[0].text), bd.items[0].text);
 }
 
 // ── Phase 4: obstacles, bridges to blow, the supply source and medical sites from the map ──
@@ -390,6 +426,78 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 4: medicalKind reads RAP, FTC, else ADS', S.medicalKind('RAP 2 FF') === 'rap' && S.medicalKind('Fwd Treatment Centre') === 'ftc' && S.medicalKind('Med') === 'ads');
   const bare = S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses[0];
   check('Phase 4: a map with none of them gives empty lists and no supply', bare.obstacles.length === 0 && bare.demolitions.length === 0 && bare.supply === null);
+}
+
+// ── Phase 8: the Cells view: a picture on the map, the after-action table, the controller ──
+{
+  const C = await import('../../MS/Engines/Wargame/WargameCells.ts');
+  const lanes = { en: [], own: [], fires: [], air: [], supply: [], weather: [], light: [] };
+  const pic = { game: 'g-0001', side: 'blue', h: 2, clock: 'H+2:00', reports: [], lanes, notes: [], working: false, units: [
+    { id: 'u1', label: 'A Coy', side: 'own', at: [70, 30], state: 'in posn', source: 'own' },
+    { id: 'e1', label: 'Tk Sqn', side: 'en', at: [70.1, 30.1], state: 'moving', source: 'sensor', seenAtH: 1.5, reportedAtH: 1 + 40 / 60, asAtH: 1 + 50 / 60, option: 'o1' },
+    { id: 'e2', label: 'En OP', side: 'en', at: [70.2, 30.2], state: 'as known at the start', source: 'report' },
+    { id: 'u2', label: 'B Coy', side: 'own', at: [70.3, 30.3], state: 'in posn', source: 'overrule' },
+  ] };
+  const st = F.pictureState(pic);
+  check('Phase 8: a picture drawn as a state: a sighting says when it was seen and the time its place is for',
+    st.units[1].label === 'Tk Sqn' && st.units[1].note === 'seen H+1:30, as at H+1:50' && st.units[1].state === 'moving' && st.basedOn === 1 && st.bands.length === 0 && st.units[0].note === undefined, JSON.stringify(st.units[1]));
+  check('Phase 8: what was known at the start is drawn faded with its word; a ruling is said', st.units[2].note === 'as known at the start' && st.units[2].state === 'waiting' && st.units[3].note === 'ruled seen');
+  check('Phase 8: no picture, no state', F.pictureState(null) === null);
+  const gst = { game: 'g-0001', name: 'G', status: 'open', course: 'A', clockH: 0, clock: 'H', fromH: -6, toH: 24, createdAt: '', working: false, reportDelayMin: { blue: 10, red: 5 } };
+  const rec = { game: gst, seed: 7, option: 'o2', optionBy: 'red', truths: ['r-0003', 'r-0005'], overrules: [], firstSeen: { blue: 1 + 40 / 60, red: null }, entries: [
+    { rev: 1, kind: 'create', atH: -1, clock: 'H-1:00', at: '2026-12-01T10:00:00Z', by: 'key:white', role: 'white', text: 'Game begun.' },
+    { rev: 2, kind: 'inject', atH: 1, clock: 'H+1:00', at: '2026-12-01T10:05:00Z', by: 'key:white', role: 'white', side: 'red', text: 'Report: Own Coy at the canal', why: 'a deserter talked' },
+    { rev: 3, kind: 'seen', atH: 1.5, clock: 'H+1:30', at: '2026-12-01T10:06:00Z', side: 'blue', text: 'Report at H+1:40: En Tk Sqn on Apch 2.' },
+  ] };
+  const rows = F.afterAction(rec, '05:30');
+  check('Phase 8: the after-action table: every entry with who (cell and key), what and why, the local time',
+    rows.length === 3 && rows[1].who === 'White (key:white)' && rows[1].why === 'a deserter talked' && rows[1].side === 'Red' && rows[2].who === 'Service' && rows[1].local === '06:30' && rows[0].at === '2026-12-01 10:00:00 UTC', JSON.stringify(rows[1]));
+  const sum = F.afterActionSummary(rec, [{ id: 'o2', label: 'Apch 2' }]);
+  check('Phase 8: the summary: the option and who set it, when each cell first had the other side, injects and rulings',
+    sum[0] === 'The En was on Apch 2 (Red chose it); the truth was worked out 2 times (seed 7).' && sum[1] === 'Blue first had a report of the other side at H+1:40.' && sum[2] === 'Red had no report of the other side.' && sum[3] === 'White gave 1 inject and 0 rulings, each with its reason.', sum.join(' | '));
+  check('Phase 8: no record, no table', F.afterAction(null, '05:30').length === 0 && F.afterActionSummary(null, []).length === 0);
+  // the controller against a fake client: the cell is the service's answer, a cell asks for its own picture only
+  const fake = (cell, role, calls) => ({
+    whoami: async () => ({ ok: true, data: { role, cell, by: `key:${role}`, restricted: true } }),
+    games: async () => ({ ok: true, data: { games: [gst] } }),
+    game: async (id) => ({ ok: true, data: { ...gst, game: id } }),
+    followGame: () => () => {},
+    picture: async (id, side) => { calls.push(`picture:${side ?? '(own)'}`); return { ok: true, data: { ...pic, side: side ?? cell } }; },
+    record: async () => { calls.push('record'); return { ok: true, data: rec }; },
+    gameInject: async () => { calls.push('inject'); return { ok: true, data: gst }; },
+    gameOrders: async (id, req) => { calls.push(`orders:${JSON.stringify(req)}`); return { ok: true, data: gst }; },
+  });
+  const host = (client) => ({ client: () => client, scenario: () => null, hLocal: () => '05:30', render() {}, draw() {}, pick() {} });
+  const bc = [];
+  const blue = new C.WargameCells(host(fake('blue', 'blue', bc)));
+  await blue.open();
+  await blue.select('g-0001');
+  const bv = blue.view();
+  check('Phase 8: a Blue key asks for its own picture only and never the record', bv.sides.length === 1 && bv.sides[0] === 'blue' && bc.includes('picture:(own)') && !bc.some((c) => c.startsWith('picture:truth') || c === 'record') && bv.aar === null, bc.join(','));
+  blue.set('side', 'truth');
+  await new Promise((r) => setTimeout(r, 10));
+  check('Phase 8: a Blue key asking for the truth still asks for its own picture', !bc.includes('picture:truth'), bc.join(','));
+  const wc = [];
+  const white = new C.WargameCells(host(fake('white', 'white', wc)));
+  await white.open();
+  await white.select('g-0001');
+  const wv = white.view();
+  check('Phase 8: White sees the truth first, may switch to either cell, and has the after-action table',
+    wv.sides.join(',') === 'truth,blue,red' && wc.includes('picture:truth') && wc.includes('record') && wv.aar?.length === 3, wc.join(','));
+  await white.inject();
+  check('Phase 8: an inject with no reason is not sent', !wc.includes('inject') && /reason/.test(white.view().error ?? ''), white.view().error);
+  white.set('injWhy', 'a deserter talked');
+  white.set('injText', 'Own Coy at the canal');
+  await white.inject();
+  check('Phase 8: with its reason it is sent', wc.includes('inject'));
+  white.set('option2', 'o2');
+  await white.sendOption();
+  check('Phase 8: White orders for Red by naming the cell', wc.some((c) => c === 'orders:{"side":"red","option":"o2"}'), wc.join(','));
+  const pc = [];
+  const planner = new C.WargameCells(host(fake('', 'planner', pc)));
+  await planner.open();
+  await planner.select('g-0001');
+  check('Phase 8: a key that plays no cell reads no picture', planner.view().sides.length === 0 && !pc.some((c) => c.startsWith('picture')) && planner.view().picture === null, pc.join(','));
 }
 
 if (url) {
@@ -616,6 +724,32 @@ if (url) {
     check('service: a bad branch is refused with every problem and its path', bad.status === 400 && /atH/.test(JSON.stringify(bad.body)) && /report\.confidence/.test(JSON.stringify(bad.body)), JSON.stringify(bad.body).slice(0, 300));
     check('service: a branch of a run the service does not have is 404', (await post('/runs/r-999999/branch', { atH: 1 })).status === 404);
     if (!quiet) console.log(`INFO  phase 7 (a run of 150 and six branches): ${((Date.now() - t7) / 1000).toFixed(1)} s; ${[s1, s2, s5, s6].map((s) => `\n      [${s.run}] ${s.branch?.weighed ? `agree ${s.branch.weighed.agree}/${s.branch.weighed.of}, ` : ''}restated ${s.branch?.restated?.join(',')}`).join('')}`);
+  }
+
+  // ── Phase 8: a game played against the service (no keys: every caller is admin and plays White) ──
+  {
+    const t8 = Date.now();
+    const cg = await post('/games', { name: 'run.mjs game', scenario: live, course: live.courses[0].id, seed: 7, reportDelayMin: { blue: 10, red: 5 }, startH: -1 });
+    check('service: White makes a game', cg.status === 201 && /^g-\d+$/.test(cg.body.game), JSON.stringify(cg.body).slice(0, 300));
+    const gid = cg.body.game;
+    let gs = cg.body;
+    for (let i = 0; i < 1200 && gs.working; i++) { await new Promise((r) => setTimeout(r, 100)); gs = (await get(`/games/${gid}`)).body; }
+    check('service: the truth is worked out', gs.working === false && gs.clockH === -1, JSON.stringify(gs).slice(0, 200));
+    const pb = (await get(`/games/${gid}/picture?side=blue`)).body;
+    check("service: Blue's picture: its own units, the En as known at the start, no option", pb.units.some((u) => u.side === 'own' && u.source === 'own') && !pb.units.some((u) => u.source === 'truth') && !pb.option, JSON.stringify(pb.units.map((u) => [u.id, u.source])).slice(0, 300));
+    const ck = await post(`/games/${gid}/clock`, { toH: 2 });
+    check('service: the clock moves on', ck.status === 200 && ck.body.clockH === 2);
+    check('service: the clock never goes back', (await post(`/games/${gid}/clock`, { toH: 1 })).status === 400);
+    const pt = (await get(`/games/${gid}/picture?side=truth`)).body;
+    check('service: the truth names the En option', !!pt.option && pt.units.some((u) => u.side === 'en' && u.source === 'truth'), JSON.stringify({ option: pt.option, n: pt.units.length }));
+    const nowhy = await post(`/games/${gid}/injects`, { kind: 'report', to: 'blue', text: 'x' });
+    check('service: an inject needs its reason', nowhy.status === 400);
+    await post(`/games/${gid}/injects`, { kind: 'report', to: 'blue', text: 'Tracks heard north of the canal', why: 'run.mjs' });
+    await post(`/games/${gid}/end`, { why: 'run.mjs' });
+    const rc = (await get(`/games/${gid}/record`)).body;
+    check('service: the record has every inject with who and why, and the game ended', rc.game?.status === 'ended' && rc.entries.some((e) => e.kind === 'inject' && e.why === 'run.mjs' && e.by), JSON.stringify(rc.entries?.map((e) => e.kind)));
+    check('service: no file path in the game answers', !/[A-Za-z]:\\|\/Projects\//.test(JSON.stringify([cg.body, pb, pt, rc])));
+    if (!quiet) console.log(`INFO  phase 8 (a game made, truth worked out, clock, inject, end): ${((Date.now() - t8) / 1000).toFixed(1)} s`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

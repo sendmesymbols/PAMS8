@@ -13,7 +13,8 @@ import { VIEW_LABEL, WargameBoard, type BoardState, type BoardView, type Compare
 import { WargameClient, type WgResult } from './WargameClient';
 import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, Report, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
 import { WargameMap } from './WargameMap';
-import { alarmText, aprcText, dataMatch, dueSoon, type DataMatch, type LocalVersions } from './WargameFormat';
+import { WargameCells } from './WargameCells';
+import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
 import { buildScenario, planCentre, type Built } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
@@ -111,9 +112,19 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
 export interface WargameHost {
   records: () => PlanRecord[];
   planCheck: () => unknown | null;
+  /**
+   * Change B: Check my plan on one built plan (its pbPlanId), with the Intelligent Deployment tab's En, ground and
+   * threat; the report is null, with the reason, while the tab has not been opened. Absent: only the last check is read.
+   */
+  checkCourse?: (planId: string) => { report: unknown | null; note: string } | null;
   guide: () => any | null;
   turnOnGuide: () => void;
   limits: () => unknown | null;
+  /**
+   * Change A: the forecast into the Aprc sheet as drafted paragraphs (GroundAppreciation.takeDrafts); null while the
+   * Aprc is off. Absent: the board copies text only.
+   */
+  takeAprc?: (items: AprcDraft[], o: { basis?: AprcDraft['basis']; label?: string }) => { ok: boolean; ids: string[]; changed: number; why?: string } | null;
   /** H, D Day and the zone the Aprc holds, when it is on. */
   aprcClock: () => { hHour?: string; dDay?: string; utcOffsetH?: number } | null;
   threat: () => [number, number] | null;
@@ -228,6 +239,8 @@ export default class Wargame {
   private _aprcFallback: string | null = null;
   /** Phase 7: the Report view's draft, and the alarms already given (finding id @ deadline). */
   private _draft: ReportDraft = Wargame._emptyDraft(500);
+  /** Phase 8: the Cells view (two-sided play). */
+  private _cells: WargameCells;
   private _alarmed = new Set<string>();
 
   private static _emptyDraft(errorM: number): ReportDraft {
@@ -240,6 +253,14 @@ export default class Wargame {
     this._client = new WargameClient(this._clientCfg());
     this._getView = getView;
     this._map = new WargameMap(getView);
+    this._cells = new WargameCells({
+      client: () => this._client,
+      scenario: () => this._built?.scenario ?? this._lastScenario,
+      hLocal: () => this._built?.scenario?.clock.hLocal ?? this._opts.hLocal,
+      render: () => this._render(),
+      draw: () => this._draw(),
+      pick: (cb) => this._map.pick(cb),
+    });
     this._board = new WargameBoard({
       gather: () => void this.gather(),
       run: () => void this.run(),
@@ -258,6 +279,7 @@ export default class Wargame {
       compare: () => void this.compare(),
       setWeight: (m, w) => this.setWeight(m, w),
       copyAprc: () => void this.copyForAprc(),
+      sendAprc: () => void this.sendToAprc(),
       reportSet: (f, v) => this._reportSet(f, v),
       pick: (what) => this._pick(what),
       toggleDrag: () => { this._draft.drag = !this._draft.drag; this._draw(); this._render(); },
@@ -267,6 +289,8 @@ export default class Wargame {
       branch: () => void this.branch(),
       toParent: () => void this.toParent(),
       tryLever: (fid, xid) => void this.tryLever(fid, xid),
+      cells: (a, v) => this._cells.act(a, v),
+      cellsSet: (f, v) => this._cells.set(f, v),
     });
   }
 
@@ -511,6 +535,28 @@ export default class Wargame {
     return text;
   }
 
+  /**
+   * Change A: the same forecast into the Aprc sheet as drafted paragraphs, marked as the wargame's: under a Wargame
+   * Forecast heading in COURSES, each a proposal the planner judges (the fair copy prints it only once accepted).
+   * Sending again replaces them; his own words stay. Never turns the Aprc on: says so when it is off.
+   */
+  sendToAprc(): { ok: boolean; ids: string[]; changed: number; why?: string } {
+    const d = aprcDrafts(this._set, this._run, this._compare.data, this._built?.scenario?.clock.hLocal ?? this._opts.hLocal);
+    if (!d) {
+      this._showNotice('Nothing to send: no findings yet.');
+      return { ok: false, ids: [], changed: 0, why: 'no findings' };
+    }
+    const r = this._host.takeAprc?.(d.items, { basis: d.basis, label: 'The wargame forecast sent' }) ?? null;
+    if (!r) {
+      this._showNotice('The Aprc is off: turn it on (📝 Aprc) to send the forecast, or use Copy for the Aprc.');
+      return { ok: false, ids: [], changed: 0, why: 'the Aprc is off' };
+    }
+    this._showNotice(r.ok
+      ? `Sent to the Aprc: ${r.ids.length} paragraph${r.ids.length === 1 ? '' : 's'} under Wargame Forecast (Courses), to judge there${r.changed ? `; ${r.changed} changed since the last send` : ''}.`
+      : `The Aprc did not take it: ${r.why ?? 'no reason given'}.`);
+    return r;
+  }
+
   private _showNotice(text: string): void {
     this._boardNote = text;
     if (this._boardNoteTimer) clearTimeout(this._boardNoteTimer);
@@ -596,6 +642,7 @@ export default class Wargame {
     }
     this._unwatch?.();
     this._unwatch = null;
+    this._cells.close();
     this._board.close();
     this._notice?.hide();
     if (this._stateTimer) clearTimeout(this._stateTimer);
@@ -605,6 +652,7 @@ export default class Wargame {
 
   destroy(): void {
     this.disable();
+    this._cells.destroy();
     this._board.destroy();
     this._map.destroy();
     this._notice?.destroy();
@@ -625,8 +673,11 @@ export default class Wargame {
       void this.checkService(); // each opening confirms the service is there (one small GET)
       if (this._board.view === 'start') void this.listExamples();
       if (!this._built && this._board.view === 'start') void this.gather();
+      if (this._board.view === 'cells') void this._cells.open();
     } else {
+      this._cells.close();
       this._board.close();
+      this._draw();
     }
   }
 
@@ -642,6 +693,9 @@ export default class Wargame {
   }
 
   private _onView(v: BoardView): void {
+    // phase 8: the Cells view follows its game only while it is open
+    if (v === 'cells') void this._cells.open();
+    else this._cells.close();
     this._draw();
     // phase 5: compare again when the runs behind the last comparison have changed
     if (v === 'compare' && this._run && this._compareKey !== `${this._run.run}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}`) void this.compare();
@@ -766,6 +820,7 @@ export default class Wargame {
       e.stopPropagation();
       this._map.pick(null);
       this._draft.picking = '';
+      this._cells.pickCancelled();
       this._render();
       return;
     }
@@ -862,7 +917,35 @@ export default class Wargame {
     return out;
   }
 
-  /** Gather the scenario from the map: records, the last plan check, the Ground Guide's approaches, the Aprc. */
+  /**
+   * Change B: Check my plan on each built plan on the map (by pbPlanId), headless, through the host; null when the host
+   * has no per-course check (then only the last check is read). The reports, and why a course got none.
+   */
+  private _courseChecks(records: PlanRecord[]): { checks: Record<string, unknown> | null; why: Record<string, string> } {
+    const why: Record<string, string> = {};
+    const fn = this._host.checkCourse;
+    if (!fn) return { checks: null, why };
+    const ids: string[] = [];
+    for (const r of records) {
+      const p = String((r as any)?.attrs?.pbPlanId ?? '');
+      if (p && !ids.includes(p)) ids.push(p);
+    }
+    if (!ids.length) return { checks: null, why };
+    const checks: Record<string, unknown> = {};
+    for (const id of ids) {
+      let r: { report: unknown | null; note: string } | null = null;
+      try {
+        r = fn(id);
+      } catch (err) {
+        console.warn('[Wargame] course check', err);
+      }
+      if (r?.report) checks[id] = r.report;
+      else why[id] = r?.note || 'its plan check could not be run';
+    }
+    return { checks, why };
+  }
+
+  /** Gather the scenario from the map: records, each course's plan check, the Ground Guide's approaches, the Aprc. */
   async gather(): Promise<Built | null> {
     if (!this._enabled) return null;
     this._busy = 'gathering';
@@ -872,11 +955,13 @@ export default class Wargame {
     try {
       const records = this._host.records() ?? [];
       const check: any = this._host.planCheck();
+      // change B: Check my plan on each built course, so every course has gates of its own
+      const per = this._courseChecks(records);
       let apchs: any = null;
       const guide = this._host.guide();
       const centre: LonLat | null = planCentre(records);
       if (guide?.isEnabled && centre && typeof guide.ipbApproachesAround === 'function') {
-        const readFor = check?.task === 'attack' ? 'attack' : 'defence';
+        const readFor = (check ?? Object.values(per.checks ?? {})[0])?.task === 'attack' ? 'attack' : 'defence';
         apchs = await withTimeout(guide.ipbApproachesAround(centre, { readFor, extras: true }), 30000);
       }
       // phase 6: the air avenues the Ground Guide's IPB air reading holds now (Extended View on, its air reading on)
@@ -894,6 +979,8 @@ export default class Wargame {
       this._built = buildScenario({
         records,
         check,
+        checks: per.checks,
+        checkWhy: per.why,
         apchs,
         air,
         limits: this._host.limits(),
@@ -1083,6 +1170,14 @@ export default class Wargame {
       this._map.clear();
       return;
     }
+    // phase 8: while the Cells view is open the map shows the picture this key is given, and the orders not yet sent
+    if (this._board.isOpen && this._board.view === 'cells') {
+      this._map.draw(this._cells.mapState(), null);
+      this._map.setHandles([], null);
+      this._map.setReport(null);
+      this._map.setOrders(this._cells.orderLines());
+      return;
+    }
     const f = this._board.view === 'finding' && this._detail
       ? this._detail.data?.finding ?? this._set?.findings.find((x) => x.id === this._detail!.id) ?? null
       : null;
@@ -1171,11 +1266,14 @@ export default class Wargame {
       compare: this._compare,
       notice: this._boardNote,
       aprcText: this._aprcFallback,
+      // change A: the Aprc is on and takes the forecast as drafted paragraphs
+      aprcOn: !!this._host.takeAprc && this._host.aprcClock() !== null,
       // phase 6: which models the service holds off for want of cited figures
       models: this._client.availability === 'available' ? (this._info?.models ?? null) : null,
       // phase 7: the Report view, and the decisions due at the clock time
       report: this._reportView(),
       alarm: this._alarmState(),
+      cells: this._board.view === 'cells' ? this._cells.view() : null,
     });
   }
 

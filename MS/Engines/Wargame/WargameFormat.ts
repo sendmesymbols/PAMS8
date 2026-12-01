@@ -1,7 +1,7 @@
 // WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
 // on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
 
-import type { CompareResult, Finding, FindingChange, FindingSet, GateState, Info, Odds, Report, RunStatus, StreamSettings, Trust } from './WargameContract';
+import type { CompareResult, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, StreamSettings, Trust } from './WargameContract';
 
 /** HTML-escape text that came from the user, the map or the service. */
 export function esc(s: unknown): string {
@@ -165,58 +165,90 @@ export function dataMatch(info: Info | null, local: LocalVersions | null, keys: 
  * planner pastes into a paragraph and edits as his own. Decisions soonest first with their deadline, odds, when they
  * fail and what makes them surer; what to watch; the courses compared. Every line says it is a forecast from runs.
  */
-export function aprcText(set: FindingSet | null, run: (Pick<RunStatus, 'run' | 'seed'> & Partial<Pick<RunStatus, 'parent' | 'branch'>>) | null, compare: CompareResult | null, hLocal: string): string {
-  if (!set || !set.findings.length) return '';
-  const L: string[] = [];
+export function aprcText(set: FindingSet | null, run: AprcRun | null, compare: CompareResult | null, hLocal: string): string {
+  const a = aprcParts(set, run, compare, hLocal);
+  if (!a) return '';
+  const L: string[] = [a.forecast];
+  if (a.branch) {
+    L.push(a.branch);
+    if (a.after) L.push(`   ${a.after}`);
+  }
   const letters = 'abcdefghijklmnopqrstuvwxyz';
+  for (const b of a.blocks) {
+    L.push('', b.title);
+    b.lines.forEach((l, i) => L.push(`   ${b.lettered ? `${letters[i % 26]}. ` : ''}${l.text}`));
+  }
+  return L.join('\n');
+}
+
+/** The run "Copy for the Aprc" and "Send to the Aprc" speak of (a branch says what it continued). */
+export type AprcRun = Pick<RunStatus, 'run' | 'seed'> & Partial<Pick<RunStatus, 'parent' | 'branch'>>;
+
+/** One block of the forecast for the Aprc: its title as text, its heading in the sheet, its lines (keyed for the sheet). */
+interface AprcBlock { key: string; title: string; head: string; lettered: boolean; lines: Array<{ key: string; text: string }> }
+
+/** The forecast for the Aprc in parts: the same words for the text ("Copy") and the sheet's paragraphs ("Send"). */
+function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: CompareResult | null, hLocal: string): { rest: string; forecast: string; branch: string; after: string; blocks: AprcBlock[] } | null {
+  if (!set || !set.findings.length) return null;
   const rest = restsOn(set);
-  L.push(`WARGAME FORECAST (${rest}${run ? `; run ${run.run}, seed ${run.seed}` : ''}). Runs, not battles: times and odds are forecasts from the books' rates over the ground, not results.`);
+  const forecast = `WARGAME FORECAST (${rest}${run ? `; run ${run.run}, seed ${run.seed}` : ''}). ${RUNS_NOT_BATTLES}`;
+  const blocks: AprcBlock[] = [];
   // phase 7: a branch says what it is and what changed from the run before it
   const head = run ? branchHead({ parent: run.parent ?? null, branch: run.branch }) : '';
+  let after = '';
   if (head) {
-    L.push(`${head}.`);
     const w = run?.branch?.weighed;
-    if (w && !w.noneAgree && w.options.length) L.push(`   En options after it: ${w.options.map((o) => `${o.label} ${tenths(o.after)} (was ${tenths(o.before)})`).join('; ')}.`);
-    if (set.changes?.length) {
-      L.push('', 'WHAT CHANGED');
-      set.changes.forEach((c, i) => L.push(`   ${letters[i % 26]}. ${c.title}: ${c.text}`));
-    }
+    if (w && !w.noneAgree && w.options.length) after = `En options after it: ${w.options.map((o) => `${o.label} ${tenths(o.after)} (was ${tenths(o.before)})`).join('; ')}.`;
+    if (set.changes?.length) blocks.push({ key: 'changed', title: 'WHAT CHANGED', head: 'What Changed', lettered: true, lines: set.changes.map((c, i) => ({ key: `c${i + 1}`, text: `${c.title}: ${c.text}` })) });
   }
   const when = (f: Finding) => {
     const by = hClock(f.decideByH);
     const local = localClock(f.decideByH, hLocal);
     return by ? `decide by ${by}${local ? ` (${local})` : ''}` : '';
   };
-  const line = (f: Finding, i: number) => {
-    const parts = [`${letters[i % 26]}. ${f.title}${f.course ? ` (Course ${f.course})` : ''}: ${f.answer.text}`];
+  const line = (f: Finding) => {
+    const parts = [`${f.title}${f.course ? ` (Course ${f.course})` : ''}: ${f.answer.text}`];
     const w = when(f);
     if (w) parts.push(`${w[0].toUpperCase()}${w.slice(1)}.`);
     if (f.failsWhen?.text) parts.push(f.failsWhen.text);
     for (const x of f.fix) parts.push(`Lever: ${x.text}${x.odds ? ` (in time ${oddsText(x.odds)})` : ''}${x.cost ? `; cost: ${x.cost}` : ''}.`);
-    return '   ' + parts.join(' ');
+    return { key: f.id, text: parts.join(' ') };
   };
   const decisions = set.findings.filter((f) => f.kind === 'decision');
-  if (decisions.length) {
-    L.push('', 'DECISIONS (soonest first)');
-    decisions.forEach((f, i) => L.push(line(f, i)));
-  }
+  if (decisions.length) blocks.push({ key: 'decisions', title: 'DECISIONS (soonest first)', head: 'Decisions (Soonest First)', lettered: true, lines: decisions.map(line) });
   const aims = set.findings.filter((f) => f.model === 'aim');
-  if (aims.length) {
-    L.push('', 'THE AIM AGAINST EACH EN OPTION');
-    aims.forEach((f, i) => L.push(line(f, i)));
-  }
+  if (aims.length) blocks.push({ key: 'aim', title: 'THE AIM AGAINST EACH EN OPTION', head: 'The Aim against Each En Option', lettered: true, lines: aims.map(line) });
   const watch = set.findings.filter((f) => f.kind === 'watch' && f.model !== 'gate' && f.model !== 'aim');
-  if (watch.length) {
-    L.push('', 'TO WATCH');
-    watch.forEach((f, i) => L.push(line(f, i)));
-  }
+  if (watch.length) blocks.push({ key: 'watch', title: 'TO WATCH', head: 'To Watch', lettered: true, lines: watch.map(line) });
   if (compare && compare.courses.length > 1) {
-    L.push('', 'COURSES COMPARED');
-    L.push(`   ${compare.text}`);
-    if (compare.weights) L.push(`   ${compare.weights.text}`);
-    if (compare.byOption?.notJudged.length) L.push(`   Not judged by the runs yet: ${compare.byOption.notJudged.join('; ')}.`);
+    const lines = [{ key: 'text', text: compare.text }];
+    if (compare.weights) lines.push({ key: 'weights', text: compare.weights.text });
+    if (compare.byOption?.notJudged.length) lines.push({ key: 'not-judged', text: `Not judged by the runs yet: ${compare.byOption.notJudged.join('; ')}.` });
+    blocks.push({ key: 'courses', title: 'COURSES COMPARED', head: 'Courses Compared', lettered: false, lines });
   }
-  return L.join('\n');
+  return { rest, forecast, branch: head ? `${head}.` : '', after, blocks };
+}
+
+const RUNS_NOT_BATTLES = "Runs, not battles: times and odds are forecasts from the books' rates over the ground, not results.";
+
+/** A paragraph for the Aprc sheet, in the shape its takeDrafts takes (AprcModel.AprcDraftIn). */
+export interface AprcDraft { key: string; head: string | null; text?: string; basis?: Array<{ kind: 'data' | 'rule' | 'input' | 'calc'; text: string }>; children?: AprcDraft[] }
+
+/**
+ * Phase 5 change A: the same forecast as `aprcText`, as paragraphs for the Aprc sheet ("Send to the Aprc"): what it
+ * rests on, then a heading per block with a sub-paragraph per finding (keyed by the finding's id, so sending again
+ * marks only what changed). The sheet takes them as proposals to judge, under its own Wargame Forecast heading.
+ */
+export function aprcDrafts(set: FindingSet | null, run: AprcRun | null, compare: CompareResult | null, hLocal: string): { items: AprcDraft[]; basis: NonNullable<AprcDraft['basis']> } | null {
+  const a = aprcParts(set, run, compare, hLocal);
+  if (!a) return null;
+  const items: AprcDraft[] = [{ key: 'rests-on', head: 'What It Rests On', text: [`A forecast from the wargame (${a.rest}${run ? `; run ${run.run}, seed ${run.seed}` : ''}). ${RUNS_NOT_BATTLES}`, a.branch, a.after].filter(Boolean).join(' ') }];
+  for (const b of a.blocks) items.push({ key: b.key, head: b.head, children: b.lines.map((l) => ({ key: l.key, head: null, text: l.text })) });
+  const basis: NonNullable<AprcDraft['basis']> = [
+    { kind: 'calc', text: `The wargame service (GeoCore): ${a.rest}${run ? `, run ${run.run}, seed ${run.seed}` : ''}.` },
+    { kind: 'rule', text: RUNS_NOT_BATTLES },
+  ];
+  return { items, basis };
 }
 
 // ── Phase 7: a new report, an order, the decision alarm ──
@@ -279,4 +311,62 @@ export function changeTone(c: FindingChange): 'go' | 'slow' | 'nogo' | 'chk' {
   if (c.what === 'deadline' && c.before != null && c.after != null) return c.after >= c.before ? 'go' : 'slow';
   if (c.what === 'odds' && c.before != null && c.after != null) return c.after >= c.before ? 'go' : 'slow';
   return 'chk';
+}
+
+// ── Phase 8: a cell's picture on the map, the after-action table ──
+
+/** A cell's word: Blue, Red, White, the truth. */
+export function cellWord(c: string): string {
+  return c === 'blue' ? 'Blue' : c === 'red' ? 'Red' : c === 'white' ? 'White' : c === 'truth' ? 'the truth' : c || '–';
+}
+
+/**
+ * A game picture as the run state the map layer draws: each unit with a word on what the cell knows of it (seen at,
+ * known at the start, ruled by White), no bands but the truth's, the lanes as given.
+ */
+export function pictureState(pic: Picture | null): RunState | null {
+  if (!pic) return null;
+  const units = pic.units.map((u) => {
+    let note: string | undefined;
+    if (u.source === 'sensor' && u.seenAtH != null) note = `seen ${hClock(u.seenAtH)}${u.asAtH != null && Math.abs(u.asAtH - pic.h) > 1e-6 ? `, as at ${hClock(u.asAtH)}` : ''}`;
+    else if (u.source === 'overrule') note = 'ruled seen';
+    else if (u.source === 'report') note = u.state;
+    // what was known at the start is drawn faded, as a unit that waits
+    return { id: u.id, label: u.label || u.id, side: u.side, at: u.at, state: u.source === 'report' ? 'waiting' : u.state, move: u.move, ...(note ? { note } : {}) };
+  });
+  return { h: pic.h, clock: pic.clock, light: pic.light ?? '', weather: pic.weather ?? {}, bands: pic.bands ?? [], units, lanes: pic.lanes, basedOn: 1 };
+}
+
+/** One row of the after-action table. */
+export interface AfterActionRow { rev: number; clock: string; local: string | null; at: string; who: string; kind: string; side: string; text: string; why: string }
+
+/** The game's record as the after-action table: every entry in order, who gave it (cell and key), what, and why. */
+export function afterAction(rec: GameRecord | null, hLocal: string): AfterActionRow[] {
+  if (!rec) return [];
+  return rec.entries.map((e) => ({
+    rev: e.rev,
+    clock: e.clock || hClock(e.atH) || '',
+    local: localClock(e.atH, hLocal),
+    at: e.at ? e.at.replace('T', ' ').replace(/Z$/, ' UTC') : '',
+    who: [e.role ? cellWord(e.role) : e.kind === 'seen' || e.kind === 'truth' ? 'Service' : '', e.by ? `(${e.by})` : ''].filter(Boolean).join(' ') || '–',
+    kind: e.kind,
+    side: e.side ? cellWord(e.side) : '',
+    text: e.text,
+    why: e.why ?? '',
+  }));
+}
+
+/** The record's summary lines: the truth's option, when each cell first had the other side, the rulings given. */
+export function afterActionSummary(rec: GameRecord | null, options: Array<{ id: string; label: string }>): string[] {
+  if (!rec) return [];
+  const opt = options.find((o) => o.id === rec.option)?.label ?? rec.option;
+  const by = rec.optionBy === 'red' ? 'Red chose it' : rec.optionBy === 'white' ? 'White ruled it' : rec.optionBy === 'given' ? 'given when the game was made' : 'drawn from the priors';
+  const out = [`The En was on ${opt} (${by}); the truth was worked out ${rec.truths.length} time${rec.truths.length === 1 ? '' : 's'} (seed ${rec.seed}).`];
+  for (const c of ['blue', 'red']) {
+    const t = rec.firstSeen?.[c];
+    out.push(t == null ? `${cellWord(c)} had no report of the other side.` : `${cellWord(c)} first had a report of the other side at ${hClock(t)}.`);
+  }
+  const inj = rec.entries.filter((e) => e.kind === 'inject').length, ov = rec.entries.filter((e) => e.kind === 'overrule').length;
+  out.push(`White gave ${inj} inject${inj === 1 ? '' : 's'} and ${ov} ruling${ov === 1 ? '' : 's'}, each with its reason.`);
+  return out;
 }

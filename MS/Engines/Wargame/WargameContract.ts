@@ -315,7 +315,8 @@ export interface RunState {
   light: 'day' | 'night' | '';
   weather: { vis?: string; ground?: string };
   bands: Array<{ side: 'own' | 'en'; option?: string; label: string; likely: LonLat[]; possible: LonLat[] }>;
-  units: Array<{ id: string; label: string; side: 'own' | 'en'; at: LonLat; state: string; move?: string }>;
+  /** note (PAMS8 only, phase 8): what the cell knows of the unit, shown on the map in place of its state. */
+  units: Array<{ id: string; label: string; side: 'own' | 'en'; at: LonLat; state: string; move?: string; note?: string }>;
   lanes: { en: LaneItem[]; own: LaneItem[]; fires: LaneItem[]; air: LaneItem[]; supply: LaneItem[]; weather: LaneItem[]; light: LaneItem[] };
   basedOn: number;
 }
@@ -448,4 +449,130 @@ export interface WeightResult {
   ranking: Array<{ course: string; score: number }>;
   flip: { measure: string; course: string; from: number; to: number; text: string } | null;
   text: string;
+}
+
+// ── Phase 8 (contract 1, additive): two-sided play with cells, the analyst's batch, forecasts against results ──
+
+/** The cells of a game: Blue and Red play from pictures of their own; White sees the truth and runs the game. */
+export type Cell = 'blue' | 'red' | 'white';
+
+/** GET /whoami: the role of this key and the cell it plays. */
+export interface WhoAmI { role: string; cell: Cell | ''; by: string; restricted: boolean }
+
+/** POST /games. */
+export interface GameRequest {
+  name?: string;
+  scenario: Scenario;
+  course?: string;
+  seed?: number;
+  option?: string;
+  reportDelayMin?: { blue?: number; red?: number };
+  startH?: number;
+}
+
+/** GET /games/{id} and a line of GET /games. */
+export interface GameStatus {
+  game: string;
+  name: string;
+  status: 'open' | 'ended';
+  course: string;
+  clockH: number;
+  clock: string;
+  fromH: number;
+  toH: number;
+  createdAt: string;
+  endedAt?: string;
+  /** The truth is being worked out again after an order or an inject: the clock waits. */
+  working: boolean;
+  you?: Cell | '';
+  reportDelayMin: Record<string, number>;
+}
+
+/** One entry of a game's record (a cell sees its own, numbered by itself, without White's reasons). */
+export interface GameEntry {
+  rev: number;
+  kind: 'create' | 'clock' | 'order' | 'inject' | 'overrule' | 'seen' | 'truth' | 'end' | string;
+  atH: number;
+  clock: string;
+  at: string;
+  by?: string;
+  role?: string;
+  side?: string;
+  text: string;
+  why?: string;
+  data?: unknown;
+}
+
+/** POST /games/{id}/orders: Blue's to Own units, Red's choice of the En option; White's for either (side). */
+export interface GameOrders { side?: 'blue' | 'red'; orders?: Order[]; option?: string; label?: string }
+
+/** POST /games/{id}/injects (White): a report to a cell, or a change of conditions. why is required. */
+export interface GameInject {
+  kind: 'report' | 'conditions';
+  to?: 'blue' | 'red' | 'both';
+  text?: string;
+  at?: LonLat;
+  unit?: string;
+  option?: string;
+  ground?: 'dry' | 'wet';
+  visibility?: 'odds' | 'clear' | 'haze' | 'fog';
+  why: string;
+}
+
+/** POST /games/{id}/overrules (White): a cell has seen / not seen a unit of the other side, or the En's option. */
+export interface GameOverrule {
+  kind: 'seen' | 'unseen' | 'option';
+  side?: 'blue' | 'red';
+  unit?: string;
+  option?: string;
+  fromH?: number;
+  untilH?: number;
+  why: string;
+}
+
+/** A unit in a picture. side is the scenario's: own is Blue, en is Red. */
+export interface PictureUnit {
+  id: string;
+  label: string;
+  side: 'own' | 'en';
+  at: LonLat;
+  state: string;
+  source: 'own' | 'sensor' | 'report' | 'overrule' | 'truth' | string;
+  move?: string;
+  option?: string;
+  seenAtH?: number;
+  reportedAtH?: number;
+  asAtH?: number;
+}
+
+/** A report a cell has: a sighting by its sensors (or White's ruling), or a report White injected. */
+export interface GameReport { atH: number; clock: string; from: 'sensor' | 'white' | string; text: string; at?: LonLat; unit?: string; option?: string }
+
+/** GET /games/{id}/picture?side=&h=: a cell's picture (never past the game clock), or the truth. */
+export interface Picture {
+  game: string;
+  side: 'blue' | 'red' | 'truth';
+  h: number;
+  clock: string;
+  light?: 'day' | 'night' | '';
+  weather?: { vis?: string; ground?: string };
+  units: PictureUnit[];
+  reports: GameReport[];
+  lanes: RunState['lanes'];
+  bands?: RunState['bands'];
+  option?: string;
+  notes: string[];
+  working: boolean;
+}
+
+/** GET /games/{id}/record (White; an analyst once the game has ended). */
+export interface GameRecord {
+  game: GameStatus;
+  seed: number;
+  option: string;
+  optionBy: string;
+  truths: string[];
+  entries: GameEntry[];
+  firstSeen: Record<string, number | null>;
+  overrules: GameOverrule[];
 }

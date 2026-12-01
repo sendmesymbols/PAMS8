@@ -23,6 +23,12 @@ PAMS8 draws MIL-STD-2525D tactical symbols on ArcGIS maps (2D `MapView` and 3D `
 | Warn when a symbol is placed on no-go terrain (water, marsh, ...) | [15 Ground Guide](../../15-ground-guide.md) |
 | Continue the GROTBC card and legend work (decisions, style guide, v2 data) | [16 Ground Guide card: GROTBC handover](16-ground-guide-grotbc-card.md) |
 | Read a route, an infiltration lane or a cordon for the safety of the move | [17 Movement Guide](17-movement-guide.md) |
+| Draw a night march chart: legs, bearings, paces, FUP and SL, timings back from H | [18 Night March](18-night-march.md) |
+| Plan road, rail, de-induction and En moves: serials, halts, priorities, time-distance graphs | [19 Move Planner](19-move-planner.md) |
+| Find gun areas and admin sites (Ech, BAA, DAA, RP, ADS) ranked with rule, book and page | [20 Gun Deployment and Admin Area](20-gun-deployment-admin-area.md) |
+| Check the terrain data for an area, read a cross-section, compare corridors | [21 AOI Check, X-Section, Compare](21-aoi-check-xsection-compare.md) |
+| Draft the appreciation of the situation from the ground and the map; Word, PDF, slides | [22 Ground Appreciation (Aprc)](22-ground-appreciation.md) |
+| Forecast a plan on the map with GeoCore's wargame service: decisions, odds, courses compared | [23 Wargame](23-wargame.md) |
 
 ## Where this documentation comes from
 

@@ -1,7 +1,8 @@
 # Wargame: a forecasting service in GeoCore and its board in PAMS8
 
 Status: **Phases 1 to 5 built and committed (30 Nov - 1 Dec 2026); Phase 6 built and committed 1 Dec 2026;
-Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); phase 8 not started.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled and changes A, B, C built 1 Dec 2026
+(section 15); Phase 8 built 1 Dec 2026, not committed.** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -147,7 +148,9 @@ Reused through existing public calls only:
 Gaps found:
 
 - There is no public way to put a tool-drafted paragraph into the Aprc (`setText` marks text as the planner's own).
-- `planCheck` holds only the last check, so only one course has gates until a per-course call exists.
+  Closed 1 Dec 2026 by change A (`GroundAppreciation.takeDrafts`).
+- `planCheck` holds only the last check, so only one course has gates until a per-course call exists. Closed 1 Dec
+  2026 by change B (`DeploymentBuilderEngine.checkCourse`).
 - There is no public "En symbols in an area" helper; filter `readSymbols` output yourself, as Aprc does.
 - `RoadNetworkEngine` sends no token. The wargame client must.
 
@@ -1003,11 +1006,10 @@ weights equal and one course better on every measure, that course ranks first an
   view shows Fails when and the Levers; "Copy for the Aprc" (`WargameFormat.aprcText`: decisions soonest first with
   local times, fails-when and levers; what to watch; the courses compared; a forecast, not a result) to the clipboard,
   or shown in a box to copy by hand when the clipboard is refused.
-- Settings `discovery.*` and `lever.*` in `WargameDoctrine.json` (M, proposed: confirm or change).
+- Settings `discovery.*` and `lever.*` in `WargameDoctrine.json` (M; confirmed by the user 1 Dec 2026).
 - Real data: the canal and plains Bn defence examples compared (2.7 s and 1.4 s for 300 runs); the examples carry no
   moves and no aim test, so their comparison rests on the obstacle and reserve measures.
-- Open: change A (the Aprc taking the text as drafted paragraphs) is still not built: the text is copied, the planner
-  pastes it as his own.
+- Change A (the Aprc taking the text as drafted paragraphs) built 1 Dec 2026: see section 15.
 
 ### Phase 6: combat, fires, air and air defence
 
@@ -1057,9 +1059,9 @@ and the words "not yet checked against results".
   25151300), the Ground Guide's IPB air avenues (an LLTR drawn only with their band); the Air view, the Losses tile,
   the *Off: needs figures* tile, Fires and Air lanes, map styles. `run.mjs` 160 (197 with the service), `doctrine.mjs`
   322. Real data: 30 runs of a phase 6 scenario on the Bn Def sample in 1.6 s.
-- Open (to confirm): `fires.shiftMin` and the breakpoint marks are US figures (no Pakistani book gives them); the
-  stand-ins under the owner's ruling (intense contact, the En at Own rates, the Stinger's kill chance for every missile,
-  one aircraft a launcher) are to be replaced as soon as a book gives the figure.
+- Confirmed by the user 1 Dec 2026: `fires.shiftMin` and the breakpoint marks (US figures: no Pakistani book gives
+  them) and the stand-ins under the owner's ruling (intense contact, the En at Own rates, the Stinger's kill chance for
+  every missile, one aircraft a launcher) stand; each is still replaced as soon as a book gives the figure.
 
 ### Phase 7: new report, branch, move a unit, tracker
 
@@ -1111,7 +1113,7 @@ recomputed (assert by counting model calls).
 - Real data: a run of 150 and six branches in 2.6 s. In the harness on Example 1: a confirmed report on Sp Attk put
   every run on it (70 of 199 agree; was 4 in 10); a dragged RR made an order branch; on the test plan "Try it" on the
   reserve's best site gave the lever's own 6 min and moved the deadline 33 min later.
-- Open (to confirm): the report weights 0.25 / 0.75; the alarm's 30 min default.
+- Confirmed by the user 1 Dec 2026: the report weights 0.25 / 0.75 (kept) and the alarm's 30 min default.
 
 ### Phase 8: cells, analyst batch, forecast against results
 
@@ -1123,6 +1125,49 @@ Done when: a Blue key can never read the truth or Red's picture (test every addr
 overrule and inject is in the run record with who and why; the calibration report states for each forecast kind
 how often the actual fell inside the 8-in-10 range; a proposed change to a spread is written as a proposal for
 the user and never applied to a doctrine file by the service.
+
+**Phase 8 as built (1 Dec 2026).** All four acceptance checks pass (GeoCore `api/game_test.go`,
+`analyst/analyst_test.go`).
+- Roles per address (`api/access.go`): every run records its role (`meta.json` `role`, `game`, `batch`); Blue and
+  Red read only the runs they made; a game's truth runs only White and admin (404 to anyone else, as no such run);
+  a key with no role acts as a planner; with no keys (loopback) every caller is admin. `GET /whoami`. The test sends
+  **every address with every role** and checks a Blue key never reads Red's report, White's reasons, the truth run,
+  the truth's option, Red's runs or keys (and a Red key Blue's), with positive checks that White's record holds every
+  one of those patterns (so the check can fail).
+- `games` (`internal/wargame/game`): the truth is run 1 of a run of two of the scenario as the orders have made it,
+  with the game's seed (draws per model stream and by name: an order leaves the En's pace and the conditions as
+  drawn). **Changes from this plan:** the truth's En option is the game's, not the tracker's draw (a prior of 0 cannot
+  pin the tracker; timespace and the sight models work out every option in every run): given, drawn once from the
+  priors with the seed, Red's choice at or before H, or White's ruling. Red orders only the option (moving his units
+  otherwise is not modelled, said so). Blue sees the En lead only through the course's sensors (`det.c.*`, detect) and
+  Red sees Own units only on the move through its posts (`exp.*`, exposure); static Own posns reach Red only by
+  White's report or ruling (said in the picture); only the En's lead is moved. The report delay is White's figure
+  per cell (`reportDelayMin`, 0 when not given, said in every picture: no book gives one). A `conditions` inject
+  works the truth out again from H (the models read conditions for the whole window). After a restart the truth is
+  worked out again on first use.
+- Orders, injects, overrules (each inject and overrule needs `why`), clock (forward only; sightings reach a cell as
+  `seen` entries in the step), end; the record with who and why and the request as given; per-cell server-sent
+  streams numbered by the cell's own entries (no gap shows a hidden entry), White's stream the record.
+- `batches` (`internal/wargame/analyst`): every combination (at most 64) of `conditions.*`, `clock.hLocal`,
+  `clock.month`, `enOptions.<id>.prior`, `inputs.<path>`, `seed`; each variant validated first; a table of each
+  decision's deadline and odds per variant.
+- `actuals` (per finding, against its 8-in-10 range, in its unit) and `GET /calibration`: per forecast kind the share
+  inside against 0.8, a two-sided binomial test (`calibration.minActuals` 10, `calibration.alpha` 0.05, M, in
+  `WargameDoctrine.json`), proposals (widen / narrow / shift later / shift earlier, with what the findings rest on)
+  written to `runs_dir/calibration/proposals.json`; the test checks the doctrine files stay byte for byte the same.
+- PAMS8: the **Cells** view (`WargameCells.ts`, the board's seventh view): the cell is the service's answer for the
+  key; a cell's picture and its orders (Blue: Move unit… and a click, planned moves set off; Red: the option);
+  White: a new game from the scenario gathered, the truth or either cell's picture, the clock (+15 min to +2 h, to a
+  time), inject and ruling forms (the reason required before sending), End; the after-action table from the record
+  with a summary (the option and who set it, when each cell first had the other side, injects and rulings). The map
+  layer draws the picture (what was known at the start faded, a sighting with its time). Client `whoami`, `games`,
+  `createGame`, `picture`, `record`, `gameOrders`, `gameClock`, `gameInject`, `gameOverrule`, `gameEnd`,
+  `followGame` (stream, polling as fallback).
+- Tests: GeoCore all pass; `run.mjs` 193, with the service 251 (a game made, the truth, clock, inject, end);
+  `doctrine.mjs` 373. Real data (Example 1, the harness): a game made from the board, the truth in about 2 s, a Blue
+  order by click worked out again, the clock, an inject, the end and the after-action table.
+- Open (to confirm): `calibration.minActuals` 10 and `alpha` 0.05 (M, proposed); no default report delay (0 unless
+  White sets one); Red orders the option only; a `conditions` inject re-plays from H.
 
 ---
 
@@ -1191,12 +1236,33 @@ Data gaps:
 6. **Detection times.** `detect.meanTimeMin.*` has no book figure I know of. Search the books and published
    models; record the decision.
 
-Additive changes to existing code, each needing the user's OK:
+Additive changes to existing code, each needing the user's OK (all three given and built 1 Dec 2026):
 
-- A. A public method on `GroundAppreciation` to receive wargame-drafted paragraphs marked as such (today "Copy for
-  the Aprc" is text only).
-- B. A per-course Check my plan call, so every course has gates (today only the last check is readable).
-- C. A row for chapter 23 in `MS/Docs/README.md` (documentation only).
+- A. A public method on `GroundAppreciation` to receive wargame-drafted paragraphs marked as such. **Built:**
+  `GroundAppreciation.takeDrafts('wargame', items, { basis })` / `dropDrafts('wargame')` (pure `AprcModel.takeDrafts`,
+  `keepTaken`, `dropDrafts`; source `wargame`). The board's **Send to the Aprc** (`Wargame.sendToAprc`,
+  `WargameFormat.aprcDrafts`: the same words as Copy for the Aprc) puts them under a **Wargame Forecast** heading in
+  COURSES, just before Course Adopted: what it rests on, then Decisions / The Aim against Each En Option / To Watch /
+  Courses Compared with a sub-paragraph per finding (keyed by its id). Each is a proposal (YOU JUDGE): the fair copy
+  prints it only once accepted. Sending again replaces the drafts and marks what changed; an acceptance holds only
+  while the words are the same; the planner's words are never overwritten (stale, "Wargame forecast changed since");
+  a Read keeps them; Undo takes a send back. The button is off while the Aprc is off (the board never turns it on).
+  `tools/aprc-test/run.mjs` 427 (20 new).
+- B. A per-course Check my plan call, so every course has gates. **Built:** `DeploymentBuilderEngine.checkCourse(planId)`
+  runs `PlanBuildTab.checkRecords` headless on the plan's symbols plus those drawn by hand (no other plan's), with the
+  tab's En, ground, threat and front as set; the tab's own last check and map products are untouched. Gather calls it
+  for every built plan (`WargameHost.checkCourse`, `BuildInput.checks` / `checkWhy`): each course takes its own
+  check's gates and what-if moves (made by one of its own units); a course whose check could not run falls back to the
+  last check when it was made on it, else is listed with the reason ("the Intelligent Deployment tab has not been
+  opened this session": its doctrine and terrain reader load there). Without the hook the scenario is as before.
+  `tools/wargame-test/run.mjs` 180 (11 new).
+- C. A row for chapter 23 in `MS/Docs/README.md` (documentation only). **Done**, with the rows for chapters 18-22 that
+  were missing too.
+
+Open items settled by the user on 1 Dec 2026 (each marked in its `note` in `WargameDoctrine.json`): the report weights
+0.25 / 0.75 kept; the alarm 30 min; and, "Accept all", `stream.*`, `decide.inTimeAt` 0.8, `discovery.*`, `lever.*`,
+`fires.shiftMin`, the breakpoint marks and the combat stand-ins. Still proposed and not put to the user: `road.snapM`
+and the Phase 4 choices listed in that phase's done list.
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 

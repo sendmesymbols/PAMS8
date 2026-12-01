@@ -25,8 +25,8 @@ import type { AorReading, AorSide, AorXY } from '../GroundGuide/GroundGuideAor';
 import { dockBelowBar } from '../SiteScan/SitePanel';
 import { shortDate, sourceName } from '../SiteScan/SiteScan';
 import {
-  STALE_MARK, accept, acceptAll, addRow, applyPatches, aprcKinds, attkHeads, briefApchs, carryOver, cellTyped, counts, dropMoved, find, isStale, keepMoved, keepUnread, lines, markChanges, newDoc, normLimits, normalizeDoc, numberOf, restoreDiscarded, retime, setCell, setMine, shown, staleWhy, tableOf, toText, walk,
-  type AprcConfirm, type AprcCopy, type AprcDoc, type AprcFigure, type AprcKind, type AprcLimits, type AprcPara, type AprcPatch, type AprcSrc,
+  STALE_MARK, accept, acceptAll, addRow, applyPatches, aprcKinds, attkHeads, briefApchs, carryOver, cellTyped, counts, dropDrafts, dropMoved, find, isStale, keepMoved, keepTaken, keepUnread, lines, takeDrafts, markChanges, newDoc, normLimits, normalizeDoc, numberOf, restoreDiscarded, retime, setCell, setMine, shown, staleWhy, tableOf, toText, walk,
+  TAKERS, type AprcBasis, type AprcConfirm, type AprcCopy, type AprcDoc, type AprcDraftIn, type AprcFigure, type AprcKind, type AprcLimits, type AprcPara, type AprcPatch, type AprcSrc, type AprcTaker,
 } from './AprcModel';
 import { nightOf, parseDTime, styleNotes, writeMechs, type AprcClimb, type AprcMechsIn, type AprcNight } from './AprcMechs';
 import { casEstimate, casGroupsOf, gunUnitFor, liftDraft, readHeads, type AprcCasGroup } from './AprcBooks';
@@ -448,7 +448,7 @@ const MEANS: Array<[ParaStatus, string]> = [
   ['open', 'Prints in the fair copy once you accept it.'],
   ['accepted', 'Prints as it stands.'],
   ['yours', 'Prints a ruled line until you write it.'],
-  ['stale', 'Look again: keep yours or take the new reading. It says what changed: Gr, map, plan check, en options, ORBAT, timings or H.'],
+  ['stale', 'Look again: keep yours or take the new reading. It says what changed: Gr, map, plan check, en options, ORBAT, timings, H or the wargame forecast.'],
 ];
 
 /** What changed under the planner's words, in the paragraph panel. */
@@ -461,10 +461,11 @@ const STALE_WORD: Record<AprcSrc | 'rows', string> = {
   time: 'The timings worked out from H and the Time Req changed after you wrote this',
   h: 'H changed since you wrote this',
   aim: "The aim's limitations changed since you wrote this",
+  wargame: 'The wargame forecast sent to the sheet changed after you wrote this',
   rows: 'Rows you typed in are gone from the new reading: your figures are kept as added rows',
 };
 /** What a reading is called in the sheet. */
-const SRC_WORD: Record<AprcSrc, string> = { gr: 'Gr', map: 'map', plan: 'plan check', en: 'en options', orbat: 'ORBAT', time: 'timings', h: 'H', aim: "aim's limitations" };
+const SRC_WORD: Record<AprcSrc, string> = { gr: 'Gr', map: 'map', plan: 'plan check', en: 'en options', orbat: 'ORBAT', time: 'timings', h: 'H', aim: "aim's limitations", wargame: 'wargame forecast' };
 
 const svg = (body: string, size = 14): string => `<svg width="${size}" height="${size}" viewBox="0 0 14 14" aria-hidden="true">${body}</svg>`;
 const ICON: Record<ParaStatus, string> = {
@@ -1176,6 +1177,8 @@ export default class GroundAppreciation {
       // what was not read this time: the previous reading of it is kept, never lost
       const same = prev && prev.kind === doc.kind ? prev : null;
       const kept = keepUnread(same, doc, unread);
+      // what the wargame sent to the sheet (the sheet as it is now: it may have come while this Read ran)
+      keepTaken(this._doc && this._doc.kind === doc.kind ? this._doc : same, doc);
       // the attack's heads by the echelon set, where no reading gave them
       if (attk && !aor) applyPatches(doc, attkHeads(this._opts.echelon === 'bn' ? 'Bn' : this._opts.echelon === 'bde' ? 'Bde' : 'Coy').filter((h) => !find(doc, h.id)?.src));
       doc.readAt = { ...(doc.readAt ?? {}) };
@@ -2087,6 +2090,48 @@ export default class GroundAppreciation {
     const s: any = await withTimeout<any>(view.takeScreenshot({ format: 'png' }), 8000);
     if (!s?.dataUrl) return null;
     return { id: 'map', kind: 'map', caption: 'The map as on screen when read, with the symbols.', png: s.dataUrl, w: s.data?.width ?? view.width ?? 1280, h: s.data?.height ?? view.height ?? 720 };
+  }
+
+  // ── paragraphs another tool drafts (Wargame_Plan.md change A) ─────────────────────────────────────────────────
+
+  /**
+   * Take paragraphs another tool drafted (the wargame's forecast) into the sheet, marked as such: under the tool's own
+   * heading in COURSES before Course Adopted ("Wargame Forecast"), each a proposal (YOU JUDGE) that the fair copy prints
+   * only once accepted, its source the tool. Sending again replaces the drafts; the planner's words are never
+   * overwritten (stale when the draft under them changed). A Read keeps them. Undo takes the send back. With no sheet
+   * yet, one of the kind set is started.
+   */
+  takeDrafts(from: AprcTaker, items: AprcDraftIn[], o: { basis?: AprcBasis[]; label?: string } = {}): { ok: boolean; ids: string[]; changed: number; why?: string } {
+    if (!TAKERS[from]) return { ok: false, ids: [], changed: 0, why: 'not a tool the sheet takes drafts from' };
+    if (!this._doc) this._doc = newDoc(this._opts.kind);
+    let out: { ids: string[]; changed: number } | null = null;
+    const word = SRC_WORD[from];
+    this._undoable(o.label ?? `The ${word} taken`, () => {
+      // stamped as a Read stamps its readings (the place's clock)
+      out = takeDrafts(this._doc!, from, items, { basis: o.basis, at: this._clock() });
+      if (!out) return;
+      const num = numberOf(this._doc!, TAKERS[from].id);
+      this._msg = out.ids.length
+        ? `The ${word} taken: ${out.ids.length} paragraph${out.ids.length === 1 ? '' : 's'} to judge under ${num ? `para ${num.replace(/\.$/, '')}, ` : ''}${TAKERS[from].head}${out.changed ? `; ${out.changed} changed since it was last sent` : ''}. Undo takes it back`
+        : `The ${word} sent nothing to take`;
+      this._changed();
+    });
+    const r = out as { ids: string[]; changed: number } | null;
+    if (!r) return { ok: false, ids: [], changed: 0, why: 'this sheet has no COURSES part' };
+    return { ok: true, ids: r.ids, changed: r.changed };
+  }
+
+  /** Take another tool's paragraphs out of the sheet (the planner's words in them too; Undo brings them back). */
+  dropDrafts(from: AprcTaker): boolean {
+    if (!this._doc || !find(this._doc, TAKERS[from]?.id ?? '')) return false;
+    let ok = false;
+    this._undoable(`The ${SRC_WORD[from]} taken out`, () => {
+      ok = dropDrafts(this._doc!, from);
+      if (!ok) return;
+      this._msg = `The ${SRC_WORD[from]} taken out of the sheet. Undo brings it back`;
+      this._changed();
+    });
+    return ok;
   }
 
   // ── the planner's words ───────────────────────────────────────────────────────────────────────────────────────

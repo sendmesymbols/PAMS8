@@ -329,7 +329,7 @@ export class WargameMap {
       const c = u.side === 'en' ? EN : OWN;
       g.push(new Graphic({ geometry: pt(u.at), symbol: { type: 'simple-marker', style: 'circle', size: u.state === 'moving' ? 10 : 8,
         color: rgba(c, u.state === 'waiting' ? 0.45 : 0.95), outline: { color: [255, 255, 255, 0.9], width: 1.2 } } as any }));
-      g.push(label(u.at, `${short(u.label, 20)} (${u.state})`, c));
+      g.push(label(u.at, `${short(u.label, 20)} (${u.note ?? u.state})`, c));
     }
     // phase 7: the report's place and error, the orders not yet sent, the Own units to drag
     if (this._report) {

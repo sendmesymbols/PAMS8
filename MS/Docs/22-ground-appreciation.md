@@ -231,10 +231,21 @@ a.cancelRead(); a.undo(); a.giveBack(id); a.putBack(id);
 a.setH('06:00');                                   // re-times only what carries a time
 a.setLimits({ fwd: true, noPen: 'Y', by: '0600 D Day' });   // the aim's limitations; null clears them
 a.setDDay('2027-02-15'); a.setNow('D-1 1000');    // first / last lt and the moon; the time aval
+a.takeDrafts('wargame', items, { basis });         // another tool's paragraphs, as proposals; { ok, ids, changed }
+a.dropDrafts('wargame');                           // take them out again (Undo brings them back)
 ```
 
 Host: `adminArea?: () => engine` (its `result`) feeds Adm and Log; `threat` (the Threat marker) is read for the en's
 direction and said in the frame.
+
+**Paragraphs another tool drafts** (1 Dec 2026, Wargame_Plan.md change A). `takeDrafts(from, items)` puts a tool's
+paragraphs (`AprcDraftIn`: key, head, text, basis, children) under that tool's own heading in COURSES, just before
+Course Adopted. Only the wargame takes it now (`TAKERS.wargame`: heading **Wargame Forecast**, id `crs.wg`; the board's
+Send to the Aprc). They follow the sheet's rules: each is a proposal (YOU JUDGE) printed in the fair copy only once
+accepted, its source `wargame` ("Drafted from the wargame forecast"); a new send marks what changed, drops an
+acceptance whose words changed and keeps a paragraph no longer sent only where the planner wrote in it; his words are
+never overwritten, only marked stale ("Wargame forecast changed since"). A Read carries the heading into the new sheet
+(`keepTaken`); a change of kind starts the sheet again without it.
 
 Events on `document`: `aprc-read`, `aprc-changed` (detail `{ doc }`).
 

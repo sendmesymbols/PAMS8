@@ -26,9 +26,10 @@ export type AprcCopy = 'fair' | 'draft';
 /**
  * Which reading a draft came from, so a change can say what changed: the ground (`gr`), the symbols on the map (`map`),
  * the last Check my plan (`plan`), the en options of the IPB reading (`en`), the ORBAT (`orbat`), timings worked out
- * from H and the Time Req (`time`), or a new H on the sheet (`h`, a cause only).
+ * from H and the Time Req (`time`), or a new H on the sheet (`h`, a cause only), or the wargame's forecast sent to the
+ * sheet (`wargame`, `takeDrafts`).
  */
-export type AprcSrc = 'gr' | 'map' | 'plan' | 'en' | 'orbat' | 'time' | 'h' | 'aim';
+export type AprcSrc = 'gr' | 'map' | 'plan' | 'en' | 'orbat' | 'time' | 'h' | 'aim' | 'wargame';
 
 /**
  * The aim's limitations, as the planner sets them in the Aim's panel (given by the higher comd; Understanding Aprc
@@ -1124,6 +1125,159 @@ export function retime(doc: AprcDoc, patches: AprcPatch[], from: AprcSrc[], caus
   return n;
 }
 
+// ── paragraphs another tool drafts (the wargame's forecast: Wargame_Plan.md change A) ────────────────────────────────
+
+/** A paragraph another tool drafted for the sheet. */
+export interface AprcDraftIn {
+  /** Its key under the heading above it ('decisions', a finding's id ...): the paragraph's id is `<id above>.<key>`. */
+  key: string;
+  /** Its heading; null for a sub-paragraph of words only. */
+  head: string | null;
+  /** The words; none for a heading over its sub-paragraphs. A paragraph with neither words nor sub-paragraphs is not made. */
+  text?: string;
+  /** What it rests on (runs, seed, the books' rates ...), shown in the draft copy. */
+  basis?: AprcBasis[];
+  /** Its sub-paragraphs (one decision each, say). */
+  children?: AprcDraftIn[];
+}
+
+/** The tools that may draft paragraphs into the sheet, each under a heading of its own in COURSES. */
+export const TAKERS = {
+  wargame: { id: 'crs.wg', head: 'Wargame Forecast' },
+} as const;
+export type AprcTaker = keyof typeof TAKERS;
+
+/** The group that holds the courses (Course A ... Course Adopted), where a tool's heading goes; null when none. */
+function courseGroup(doc: AprcDoc): AprcGroup | null {
+  for (const part of doc.parts) for (const g of part.groups) if (g.paras.some((p) => p.id === 'crs.adopted')) return g;
+  const crs = doc.parts.find((p) => p.id === 'crs');
+  return crs?.groups[0] ?? null;
+}
+
+/** A tool's heading in its group: where it was, else just before Course Adopted (it bears on the choice), else last. */
+function placeTaken(g: AprcGroup, node: AprcPara): void {
+  const at = g.paras.findIndex((p) => p.id === node.id);
+  if (at >= 0) {
+    g.paras[at] = node;
+    return;
+  }
+  const before = g.paras.findIndex((p) => p.id === 'crs.adopted');
+  if (before >= 0) g.paras.splice(before, 0, node);
+  else g.paras.push(node);
+}
+
+/**
+ * Take paragraphs a tool drafted (the wargame's forecast) under its own heading in COURSES, before Course Adopted.
+ * Each is a proposal (`judge`): marked YOU JUDGE in the draft copy and printed in the fair copy only once accepted,
+ * tagged with the tool as its source. Taking them again replaces the drafts: the planner's words stay (stale when the
+ * draft under them changed), an acceptance holds only while the words are the same, and a paragraph the tool no
+ * longer sends goes, unless he wrote in it (then his words stay, the draft gone). Returns the ids drafted and how many
+ * changed from the last time; null when the sheet has no COURSES.
+ */
+export function takeDrafts(doc: AprcDoc, from: AprcTaker, items: AprcDraftIn[], o: { basis?: AprcBasis[]; at: string }): { ids: string[]; changed: number } | null {
+  const t = TAKERS[from];
+  const g = courseGroup(doc);
+  if (!g) return null;
+  const old = find(doc, t.id);
+  // every paragraph of the last send, by id (the heading itself apart)
+  const was = new Map<string, AprcPara>();
+  const note = (p: AprcPara) => {
+    was.set(p.id, p);
+    p.children.forEach(note);
+  };
+  old?.children.forEach(note);
+  const used = new Set<string>();
+  let changed = 0;
+  const basisOf = (b: AprcBasis[] | undefined): AprcBasis[] => (Array.isArray(b) ? b.filter((x) => x && typeof x.text === 'string' && x.text.trim()).map((x) => ({ kind: ['data', 'rule', 'input', 'calc'].includes(x.kind) ? x.kind : 'calc', text: x.text.trim() })) : []);
+  const make = (it: AprcDraftIn, base: string): AprcPara | null => {
+    if (!it || typeof it !== 'object') return null;
+    const text = String(it.text ?? '').trim();
+    const id = uniqueId(used, `${base}.${slug(String(it.key || it.head || '')) || 'para'}`);
+    const children = (Array.isArray(it.children) ? it.children : []).map((c) => make(c, id)).filter((c): c is AprcPara => !!c);
+    if (!text && !children.length) return null;
+    const p = para(id, typeof it.head === 'string' && it.head.trim() ? it.head.trim() : null, { draft: text, state: 'judge', basis: basisOf(it.basis), children });
+    p.src = from;
+    const w = was.get(id);
+    const same = !!w && draftSig(w) === draftSig(p);
+    if (w?.mine) {
+      p.mine = { ...w.mine };
+      if (isStale(p)) p.mine.staleBy ??= from;
+      else delete p.mine.staleBy;
+    }
+    if (w?.discarded) p.discarded = { ...w.discarded };
+    if (w?.accepted && same) p.accepted = true;
+    if (old && text && !same) {
+      p.changed = from;
+      p.before = { draft: w?.draft || null, table: false };
+      changed++;
+    }
+    return p;
+  };
+  const kids = (items ?? []).map((it) => make(it, t.id)).filter((c): c is AprcPara => !!c);
+  // a paragraph no longer sent goes, unless the planner wrote in it: then his words stay, the draft gone
+  for (const [id, w] of was) {
+    if (used.has(id) || !w.mine) continue;
+    const p = clone(w);
+    p.draft = null;
+    p.state = 'yours';
+    p.children = [];
+    delete p.accepted;
+    p.changed = from;
+    p.before = { draft: w.draft || null, table: false };
+    kids.push(p);
+    changed++;
+  }
+  if (!kids.length) {
+    if (old) dropDrafts(doc, from);
+    return { ids: [], changed };
+  }
+  const head = para(t.id, t.head, { draft: '', state: 'judge', basis: basisOf(o.basis), children: kids });
+  head.src = from;
+  if (old?.mine) head.mine = { ...old.mine };
+  placeTaken(g, head);
+  (doc.readAt ??= {})[from] = o.at;
+  const ids: string[] = [];
+  const worded = (p: AprcPara) => {
+    if (p.draft) ids.push(p.id);
+    p.children.forEach(worded);
+  };
+  kids.forEach(worded);
+  return { ids, changed };
+}
+
+/** Take a tool's heading and its paragraphs out of the sheet (the planner's words in them go too); false when none. */
+export function dropDrafts(doc: AprcDoc, from: AprcTaker): boolean {
+  const id = TAKERS[from].id;
+  for (const part of doc.parts) {
+    for (const g of part.groups) {
+      const i = g.paras.findIndex((p) => p.id === id);
+      if (i < 0) continue;
+      g.paras.splice(i, 1);
+      if (doc.readAt) delete doc.readAt[from];
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A Read builds the sheet again from the outline, which holds no tool's heading: what the tools drafted into the last
+ * sheet (same kind) is carried into the new one where it was, with when it was sent. Returns how many headings were kept.
+ */
+export function keepTaken(prev: AprcDoc | null, next: AprcDoc): number {
+  if (!prev || prev.kind !== next.kind) return 0;
+  let n = 0;
+  for (const t of Object.keys(TAKERS) as AprcTaker[]) {
+    const node = find(prev, TAKERS[t].id);
+    const g = courseGroup(next);
+    if (!node || !g || find(next, node.id)) continue;
+    placeTaken(g, clone(node));
+    if (prev.readAt?.[t]) (next.readAt ??= {})[t] = prev.readAt[t];
+    n++;
+  }
+  return n;
+}
+
 // ── typed table cells, keyed by the row they were typed on ───────────────────────────────────────────────────────
 // A cell the planner types is kept under the row's identity (its first column that is not a serial, with times taken
 // out), not its index: a new reading that adds, drops or reorders rows leaves his figures on their rows. Rows he adds
@@ -1419,6 +1573,7 @@ export const STALE_MARK: Record<AprcSrc | 'rows', string> = {
   time: 'Timings changed since',
   h: 'H changed since',
   aim: 'Aim changed since',
+  wargame: 'Wargame forecast changed since',
   rows: 'Table rows changed since',
 };
 

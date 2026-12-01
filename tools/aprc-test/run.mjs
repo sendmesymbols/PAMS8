@@ -1148,6 +1148,63 @@ const ad = M.newDoc('attk');
   check('five: groundKind takes the AOR\'s country',B.groundKind('Mountains') === 'mountains' && B.groundKind('Desert') === 'desert' && B.groundKind('Canal plains') === 'plains' && B.groundKind(null) === 'plains');
 }
 
+// ── Wargame_Plan.md change A: paragraphs the wargame drafts into the sheet (takeDrafts / keepTaken / dropDrafts) ──
+{
+  const items = [
+    { key: 'rests-on', head: 'What It Rests On', text: 'A forecast from the wargame (300 runs). Runs, not battles.' },
+    { key: 'decisions', head: 'Decisions (Soonest First)', children: [
+      { key: 'f-dec-1', head: null, text: 'Res Coy to C Pen 1: decide by H+2:10 (07:40).' },
+      { key: 'f-dec-2', head: null, text: 'Tk Sqn to C Pen 2: decide by H+3:00 (08:30).' },
+    ] },
+    { key: 'watch', head: 'To Watch', children: [] },
+  ];
+  const adoptedGroup = (d) => d.parts.flatMap((p) => p.groups).find((g) => g.paras.some((p) => p.id === 'crs.adopted'));
+  for (const kind of ['def', 'attk', 'wdr']) {
+    const d = M.newDoc(kind);
+    const r = M.takeDrafts(d, 'wargame', items, { basis: [{ kind: 'calc', text: 'run r-0001, seed 7' }], at: 't0' });
+    const g = adoptedGroup(d);
+    const i = g.paras.findIndex((p) => p.id === 'crs.wg'), j = g.paras.findIndex((p) => p.id === 'crs.adopted');
+    check(`change A ${kind}: the forecast goes under Wargame Forecast in COURSES, just before Course Adopted`, !!r && i >= 0 && i === j - 1 && g.paras[i].head === 'Wargame Forecast', `${i} / ${j}`);
+  }
+  const d = M.newDoc('def');
+  const r1 = M.takeDrafts(d, 'wargame', items, { basis: [{ kind: 'calc', text: 'run r-0001, seed 7' }], at: 't1' });
+  const wg = M.find(d, 'crs.wg');
+  check('change A: a paragraph for what it rests on and one per decision; a block with nothing in it is not made', r1.ids.length === 3 && !M.find(d, 'crs.wg.watch') && wg.children.length === 2 && M.find(d, 'crs.wg.decisions').children.length === 2, r1.ids.join(', '));
+  const dec1 = M.find(d, 'crs.wg.decisions.f-dec-1');
+  check('change A: each a proposal from the wargame: YOU JUDGE in the draft copy, a ruled line in the fair copy', dec1.state === 'judge' && dec1.src === 'wargame' && M.shown(dec1, 'draft').mark === 'YOU JUDGE' && M.shown(dec1, 'draft').proposal && M.shown(dec1, 'fair').text === null);
+  check('change A: the heading carries the run as its basis; when it was sent is kept', wg.basis.some((b) => b.kind === 'calc' && /r-0001/.test(b.text)) && d.readAt.wargame === 't1');
+  M.accept(d, 'crs.wg.decisions.f-dec-1');
+  check('change A: accepted, it prints in the fair copy as sent', M.shown(M.find(d, 'crs.wg.decisions.f-dec-1'), 'fair').text === 'Res Coy to C Pen 1: decide by H+2:10 (07:40).');
+  M.setMine(d, 'crs.wg.decisions.f-dec-2', 'Tk Sqn to C Pen 2 by H+3:00: my words.');
+  check('change A: counted with the proposals to judge', M.counts(d).open === 1 && M.counts(d).accepted === 1 && M.counts(d).written === 1, JSON.stringify(M.counts(d)));
+  check('change A: the draft copy prints it, the fair copy leaves a proposal not taken as a ruled line', /Wargame Forecast/.test(M.toText(d, 'draft')) && /A forecast from the wargame/.test(M.toText(d, 'draft')) && !/A forecast from the wargame/.test(M.toText(d, 'fair')));
+  const r2 = M.takeDrafts(d, 'wargame', [items[0], { key: 'decisions', head: 'Decisions (Soonest First)', children: [
+    { key: 'f-dec-1', head: null, text: 'Res Coy to C Pen 1: decide by H+2:00 (07:30).' },
+    { key: 'f-dec-3', head: null, text: 'Recce Pl back through Gap 2: decide by H+4:00 (09:30).' },
+  ] }], { at: 't2' });
+  const a1 = M.find(d, 'crs.wg.decisions.f-dec-1'), a2 = M.find(d, 'crs.wg.decisions.f-dec-2'), a3 = M.find(d, 'crs.wg.decisions.f-dec-3');
+  check('change A: sent again, a paragraph whose words changed loses its acceptance and says what it said', !a1.accepted && a1.changed === 'wargame' && a1.before?.draft === 'Res Coy to C Pen 1: decide by H+2:10 (07:40).');
+  check('change A: a new one is marked new, an unchanged one is not marked', a3?.changed === 'wargame' && a3.before?.draft === null && !M.find(d, 'crs.wg.rests-on').changed);
+  check('change A: one no longer sent stays only as the planner wrote it, the draft gone', a2?.mine?.text === 'Tk Sqn to C Pen 2 by H+3:00: my words.' && a2.draft === null && a2.state === 'yours' && M.shown(a2, 'fair').text === a2.mine.text);
+  check('change A: the changes are counted', r2.changed === 3 && d.readAt.wargame === 't2', String(r2.changed));
+  M.setMine(d, 'crs.wg.decisions.f-dec-1', 'Res Coy moves at H+1:45, my ruling.');
+  M.takeDrafts(d, 'wargame', [items[0], { key: 'decisions', head: 'Decisions (Soonest First)', children: [{ key: 'f-dec-1', head: null, text: 'Res Coy to C Pen 1: decide by H+1:50 (07:20).' }] }], { at: 't3' });
+  const s1 = M.find(d, 'crs.wg.decisions.f-dec-1');
+  check('change A: the planner\'s words are never overwritten: stale, and it says the wargame changed', s1.mine.text === 'Res Coy moves at H+1:45, my ruling.' && M.isStale(s1) && M.staleWhy(s1) === 'wargame' && M.STALE_MARK.wargame === 'Wargame forecast changed since');
+  const next = M.newDoc('def');
+  const kept = M.keepTaken(d, next);
+  const ng = adoptedGroup(next);
+  check('change A: a Read keeps what the wargame sent, where it was, with the planner\'s words and when it was sent', kept === 1 && M.find(next, 'crs.wg.decisions.f-dec-1')?.mine?.text === s1.mine.text && next.readAt?.wargame === 't3' && ng.paras.findIndex((p) => p.id === 'crs.wg') === ng.paras.findIndex((p) => p.id === 'crs.adopted') - 1);
+  check('change A: a sheet of another kind does not take it; nor one that already has it', M.keepTaken(d, M.newDoc('attk')) === 0 && M.keepTaken(d, next) === 0);
+  const back = M.normalizeDoc(JSON.parse(JSON.stringify(d)));
+  check('change A: kept and opened again it is still the wargame\'s', M.find(back, 'crs.wg.decisions.f-dec-1')?.src === 'wargame' && M.find(back, 'crs.wg')?.head === 'Wargame Forecast');
+  check('change A: taken out, heading and all', M.dropDrafts(d, 'wargame') && !M.find(d, 'crs.wg') && !d.readAt.wargame && !M.dropDrafts(d, 'wargame'));
+  const e = M.newDoc('def');
+  check('change A: nothing worded sends nothing', M.takeDrafts(e, 'wargame', [{ key: 'x', head: 'X', text: '  ' }, { key: 'y', head: 'Y', children: [] }], { at: 't' }).ids.length === 0 && !M.find(e, 'crs.wg'));
+  const bad = { version: 1, kind: 'def', title: 'X', frame: null, parts: [{ id: 'aim', title: 'AIM', groups: [{ id: 'aim', title: null, paras: [] }] }], figures: [], confirm: [], sources: [] };
+  check('change A: a sheet with no COURSES takes nothing', M.takeDrafts(bad, 'wargame', items, { at: 't' }) === null);
+}
+
 function dClockOf(X, m) {
   return X.dClock(m);
 }

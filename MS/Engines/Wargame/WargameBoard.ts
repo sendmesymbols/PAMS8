@@ -8,13 +8,14 @@
 
 import { ensureTokensCss, TONE } from '../GroundGuide/GroundGuideTokens';
 import { CLOCK_CSS, clockHtml, type ClockView } from './WargameClock';
-import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
+import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Picture, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
 import type { Built } from './WargameScenario';
-import { branchHead, changeTone, esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
+import type { CellsView } from './WargameCells';
+import { branchHead, cellWord, changeTone, esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
 
-export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air'];
-export const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', report: 'Report', air: 'Air' };
+export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells';
+export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air', 'cells'];
+export const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', report: 'Report', air: 'Air', cells: 'Cells' };
 
 /**
  * Phase 7: the Report view's state: the report being written, the orders not yet sent (drag a unit or pick its new
@@ -104,10 +105,14 @@ export interface BoardState {
   notice: string | null;
   /** The Aprc text when the clipboard refused it: shown to copy by hand. */
   aprcText: string | null;
+  /** Change A: the Aprc is on and takes the forecast as drafted paragraphs (Send to the Aprc). */
+  aprcOn?: boolean;
   /** Phase 6: the service's models (GET /info), for the models that need figures; null before the service answers. */
   models?: BoardModel[] | null;
   /** Phase 7: the Report view. */
   report?: ReportView | null;
+  /** Phase 8: the Cells view (two-sided play). */
+  cells?: CellsView | null;
   /** Phase 7: the decision alarm at the clock time: decisions due within the set time, and the ids of those passed. */
   alarm?: { due: Array<{ id: string; title: string; minutes: number; text: string }>; passed: string[]; alarmMin: number } | null;
 }
@@ -139,6 +144,8 @@ export interface BoardActions {
   setWeight(measure: string, w: number | null): void;
   /** Phase 5: copy the findings and the comparison as text for the Aprc. */
   copyAprc(): void;
+  /** Change A: send them into the Aprc sheet as drafted paragraphs to judge. */
+  sendAprc(): void;
   /** Phase 7: a field of the report or the branch ("who", "option", "errorM", "seenAtH", "confidence", "text", "label", "course"). */
   reportSet(field: string, value: string): void;
   /** Phase 7: the next click on the map is where the report puts the En (or, with a unit, where it is ordered to). */
@@ -152,6 +159,10 @@ export interface BoardActions {
   branch(): void;
   /** Phase 7: back to the run a branch continued. */
   toParent(): void;
+  /** Phase 8: an action of the Cells view (refresh, create, side, pick, unorder, orders, option, clock, inject, overrule, end). */
+  cells(act: string, value: string): void;
+  /** Phase 8: a field of the Cells view's forms. */
+  cellsSet(field: string, value: string): void;
   /** Phase 7: try a finding's lever as a branch at the clock time. */
   tryLever(fid: string, xid: string): void;
 }
@@ -404,6 +415,7 @@ export class WargameBoard {
       case 'map': this._act.toggleMap(); break;
       case 'compare': this._act.compare(); break;
       case 'aprc': this._act.copyAprc(); break;
+      case 'aprc-send': this._act.sendAprc(); break;
       case 'pick': this._act.pick(t.dataset.what ?? 'report'); break;
       case 'drag': this._act.toggleDrag(); break;
       case 'unorder': this._act.removeOrder(Number(t.dataset.i)); break;
@@ -411,6 +423,10 @@ export class WargameBoard {
       case 'branch': this._act.branch(); break;
       case 'parent': this._act.toParent(); break;
       case 'lever': if (t.dataset.fid && t.dataset.x) this._act.tryLever(t.dataset.fid, t.dataset.x); break;
+      case 'cell':
+        if (t.dataset.c === 'side') this._act.cellsSet('side', t.dataset.v ?? '');
+        else this._act.cells(t.dataset.c ?? '', t.dataset.v ?? '');
+        break;
     }
   }
 
@@ -436,6 +452,8 @@ export class WargameBoard {
       this._act.reportSet(t.dataset.rep, t.type === 'checkbox' ? String(t.checked) : t.value);
     } else if (t?.dataset?.setoff !== undefined) {
       this._act.setOff(t.dataset.setoff, t.checked);
+    } else if (t?.dataset?.cellf !== undefined) {
+      this._act.cellsSet(t.dataset.cellf, t.type === 'checkbox' ? String(t.checked) : t.value);
     }
   }
 
@@ -462,7 +480,7 @@ export class WargameBoard {
       }
     }
     const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._view === 'compare' ? this._compareView(s)
-      : this._view === 'air' ? this._airView(s) : this._view === 'report' ? this._reportView(s) : this._findingView(s);
+      : this._view === 'air' ? this._airView(s) : this._view === 'report' ? this._reportView(s) : this._view === 'cells' ? this._cellsView(s) : this._findingView(s);
     el.innerHTML = this._head(s) + `<div class="ms-wg-b">${body}</div>` + this._foot();
     if (keepFocus) (el.querySelector(`[data-act="${keepFocus}"],[name="${keepFocus}"]`) as HTMLElement | null)?.focus?.();
   }
@@ -499,7 +517,7 @@ export class WargameBoard {
     const rest = restsOn(s.set, s.stream, running);
     const btns = running
       ? `<button class="ms-wg-btn ms-pri" data-act="stop" title="End after the batch in hand and keep the findings so far">Stop here</button><button class="ms-wg-btn" data-act="cancel">Cancel</button>`
-      : `${s.set?.findings.length ? `<button class="ms-wg-btn" data-act="aprc" title="The decisions, what to watch and the courses compared, as plain text for an Aprc paragraph">Copy for the Aprc</button><button class="ms-wg-btn" data-act="view" data-v="compare">Compare courses</button>` : ''}<button class="ms-wg-btn" data-act="view" data-v="start">Start a run…</button>`;
+      : `${s.set?.findings.length ? `<button class="ms-wg-btn" data-act="aprc" title="The decisions, what to watch and the courses compared, as plain text for an Aprc paragraph">Copy for the Aprc</button><button class="ms-wg-btn" data-act="aprc-send"${s.aprcOn ? '' : ' disabled'} title="${s.aprcOn ? 'Into the Aprc sheet as paragraphs to judge, under Wargame Forecast in Courses (sending again replaces them; your words stay)' : 'Turn the Aprc on (📝 Aprc) to send the forecast to its sheet'}">Send to the Aprc</button><button class="ms-wg-btn" data-act="view" data-v="compare">Compare courses</button>` : ''}<button class="ms-wg-btn" data-act="view" data-v="start">Start a run…</button>`;
     if (s.notice) parts.push(`<div class="ms-wg-msg">${esc(s.notice)}</div>`);
     if (s.aprcText) parts.push(`<textarea class="ms-wg-ta" readonly aria-label="The text for the Aprc" rows="8">${esc(s.aprcText)}</textarea>`);
     if (s.run || s.set) {
@@ -623,7 +641,8 @@ export class WargameBoard {
     const running = s.run?.status === 'running' || s.run?.status === 'queued';
     parts.push(`<div class="ms-wg-rest"><b>Compare the courses</b><span class="ms-wg-meta">${cv.data ? `over ${esc(cv.data.basedOn)} runs of ${esc(cv.data.runs.join(', '))}` : ''}</span><span class="ms-wg-sp"></span>`
       + `<button class="ms-wg-btn" data-act="compare"${!s.run || cv.busy ? ' disabled' : ''}>${cv.busy ? 'Comparing…' : 'Compare again'}</button>`
-      + `<button class="ms-wg-btn" data-act="aprc"${!s.set?.findings.length ? ' disabled' : ''}>Copy for the Aprc</button></div>`);
+      + `<button class="ms-wg-btn" data-act="aprc"${!s.set?.findings.length ? ' disabled' : ''}>Copy for the Aprc</button>`
+      + (s.set?.findings.length ? `<button class="ms-wg-btn" data-act="aprc-send"${s.aprcOn ? '' : ' disabled'} title="${s.aprcOn ? 'Into the Aprc sheet as paragraphs to judge, under Wargame Forecast in Courses (sending again replaces them; your words stay)' : 'Turn the Aprc on (📝 Aprc) to send the forecast to its sheet'}">Send to the Aprc</button>` : '') + `</div>`);
     if (s.notice) parts.push(`<div class="ms-wg-msg">${esc(s.notice)}</div>`);
     if (s.aprcText) parts.push(`<textarea class="ms-wg-ta" readonly aria-label="The text for the Aprc" rows="8">${esc(s.aprcText)}</textarea>`);
     if (!s.run) return parts.join('') + `<div class="ms-wg-msg">No run yet: play the courses first (Start), then compare them here.</div>`;
@@ -788,6 +807,119 @@ export class WargameBoard {
    * unit on the map, or pick it here and click its new place) and planned moves set off now, sent together as a branch
    * of the run on the board at the clock time. Nothing is sent until Run the branch.
    */
+  /**
+   * Phase 8: the Cells view. A cell (Blue, Red) sees the picture the service gives its key and gives its orders; White
+   * sees the truth (or either cell's picture), moves the game clock, injects and rules (each with its reason) and ends
+   * the game; the after-action table is the record. The cell is the service's answer for this key.
+   */
+  private _cellsView(s: BoardState): string {
+    const c = s.cells;
+    const parts: string[] = [];
+    if (s.service.state === 'unavailable') parts.push(this._down(s));
+    if (!c) return parts.join('') + `<div class="ms-wg-msg">Asking the service who this key is…</div>`;
+    const opt = (v: string, label: string, cur: string | undefined) => `<option value="${esc(v)}"${v === (cur ?? '') ? ' selected' : ''}>${esc(label)}</option>`;
+    const inp = (f: string, v: string, attrs = '', w = 90) => `<input data-cellf="${f}" value="${esc(v)}" ${attrs} style="width:${w}px;padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit">`;
+    const d = c.draft;
+    const who = c.who;
+    const cell = who?.cell ?? '';
+    parts.push(`<div class="ms-wg-rest"><b>${who ? (cell ? `This key plays ${esc(cellWord(cell))}` : `This key (${esc(who.role)}) plays no cell`) : 'Asking who this key is…'}</b>`
+      + `<span class="ms-wg-meta">${who && !who.restricted ? 'No keys on this service: every caller is admin and plays White.' : who ? `role ${esc(who.role)}` : ''}</span><span class="ms-wg-sp"></span>`
+      + `<select data-cellf="game" aria-label="Game">${opt('', c.games.length ? 'Choose a game…' : 'No games yet', c.game?.game)}${c.games.map((g) => opt(g.game, `${g.game}: ${g.name} (${g.status === 'ended' ? 'ended' : g.clock})`, c.game?.game)).join('')}</select>`
+      + `<button class="ms-wg-btn" data-act="cell" data-c="refresh">Refresh</button></div>`);
+    if (cell === 'white') {
+      parts.push(`<details class="ms-wg-box"${c.game ? '' : ' open'}><summary><b>New game</b> <span class="ms-wg-meta">from the scenario gathered (Start)</span></summary><div class="ms-wg-form">`
+        + `<label>Name</label><div>${inp('name', d.name, 'maxlength="120" placeholder="Ex 1, cell play"', 220)}</div>`
+        + `<label>Blue plays</label><div><select data-cellf="course" aria-label="Course Blue plays">${c.courses.map((k) => opt(k.id, `${k.id}: ${k.label}`, d.course || c.courses[0]?.id)).join('') || opt('', 'Gather first', '')}</select></div>`
+        + `<label>The En on</label><div><select data-cellf="option" aria-label="The truth's En option">${opt('', 'Drawn from the priors', d.option)}${c.options.map((o) => opt(o.id, o.label, d.option)).join('')}</select> <span class="ms-wg-meta">Red may choose another while the clock is at or before H.</span></div>`
+        + `<label>Seed</label><div>${inp('seed', d.seed, 'type="number" step="1" placeholder="random"')} <span class="ms-wg-meta">the same seed and scenario give the same truth</span></div>`
+        + `<label>Report delay (min)</label><div>Blue ${inp('delayBlue', d.delayBlue, 'type="number" min="0" max="1440" step="1"', 70)} Red ${inp('delayRed', d.delayRed, 'type="number" min="0" max="1440" step="1"', 70)} <span class="ms-wg-meta">your figure: how long a sighting takes to reach the cell</span></div>`
+        + `<label>Clock starts at (h)</label><div>${inp('startH', d.startH, 'type="number" step="0.25" placeholder="the window\'s start"')}</div></div>`
+        + `<div><button class="ms-wg-btn ms-pri" data-act="cell" data-c="create"${!c.canCreate || c.busy ? ' disabled' : ''}>${c.busy ? 'Making…' : 'Make the game'}</button>`
+        + `${c.canCreate ? '' : ' <span class="ms-wg-meta">Gather the plan first (Start view).</span>'}</div></details>`);
+    }
+    if (c.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(c.error)}</div>`);
+    else if (c.note) parts.push(`<div class="ms-wg-msg">${esc(c.note)}</div>`);
+    const g = c.game;
+    if (!g) return parts.join('') + `<div class="ms-wg-msg">${cell === 'white' ? 'Make a game above, or choose one.' : 'Choose a game White has made.'}</div>`;
+    const local = localClock(g.clockH, s.hLocal);
+    const delay = (k: string) => (g.reportDelayMin?.[k] ?? 0);
+    parts.push(`<div class="ms-wg-rest"><b>${esc(g.name)}</b><span class="ms-wg-meta">${esc(g.game)} · Blue plays course ${esc(g.course)} · clock <b>${esc(g.clock)}</b>${local ? ` (${esc(local)})` : ''} · `
+      + `${g.status === 'ended' ? 'ended' : g.working ? 'the truth is being worked out…' : 'open'} · reports reach Blue ${esc(delay('blue'))} min, Red ${esc(delay('red'))} min after the sighting`
+      + `${c.mode ? ` · ${c.mode === 'stream' ? 'live' : 'polling'}` : ''}</span></div>`);
+    if (c.sides.length > 1) {
+      parts.push(`<div class="ms-wg-runs"><b>Picture</b>${c.sides.map((sd) => `<button class="ms-wg-crs" data-act="cell" data-c="side" data-v="${sd}" aria-pressed="${sd === c.side}">${esc(sd === 'truth' ? 'The truth' : `${cellWord(sd)}'s picture`)}</button>`).join('')}</div>`);
+    }
+    // the picture
+    const p = c.picture;
+    let pic = '<div class="ms-wg-meta">No picture for this key.</div>';
+    if (p) {
+      const src = (u: { source: string; seenAtH?: number; reportedAtH?: number; state: string }) => u.source === 'own' ? 'own' : u.source === 'truth' ? 'truth'
+        : u.source === 'report' ? u.state : u.source === 'overrule' ? `ruled seen${u.reportedAtH != null ? `, reported ${hClock(u.reportedAtH)}` : ''}`
+        : `seen ${hClock(u.seenAtH ?? null)}, reported ${hClock(u.reportedAtH ?? null)}`;
+      const row = (u: Picture['units'][number]) => `<tr><td>${esc(u.side === 'own' ? 'Own' : 'En')}</td><td>${esc(u.label)}</td><td>${esc(u.state)}</td><td class="ms-wg-meta">${esc(src(u))}</td><td class="ms-wg-meta">${esc(u.at[1].toFixed(4))}, ${esc(u.at[0].toFixed(4))}</td></tr>`;
+      pic = `<table class="ms-wg-tbl"><thead><tr><th>Side</th><th>Unit</th><th>State</th><th>Known by</th><th>Place</th></tr></thead><tbody>${p.units.map(row).join('') || '<tr><td colspan="5" class="ms-wg-meta">Nothing in the picture.</td></tr>'}</tbody></table>`
+        + (p.option ? `<div class="ms-wg-meta">The En is on <b>${esc(c.options.find((o) => o.id === p.option)?.label ?? p.option)}</b>${p.side === 'blue' ? ' (as the reports put him)' : ''}.</div>` : '')
+        + (p.reports.length ? `<div><b style="font-size:12.5px">Reports</b><ul class="ms-wg-ul">${p.reports.map((r) => `<li><b>${esc(r.clock)}</b> ${esc(r.text)}</li>`).join('')}</ul></div>` : '')
+        + (p.notes.length ? `<div class="ms-wg-meta">${p.notes.map((n) => esc(n)).join(' ')}</div>` : '')
+        + (p.working ? `<div class="ms-wg-msg ms-warn">The truth is being worked out: the picture follows.</div>` : '');
+    }
+    const picBox = `<div class="ms-wg-box"><h4>${esc(p ? (p.side === 'truth' ? 'The truth' : `${cellWord(p.side)}'s picture`) : 'Picture')} at ${esc(p?.clock ?? g.clock)}</h4>${pic}</div>`;
+    // what this key may do
+    const ended = g.status === 'ended';
+    const acts: string[] = [];
+    const blueOrders = cell === 'blue' || cell === 'white';
+    const redOrders = cell === 'red' || cell === 'white';
+    if (!ended && blueOrders) {
+      const own = c.ownUnits.map((u) => {
+        const picking = c.picking === `order:${u.id}`;
+        return `<button class="ms-wg-crs" data-act="cell" data-c="pick" data-v="${esc(u.id)}" aria-pressed="${picking}">${picking ? 'Click the map… (Esc)' : `Move ${esc(u.label)}…`}</button>`;
+      }).join(' ');
+      const pending = d.orders.length ? `<ul class="ms-wg-ul">${d.orders.map((o) => `<li>${esc(o.label)} to ${esc(o.to[1].toFixed(4))}, ${esc(o.to[0].toFixed(4))} <button class="ms-wg-x" data-act="cell" data-c="unorder" data-v="${esc(o.unit)}" aria-label="Take this order back">✕</button></li>`).join('')}</ul>` : '';
+      const moves = c.moves.length ? c.moves.map((m) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-cellf="setoff:${esc(m.id)}"${d.setOff.includes(m.id) ? ' checked' : ''}>Set off now: ${esc(m.label)}</label>`).join('') : '';
+      acts.push(`<div class="ms-wg-box"><h4>${cell === 'white' ? 'Order for Blue' : 'Orders'}</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${own || '<span class="ms-wg-meta">No Own units known here: gather the plan (Start).</span>'}</div>${pending}${moves}`
+        + `<div><button class="ms-wg-btn ms-pri" data-act="cell" data-c="orders"${c.busy || g.working ? ' disabled' : ''}>Send the orders</button> <span class="ms-wg-meta">released at the game clock, ${esc(g.clock)}; the truth is worked out again</span></div></div>`);
+    }
+    if (!ended && redOrders) {
+      acts.push(`<div class="ms-wg-box"><h4>${cell === 'white' ? 'Order for Red' : 'The En\'s option'}</h4><div><select data-cellf="option2" aria-label="The option the En takes">${opt('', 'Choose…', d.option2)}${c.options.map((o) => opt(o.id, o.label, d.option2)).join('')}</select> `
+        + `<button class="ms-wg-btn ms-pri" data-act="cell" data-c="option"${c.busy || g.clockH > 0 ? ' disabled' : ''}>Take it</button></div>`
+        + `<div class="ms-wg-meta">${g.clockH > 0 ? 'Past H the En is committed: a change of option mid-approach is not modelled (White may rule it).' : 'At or before H the En may still choose his approach.'} Moving the En's units otherwise is not modelled.</div></div>`);
+    }
+    if (!ended && cell === 'white') {
+      const step = (h: number, w: string) => `<button class="ms-wg-btn" data-act="cell" data-c="clock" data-v="${h}"${c.busy || g.working ? ' disabled' : ''}>${w}</button>`;
+      acts.push(`<div class="ms-wg-box"><h4>The game clock</h4><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${step(0.25, '+15 min')}${step(0.5, '+30 min')}${step(1, '+1 h')}${step(2, '+2 h')}`
+        + ` to ${inp('clockTo', d.clockTo, 'type="number" step="0.25" placeholder="h from H"', 80)}<button class="ms-wg-btn" data-act="cell" data-c="clock" data-v="to"${c.busy || g.working ? ' disabled' : ''}>Go</button></div>`
+        + `<div class="ms-wg-meta">Forward only, to ${esc(hClock(g.toH))}. The reports that reach each cell in the step are sent to it.</div></div>`);
+      const injectForm = d.injKind === 'report'
+        ? `<label>To</label><div><select data-cellf="injTo">${opt('blue', 'Blue', d.injTo)}${opt('red', 'Red', d.injTo)}${opt('both', 'Both', d.injTo)}</select></div><label>Report</label><div>${inp('injText', d.injText, 'maxlength="500" placeholder="The report as the cell receives it"', 260)}</div>`
+        : `<label>Ground</label><div><select data-cellf="ground">${opt('', 'As it is', d.ground)}${opt('dry', 'Dry', d.ground)}${opt('wet', 'Wet', d.ground)}</select></div>`
+          + `<label>Visibility</label><div><select data-cellf="visibility">${opt('', 'As it is', d.visibility)}${['odds', 'clear', 'haze', 'fog'].map((v) => opt(v, v, d.visibility)).join('')}</select> <span class="ms-wg-meta">the models read conditions for the whole window: the truth is worked out again from the start</span></div>`;
+      acts.push(`<div class="ms-wg-box"><h4>Inject</h4><div class="ms-wg-form"><label>Kind</label><div><select data-cellf="injKind">${opt('report', 'A report to a cell', d.injKind)}${opt('conditions', 'A change of conditions', d.injKind)}</select></div>${injectForm}`
+        + `<label>Why</label><div>${inp('injWhy', d.injWhy, 'maxlength="500" placeholder="Needed: it goes in the record"', 260)}</div></div>`
+        + `<div><button class="ms-wg-btn" data-act="cell" data-c="inject"${c.busy ? ' disabled' : ''}>Inject</button></div></div>`);
+      const units = d.ovSide === 'blue' ? c.enUnits : c.ownUnits;
+      const ovForm = d.ovKind === 'option'
+        ? `<label>The En is on</label><div><select data-cellf="ovOption">${opt('', 'Choose…', d.ovOption)}${c.options.map((o) => opt(o.id, o.label, d.ovOption)).join('')}</select></div>`
+        : `<label>Cell</label><div><select data-cellf="ovSide">${opt('blue', 'Blue', d.ovSide)}${opt('red', 'Red', d.ovSide)}</select></div>`
+          + `<label>Unit</label><div><select data-cellf="ovUnit">${d.ovSide === 'blue' ? opt('', 'The En (his lead)', d.ovUnit) : opt('', 'Choose…', d.ovUnit)}${units.map((u) => opt(u.id, u.label, d.ovUnit)).join('')}</select></div>`
+          + `<label>${d.ovKind === 'seen' ? 'From (h)' : 'Until (h)'}</label><div>${inp('ovH', d.ovH, `type="number" step="0.25" placeholder="${d.ovKind === 'seen' ? 'now' : 'the end'}"`, 80)}</div>`;
+      acts.push(`<div class="ms-wg-box"><h4>Ruling</h4><div class="ms-wg-form"><label>Kind</label><div><select data-cellf="ovKind">${opt('seen', 'A cell has seen…', d.ovKind)}${opt('unseen', 'A cell has not seen…', d.ovKind)}${opt('option', 'The En\'s option is…', d.ovKind)}</select></div>${ovForm}`
+        + `<label>Why</label><div>${inp('ovWhy', d.ovWhy, 'maxlength="500" placeholder="Needed: it goes in the record"', 260)}</div></div>`
+        + `<div><button class="ms-wg-btn" data-act="cell" data-c="overrule"${c.busy ? ' disabled' : ''}>Rule</button> <span class="ms-wg-meta">The cells are not told of a ruling, only what it does to their picture.</span></div></div>`);
+      acts.push(`<div class="ms-wg-box"><h4>End the game</h4><div>${inp('endWhy', d.endWhy, 'maxlength="500" placeholder="Why (optional)"', 200)} <button class="ms-wg-btn" data-act="cell" data-c="end"${c.busy ? ' disabled' : ''}>End</button></div></div>`);
+    }
+    parts.push(`<div class="ms-wg-cols">${picBox}<div>${acts.join('') || `<div class="ms-wg-meta">${ended ? 'The game has ended.' : 'This key gives no orders.'}</div>`}</div></div>`);
+    // the record: White's (an analyst's once ended) as the after-action table; a cell's own stream
+    if (c.aar) {
+      parts.push(`<div class="ms-wg-box"><h4>After action${ended ? '' : ' (so far)'}</h4>${c.summary.length ? `<ul class="ms-wg-ul">${c.summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`
+        + `<table class="ms-wg-tbl"><thead><tr><th>#</th><th>Clock</th><th>Who</th><th>What</th><th>Why</th></tr></thead><tbody>`
+        + c.aar.map((r) => `<tr><td>${esc(r.rev)}</td><td>${esc(r.clock)}${r.local ? ` <span class="ms-wg-meta">${esc(r.local)}</span>` : ''}</td><td>${esc(r.who)}</td><td>${r.side ? `<span class="ms-wg-meta">${esc(r.side)}:</span> ` : ''}${esc(r.text)}</td><td class="ms-wg-meta">${esc(r.why)}</td></tr>`).join('')
+        + `</tbody></table></div>`);
+    } else if (c.entries.length) {
+      parts.push(`<div class="ms-wg-box"><h4>${esc(cellWord(cell))}'s log</h4><ul class="ms-wg-ul">${[...c.entries].reverse().slice(0, 40).map((e) => `<li><b>${esc(e.clock)}</b> ${esc(e.text)}</li>`).join('')}</ul></div>`);
+    }
+    return parts.join('');
+  }
+
   private _reportView(s: BoardState): string {
     const r = s.report;
     const parts: string[] = [];
