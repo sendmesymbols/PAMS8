@@ -1,12 +1,9 @@
 # Wargame: a forecasting service in GeoCore and its board in PAMS8
 
-Status: **Phases 1 to 3 built, 30 Nov 2026; Phase 4 built and committed 1 Dec 2026; Phase 5 built 1 Dec 2026**
-(not yet committed); phases 6 to 8 not started. Phase 1 (closed and committed 30 Nov:
-GeoCore d4f0db95, PAMS8 fe5f5ba): the contract, the service, the board, the `gate` model. Phase 2 (GeoCore committed
-54d62dc9; PAMS8 not yet committed): models M1-M6, the `state` and finding-detail addresses, the battle clock, the
-Finding view, the map layer, `WargameDoctrine.json`, the agreement check. Phase 3 (not yet committed): `sight/`, models
-M7-M10, sensors gathered from the map, the agreement check for line of sight. What changed from this plan in phases 2
-and 3 is in their done lists (section 11).
+Status: **Phases 1 to 5 built and committed (30 Nov - 1 Dec 2026); Phase 6 built and committed 1 Dec 2026;
+phases 7 and 8 not started.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
+What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
 
 Mockup: Design canvas "Wargame Interface", nine boards (the board, start a run, one decision opened, courses
@@ -1019,6 +1016,38 @@ Done when: every coefficient has a cited figure checked by `verify.py`, or its m
 "needs figures"; losses are whole numbers and never exceed strength; with equal forces and equal coefficients the
 two sides' mean losses agree within sampling error; every combat finding carries trust `fitted` or `judgement`
 and the words "not yet checked against results".
+
+**Phase 6 as built (1 Dec 2026).** All four acceptance checks pass (GeoCore `model/phase6_test.go`,
+`run/phase6_test.go`).
+- The rule made code: `doctrine.Figure.Cited` (a rule, every reference with page and quote, `checked` ok); a figured
+  model returns `model.NeedsFigures` from Prepare; the engine turns it into one `watch` finding `f-needs-<model>`
+  naming the figures and where they were searched, with no odds, range or number; `GET /info` lists the model
+  `enabled: false` with `needsFigures` (contract additive). New basis **N** in `WargameDoctrine.json`: a figure still
+  needed (value null, `searched`); `doctrine.mjs` checks it.
+- **On:** `fires` (M21, strong: time in each fire unit's reach and in each killing area, rounds at the handbook's
+  normal and intense rates against the first line, all from the ORBAT rows with their SO's Handbook pages; shift
+  1 min, FM 3-09.21 p B-11, U), `adcover` (M22, strong: share of each air avenue seen within slant range and ceiling
+  at both ends of its band, the longest gap), `airsupport` (M24, fitted: SD Vol II pp 12.1217-12.1221 request
+  timings, IPB Annex A pdf 19 visibility; sorties need a figure and say so), `ratio` (M18, fitted: Coys and tanks
+  counted apart against PlanDoctrine `enemy.ratio` 3 : 1 and `combat.ratio.counterAttack` 1 : 1, AMP p 1.11).
+- **Off, needs figures:** `attrition` (M19), `breakpoint` (M20), `salvo` (M23). Three researchers read the whole library
+  (Pakistani books, SO's Handbook, KYE, the US manuals): no kill rate, kill chance against range, Lanchester
+  coefficient, light / weather factor on fire, combat-power weights between arms, or AD weapon with both a kill chance
+  and a number engaged at once. Their searches are in each N figure's `searched`.
+- Changes from this plan: M18 counts companies and tanks apart (no cited weights) and is judged at the En's arrival
+  and for an Own move onto that place, not hour by hour (the En's force is timed by its lead only); M21's ammunition is
+  shown at the normal and the intense rate (no book says which rate a killing area is fired at); M24 is timed from a
+  request at H (`air.requestH`), the flight from the airfield is the user's `air.flightMin`; M23's figures are keyed by
+  ORBAT weapon id; the casualty limit of M20 ends the fight in M19 when reached.
+- Contract 1, additive: a course's `fires` items (`guns`, `mortars`, `ad`, `killingArea`), the scenario's
+  `air.avenues` (side, line, `bandM`), `ModelInfo.needsFigures`. The ORBAT reader keeps more of each weapon row (rates,
+  ammunition scales, ceiling, cruise speed, section and pages).
+- PAMS8: Gather reads gun areas and AD sites of built plans (`pbMeta.arty` / `.ad`), killing areas (25242300, 25242302,
+  25151300), the Ground Guide's IPB air avenues (an LLTR drawn only with their band); the Air view, the Losses tile,
+  the *Off: needs figures* tile, Fires and Air lanes, map styles. `run.mjs` 160 (197 with the service), `doctrine.mjs`
+  322. Real data: 30 runs of a phase 6 scenario on the Bn Def sample in 1.6 s.
+- Open (to confirm): `fires.shiftMin` is a US figure (no Pakistani book gives one); whether a combat coefficient may be
+  the user's own input (marked Your input), as the mean time to detect is, or must wait for a book.
 
 ### Phase 7: new report, branch, move a unit, tracker
 

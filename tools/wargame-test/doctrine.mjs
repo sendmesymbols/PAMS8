@@ -52,7 +52,31 @@ for (const [path, f] of figures) {
     ok(typeof f.decided === 'string' && f.decided.length > 5, `${path}: a decision says who decided and when`);
     ok(typeof f.searched === 'string' && f.searched.length > 20, `${path}: a decision says where it was searched`);
   }
+  // phase 6: a figure still needed holds no value and says where it was looked for; its model stays off
+  if (f.basis === 'N') {
+    ok(f.value === null, `${path}: a needed figure holds no value`, JSON.stringify(f.value));
+    ok(typeof f.searched === 'string' && f.searched.length > 40, `${path}: a needed figure says where it was searched`);
+    ok(!f.refs?.length, `${path}: a needed figure cites nothing`);
+  }
 }
+
+// phase 6: the figures the service's phase 6 models read (Wargame_Plan.md section 7): each either cited (R / U / S with
+// refs checked) or needed (N, so the model is off and says "needs figures"); never E or M for a combat coefficient
+const P6 = ['combat.direct', 'combat.indirect', 'combat.factor.night', 'combat.factor.haze', 'combat.factor.fog', 'combat.factor.defending',
+  'combat.ratio.counterAttack', 'air.salvo.pk', 'air.salvo.engageAtOnce',
+  'air.request.airAlertMin', 'air.request.groundAlertMin', 'air.request.availableMaxMin', 'air.request.emergencyMaxH', 'air.wx.casVisKm'];
+ok(typeof codes.N === 'string' && codes.N.length > 40 && /decision/.test(codes.N), 'basis N is described (and reads as a decision to the service, never as a rule)');
+for (const p of P6) {
+  const f = figures.find(([q]) => q === p)?.[1];
+  ok(!!f && ['R', 'U', 'S', 'N'].includes(f.basis), `${p}: cited or needed`, f ? f.basis : 'missing');
+}
+const band = (p) => figures.find(([q]) => q === p)?.[1]?.value;
+for (const p of ['air.request.airAlertMin', 'air.request.groundAlertMin']) {
+  const v = band(p);
+  ok(Array.isArray(v) && v.length === 2 && v[0] <= v[1], `${p} is a band [least, most]`, JSON.stringify(v));
+}
+const vis = band('air.wx.casVisKm');
+ok(vis && vis.favourable > vis.marginal && vis.marginal > 0, 'air.wx.casVisKm: favourable above marginal', JSON.stringify(vis));
 
 // the figures the service reads must be there, with the right kind of value
 const num = (p) => {

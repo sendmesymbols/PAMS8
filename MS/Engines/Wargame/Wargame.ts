@@ -642,6 +642,9 @@ export default class Wargame {
         const readFor = check?.task === 'attack' ? 'attack' : 'defence';
         apchs = await withTimeout(guide.ipbApproachesAround(centre, { readFor, extras: true }), 30000);
       }
+      // phase 6: the air avenues the Ground Guide's IPB air reading holds now (Extended View on, its air reading on)
+      let air: any = null;
+      try { air = guide?.isEnabled && typeof guide.ipbAir === 'function' ? guide.ipbAir() : null; } catch { air = null; }
       const clock = this._host.aprcClock() ?? {};
       const o = this._opts;
       const hLocal = typeof clock.hHour === 'string' && /^\d{2}:\d{2}$/.test(clock.hHour) ? clock.hHour : o.hLocal;
@@ -655,6 +658,7 @@ export default class Wargame {
         records,
         check,
         apchs,
+        air,
         limits: this._host.limits(),
         options: {
           dataset: ds, hLocal, dDay, utcOffsetH: utc, fromH: o.fromH, toH: o.toH, ground: o.ground, pWet: o.pWet,
@@ -912,6 +916,8 @@ export default class Wargame {
       compare: this._compare,
       notice: this._boardNote,
       aprcText: this._aprcFallback,
+      // phase 6: which models the service holds off for want of cited figures
+      models: this._client.availability === 'available' ? (this._info?.models ?? null) : null,
     });
   }
 }

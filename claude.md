@@ -584,7 +584,17 @@ MS/
   better only beyond the 8-in-10 ranges and the smallest real difference, maximin / regret, ranking and flip point only
   under the user's weights). PAMS8: Compare view (weights 0-3 per measure, none proposed), Fails when and Levers in the
   Finding view, Copy for the Aprc (`WargameFormat.aprcText`; a box to copy by hand when the clipboard is refused).
-  `run.mjs` 150, with the service 179; `doctrine.mjs` 187.
+  **Phase 6** (1 Dec 2026, fires, air, AD, combat): a combat model runs only when every coefficient is cited and
+  checked (`doctrine.Figure.Cited`); else it is off (`/info` `needsFigures`, a `f-needs-<model>` watch with no number;
+  WargameDoctrine basis **N** = still needed, value null, `searched`). On: `fires` (time in each gun area's reach and
+  each killing area, rounds at the ORBAT's `rofRpm` against its first line, `fires.shiftMin` 1 min FM 3-09.21 p B-11),
+  `adcover` (air avenues seen within slant range / ceiling at both ends of the band), `airsupport` (SD Vol II pp
+  12.1217-12.1221, IPB Annex A 5 km, held in haze / fog), `ratio` (Coys and tanks apart vs 3 : 1 IBB p 248, C attk 1 : 1
+  AMP p 1.11). Off, needs figures: `attrition` (Lanchester, Poisson losses), `breakpoint`, `salvo` (no kill rate,
+  kill chance vs range or both Pk and targets-at-once in the library). Gather: gun areas / AD sites of built plans
+  (`pbMeta.arty` / `.ad`), killing areas (25242300 / 25242302 / 25151300), `guide.ipbAir()` avenues (an LLTR only with
+  its band). Air view, Losses and *Off: needs figures* tiles, Fires and Air lanes. Contract additive (`fires` items,
+  `air.avenues`, `needsFigures`). `run.mjs` 160, with the service 197; `doctrine.mjs` 322.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

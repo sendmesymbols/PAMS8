@@ -1,7 +1,8 @@
 // WargameBoard.ts -- the Wargame board, docked at the map's foot (as the Move Planner's panel). Views: Board (what the
 // findings rest on, Stop here, the battle clock, a tile per course with its gates, the decision list), Start (the
 // scenario gathered from the map, what is missing, the runs to play, Run), Finding (one finding opened: answer,
-// why, fails when, levers, proof, the sample runs) and Compare (phase 5: the courses side by side, your weights).
+// why, fails when, levers, proof, the sample runs), Compare (phase 5: the courses side by side, your weights) and Air
+// (phase 6: the air defence's cover of each air avenue, close air support and what gets through the AD).
 // It renders what the engine hands it; every text from the map, the user or the service goes through esc().
 
 import { ensureTokensCss, TONE } from '../GroundGuide/GroundGuideTokens';
@@ -10,9 +11,22 @@ import type { CompareResult, Finding, FindingDetail, FindingSet, Problem, Proof,
 import type { Built } from './WargameScenario';
 import { esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, trustWord, type DataMatch } from './WargameFormat';
 
-export type BoardView = 'board' | 'start' | 'finding' | 'compare';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare'];
-const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare' };
+export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'air';
+export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'air'];
+const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', air: 'Air' };
+
+/** Phase 6: the models whose findings the Air view gathers. */
+const AIR_MODELS = new Set(['adcover', 'airsupport', 'salvo']);
+/** Phase 6: the phase 6 models in words; a combat model is off, saying "needs figures", until every coefficient it uses is cited. */
+const COMBAT_WORDS: Record<string, string> = {
+  ratio: 'Force ratio', attrition: 'Losses', breakpoint: 'Casualty limit', salvo: 'Through the AD', fires: 'Fires', adcover: 'AD cover', airsupport: 'Close air support',
+};
+
+/** A model as the service lists it (GET /info). */
+export interface BoardModel { id: string; enabled: boolean; trust: string; needsFigures?: string[] }
+
+/** A figure a model needs, short: "combat.direct" from "WargameDoctrine.json combat.direct: what it is". */
+const figShort = (n: string): string => n.split(':')[0].replace(/^WargameDoctrine\.json /, '');
 
 /** Phase 5: the Compare view's state: the last comparison, and the weights the user set (none until set). */
 export interface CompareView {
@@ -55,6 +69,8 @@ export interface BoardState {
   notice: string | null;
   /** The Aprc text when the clipboard refused it: shown to copy by hand. */
   aprcText: string | null;
+  /** Phase 6: the service's models (GET /info), for the models that need figures; null before the service answers. */
+  models?: BoardModel[] | null;
 }
 
 export interface BoardActions {
@@ -361,7 +377,8 @@ export class WargameBoard {
         return;
       }
     }
-    const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._view === 'compare' ? this._compareView(s) : this._findingView(s);
+    const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._view === 'compare' ? this._compareView(s)
+      : this._view === 'air' ? this._airView(s) : this._findingView(s);
     el.innerHTML = this._head(s) + `<div class="ms-wg-b">${body}</div>` + this._foot();
     if (keepFocus) (el.querySelector(`[data-act="${keepFocus}"],[name="${keepFocus}"]`) as HTMLElement | null)?.focus?.();
   }
@@ -419,6 +436,9 @@ export class WargameBoard {
         + `<div class="ms-wg-cnt"><span style="color:${TONE.nogo.text}">${t.fail} fail</span><span style="color:${TONE.slow.text}">${t.warn} warn</span><span style="color:${TONE.go.text}">${t.pass} pass</span>${t.unchecked ? `<span>${t.unchecked} not checked</span>` : ''}</div>`
         + `<div class="ms-wg-meta">${t.stopped ? `Stopped: ${esc(t.why ?? 'a failed gate')} Not played further, never ranked.` : 'In play'}</div></div>`).join('')}</div>`);
     }
+    // phase 6: the losses tile (the losses model's findings, or the figures it still needs) and the other models held off
+    const combat = this._combatTiles(s);
+    if (combat) parts.push(combat);
     if (s.set) {
       if (!s.set.findings.length) parts.push(`<div class="ms-wg-msg">No findings: the courses carry no gates and no model has anything to say yet.</div>`);
       else parts.push(`<div class="ms-wg-list" role="list" aria-label="Findings, soonest decision first">${s.set.findings.map((f) => this._row(f, s)).join('')}</div>`);
@@ -440,6 +460,61 @@ export class WargameBoard {
       + `<span class="ms-wg-chip" style="background:${tone.fill};color:${tone.fg}">${esc(chip)}</span>`
       + `<div><div class="ms-wg-t">${esc(f.title)}</div><div class="ms-wg-a">${esc(f.answer.text)}</div></div>`
       + `<div class="ms-wg-side">${side}</div><div class="ms-wg-sub">${sub}</div></div>`;
+  }
+
+  /**
+   * Phase 6: a tile for the losses (per course, the losses model's findings; or "needs figures" with the figures named)
+   * and one listing the other models the service holds off. Never a number from a model that needs figures.
+   */
+  private _combatTiles(s: BoardState): string {
+    const models = s.models ?? [];
+    const losses = (s.set?.findings ?? []).filter((f) => f.model === 'attrition' && f.id.startsWith('f-losses-'));
+    const lossNeeds = models.find((m) => m.id === 'attrition')?.needsFigures ?? [];
+    if (!models.length && !losses.length) return '';
+    const tiles: string[] = [];
+    if (losses.length) {
+      const byCourse = new Map<string, Finding[]>();
+      for (const f of losses) byCourse.set(f.course ?? '', [...(byCourse.get(f.course ?? '') ?? []), f]);
+      for (const [course, list] of byCourse) {
+        tiles.push(`<div class="ms-wg-tile"><h4>Losses${course ? `: Course ${esc(course)}` : ''}</h4>`
+          + list.map((f) => `<div class="ms-wg-meta" data-act="finding" data-fid="${esc(f.id)}" style="cursor:pointer">${esc(f.answer.text.split('. ')[0])}.</div>`).join('')
+          + `<div class="ms-wg-meta">${esc(trustWord(list[0].trust))}. Not yet checked against results.</div></div>`);
+      }
+    } else if (lossNeeds.length) {
+      tiles.push(`<div class="ms-wg-tile" title="${esc(lossNeeds.join('\n'))}"><h4>Losses</h4><div style="color:${TONE.slow.text};font-weight:650">Needs figures</div>`
+        + `<div class="ms-wg-meta">${esc(lossNeeds.length)} coefficient${lossNeeds.length > 1 ? 's' : ''} not yet cited with book and page (${esc(lossNeeds.map(figShort).join(', '))}). No number is given until each is.</div></div>`);
+    }
+    const others = models.filter((m) => m.id !== 'attrition' && m.needsFigures?.length);
+    if (others.length) {
+      tiles.push(`<div class="ms-wg-tile"><h4>Off: needs figures</h4>${others.map((m) => `<div class="ms-wg-meta" title="${esc((m.needsFigures ?? []).join('\n'))}">${esc(COMBAT_WORDS[m.id] ?? m.id)}: ${esc((m.needsFigures ?? []).map(figShort).join(', '))}</div>`).join('')}</div>`);
+    }
+    return tiles.length ? `<div class="ms-wg-tiles" aria-label="Combat">${tiles.join('')}</div>` : '';
+  }
+
+  /**
+   * Phase 6: the Air view: the air defence's cover of each air avenue, close air support on each En option, and what
+   * gets through the AD (or the figures that model needs). The avenues come from the Ground Guide's IPB air reading.
+   */
+  private _airView(s: BoardState): string {
+    const parts: string[] = [];
+    const air = s.built?.scenario?.air?.avenues ?? [];
+    const fus = (s.built?.scenario?.courses ?? []).reduce((a, k) => a + (k.fires ?? []).filter((x) => x.kind === 'ad').length, 0);
+    parts.push(`<div class="ms-wg-rest"><b>Air</b><span class="ms-wg-meta">${air.length} air avenue${air.length === 1 ? '' : 's'} gathered; ${fus} AD fire unit${fus === 1 ? '' : 's'} in the courses</span></div>`);
+    if (!air.length) {
+      parts.push(`<div class="ms-wg-msg">No air avenues in the scenario. They come from the Ground Guide's IPB air reading (Extended View on, its Air tab) with the band of heights they are flown in; then Gather again.`
+        + `${!s.guide ? ' <button class="ms-wg-btn" data-act="guide">Turn on the Ground Guide</button>' : ''} Close air support is timed on the En's options without them.</div>`);
+    }
+    const state = (id: string): string => {
+      const x = (s.models ?? []).find((m) => m.id === id);
+      if (!x) return 'not held by this service';
+      if (x.needsFigures?.length) return `needs figures (${x.needsFigures.map(figShort).join(', ')})`;
+      return x.enabled ? 'on' : 'off';
+    };
+    parts.push(`<div class="ms-wg-meta">AD cover: ${esc(state('adcover'))}. Close air support: ${esc(state('airsupport'))}. Through the AD (salvo): ${esc(state('salvo'))}.</div>`);
+    const rows = (s.set?.findings ?? []).filter((f) => AIR_MODELS.has(f.model));
+    if (rows.length) parts.push(`<div class="ms-wg-list" role="list" aria-label="Air findings">${rows.map((f) => this._row(f, s)).join('')}</div>`);
+    else parts.push(`<div class="ms-wg-msg">${s.set ? 'No air findings in this run.' : 'No run yet.'}</div>`);
+    return parts.join('');
   }
 
   /**
@@ -605,7 +680,12 @@ export class WargameBoard {
         // Phase 4: the Own obstacles and bridges to blow, and whether a supply source and medical sites are on the map
         + `<div class="ms-wg-num" title="Own minefields, ditches and wire, and bridges labelled Dml / reserved, on the map"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => [...(k.obstacles ?? []).map((x) => x.id), ...(k.demolitions ?? []).map((x) => x.id)])).size}</b>Obstacles</div>`
         + `<div class="ms-wg-num" title="Courses with a supply source (Sup P, replenishment point, admin area) on the map"><b>${(b.scenario?.courses ?? []).filter((k) => k.supply?.source).length}</b>Sup sources</div>`
-        + `<div class="ms-wg-num" title="Medical facilities on the map (labelled ADS, FTC or RAP)"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => (k.supply?.medical ?? []).map((m) => `${m.at[0]},${m.at[1]}`))).size}</b>Medical</div></div>`);
+        + `<div class="ms-wg-num" title="Medical facilities on the map (labelled ADS, FTC or RAP)"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => (k.supply?.medical ?? []).map((m) => `${m.at[0]},${m.at[1]}`))).size}</b>Medical</div>`
+        // Phase 6: the gun areas and AD fire units of built plans, the killing areas drawn, the air avenues read
+        + `<div class="ms-wg-num" title="Gun areas of a built plan (the unit and gun it was built with)"><b>${c.guns ?? 0}</b>Gun areas</div>`
+        + `<div class="ms-wg-num" title="AD fire units of a built plan"><b>${c.ad ?? 0}</b>AD fire units</div>`
+        + `<div class="ms-wg-num" title="Killing grounds, killing zones and engagement areas drawn by Own"><b>${c.killing ?? 0}</b>Killing areas</div>`
+        + `<div class="ms-wg-num" title="Air avenues from the Ground Guide's IPB air reading"><b>${c.air ?? 0}</b>Air avenues</div></div>`);
       const block = b.missing.filter((m) => m.blocking), soft = b.missing.filter((m) => !m.blocking);
       if (block.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>Needed before a run</b><ul class="ms-wg-ul">${block.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}</li>`).join('')}</ul></div>`);
       const offer = (id: string) => (id === 'enOptions' && !s.guide

@@ -24,6 +24,37 @@ export interface Scenario {
   enOptions: EnOption[];
   success: Success[];
   inputs?: UserInput[];
+  /** Phase 6 (additive): the air avenues named, for the air defence and air support models. */
+  air?: { avenues: AirAvenue[] };
+}
+
+/**
+ * Phase 6: a low-level way through the air one side's aircraft may fly (the Ground Guide's IPB air avenues, or a Low
+ * Level Transit Route drawn on the map), with the band of heights above the ground it is flown in.
+ */
+export interface AirAvenue {
+  id: string;
+  label?: string;
+  side: 'own' | 'en';
+  line: LonLat[];
+  bandM: [number, number];
+  to?: LonLat;
+}
+
+/**
+ * Phase 6: one of a course's fire units or fire areas: a gun area or mortar line (guns, mortars), an AD fire unit (ad)
+ * or a killing area (killingArea, a ring). A fire unit names its weapon by ORBAT id and how many it holds (the plan's
+ * own allocation), or its ORBAT unit.
+ */
+export interface Fire {
+  id: string;
+  kind: 'guns' | 'mortars' | 'ad' | 'killingArea';
+  label?: string;
+  at?: LonLat;
+  ring?: LonLat[];
+  weapon?: string;
+  count?: number;
+  orbatUnit?: string;
 }
 
 export interface ScenarioUnit {
@@ -120,7 +151,7 @@ export interface Course {
   obstacles: Obstacle[];
   demolitions: Demolition[];
   sensors: Sensor[];
-  fires: unknown[];
+  fires: Fire[];
   supply: Supply | null;
 }
 
@@ -285,7 +316,8 @@ export interface Info {
     orbats: Record<string, OrbatVersion>;
     doctrine: Record<string, DoctrineVersion>;
   };
-  models: Array<{ id: string; version: string; trust: Trust; enabled: boolean }>;
+  /** needsFigures (phase 6, additive): the figures a combat model rests on that the loaded doctrine does not cite. */
+  models: Array<{ id: string; version: string; trust: Trust; enabled: boolean; needsFigures?: string[] }>;
   limits: { maxRuns: number; maxAreaKm2: number };
 }
 

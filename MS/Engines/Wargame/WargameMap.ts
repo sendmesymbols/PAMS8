@@ -31,6 +31,11 @@ const OBST = [176, 112, 60];
 const SUPPLY = [70, 180, 105];
 const MED = [225, 80, 120];
 const GREY = [150, 156, 164];
+// Phase 6 (fires and air): the stretch of an En approach within reach of Own guns (orange), a killing area (orange
+// area), a gun area (orange square); an air avenue (the En's red, Own blue, dashed), the stretch of it no AD fire unit
+// sees (violet, thick), an Own AD site (blue star) and an En AD unit (red star).
+const FIRE = [224, 122, 63];
+const GAP = [176, 110, 230];
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
   seen: { c: SEEN, width: 5, dash: 'solid' },
   exposed: { c: EXPOSED, width: 5, dash: 'dash' },
@@ -40,6 +45,10 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'supply-route': { c: SUPPLY, width: 3, dash: 'solid' },
   'supply-round': { c: SUPPLY, width: 3, dash: 'dash' },
   casevac: { c: MED, width: 3, dash: 'short-dash' },
+  'fire-reach': { c: FIRE, width: 5, dash: 'solid' },
+  'air-en': { c: EN, width: 2, dash: 'long-dash' },
+  'air-own': { c: OWN, width: 2, dash: 'long-dash' },
+  'air-gap': { c: GAP, width: 6, dash: 'solid' },
 };
 const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hollow?: boolean }> = {
   sensor: { style: 'triangle', size: 13, c: OWN },
@@ -56,9 +65,13 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'supply-source': { style: 'square', size: 12, c: SUPPLY },
   'weak-link': { style: 'x', size: 16, c: SEEN, hollow: true },
   medical: { style: 'cross', size: 15, c: MED, hollow: true },
+  guns: { style: 'square', size: 12, c: FIRE },
+  'ad-own': { style: 'triangle', size: 14, c: OWN, hollow: true },
+  'ad-en': { style: 'triangle', size: 14, c: EN, hollow: true },
 };
 const POLY_STYLE: Record<string, { c: number[]; fill: number; dash: string }> = {
   obstacle: { c: OBST, fill: 0.18, dash: 'solid' },
+  'killing-area': { c: FIRE, fill: 0.14, dash: 'dash' },
 };
 
 /** Label text in a map label: plain, short. */

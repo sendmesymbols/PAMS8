@@ -2,13 +2,14 @@
   "format": "pams-wargame-doctrine",
   "version": "1",
   "updated": "2026-12-01",
-  "status": "Phases 2 to 4 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
+  "status": "Phases 2 to 6 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
   "basisKey": {
     "R": "Written in a Pakistani book (IBB, IC, OoW, MW, DW, IPB, SO's Handbook, C&SC handouts), page cited",
     "U": "US doctrine or a published paper cited, checked against the copies kept in Material/Literature/2. Online",
     "S": "A civil standard cited, page and words",
     "E": "Decision or proposal: no figure in the books searched (listed under searched); the reason is given; decided = taken for the tool, to be replaced when a book figure is found",
-    "M": "Method setting of the wargame service: how it paces runs, reads the ground or states odds. Not a military rule; the reason is given"
+    "M": "Method setting of the wargame service: how it paces runs, reads the ground or states odds. Not a military rule; the reason is given",
+    "N": "Needed: no figure checked in a book or paper yet, so none is used (the decision is to wait for one; value null); searched says where it was looked for and what was found. The model that rests on it is off and says \"needs figures\", never a number (Wargame plan section 7, the rule for phase 6)"
   },
   "sources": [
     {
@@ -17,6 +18,34 @@
       "dataDate": "in Material/Literature",
       "short": "Logistics Support in the Field",
       "file": "Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+    },
+    {
+      "id": "sd2",
+      "name": "Staff Duties in the Field, Volume II: Operations (air request procedure, Ch 12, pp 1217-1228)",
+      "dataDate": "in Material/Literature",
+      "short": "SD Vol II",
+      "file": "Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+    },
+    {
+      "id": "ipb",
+      "name": "Intelligence Preparation of the Battlefield (C&SC Quetta), Annex A: weather effects on operations",
+      "dataDate": "in Material/Literature",
+      "short": "IPB",
+      "file": "Material/Literature/1. Books/11. Intelligence Preparation of the Battlefield.pdf"
+    },
+    {
+      "id": "amp",
+      "name": "Amplification of Military Terms",
+      "dataDate": "in Material/Literature",
+      "short": "AMP",
+      "file": "Material/Literature/1. Books/9. Amplification of Military Terms.pdf"
+    },
+    {
+      "id": "fm30921",
+      "name": "FM 3-09.21 Tactics, Techniques, and Procedures for the Field Artillery Battalion (2001)",
+      "dataDate": "2001",
+      "short": "FM 3-09.21",
+      "file": "Material/Literature/2. Online/FM 3-09.21 (2001).pdf"
     }
   ],
   "stream": {
@@ -469,6 +498,284 @@
       "src": "Expert medical treatment is taken as reached at the ADS, the evacuating unit of the medical battalion (LSF p 48); the run to the RAP is shorter, so the four-hour test at the ADS is the stricter one. The time a casualty takes from where he falls to the ambulance is not counted.",
       "decided": "2026-12-01, for the wargame's casevac model: safety first, the stricter test",
       "searched": "LSF in full, 1 Dec 2026: 'expert' appears only on p 47, with no definition; pp 47-51 and Annex L pp 81-82 give the chain CAP, RAP, ADS, FTC"
+    }
+  },
+  "combat": {
+    "ratio": {
+      "counterAttack": {
+        "value": 1,
+        "basis": "R",
+        "src": "A defence has to bring the En's ratio down to 1 : 1, which is ideal for a counter-attack (AMP p 1.11); a Bn's counter-attack is normally launched at 1 : 1 (AMP p 3.35, after the Bn Comd Aid Memoir). The force ratio model judges an Own counter-attack onto the place the En falls on against it.",
+        "refs": [
+          {
+            "book": "amp",
+            "page": "1.11",
+            "quote": "the def has to reduce the ratio of the en upto 1:1, which is ideal for C attk",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 11,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/9. Amplification of Military Terms.pdf"
+            }
+          },
+          {
+            "book": "amp",
+            "page": "3.35",
+            "quote": "Unlike deliberate attk these attks are normally launched only with the tps ratio of 1:1",
+            "role": "context",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 97,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/9. Amplification of Military Terms.pdf"
+            }
+          }
+        ]
+      }
+    },
+    "power": {
+      "value": null,
+      "basis": "N",
+      "src": "How a tank squadron, an ATGM section or a gun counts against a rifle company. Without it the force ratio model counts companies and tanks apart and never adds them.",
+      "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). Found only GSP-1947 p 73 (a Rangers or FC Wing is equivalent to an infantry Bn) and SD Vol II p 6.606 (an approach should carry 2/3 of the force); no table of combat values or unit equivalents."
+    },
+    "direct": {
+      "value": null,
+      "basis": "N",
+      "src": "Aimed fire for the losses model: targets of each ORBAT weapon type killed per shooter an hour, by shooter and target type ({shooter: {target: rate}}).",
+      "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). No kill rate, kill chance against range or Lanchester coefficient in any of them; only single hit chances of the En's ATGMs (SO's Handbook Sec 13 pp 1321, 1332-1335) and the Stinger's kill chance (IBB p 81), with no rate of fire, range or conditions to turn them into a rate."
+    },
+    "indirect": {
+      "value": null,
+      "basis": "N",
+      "src": "Area fire for the losses model: targets killed per shooter an hour for each target present, by type.",
+      "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). Effect thresholds only (TC 3-09.81 p 3-22: 10 % casualties neutralize, 30 % renders a unit ineffective; FM 100-2-1 p 9-24 Soviet norms) and the HE frontage per shell (SO's Handbook Sec 2 p 215), none a rate."
+    },
+    "factor": {
+      "night": {
+        "value": null,
+        "basis": "N",
+        "src": "The share of the day's fire effect left at night (losses model).",
+        "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). No light factor on fire effect."
+      },
+      "haze": {
+        "value": null,
+        "basis": "N",
+        "src": "The share of fire effect left in haze, dust or smoke (losses model).",
+        "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). Only FM 71-123 p 3-105: smoke in front of the En degrades target acquisition by about 75 percent, not a factor on losses."
+      },
+      "fog": {
+        "value": null,
+        "basis": "N",
+        "src": "The share of fire effect left in fog (losses model).",
+        "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). No weather factor on fire effect."
+      },
+      "defending": {
+        "value": null,
+        "basis": "N",
+        "src": "The share of fire a side in prepared posns receives, against a side in the open (losses model).",
+        "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). Only planning ratios (3 : 1 to attack); no loss rates by posture."
+      }
+    },
+    "stepMin": {
+      "value": 5,
+      "basis": "M",
+      "src": "The losses model steps its equations every 5 minutes: short against the hours a fight lasts, so the step does not change the result beyond the spread of the runs; both sides fire on the numbers at the start of each step."
+    }
+  },
+  "air": {
+    "request": {
+      "airAlertMin": {
+        "value": [
+          5,
+          10
+        ],
+        "basis": "R",
+        "src": "Aircraft on air alert are ready to be called on the target and strike within 5 to 10 minutes of the request (SD Vol II p 12.1221). The alert timings are a rough guide; the actual ones are classified (p 12.1220).",
+        "refs": [
+          {
+            "book": "sd2",
+            "page": "12.1221",
+            "quote": "ready to be called on the target and strike the target within 5 to 10 minutes of origination of request",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 549,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+            }
+          },
+          {
+            "book": "sd2",
+            "page": "12.1220",
+            "quote": "The alert timings are given as a rough guide; actual timings are classified and will be notified separately",
+            "role": "context",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 548,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+            }
+          }
+        ]
+      },
+      "groundAlertMin": {
+        "value": [
+          8,
+          12
+        ],
+        "basis": "R",
+        "src": "Aircraft on ground alert get airborne in about 8-12 minutes from the time the request is received at the airfield, plus the flight from base to the target (SD Vol II p 12.1220).",
+        "refs": [
+          {
+            "book": "sd2",
+            "page": "12.1220",
+            "quote": "the aircraft will get airborne in approximately 8-12 minutes from the time the air request is received at the airfield",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 548,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+            }
+          }
+        ]
+      },
+      "availableMaxMin": {
+        "value": 45,
+        "basis": "R",
+        "src": "Aircraft that are available may take up to 45 minutes to get airborne, plus the time for the request to reach the airfield and the flight (SD Vol II p 12.1220).",
+        "refs": [
+          {
+            "book": "sd2",
+            "page": "12.1220",
+            "quote": "This procedure may take up to 45 minutes before the aircraft gets airborne",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 548,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+            }
+          }
+        ]
+      },
+      "emergencyMaxH": {
+        "value": 4,
+        "basis": "R",
+        "src": "Emergency missions are flown within the time asked for but within four hours at most of the request (SD Vol II p 12.1218).",
+        "refs": [
+          {
+            "book": "sd2",
+            "page": "12.1218",
+            "quote": "within maximum limit of four hours from the requests having been initiated",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 546,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+            }
+          }
+        ]
+      },
+      "preplanned": {
+        "value": "by 1500 hours the day before",
+        "basis": "R",
+        "src": "Missions for the next 24 hours (from 0001 hours) are pre-planned; their requests must reach the Joint Operations Centre by 1500 hours (SD Vol II p 12.1217).",
+        "refs": [
+          {
+            "book": "sd2",
+            "page": "12.1217",
+            "quote": "Requests for such missions must reach Joint Operations Centre by 1500 hours",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 545,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
+            }
+          }
+        ]
+      }
+    },
+    "wx": {
+      "casVisKm": {
+        "value": {
+          "favourable": 8,
+          "marginal": 5
+        },
+        "basis": "R",
+        "src": "Close air support (Fire Sp, CAS A-10): visibility more than 8 km favourable, 5 to 8 km marginal; ceiling more than 3,000 ft favourable, 500 to 3,000 ft marginal (IPB Annex A, US figures as the book prints them). The bundle holds no cloud ceiling, so only the visibility is judged.",
+        "refs": [
+          {
+            "book": "ipb",
+            "page": "pdf 19",
+            "quote": "Fire Sp Visibility More than 8.0 km 5.0 to 8.0 km",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 19,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/11. Intelligence Preparation of the Battlefield.pdf (raw mode)"
+            }
+          },
+          {
+            "book": "ipb",
+            "page": "pdf 20",
+            "quote": "(CAS A 10) Ceiling More than 3,000 ft 500 to 3,000 ft",
+            "role": "context",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 20,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/11. Intelligence Preparation of the Battlefield.pdf (layout mode)"
+            }
+          }
+        ]
+      }
+    },
+    "salvo": {
+      "pk": {
+        "value": null,
+        "basis": "N",
+        "src": "Each AD weapon's single-shot kill chance against an aircraft, by ORBAT weapon id (salvo model).",
+        "searched": "SO's Handbook Secs 1-13, IBB, OoW I-III, DW, MW, GSP, MIB, IPB, SD Vol I-II, KYE, the US texts; terms probability, kill, salvo, reload. Only the Stinger's is printed (IBB p 81: kill probability 70 %, reaction 6 s); none for Anza, RBS-70, FN-6, QW-II or the AD guns, so no fire unit has both figures (1 Dec 2026)."
+      },
+      "engageAtOnce": {
+        "value": null,
+        "basis": "N",
+        "src": "How many aircraft each AD fire unit engages at once, by ORBAT weapon id (salvo model).",
+        "searched": "As air.salvo.pk. Only a Med AD Bty 'can engage two tgts simultaneously' (SO's Handbook Sec 3 p 310): a battery of guns, not a fire unit, and with no kill chance (1 Dec 2026)."
+      }
+    },
+    "sorties": {
+      "value": null,
+      "basis": "N",
+      "src": "Sorties a day a formation can expect, and the aircraft's turnaround (air support model: not given).",
+      "searched": "SD Vol II pp 251, 629, 1126 (only an example: 'In DS up to 4 hrs per ac'), 1217-1228, 1241-1287; KYE pp 427-428; ATP 3-21.20 C-34-C-54; FM 3-09 App E; ATP 3-91 8-211 (1 Dec 2026)."
+    }
+  },
+  "fires": {
+    "shiftMin": {
+      "value": 1,
+      "basis": "U",
+      "src": "A shift time of 1 minute is set for light and medium (105 and 155 mm) artillery for planning and scheduling (FM 3-09.21 p B-11, US). No Pakistani book gives a shift time; SO's Handbook Sec 2 p 222 gives a one-minute gap between serials at more than the normal rate. The fires model counts one shift between each two killing areas on one way.",
+      "refs": [
+        {
+          "book": "fm30921",
+          "page": "B-11",
+          "quote": "For planning and scheduling purposes, a shift time of 1 minute is established for light and medium (105mm and 155mm) artillery",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 336,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/2. Online/FM 3-09.21 (2001).pdf"
+          }
+        }
+      ]
     }
   }
 }

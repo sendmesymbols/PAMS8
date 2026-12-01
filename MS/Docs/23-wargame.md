@@ -275,6 +275,50 @@ fail and their levers, what to watch, and the courses compared, as plain lettere
 copy by hand. Paste it into the Aprc paragraph and make it your own: the Aprc marks pasted text as yours (the Aprc
 taking it as drafted text is change A of the plan, not built).
 
+## Phase 6: fires, air, air defence and combat (1 Dec 2026)
+
+**The rule.** A combat model runs only when every coefficient it uses is a figure with a book or paper and page,
+checked by `verify.py`. Until then the service lists it off with the figures it needs, the board shows **Needs
+figures** and names them, and no number is ever given. A figure still to be found stays in `WargameDoctrine.json`
+with basis **N** (value null, `searched` saying where it was looked for and what was found). Every combat finding is
+fitted or judgement and ends "Not yet checked against results."
+
+**What is on, and on what figures:**
+
+- **Fires** (strong). How long the En's lead on each approach is within reach of each gun area (between the gun's
+  minimum and its planning range) and inside each killing area, run by run; the rounds that takes at the handbook's
+  normal and intense rates against the guns' first line, all from the ORBAT (SO's Handbook Sec 2 / Sec 6 pages); a
+  shift between killing areas at 1 min (FM 3-09.21 p B-11, US: no Pakistani book gives one). Fires lane on the clock.
+- **AD cover** (strong). The share of each air avenue the course's AD fire units see within slant range and ceiling,
+  at the bottom and the top of the band it is flown in, and the longest stretch none sees; the En's AD units the
+  ORBAT names against Own avenues.
+- **Close air support** (fitted). From a request at H: air alert 5-10 min, ground alert 8-12 min plus the flight,
+  available up to 45 min plus the flight, emergency within 4 h, pre-planned by 1500 hours the day before (SD Vol II
+  pp 12.1217-12.1221); held on a day of haze or fog (a view of 3 km or less) against the 5 km the IPB's Annex A gives
+  close air support. Sorties: no figure, said so. Air lane on the clock.
+- **Force ratio** (fitted). On each approach, from the En's arrival: his force against the Own posns he falls on, Coys
+  and tanks **counted apart** (no book weighs a tank Sqn against a Coy), against the usual 3 : 1 an attacker keeps
+  (IBB p 248); an Own move onto that place against the 1 : 1 the books give a counter-attack (AMP p 1.11).
+
+**What is off (needs figures).** Losses (heterogeneous Lanchester equations by weapon type), the casualty limit (from
+the success test) and the salvo model (what gets through the AD): no book or paper in the library gives a kill rate,
+a kill chance against range, a Lanchester coefficient, a light or weather factor on fire, or both a kill chance and a
+number of targets engaged at once for any AD weapon (only the Stinger's 70 %, IBB p 81, and a Med AD Bty's two targets,
+SO's Handbook Sec 3 p 310). The searches are in each figure's `searched`.
+
+**On the board.** The **Air** view (Shift+Z walks to it): the air avenues gathered, the AD fire units, which air models
+are on or need figures, and their findings. The Board has a **Losses** tile (the losses findings, or *Needs figures*
+with the coefficients named) and an *Off: needs figures* tile. The battle clock has **Fires** and **Air** lanes. The
+Start view counts gun areas, AD fire units, killing areas and air avenues.
+
+**What Gather reads.** A built plan's gun areas (`pbRole` gunArea..., with the unit and gun its `pbMeta.arty` carries;
+a Div Arty's Regts one each, a Bty's sections sharing its guns) and AD fire units (`ad1`..., the FU's longest-reaching
+weapon from `pbMeta.ad`); a gun area or AD site with no such record is left out and said so. Killing grounds, killing
+zones and engagement areas drawn by Own (25242300, 25242302, 25151300). The air avenues of the Ground Guide's IPB air
+reading (`guide.ipbAir()`: Extended View on, its air reading on) with the band it flew them in; a Low Level Transit
+Route drawn is read only with that band, else named as missing. Your inputs: `air.flightMin`, `air.requestH`,
+`air.raid` (the salvo model, when its figures exist).
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -290,7 +334,7 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/Wargame/WargameScenario.ts` | The scenario from the map, with what is missing (pure) |
 | `MS/Engines/Wargame/WargameFormat.ts` | Odds, clock times, what the findings rest on, the data-match light (pure) |
 | `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel; the stream with polling as the fallback |
-| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare) |
+| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare, Air) |
 | `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes and the clock-time slider (pure HTML) |
 | `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding |
 | `MS/Data/WargameDoctrine.json` | The figures the service's models add (section 14 of the plan) |
@@ -301,7 +345,7 @@ from the service. Findings are never stored in the plan.
 
 ## Tests
 
-`node tools/wargame-test/run.mjs` (150 checks; every example's plan read back by Gather gives its scenario's units and courses; Phase 3: sensors, En OPs and your inputs gathered; Phase 4: obstacles, demolitions, the supply source and medical sites gathered, decoys and the En's obstacles left out; Phase 5: the Aprc text): the builder on the plan samples (`MS/Data/Deployments/Plans/Own`,
+`node tools/wargame-test/run.mjs` (160 checks; Phase 6: gun areas and AD sites gathered with their plan's unit and weapon, killing areas, the air avenues and an LLTR without a band named as missing; every example's plan read back by Gather gives its scenario's units and courses; Phase 3: sensors, En OPs and your inputs gathered; Phase 4: obstacles, demolitions, the supply source and medical sites gathered, decoys and the En's obstacles left out; Phase 5: the Aprc text): the builder on the plan samples (`MS/Data/Deployments/Plans/Own`,
 `tools/planbuilder-test/fixtures`) and on a built plan with an invented check, approach and limits; movers; the
 blocking gaps; the formatting and the data-match light. With `WARGAME_TEST_URL` (for example
 `http://127.0.0.1:8749/wargame`) it also sends the scenario to a running service: validate, an invalid one with its
@@ -309,5 +353,7 @@ paths, a run of 1 (book rates, no odds, the gates as findings with proof), a run
 state at H+1 and one finding in full, and (Phase 3) a scenario with an OP, an En OP and the mean time to detect played
 to its sight findings, and (Phase 4) a scenario with an Own minefield, a Sup P, an ADS and your supply and casualty
 figures played to its phase 4 findings, then (Phase 5) compared with and without a weight, a weight out of range
-refused, a run it does not have 404 (179 checks). `node tools/wargame-test/doctrine.mjs` (187) checks the wargame's
-figures; `node tools/wargame-test/fixtures.mjs <folder>` writes the agreement check's cases.
+refused, a run it does not have 404, and (Phase 6) the combat models off with their figures named, a scenario with a
+gun area, an AD fire unit, a killing zone and an air avenue played to its fires, AD cover and air support findings,
+the needs-figures findings carrying no number (197 checks). `node tools/wargame-test/doctrine.mjs` (322) checks the
+wargame's figures, the needed (N) ones and the phase 6 figures the service reads; `node tools/wargame-test/fixtures.mjs <folder>` writes the agreement check's cases.

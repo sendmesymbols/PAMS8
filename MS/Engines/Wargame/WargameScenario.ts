@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { Course, Demolition, EnOption, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
+import type { AirAvenue, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -43,6 +43,8 @@ export interface BuildInput {
   apchs?: any | null;
   /** groundAppreciation.limits() (AprcLimits), or null. */
   limits?: any | null;
+  /** Phase 6: guide.ipbAir() (an IpbAirView: the air avenues read, whose side, the band of heights), or null. */
+  air?: any | null;
   options: ScenarioOptions;
 }
 
@@ -54,7 +56,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number };
 }
 
 const R = 6378137;
@@ -281,6 +283,128 @@ export function planCentre(records: PlanRecord[]): LonLat | null {
   return toLonLat(centroid(own.map((s) => centroid(s.pts))));
 }
 
+/** Phase 6: the 2525D areas Own draws that are killing areas (the fires model times the En's lead inside each). */
+export const KILL_KEYS: Record<string, string> = {
+  '25242300': 'Killing Gr', '25242302': 'Killing Zone', '25151300': 'Engagement Area',
+};
+/** Phase 6: a Low Level Transit Route, a way through the air drawn on the map. */
+export const LLTR_KEY = '25170200';
+/** A built plan's gun area roles: gunArea, gunArea2 ... (a Div Arty's Regts), gunAreaS2 ... (a Bty's sections). */
+const GUN_ROLE = /^gunArea(\d*)(S\d+)?$/;
+/** A built plan's AD fire unit roles: ad1, ad2 ... in the order the plan's AD sited them. */
+const AD_ROLE = /^ad(\d+)$/;
+
+/**
+ * Phase 6: the courses' fire units and killing areas. A gun area or AD site of a built plan takes the unit and weapon
+ * the plan was built with (its pbMeta.arty / pbMeta.ad); one with no such record is left out (said so): its weapon is
+ * not known. Returns the counts for the Start view.
+ */
+function gatherFires(syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, courses: Course[], forCourses: (s: DrawnSymbol) => Course[], notes: string[]): { guns: number; ad: number; killing: number } {
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const metaOf = new Map<string, any>();
+  for (const s of syms) {
+    const plan = planOf(s);
+    const meta = s.pbMeta ?? attrsOf.get(String(s.id))?.pbMeta;
+    if (plan && meta && (meta.arty || meta.ad) && !metaOf.has(plan)) metaOf.set(plan, meta);
+  }
+  const ids = new Map<Course, number>();
+  const push = (c: Course, f: Omit<Fire, 'id'>) => {
+    const n = (ids.get(c) ?? c.fires.length) + 1;
+    ids.set(c, n);
+    c.fires.push({ id: `f${n}`, ...f } as Fire);
+  };
+  let guns = 0, ad = 0, killing = 0, noMeta = 0;
+  // gun areas: a Regt's (or a Div Arty Regt's) area, its sections sharing its guns
+  const groups = new Map<string, DrawnSymbol[]>();
+  for (const s of syms) {
+    const m = s.side === 'own' && s.pbRole ? GUN_ROLE.exec(String(s.pbRole)) : null;
+    if (!m || !s.pts.length) continue;
+    const key = `${planOf(s)}|${m[1]}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(s);
+  }
+  for (const [key, list] of groups) {
+    const [plan, idx] = key.split('|');
+    const arty = metaOf.get(plan)?.arty;
+    if (!arty) { noMeta += list.length; continue; }
+    const regts: any[] = Array.isArray(arty.regts) ? arty.regts : [];
+    const unit = regts.length ? (regts[(Number(idx) || 1) - 1] ?? regts[0]) : arty;
+    const weapon = String(unit?.weapon?.id ?? '');
+    const total = Number(unit?.guns) || 0;
+    list.forEach((s, i) => {
+      const count = list.length > 1 ? Math.floor(total / list.length) + (i < total % list.length ? 1 : 0) : total;
+      const f: Omit<Fire, 'id'> = { kind: 'guns', at: toLonLat(s.pts.length >= 3 ? centroid(s.pts) : s.pts[0]) };
+      const label = (s.label || unit?.name || '').trim();
+      if (label) f.label = label;
+      if (OK_ID.test(weapon)) f.weapon = weapon;
+      if (count > 0) f.count = count;
+      if (typeof unit?.id === 'string' && OK_ID.test(unit.id)) f.orbatUnit = unit.id;
+      if (!f.weapon && !f.orbatUnit) { noMeta++; return; }
+      for (const c of courses.filter((k) => k.planId === plan)) push(c, f);
+      guns++;
+    });
+  }
+  // AD fire units: the FU the plan sited in that order, by its longest-reaching weapon
+  for (const s of syms) {
+    const m = s.side === 'own' && s.pbRole ? AD_ROLE.exec(String(s.pbRole)) : null;
+    if (!m || !s.pts.length) continue;
+    const plan = planOf(s);
+    const fu = metaOf.get(plan)?.ad?.fus?.[Number(m[1]) - 1];
+    const ws: any[] = Array.isArray(fu?.weapons) ? fu.weapons : [];
+    const w = ws.filter((x) => typeof x?.id === 'string' && OK_ID.test(x.id)).sort((a, b) => (Number(b.effM) || 0) - (Number(a.effM) || 0))[0];
+    if (!w) { noMeta++; continue; }
+    const f: Omit<Fire, 'id'> = { kind: 'ad', at: toLonLat(s.pts.length >= 3 ? centroid(s.pts) : s.pts[0]), weapon: w.id };
+    const label = (s.label || fu?.name || '').trim();
+    if (label) f.label = label;
+    if (Number(w.count) > 0) f.count = Number(w.count);
+    for (const c of courses.filter((k) => k.planId === plan)) push(c, f);
+    ad++;
+  }
+  // killing areas drawn by Own
+  for (const s of syms) {
+    if (s.side !== 'own' || !KILL_KEYS[s.key] || s.pts.length < 3) continue;
+    const f: Omit<Fire, 'id'> = { kind: 'killingArea', ring: s.pts.map(toLonLat) };
+    const label = (s.label || '').trim();
+    f.label = label || `${KILL_KEYS[s.key]} ${killing + 1}`;
+    for (const c of forCourses(s)) push(c, f);
+    killing++;
+  }
+  if (guns) notes.push(`${guns} gun area${guns > 1 ? 's' : ''} of a built plan timed against the En's ways at the reach and rates the ORBAT prints for the guns.`);
+  if (ad) notes.push(`${ad} AD fire unit${ad > 1 ? 's' : ''} of a built plan read against the air avenues.`);
+  if (killing) notes.push(`${killing} killing area${killing > 1 ? 's' : ''} on the map (killing ground, killing zone, engagement area) timed on the En's ways.`);
+  if (noMeta) notes.push(`${noMeta} gun area${noMeta > 1 ? 's' : ''} or AD site${noMeta > 1 ? 's' : ''} left out: no built plan says which unit and weapon ${noMeta > 1 ? 'they hold' : 'it holds'} (build it with the Arty or AD row).`);
+  return { guns, ad, killing };
+}
+
+/**
+ * Phase 6: the air avenues from the Ground Guide's IPB air reading (guide.ipbAir()): its routes, whose side and the band
+ * of heights it flew them in. A Low Level Transit Route drawn on the map is read only when that reading gives the band.
+ */
+function gatherAir(syms: DrawnSymbol[], air: any, notes: string[], missing: Missing[]): AirAvenue[] {
+  const out: AirAvenue[] = [];
+  const band: [number, number] | null = Array.isArray(air?.bandM) && air.bandM.length === 2 && air.bandM.every((v: any) => Number.isFinite(v) && v >= 0) && air.bandM[1] >= air.bandM[0]
+    ? [Number(air.bandM[0]), Number(air.bandM[1])] : null;
+  const side: 'own' | 'en' = air?.side === 'own' ? 'own' : 'en';
+  const routes: any[] = Array.isArray(air?.routes) ? air.routes : [];
+  if (band) {
+    for (const r of routes) {
+      if (!Array.isArray(r?.line) || r.line.length < 2) continue;
+      out.push({ id: `av${out.length + 1}`, label: `Air apch ${r.rank ?? r.id ?? out.length + 1}${r.to ? ` to ${r.to}` : ''}`, side, line: r.line.map(toLonLat), bandM: band });
+    }
+    if (out.length) notes.push(`${out.length} air avenue${out.length > 1 ? 's' : ''} from the Ground Guide's IPB air reading (${side === 'en' ? "the En's" : 'Own'}, flown ${band[0]}-${band[1]} m above the ground).`);
+  }
+  const lltr = syms.filter((s) => s.key === LLTR_KEY && s.pts.length >= 2 && (s.side === 'own' || s.side === 'enemy'));
+  if (lltr.length && !out.length) {
+    if (band) {
+      for (const s of lltr) out.push({ id: `av${out.length + 1}`, label: (s.label || 'LLTR').trim(), side: s.side === 'own' ? 'own' : 'en', line: s.pts.map(toLonLat), bandM: band });
+      notes.push(`${lltr.length} Low Level Transit Route${lltr.length > 1 ? 's' : ''} on the map read as air avenues, flown in the Ground Guide's band.`);
+    } else {
+      missing.push({ id: 'airBand', text: `${lltr.length} Low Level Transit Route${lltr.length > 1 ? 's are' : ' is'} on the map, but the band of heights flown is not known.`, fix: "Turn on the Ground Guide's IPB air reading (F, then the Air tab).", blocking: false });
+    }
+  }
+  return out;
+}
+
 /** Build the scenario. */
 export function buildScenario(input: BuildInput): Built {
   const o = input.options;
@@ -487,6 +611,13 @@ export function buildScenario(input: BuildInput): Built {
     notes.push('Medical sites are on the map but no casualty load is given: add casevac.intensity (1 low, 2 moderate, 3 intense) or casevac.perDay to wargame.inputs.');
   }
 
+  // ── Phase 6: fire units and killing areas. A built plan's gun areas and AD fire units go with the unit and weapon it
+  //    was built with (pbMeta.arty, pbMeta.ad); killing grounds, killing zones and engagement areas drawn by Own are
+  //    killing areas (a built plan's own to its course, one drawn by hand to every course) ──
+  const fireCount = gatherFires(syms, attrsOf, courses, forCourses, notes);
+  // ── Phase 6: the air avenues: the Ground Guide's IPB air reading (its routes and band of heights) ──
+  const airAvenues = gatherAir(syms, input.air, notes, missing);
+
   // ── gates: the last Check my plan's rows, for the course it was made on ──
   let gates = 0;
   const rows: Gate[] = gatesFromCheck(input.check);
@@ -596,7 +727,7 @@ export function buildScenario(input: BuildInput): Built {
   if (!o.dataset?.bundle) missing.push({ id: 'dataset', text: 'No terrain bundle named.', fix: 'Set wargame.dataset.bundle to the key the service knows.', blocking: true });
 
   const kind: ScenarioKind = o.kind ?? (input.check?.task === 'attack' ? 'attk' : 'def');
-  const counts = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates };
+  const counts = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 
   const clock: Scenario['clock'] = { hLocal: o.hLocal, utcOffsetH: o.utcOffsetH, fromH: o.fromH, toH: o.toH };
@@ -619,6 +750,7 @@ export function buildScenario(input: BuildInput): Built {
     success,
     inputs: (o.inputs ?? []).filter((i) => i && typeof i.path === 'string' && Number.isFinite(i.value)).map((i) => ({ path: i.path, value: i.value, reason: i.reason ?? 'Your figure (wargame.inputs).' })),
   };
+  if (airAvenues.length) scenario.air = { avenues: airAvenues };
   if (o.ground === 'odds' && (scenario.conditions.pWet == null)) {
     missing.push({ id: 'pWet', text: 'Ground "odds" needs the chance of wet ground.', fix: 'Set wargame.pWet (0 to 1).', blocking: true });
     return { scenario: null, missing, notes, counts };

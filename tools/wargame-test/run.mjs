@@ -250,6 +250,46 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('planToWorld: the frame turns as PlanFit.toWorld (front to the east)', Math.abs(r90.x - 100) < 1e-9 && Math.abs(r90.y) < 1e-9, JSON.stringify(r90));
 }
 
+// ── Phase 6: fire units, killing areas and air avenues from the map ──
+let p6 = null;
+{
+  const c0 = S.planCentre(plan);
+  const [lo, la] = c0;
+  const sym = (id, sidc, geo, pts, label, attrs) => ({ id, drawEss: { SIDC: sidc, SYM_GEO_TYPE: geo, CTRL_PTS: pts.map(([x, y]) => merc(x, y)), ...(label ? { AMPLIFIER: { SIDC: sidc, UNIQUE_DESIG: label } } : {}) }, ...(attrs ? { attrs } : {}) });
+  const box = (dx, dy, w, h) => [[lo + dx, la + dy], [lo + dx + w, la + dy], [lo + dx + w, la + dy + h], [lo + dx, la + dy + h]];
+  // invented plan records: the unit and weapon ids are ids only, as a built plan's pbMeta carries them
+  const arty = { id: 'test-fd-regt', name: 'Test Fd Regt', unit: 'regt', guns: 18, weapon: { id: '105-mm-how', name: '105 mm How' } };
+  const ad = { id: 'test-ad-bty', name: 'Test AD Bty', unit: 'bty', fus: [{ name: 'FU 1', weapons: [{ id: 'rbs-70', name: 'RBS-70', count: 4, effM: 5000 }], effM: 5000 }] };
+  const recs = [...plan,
+    sym('paa', '10032500002405020000', 'Polygon', box(-0.01, -0.06, 0.01, 0.005), null, { pbPlanId: 'pb-1', pbRole: 'gunArea', pbMeta: { arty, ad } }),
+    sym('fu1', '10031000001301000000', 'Point', [[lo + 0.004, la - 0.01]], 'FU 1', { pbPlanId: 'pb-1', pbRole: 'ad1', pbMeta: { arty, ad } }),
+    sym('kz', '10032500002423020000', 'Polygon', box(-0.005, 0.03, 0.01, 0.005), 'KZ 1'),
+    sym('paa2', '10032500002405020000', 'Polygon', box(0.02, -0.06, 0.01, 0.005), null, { pbRole: 'gunArea' }), // no built plan: left out
+  ];
+  const air = { side: 'enemy', bandM: [8, 24], routes: [{ id: '1', rank: 1, to: 'LZ 1', line: [[merc(lo - 0.05, la + 0.02).x, merc(lo - 0.05, la + 0.02).y], [merc(lo + 0.05, la + 0.02).x, merc(lo + 0.05, la + 0.02).y]] }] };
+  const b = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] }, air, options: OPTS });
+  const c = b.scenario?.courses.find((k) => k.planId === 'pb-1');
+  const fires = c?.fires ?? [];
+  const guns = fires.find((f) => f.kind === 'guns');
+  check('Phase 6: a built gun area is a fire unit with the weapon and count its plan was built with', !!guns && guns.weapon === '105-mm-how' && guns.count === 18 && guns.orbatUnit === 'test-fd-regt' && Array.isArray(guns.at), JSON.stringify(guns));
+  const fu = fires.find((f) => f.kind === 'ad');
+  check('Phase 6: a built AD site is a fire unit with its FU\'s longest-reaching weapon', !!fu && fu.weapon === 'rbs-70' && fu.count === 4 && fu.label === 'FU 1', JSON.stringify(fu));
+  const kz = fires.find((f) => f.kind === 'killingArea');
+  check('Phase 6: a killing zone drawn by Own is a killing area (a ring)', !!kz && kz.ring.length === 4 && kz.label === 'KZ 1', JSON.stringify(kz));
+  check('Phase 6: a gun area with no built plan is left out, said so', fires.filter((f) => f.kind === 'guns').length === 1 && b.notes.some((t) => /left out: no built plan says which unit/.test(t)), b.notes.join(' | '));
+  const av = b.scenario?.air?.avenues ?? [];
+  check('Phase 6: the Ground Guide\'s air avenues go with the scenario, the En\'s, with its band', av.length === 1 && av[0].side === 'en' && av[0].bandM[0] === 8 && av[0].bandM[1] === 24 && av[0].line.length === 2 && Math.abs(av[0].line[0][1] - (la + 0.02)) < 1e-6, JSON.stringify(av));
+  check('Phase 6: the counts carry gun areas, AD fire units, killing areas and air avenues', b.counts.guns === 1 && b.counts.ad === 1 && b.counts.killing === 1 && b.counts.air === 1, JSON.stringify(b.counts));
+  check('Phase 6: the scenario still carries no ORBAT content', !/"(children|strength|weapons|vehicles|planRangeM|rofRpm|ammoScale)"/.test(JSON.stringify(b.scenario)));
+  const lltr = [...plan, sym('lltr', '10032500001702000000', 'Polyline', [[lo - 0.05, la], [lo + 0.05, la]], 'LLTR 1')];
+  const nb = S.buildScenario({ records: lltr, check: check1, apchs: { aas: [aa] }, options: OPTS });
+  check('Phase 6: an LLTR with no band of heights is a gap, not blocking', !nb.scenario?.air && nb.missing.some((m) => m.id === 'airBand' && !m.blocking), JSON.stringify(nb.missing));
+  const wb = S.buildScenario({ records: lltr, check: check1, apchs: { aas: [aa] }, air: { side: 'enemy', bandM: [24, 61], routes: [] }, options: OPTS });
+  check('Phase 6: an LLTR drawn is an air avenue when the Ground Guide gives the band', wb.scenario?.air?.avenues.length === 1 && wb.scenario.air.avenues[0].label === 'LLTR 1' && wb.scenario.air.avenues[0].bandM[1] === 61, JSON.stringify(wb.scenario?.air));
+  check('Phase 6: no fires and no air on a plain map', S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses.every((k) => k.fires.length === 0) && !S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.air);
+  p6 = b.scenario;
+}
+
 // ── against a running service (optional) ──
 const url = process.env.WARGAME_TEST_URL;
 // ── Phase 3: sensors from the map (Own OPs and drones), the En's OPs as his fixed posns, the user's inputs ──
@@ -463,6 +503,28 @@ if (url) {
     check('service: a weight outside 0 to 3 is refused with its reason', badW.status === 400 && /0 to 3/.test(JSON.stringify(badW.body)), JSON.stringify(badW.body));
     const noRun = await post('/compare', { runs: ['r-999999'] });
     check('service: compare of a run the service does not have is 404', noRun.status === 404, `${noRun.status}`);
+    // Phase 6: the combat models off until their figures are cited; fires, AD cover, air support and the ratio on
+    const info6 = (await get('/info')).body;
+    const mi = (id) => info6.models.find((m) => m.id === id);
+    check('service: the losses, casualty limit and salvo models are off and name the figures they need',
+      ['attrition', 'breakpoint', 'salvo'].every((id) => mi(id) && !mi(id).enabled && (mi(id).needsFigures ?? []).length > 0), JSON.stringify(info6.models.filter((m) => m.needsFigures)).slice(0, 400));
+    check('service: fires, AD cover, air support and the force ratio are on', ['fires', 'adcover', 'airsupport', 'ratio'].every((id) => mi(id)?.enabled), JSON.stringify(['fires', 'adcover', 'airsupport', 'ratio'].map(mi)));
+    if (p6) {
+      const t6 = Date.now();
+      const r6 = await post('/runs', { scenario: p6, options: { runs: 30, seed: 7 } });
+      let st6 = r6.body;
+      for (let i = 0; i < 240 && !['done', 'failed', 'cancelled'].includes(st6.status); i++) { await new Promise((r) => setTimeout(r, 500)); st6 = (await get(`/runs/${r6.body.run}`)).body; }
+      const fs6 = (await get(`/runs/${r6.body.run}/findings`)).body.findings ?? [];
+      const by = (m) => fs6.filter((f) => f.model === m);
+      check('service: phase 6 run done', st6.status === 'done', `${st6.status} ${st6.message ?? ''}`);
+      check('service: the fires model times the En under the guns\' reach, trust strong, with the handbook\'s pages', by('fires').some((f) => f.kind === 'measure' && f.trust === 'strong' && f.proof.some((p) => p.kind === 'data' && /SO's Handbook/.test(p.book ?? ''))), by('fires').map((f) => f.answer.text).join(' | ').slice(0, 500));
+      check('service: AD cover reads the air avenue against the course\'s fire unit', by('adcover').some((f) => /RBS-70|sees/.test(f.answer.text)), by('adcover').map((f) => f.answer.text).join(' | ').slice(0, 400));
+      check('service: close air support carries the book\'s times and the weather', by('airsupport').some((f) => /air alert/.test(f.answer.text) && f.proof.some((p) => p.book === 'sd2')), by('airsupport').map((f) => f.answer.text).join(' | ').slice(0, 300));
+      const needs = fs6.filter((f) => f.id.startsWith('f-needs-'));
+      check('service: a model needing figures gives no number, only what it needs', needs.length >= 2 && needs.every((f) => !f.answer.odds && !f.answer.range && /needs figures/.test(f.answer.text)), needs.map((f) => f.id).join(','));
+      check('service: every combat finding says it is not yet checked against results', fs6.filter((f) => ['ratio', 'attrition', 'breakpoint', 'salvo'].includes(f.model) && !f.id.startsWith('f-needs-')).every((f) => /Not yet checked against results/.test(f.answer.text) && ['fitted', 'judgement'].includes(f.trust)));
+      if (!quiet) console.log(`INFO  phase 6 run of 30: ${((Date.now() - t6) / 1000).toFixed(1)} s; ${fs6.filter((f) => ['fires', 'adcover', 'airsupport', 'ratio'].includes(f.model)).map((f) => `\n      [${f.model}] ${f.answer.text.slice(0, 300)}`).join('')}`);
+    }
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');
