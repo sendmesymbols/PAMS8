@@ -612,6 +612,23 @@ MS/
   `branch` (weighed, restated / reused / reprepared), finding set `changes`. PAMS8: the Report view (pick the place,
   drag an Own unit's handle to order it, set planned moves off), the branch's Board (what changed, Back to the parent),
   "Try it" on a lever, the decision alarm (`wargame.alarmMin` 30 min). `run.mjs` 169, with the service 218.
+  **Open items settled and changes A, B, C built** (1 Dec 2026; every figure's `note` in WargameDoctrine.json says
+  "Confirmed by the user"): **Send to the Aprc** puts the forecast into the Aprc sheet as drafted paragraphs
+  (`GroundAppreciation.takeDrafts('wargame', …)`, pure `AprcModel.takeDrafts` / `keepTaken` / `dropDrafts`, source
+  `wargame`; heading Wargame Forecast in COURSES before Course Adopted, a sub-paragraph per finding, each a proposal;
+  `WargameFormat.aprcDrafts` gives the same words as `aprcText`); Gather checks **each built plan on its own**
+  (`DeploymentBuilderEngine.checkCourse` → `PlanBuildTab.checkRecords`, headless, the tab's last check untouched;
+  `BuildInput.checks`) so every course has its own gates and moves; chapters 18-23 in `MS/Docs/README.md`.
+  `run.mjs` 180, aprc-test 427.
+  **Phase 8** (1 Dec 2026, cells, batch, forecasts against results; every phase of `Wargame_Plan.md` now built):
+  GeoCore roles per address (`api/access.go`: Blue / Red read only their own picture and runs, a game's truth runs
+  White and admin only, tested at every address with every role), `internal/wargame/game` (one seeded truth = run 1 of
+  a run of two; the game holds the En option; pictures from detect / exposure plus each cell's report delay; orders,
+  White's clock, injects and rulings with a required reason, the record, per-cell streams), `internal/wargame/analyst`
+  (batches, actuals, `GET /calibration` with proposals written for the user, never to a doctrine file). PAMS8: the
+  board's **Cells** view (`WargameCells.ts`; the cell is `whoami`'s answer), the after-action table
+  (`WargameFormat.afterAction`), the picture on the map (`pictureState`, unit `note`). `run.mjs` 193 (251 with the
+  service), `doctrine.mjs` 373.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;
