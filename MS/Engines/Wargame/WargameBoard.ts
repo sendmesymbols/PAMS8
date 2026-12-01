@@ -1,16 +1,18 @@
-// WargameBoard.ts -- the Wargame board, docked at the map's foot (as the Move Planner's panel). Two views in phase 1:
-// Board (what the findings rest on, Stop here, a tile per course with its gates, the decision list) and Start (the
-// scenario gathered from the map, what is missing, the runs to play, Run). It renders what the engine hands it;
-// every text from the map, the user or the service goes through esc().
+// WargameBoard.ts -- the Wargame board, docked at the map's foot (as the Move Planner's panel). Views: Board (what the
+// findings rest on, Stop here, the battle clock, a tile per course with its gates, the decision list), Start (the
+// scenario gathered from the map, what is missing, the runs to play, Run) and Finding (one finding opened: answer,
+// why, proof, the sample runs). It renders what the engine hands it; every text from the map, the user or the
+// service goes through esc().
 
 import { ensureTokensCss, TONE } from '../GroundGuide/GroundGuideTokens';
-import type { Finding, FindingSet, Problem, RunStatus, StreamSettings } from './WargameContract';
+import { CLOCK_CSS, clockHtml, type ClockView } from './WargameClock';
+import type { Finding, FindingDetail, FindingSet, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
 import type { Built } from './WargameScenario';
 import { esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, trustWord, type DataMatch } from './WargameFormat';
 
-export type BoardView = 'board' | 'start';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start'];
-const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start' };
+export type BoardView = 'board' | 'start' | 'finding';
+export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding'];
+const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding' };
 
 export interface BoardState {
   service: { state: 'unknown' | 'available' | 'unavailable'; url: string; reason?: string };
@@ -19,6 +21,8 @@ export interface BoardState {
   /** The example scenarios on offer (null until read) and the one in play. */
   examples: Array<{ id: string; name: string; about: string }> | null;
   exampleId: string | null;
+  /** The example's courses on the map (its plan placed as ordinary symbols), each shown or hidden; null when none. */
+  exampleCourses: Array<{ id: string; label: string; shown: boolean; count: number }> | null;
   problems: Problem[] | null;
   runs: 'auto' | number;
   seed: number;
@@ -31,6 +35,12 @@ export interface BoardState {
   busy: '' | 'gathering' | 'starting';
   /** The Ground Guide is on (the En options come from it). */
   guide: boolean;
+  /** The battle clock (null before a run has findings). */
+  clock: ClockView | null;
+  /** The finding opened in the Finding view. */
+  detail: { id: string; data: FindingDetail | null; busy: boolean; error: string | null } | null;
+  /** The map layer shows the clock's picture and the open finding. */
+  mapOn: boolean;
 }
 
 export interface BoardActions {
@@ -46,6 +56,14 @@ export interface BoardActions {
   guideOn(): void;
   /** Play an example scenario (its id), or go back to the plan on the map (null). */
   example(id: string | null): void;
+  /** Show or hide one of the example's courses on the map. */
+  showCourse(planId: string, on: boolean): void;
+  /** Open a finding in the Finding view. */
+  openFinding(id: string): void;
+  /** Move the battle clock (hours from H). */
+  clockH(h: number): void;
+  /** Show or hide the Wargame's map layer. */
+  toggleMap(): void;
 }
 
 export const DOCK_EVENT = 'ms-dock-change';
@@ -101,8 +119,23 @@ const CSS = `
 .ms-wg-ul li{margin:2px 0}
 .ms-wg-runs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ms-wg-runs label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.ms-wg-crs{padding:3px 9px;border-radius:999px;border:1px solid #5d6772;background:#20262e;color:#d5dbe1;font:600 12px/1.3 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
+.ms-wg-crs[aria-pressed="true"]{background:#2c3a4b;border-color:#8ec1ea;color:#fff}
 .ms-wg-runs input[type=number]{width:90px;padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit}
-`;
+.ms-wg-row[data-fid]{cursor:pointer}
+.ms-wg-row[data-fid]:hover{background:#262e38}
+.ms-wg-fv h3{margin:0;font-size:16px;color:#fff}
+.ms-wg-big{font-size:14.5px;color:#fff;line-height:1.45}
+.ms-wg-why{display:grid;grid-template-columns:minmax(160px,1fr) 2fr 44px;gap:4px 10px;align-items:center;font-size:12.5px}
+.ms-wg-whyb{height:10px;border-radius:5px;background:#8ec1ea}
+.ms-wg-pf{display:flex;flex-direction:column;gap:5px}
+.ms-wg-pr{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;padding:6px 9px;border-radius:7px;background:#20262e;font-size:12.5px}
+.ms-wg-pr i{color:#9aa4ae;font-style:normal}
+.ms-wg-pk{font-weight:700;color:#d5dbe1}
+.ms-wg-tbl{border-collapse:collapse;font-size:12px}
+.ms-wg-tbl td,.ms-wg-tbl th{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.ms-wg-tbl th{color:#c3cbd3;font-weight:600}
+${CLOCK_CSS}`;
 
 function ensureCss(): void {
   ensureTokensCss();
@@ -228,6 +261,11 @@ export class WargameBoard {
     el.dataset.msDock = 'foot';
     el.addEventListener('click', (e) => this._onClick(e));
     el.addEventListener('change', (e) => this._onChange(e));
+    // the clock follows the slider as it moves (the engine reads the picture once the slider rests)
+    el.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t?.dataset?.clock !== undefined) this._act.clockH(Number(t.value));
+    });
     el.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
     document.body.appendChild(el);
     this._el = el;
@@ -250,12 +288,17 @@ export class WargameBoard {
       case 'cancel': this._act.cancel(); break;
       case 'service': this._act.checkService(); break;
       case 'guide': this._act.guideOn(); break;
+      case 'course': this._act.showCourse(t.dataset.plan ?? '', t.getAttribute('aria-pressed') !== 'true'); break;
+      case 'finding': if (t.dataset.fid) this._act.openFinding(t.dataset.fid); break;
+      case 'map': this._act.toggleMap(); break;
     }
   }
 
   private _onChange(e: Event): void {
     const t = e.target as HTMLInputElement;
-    if (t?.name === 'ms-wg-ex') {
+    if (t?.dataset?.clock !== undefined) {
+      this._act.clockH(Number(t.value));
+    } else if (t?.name === 'ms-wg-ex') {
       this._act.example(t.value || null);
     } else if (t?.name === 'ms-wg-runs') {
       if (t.value === 'auto') this._act.setRuns('auto');
@@ -276,7 +319,24 @@ export class WargameBoard {
     if (!el || !s || !el.classList.contains('ms-open')) return;
     const active = document.activeElement as HTMLElement | null;
     const keepFocus = active && el.contains(active) ? active.dataset.act ?? (active as HTMLInputElement).name ?? null : null;
-    el.innerHTML = this._head(s) + `<div class="ms-wg-b">${this._view === 'board' ? this._board(s) : this._start(s)}</div>` + this._foot();
+    // while the clock's slider is held, only the clock's words and lanes are redrawn, so the drag is not broken
+    if (active?.dataset?.clock !== undefined && el.contains(active) && this._view === 'board' && s.clock) {
+      const box = el.querySelector('.ms-wgc');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = clockHtml(s.clock);
+      const fresh = tmp.firstElementChild;
+      if (box && fresh) {
+        for (const sel of ['.ms-wgc-top b', '.ms-wgc-top .ms-wg-meta']) {
+          const a = box.querySelector(sel), b = fresh.querySelector(sel);
+          if (a && b) a.innerHTML = b.innerHTML;
+        }
+        const lanes = fresh.querySelectorAll('.ms-wgc-lane');
+        box.querySelectorAll('.ms-wgc-lane').forEach((lane, i) => { if (lanes[i]) lane.innerHTML = lanes[i].innerHTML; });
+        return;
+      }
+    }
+    const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._findingView(s);
+    el.innerHTML = this._head(s) + `<div class="ms-wg-b">${body}</div>` + this._foot();
     if (keepFocus) (el.querySelector(`[data-act="${keepFocus}"],[name="${keepFocus}"]`) as HTMLElement | null)?.focus?.();
   }
 
@@ -320,6 +380,11 @@ export class WargameBoard {
       parts.push(`<div class="ms-wg-msg">No run yet. Open <b>Start</b> (<span class="ms-wg-k">Shift</span><span class="ms-wg-k">Z</span>) to gather the plan on the map and run it.</div>`);
     }
     if (s.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.error)}</div>`);
+    if (s.clock) {
+      parts.push(clockHtml(s.clock));
+      parts.push(`<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="map" aria-pressed="${s.mapOn}">${s.mapOn ? 'Hide on map' : 'Show on map'}</button>`
+        + `<span class="ms-wg-meta">On the map: where the En could be at the clock time (filled: likely, dashed: possible) and where the units are. Click a finding to open it.</span></div>`);
+    }
     const tally = gateTally(s.set);
     if (tally.length) {
       parts.push(`<div class="ms-wg-tiles">${tally.map((t) => `<div class="ms-wg-tile${t.stopped ? ' ms-stop' : ''}"><h4>Course ${esc(t.course)}: ${esc(t.label)}</h4>`
@@ -343,10 +408,72 @@ export class WargameBoard {
     const fix = f.fix.length ? ` Fix: ${f.fix.map((x) => esc(x.text)).join('; ')}.` : '';
     const proof = f.proof.map((p) => p.kind === 'rule' && p.book ? `${p.book}${p.page ? ` p ${p.page}` : ''}` : '').filter(Boolean);
     const sub = `${esc(trustWord(f.trust))}${proof.length ? ` · ${esc(proof.join(', '))}` : ''}${fix}`;
-    return `<div class="ms-wg-row${this._changed.has(f.id) ? ' ms-chg' : ''}" role="listitem">`
+    return `<div class="ms-wg-row${this._changed.has(f.id) ? ' ms-chg' : ''}" role="listitem" data-act="finding" data-fid="${esc(f.id)}" title="Open this finding">`
       + `<span class="ms-wg-chip" style="background:${tone.fill};color:${tone.fg}">${esc(chip)}</span>`
       + `<div><div class="ms-wg-t">${esc(f.title)}</div><div class="ms-wg-a">${esc(f.answer.text)}</div></div>`
       + `<div class="ms-wg-side">${side}</div><div class="ms-wg-sub">${sub}</div></div>`;
+  }
+
+  private _findingView(s: BoardState): string {
+    const d = s.detail;
+    const back = `<button class="ms-wg-btn" data-act="view" data-v="board">Back to the board</button>`;
+    if (!d) return `<div class="ms-wg-msg">No finding open. Click a finding on the Board to open it here.</div><div>${back}</div>`;
+    // the finding as the board holds it, while the detail is read
+    const f = d.data?.finding ?? s.set?.findings.find((x) => x.id === d.id) ?? null;
+    if (!f) return `<div class="ms-wg-msg">${d.busy ? 'Reading the finding…' : esc(d.error ?? 'The finding is no longer in the set.')}</div><div>${back}</div>`;
+    const parts: string[] = [];
+    const chip = f.kind === 'gate' ? gateWord(f.gate?.st) : KIND_WORD[f.kind] ?? f.kind;
+    const tone = f.kind === 'gate' ? TONE[gateTone(f.gate?.st)] : TONE.chk;
+    parts.push(`<div class="ms-wg-rest">${back}<button class="ms-wg-btn" data-act="map" aria-pressed="${s.mapOn}">${s.mapOn ? 'Hide on map' : 'Show on map'}</button>`
+      + `<span class="ms-wg-chip" style="background:${tone.fill};color:${tone.fg}">${esc(chip)}</span><h3>${esc(f.title)}</h3>${f.course ? `<span class="ms-wg-meta">Course ${esc(f.course)}</span>` : ''}</div>`);
+    parts.push(`<div class="ms-wg-big">${esc(f.answer.text)}</div>`);
+    const by = hClock(f.decideByH);
+    const local = localClock(f.decideByH, s.hLocal);
+    const odds = oddsText(f.answer.odds);
+    const rg = f.answer.range
+      ? (f.answer.unit === 'h from H' ? `${hClock(f.answer.range[0])} to ${hClock(f.answer.range[1])}` : `${f.answer.range[0]} to ${f.answer.range[1]} ${f.answer.unit}`)
+      : null;
+    const nums = [
+      by ? `<div class="ms-wg-num"><b>${esc(by)}</b>Decide by${local ? ` (${esc(local)})` : ''}</div>` : '',
+      odds ? `<div class="ms-wg-num"><b>${esc(odds)}</b>In time</div>` : '',
+      rg ? `<div class="ms-wg-num"><b>${esc(rg)}</b>8 runs in 10</div>` : '',
+      `<div class="ms-wg-num"><b>${esc(f.runs.n)}</b>Runs it rests on</div>`,
+      `<div class="ms-wg-num"><b>${esc(trustWord(f.trust))}</b>Trust (${esc(f.model)})</div>`,
+    ].join('');
+    parts.push(`<div class="ms-wg-grid">${nums}</div>`);
+    if (f.why?.length) {
+      const rest = Math.max(0, 1 - f.why.reduce((a, w) => a + w.share, 0));
+      parts.push(`<div><b>Why it spreads</b><div class="ms-wg-why">`
+        + f.why.map((w) => `<span>${esc(w.text)}</span><div><div class="ms-wg-whyb" style="width:${Math.round(w.share * 100)}%"></div></div><span>${Math.round(w.share * 100)} %</span>`).join('')
+        + `<span>Everything else</span><div><div class="ms-wg-whyb" style="width:${Math.round(rest * 100)}%;background:#5b6470"></div></div><span>${Math.round(rest * 100)} %</span></div></div>`);
+    } else if (f.kind !== 'gate') {
+      parts.push(`<div class="ms-wg-meta">Why it spreads is shown once enough runs exist (odds and shares from ${esc(s.stream?.oddsFromRuns ?? 100)} runs).</div>`);
+    }
+    if (f.fix.length) parts.push(`<div class="ms-wg-msg"><b>Fix</b><ul class="ms-wg-ul">${f.fix.map((x) => `<li>${esc(x.text)}${x.odds ? ` (${esc(oddsText(x.odds))})` : ''}${x.cost ? ` Cost: ${esc(x.cost)}` : ''}</li>`).join('')}</ul></div>`);
+    parts.push(`<div><b>What it rests on</b><div class="ms-wg-pf">${f.proof.map((p) => this._proof(p)).join('')}</div></div>`);
+    const smp = d.data?.samples ?? [];
+    if (smp.length) {
+      const names = [...new Set(smp.flatMap((r) => Object.keys(r.outcomes)))].filter((n) => this._belongs(n, f)).slice(0, 8);
+      if (names.length) {
+        parts.push(`<div><b>Sample runs</b> <span class="ms-wg-meta">run 0 is the book-rate run; names ending in H are clock times from H, in durH hours</span><table class="ms-wg-tbl"><tr><th>Run</th>${names.map((n) => `<th>${esc(n)}</th>`).join('')}</tr>`
+          + smp.map((r) => `<tr><td>${esc(r.run)}</td>${names.map((n) => `<td>${r.outcomes[n] === undefined ? '' : esc(/(latest|en|end|at)H$/.test(n) ? hClock(r.outcomes[n]) : r.outcomes[n])}</td>`).join('')}</tr>`).join('') + `</table></div>`);
+      }
+    } else if (d.busy) parts.push(`<div class="ms-wg-meta">Reading the sample runs…</div>`);
+    else if (d.error) parts.push(`<div class="ms-wg-meta">${esc(d.error)}</div>`);
+    return `<div class="ms-wg-fv" style="display:flex;flex-direction:column;gap:10px">${parts.join('')}</div>`;
+  }
+
+  /** Is an outcome name part of this finding (its move or option id in the name)? */
+  private _belongs(name: string, f: Finding): boolean {
+    const m = /^f-(?:move-[^-]+|en|reach|capacity)-(.+)$/.exec(f.id);
+    return !m || name.includes(`.${m[1]}.`);
+  }
+
+  private _proof(p: Proof): string {
+    const kind: Record<string, string> = { rule: 'Book', data: 'Data', model: 'Method', input: 'Your input', decision: 'Decision, no book figure' };
+    const src = [p.book ? `${p.book}${p.page ? ` p ${p.page}` : ''}` : '', p.quote ? `"${p.quote}"` : '', p.equation ?? '', p.layer ? `layer ${p.layer}` : '',
+      p.dataDate ? `data ${p.dataDate}` : '', p.decided ? `decided: ${p.decided}` : '', p.searched ? `searched: ${p.searched}` : '', p.path ?? ''].filter(Boolean);
+    return `<div class="ms-wg-pr"><span class="ms-wg-pk">${esc(kind[p.kind] ?? p.kind)}${p.basis ? ` (${esc(p.basis)})` : ''}</span><div>${esc(p.text)}${src.length ? `<br><i>${src.map(esc).join(' · ')}</i>` : ''}</div></div>`;
   }
 
   private _start(s: BoardState): string {
@@ -359,6 +486,10 @@ export class WargameBoard {
         + s.examples.map((x) => `<option value="${esc(x.id)}"${x.id === s.exampleId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')
         + `</select>${cur ? `<span class="ms-wg-meta">${esc(cur.about)}</span>` : ''}</div>`);
     }
+    if (s.exampleCourses?.length) {
+      parts.push(`<div class="ms-wg-runs"><b>On the map</b>${s.exampleCourses.map((c) => `<button class="ms-wg-crs" data-act="course" data-plan="${esc(c.id)}" aria-pressed="${c.shown}" title="${c.shown ? 'Hide' : 'Show'} this course's ${esc(c.count)} symbols">${esc(c.label)}</button>`).join('')}`
+        + `<span class="ms-wg-meta">Real symbols, placed as one undo step. Gather again reads them as they are on the map, moved or edited.</span></div>`);
+    }
     const b = s.built;
     if (!b) {
       parts.push(`<div class="ms-wg-msg">${s.busy === 'gathering' ? 'Gathering the plan on the map…' : 'Nothing gathered yet.'}</div>`);
@@ -368,7 +499,9 @@ export class WargameBoard {
       parts.push(`<div class="ms-wg-grid">`
         + `<div class="ms-wg-num"><b>${c.own}</b>Own units</div><div class="ms-wg-num"><b>${c.en}</b>En units</div>`
         + `<div class="ms-wg-num" title="${esc(labels)}"><b>${c.courses}</b>Courses</div><div class="ms-wg-num"><b>${c.gates}</b>Gates</div>`
-        + `<div class="ms-wg-num"><b>${c.options}</b>En options</div></div>`);
+        + `<div class="ms-wg-num"><b>${c.options}</b>En options</div>`
+        // Phase 3: the OPs, posts and drones the courses carry (one drawn outside a plan counts once)
+        + `<div class="ms-wg-num" title="Own OPs, posts and drones on the map; the sight models read them"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => (k.sensors ?? []).map((x) => x.id))).size}</b>Sensors</div></div>`);
       const block = b.missing.filter((m) => m.blocking), soft = b.missing.filter((m) => !m.blocking);
       if (block.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>Needed before a run</b><ul class="ms-wg-ul">${block.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}</li>`).join('')}</ul></div>`);
       const offer = (id: string) => (id === 'enOptions' && !s.guide

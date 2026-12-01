@@ -15,7 +15,6 @@ const K = await import('../../MS/Engines/DeploymentBuilder/PlanCheck.ts');
 const C = await import('../../MS/Engines/Wargame/WargameContract.ts');
 const S = await import('../../MS/Engines/Wargame/WargameScenario.ts');
 const F = await import('../../MS/Engines/Wargame/WargameFormat.ts');
-const X = await import('../../MS/Engines/Wargame/WargameExampleScene.ts');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -181,31 +180,103 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check(`${name}: a scenario is built`, !!b.scenario && b.counts.own > 0, `own ${b.counts.own}, area ${b.scenario ? S.ringAreaKm2(b.scenario.area.ring).toFixed(0) : '-'} km2`);
 }
 
-// ── the example scenarios drawn on the map (WargameExampleScene) ──
+// ── the example scenarios: real plans (tools/wargame-test/make-examples.mjs) ──
 {
   const idx = json('MS/Data/Wargame/Examples/index.json');
+  check('examples: index lists real plans', idx.version === 2 && idx.examples.length >= 11 && idx.examples.every((e) => e.plan && e.file));
   for (const e of idx.examples) {
     const sc = json(`MS/Data/Wargame/Examples/${e.file}`);
-    const f = X.exampleScene(sc);
-    const units = f.filter((x) => x.kind === 'unit');
-    check(`example ${e.id}: every unit drawn with a 20-digit SIDC`, units.length === sc.units.length && units.every((u) => /^\d{20}$/.test(u.sidc)), `${units.length}/${sc.units.length}`);
-    check(`example ${e.id}: own friend, En hostile`, units.every((u) => u.sidc[3] === (u.side === 'en' ? '6' : '3')));
-    check(`example ${e.id}: area, avenues and an extent`, f.some((x) => x.kind === 'area') && f.filter((x) => x.kind === 'avenue').length === sc.enOptions.length && !!X.sceneExtent(f));
+    const doc = json(`MS/Data/Wargame/Examples/${e.plan}`);
+    const recs = K.recordsFromPlanDoc(doc);
+    const ids = recs.map((r) => r.id);
+    check(`${e.id}: plan symbol ids unique`, new Set(ids).size === ids.length, `${ids.length}`);
+    // what Gather reads off the placed plan (roles from PB, as the board's host puts them on the graphics)
+    const attrsRecs = recs.map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name } : {} }; });
+    const b = S.buildScenario({ records: attrsRecs, options: { ...OPTS, kind: sc.kind } });
+    check(`${e.id}: Gather on the placed plan gives the scenario's units and courses`, !!b.scenario && b.scenario.units.length === sc.units.length && b.scenario.courses.length === sc.courses.length && b.scenario.courses.every((c, k) => c.planId === sc.courses[k].planId),
+      `${b.scenario?.units.length}/${sc.units.length} units, ${b.scenario?.courses.length}/${sc.courses.length} courses`);
+    if (sc.kind === 'def' || sc.kind === 'delay') check(`${e.id}: a defence faces a drawn En with his ways in`, sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1, `${sc.units.filter((u) => u.side === 'en').length} En, ${sc.enOptions.length} options`);
+    check(`${e.id}: every course gated by its own plan check`, sc.courses.every((c) => c.gates.length >= 3), sc.courses.map((c) => c.gates.length).join(','));
+    if (/^ex[1-5]-/.test(e.id)) {
+      check(`${e.id}: one course per plan, the En drawn with his ways in`, sc.courses.length >= 2 && sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1 && sc.enOptions.every((o) => typeof o.prior === 'number'));
+      check(`${e.id}: no Coy counted twice (posn and unit symbol)`, sc.units.filter((u) => u.side === 'own' && u.outline).every((u) => /^\d{20}$/.test(u.sidc ?? '') && u.sidc.slice(4, 6) !== '25'));
+    }
   }
-  const s1 = X.exampleScene(json('MS/Data/Wargame/Examples/ex1-bn-def-plains.json'));
-  const u = (id) => s1.find((x) => x.kind === 'unit' && x.id === id);
-  check('ex1: Tk Sqn armour Sqn', u('u-tk').sidc === '10031000151205000000', u('u-tk').sidc);
-  check('ex1: Bn HQ is an HQ', u('u-hq').sidc.slice(7, 8) === '2', u('u-hq').sidc);
-  check('ex1: MIB likely = planned status, mech inf', u('e-2').sidc === '10061010161211020000', u('e-2').sidc);
-  check('ex1: Inf Bn confirmed = present', u('e-3').sidc === '10061000161211000000', u('e-3').sidc);
-  check('ex1: a three-up Coy marked with its course', u('u-a3').note === 'Course B' && u('u-a').note === 'Course A', `${u('u-a3').note} / ${u('u-a').note}`);
-  check('ex1: the Tk move and the minefield drawn', s1.some((x) => x.kind === 'move') && s1.some((x) => x.kind === 'obstacle'));
-  check('entity: armd recce is recce, mortar, LAT, mules', X.unitEntity({ orbatUnit: 'armr-recce-sqn' }) === '121300' && X.unitEntity({ orbatUnit: 'inf-pl-std-mor' }) === '130800'
-    && X.unitEntity({ orbatUnit: 'inf-coy-lat-jeep' }) === '120400' && X.unitEntity({ orbatUnit: 'inf-pl-mtn-adm', label: 'Adm Pl (mules)' }) === '163600');
+  const ex2 = json('MS/Data/Wargame/Examples/ex2-bn-attk-flanks.json');
+  check('ex2: attack gates per axis (FUP, SL, BOF from the check\'s groups)', ex2.courses.every((c) => c.gates.some((g) => /: FUP from the Obj$/.test(g.name)) && c.gates.some((g) => /: BOF range$/.test(g.name))));
+  check('ex2: the En posn on the Obj is the Obj (all En posns attacked or one left)', ex2.courses.every((c) => !/En Coy \(Obj\)/.test(c.gates.find((g) => g.name === 'Objectives')?.reason ?? '')));
+  const ex6 = json('MS/Data/Wargame/Examples/ex6-own-bn-def.json');
+  check('ex6 (your Bn Def): En options are his attack arrows, not his phase lines or start lines', ex6.enOptions.length >= 1 && ex6.enOptions.every((o) => /^(Main Attk|Sp Attk|Avenue of Apchs|Mob Corridor|C Attk)/.test(o.label)), ex6.enOptions.map((o) => o.label).join(' | '));
+}
+
+// ── Gather: attack check groups become gates ──
+{
+  const g = S.gatesFromCheck({ rows: [{ name: 'Force ratio', st: 'pass', reason: 'r' }], groups: [{ label: 'A Coy, B Coy', rows: [{ name: 'FUP from the Obj', st: 'warn', reason: 'x', detail: { fix: ['move it'] } }] }] });
+  check('gatesFromCheck: plan rows, then each axis\'s rows named after it', g.length === 2 && g[1].name === 'A Coy, B Coy: FUP from the Obj' && g[1].st === 'warn' && g[1].detail?.fix?.[0] === 'move it');
+}
+
+// ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──
+{
+  const arr = (p) => [p.x, p.y];
+  const real = { id: 'A', viable: true, line: aa.line.map(arr), alongM: aa.alongM, widthM: aa.widthM, onto: 'frontal', hitAt: arr(aa.onto) };
+  const br = S.buildScenario({ records: plan, check: check1, apchs: { aas: [real] }, options: OPTS });
+  const o = br.scenario?.enOptions?.[0];
+  const finite = (l) => l.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  check('approaches as the Ground Guide gives them ([x, y]): finite [lon, lat] lines and area', !!o && finite(o.avenue.line) && finite(br.scenario.area.ring) && o.avenue.widthM.length === o.avenue.line.length,
+    JSON.stringify(o?.avenue.line[0]));
+  check('approaches as the Ground Guide gives them: onto from hitAt, never from the word', !!o?.onto && Math.abs(o.onto[0] - sc2.enOptions[0].onto[0]) < 1e-9);
+}
+
+// ── Own moves: the check's what-if triggers, with their routes through the check's frame (phase 2) ──
+{
+  const ownU = sc2.units.filter((u) => u.side === 'own' && sc2.courses[0].units.includes(u.id));
+  const who = ownU[0].label;
+  const anchor = merc(centre[0], centre[1]);
+  const frame = { anchor, bearing: 0, k: 1 / Math.cos((centre[1] * Math.PI) / 180), pivot: { x: 0, y: 0 } };
+  const whatIf = { triggers: [
+    { id: 'cpen-main', trigger: 'Penetration on 1 (main)', who, from: who, to: 'C Pen posn', route: { pts: [{ x: 0, y: 0 }, { x: 0, y: 1000 }, { x: 500, y: 2000 }], lengthM: 2100, min: 30, slowPct: 0, coveredPct: null, detour: false, blocked: false }, min: 30, enemyMin: 60, st: 'pass', reason: '', coveredBy: '' },
+    { id: 'shell-a', trigger: 'Heavy shelling on A', who, from: who, to: 'Alt A', route: { pts: [{ x: 0, y: 0 }, { x: 100, y: 0 }], lengthM: 100, min: 5, slowPct: 0, coveredPct: null, detour: false, blocked: false }, min: 5, enemyMin: null, st: 'pass', reason: '', coveredBy: '' },
+    { id: 'sup-2', trigger: 'Enemy on 2', who: 'Nobody by that name', from: '', to: 'Sup posn', route: { pts: [{ x: 3000, y: 0 }, { x: 3000, y: 800 }], lengthM: 800, min: 12, slowPct: 0, coveredPct: null, detour: false, blocked: true }, min: null, enemyMin: 40, st: 'fail', reason: '', coveredBy: '' },
+  ] };
+  const bm = S.buildScenario({ records: plan, check: { ...check1, whatIf, frame }, apchs: { aas: [aa] }, options: OPTS });
+  const mv = bm.scenario.courses[0].moves;
+  check('moves: one per what-if route, shelling and blocked routes left out', mv.length === 1, `${mv.length} moves`);
+  check('moves: the unit named by the trigger, its route as [lon, lat] through the frame', mv[0].unit === ownU[0].id && mv[0].route.length === 3
+    && Math.abs(mv[0].route[0][0] - centre[0]) < 1e-6 && Math.abs(mv[0].route[0][1] - centre[1]) < 1e-6 && mv[0].route[1][1] > centre[1] + 0.008 && mv[0].route[1][1] < centre[1] + 0.01,
+    JSON.stringify(mv[0].route));
+  check('moves: must beat the En to where the route ends', mv[0].trigger.kind === 'decision' && mv[0].trigger.needBy.enAt[0] === mv[0].to[0] && mv[0].to === mv[0].route[2] && !mv[0].trigger.needBy.option);
+  check('moves: shelling left out, and said so', bm.notes.some((x) => x.includes('under shelling')));
+  const r90 = S.planToWorld({ anchor: { x: 0, y: 0 }, bearing: Math.PI / 2, k: 1 }, { x: 0, y: 100 });
+  check('planToWorld: the frame turns as PlanFit.toWorld (front to the east)', Math.abs(r90.x - 100) < 1e-9 && Math.abs(r90.y) < 1e-9, JSON.stringify(r90));
 }
 
 // ── against a running service (optional) ──
 const url = process.env.WARGAME_TEST_URL;
+// ── Phase 3: sensors from the map (Own OPs and drones), the En's OPs as his fixed posns, the user's inputs ──
+{
+  const c0 = S.planCentre(plan);
+  const pt = (id, sidc, lon, lat, label) => ({ id, drawEss: { SIDC: sidc, SYM_GEO_TYPE: 'Point', CTRL_PTS: [merc(lon, lat)], ...(label ? { AMPLIFIER: { SIDC: sidc, UNIQUE_DESIG: label } } : {}) } });
+  const recs = [...plan,
+    pt('op1', '10032500001601000000', c0[0] + 0.01, c0[1] + 0.01, 'OP 1'),
+    pt('uav1', '10032500001820000000', c0[0], c0[1] - 0.01),
+    pt('enop1', '10062500001601000000', c0[0], c0[1] + 0.05),
+  ];
+  const ins = [{ path: 'detect.meanTimeMin', value: 6, reason: 'test' }, { path: 'bad path!', value: 1 }];
+  const b = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] }, options: { ...OPTS, inputs: ins } });
+  const scs = b.scenario;
+  const sens = scs?.courses[0].sensors ?? [];
+  check('Phase 3: an Own OP and a drone on the map are the sensors of the course', sens.length === 2 && sens.some((x) => x.kind === 'op') && sens.some((x) => x.kind === 'drone'), JSON.stringify(sens));
+  check('Phase 3: sensor positions are [lon, lat] where drawn', sens.some((x) => Math.abs(x.at[0] - (c0[0] + 0.01)) < 1e-6 && Math.abs(x.at[1] - (c0[1] + 0.01)) < 1e-6));
+  const enop = scs?.units.find((u) => u.role === 'op');
+  check('Phase 3: the En OP is an En unit that looks, in the force of no option', !!enop && enop.side === 'en' && scs.enOptions.every((o) => !o.force.includes(enop.id)), JSON.stringify(enop));
+  check('Phase 3: unit ids stay unique with the En OP', scs && new Set(scs.units.map((u) => u.id)).size === scs.units.length);
+  check('Phase 3: a drone with no figures is a gap, not blocking', b.missing.some((m) => m.id === 'drone' && !m.blocking));
+  check('Phase 3: the inputs of the user go with the scenario', scs && scs.inputs.length === 2 && scs.inputs[0].path === 'detect.meanTimeMin' && scs.inputs[0].value === 6);
+  const noTau = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] }, options: OPTS });
+  check('Phase 3: without a mean time to detect the notes say the sight findings give no odds', noTau.notes.some((t) => t.includes('detect.meanTimeMin')));
+  check('Phase 3: a map with no sensors gives none', S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses.every((c) => c.sensors.length === 0));
+}
+
 if (url) {
   const base = url.replace(/\/+$/, '');
   const post = async (path, body) => { const r = await fetch(`${base}/v1${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
@@ -222,14 +293,16 @@ if (url) {
   const one = await post('/runs', { scenario: live, options: { runs: 1, seed: 7 } });
   check('service: a run of 1 starts', one.status === 202 && /^r-\d+$/.test(one.body.run));
   let st = null;
-  for (let i = 0; i < 100; i++) {
+  // phase 2 models read the ground before run 0: allow up to two minutes
+  for (let i = 0; i < 1200; i++) {
     st = (await get(`/runs/${one.body.run}`)).body;
     if (st.status !== 'queued' && st.status !== 'running') break;
     await new Promise((r) => setTimeout(r, 100));
   }
   const fs1 = (await get(`/runs/${one.body.run}/findings`)).body;
   check('service: runs 1 is the book run with no odds', st.status === 'done' && st.basedOn === 1 && fs1.book && fs1.findings.every((f) => f.answer.odds === null));
-  check('service: the gates come back as findings', fs1.findings.filter((f) => f.kind === 'gate').length === 3 && fs1.findings[0].gate.st === 'warn', fs1.findings.map((f) => f.gate?.st).join(','));
+  const gates1 = fs1.findings.filter((f) => f.kind === 'gate');
+  check('service: the gates come back as findings', gates1.length === 3 && gates1[0].gate.st === 'warn', gates1.map((f) => f.gate?.st).join(','));
   check('service: every finding carries a rule, data or decision proof', fs1.findings.every((f) => f.proof.some((p) => ['rule', 'data', 'decision'].includes(p.kind))));
   // the stream, read to its end
   const auto = await post('/runs', { scenario: live, options: { runs: 37, seed: 7 } });
@@ -253,6 +326,39 @@ if (url) {
   check('service: the stream gives stage, findings with rising rev, then end', kinds[0] === 'stage' && kinds.at(-1) === 'end' && events.every((e, i) => !i || e.id > events[i - 1].id));
   const sets = events.filter((e) => e.ev === 'findings').map((e) => e.data.basedOn);
   check('service: 37 runs exactly, published at the checkpoints', sets.at(-1) === 37 && sets[0] === 1, sets.join(','));
+  // phase 2: the picture at a clock time and one finding in full
+  const pic = await get(`/runs/${auto.body.run}/state?h=1`);
+  check('service: the state at H+1 has its clock, the light and the clock\'s lanes', pic.status === 200 && pic.body.clock === 'H+1:00' && ['day', 'night'].includes(pic.body.light) && pic.body.lanes.light.length > 0 && pic.body.basedOn === 37,
+    `${pic.status} ${pic.body?.clock} ${pic.body?.light}`);
+  const fs37 = (await get(`/runs/${auto.body.run}/findings`)).body;
+  check('service: light and weather findings', fs37.findings.some((f) => f.model === 'light') && fs37.findings.some((f) => f.model === 'weather'), fs37.findings.map((f) => f.model).join(','));
+  const f0 = fs37.findings.find((f) => f.kind !== 'gate') ?? fs37.findings[0];
+  const det = await get(`/runs/${auto.body.run}/findings/${encodeURIComponent(f0.id)}`);
+  check('service: a finding in full, with its sample runs', det.status === 200 && det.body.finding.id === f0.id && det.body.samples.length > 0 && det.body.samples[0].run === 0, f0.id);
+  check('service: a bad clock time is refused', (await get(`/runs/${auto.body.run}/state?h=soon`)).status === 400);
+  // Phase 3: an OP on the map watches the approach; an En OP looks at the Own moves; the mean time to detect is given
+  {
+    const c0 = S.planCentre(plan);
+    const pt = (id, sidc, lon, lat) => ({ id, drawEss: { SIDC: sidc, SYM_GEO_TYPE: 'Point', CTRL_PTS: [merc(lon, lat)] } });
+    const recs = [...plan, pt('op1', '10032500001601000000', c0[0] + 0.005, c0[1] + 0.02), pt('enop1', '10062500001601000000', c0[0] - 0.01, c0[1] + 0.04)];
+    const sc3 = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] },
+      options: { ...OPTS, hLocal: '10:00', movers, maxAreaKm2: inf.body.limits?.maxAreaKm2, inputs: [{ path: 'detect.meanTimeMin', value: 6, reason: 'test figure' }] } }).scenario;
+    const v3 = await post('/scenarios/validate', sc3);
+    check('service: a scenario with sensors is valid', v3.status === 200 && v3.body.valid, JSON.stringify(v3.body.problems ?? []).slice(0, 300));
+    const r3 = await post('/runs', { scenario: sc3, options: { runs: 40, seed: 7 } });
+    let st3 = null;
+    for (let i = 0; i < 1800; i++) {
+      st3 = (await get(`/runs/${r3.body.run}`)).body;
+      if (st3.status !== 'queued' && st3.status !== 'running') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const fs3 = (await get(`/runs/${r3.body.run}/findings`)).body;
+    const models3 = new Set(fs3.findings.map((f) => f.model));
+    check('service: Phase 3 models give findings (detect, look, exposure)', st3.status === 'done' && ['detect', 'look', 'exposure'].every((m) => models3.has(m)), [...models3].join(','));
+    const det3 = fs3.findings.find((f) => f.model === 'detect' && f.kind !== 'watch' && /Apch/.test(f.title));
+    check('service: the finding of the OP carries the input and the data of the bundle', !!det3 && det3.proof.some((p) => p.kind === 'input' && /meanTimeMin/.test(p.path ?? '')) && det3.proof.some((p) => p.kind === 'data'), det3?.answer?.text ?? fs3.findings.filter((f) => f.model === 'detect').map((f) => f.answer.text).join(' | '));
+    check('service: no Phase 3 model left out for want of a figure', !fs3.findings.some((f) => /^(detect|look|exposure)$/.test(f.model) && /cannot|left out/i.test(f.answer.text)), fs3.findings.filter((f) => /left out|cannot/i.test(f.answer.text)).map((f) => f.answer.text).join(' | ').slice(0, 300));
+  }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');
 }

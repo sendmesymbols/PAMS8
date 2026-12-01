@@ -1,10 +1,11 @@
 # Wargame: a forecasting service in GeoCore and its board in PAMS8
 
-Status: **Phase 1 built and closed, 30 Nov 2026** (GeoCore `cmd/wargame` + `internal/wargame`, PAMS8
-`MS/Engines/Wargame`); phases 2 to 8 not started. Phase 1 checks on 30 Nov: Go vet and tests all pass;
-`tools/wargame-test/run.mjs` 74 of 74 against the service on 8749 with the real bundle, ORBAT and doctrine; in the
-harness the feature off loads no engine code, on it gathers the Bn Def sample, runs it after Check my plan (20 gate
-findings, steady at 300 runs) and, with the service stopped, says "Service not answering" while the other tools work.
+Status: **Phases 1 to 3 built, 30 Nov 2026**; phases 4 to 8 not started. Phase 1 (closed and committed 30 Nov:
+GeoCore d4f0db95, PAMS8 fe5f5ba): the contract, the service, the board, the `gate` model. Phase 2 (GeoCore committed
+54d62dc9; PAMS8 not yet committed): models M1-M6, the `state` and finding-detail addresses, the battle clock, the
+Finding view, the map layer, `WargameDoctrine.json`, the agreement check. Phase 3 (not yet committed): `sight/`, models
+M7-M10, sensors gathered from the map, the agreement check for line of sight. What changed from this plan in phases 2
+and 3 is in their done lists (section 11).
 Written to be followed by a building agent, phase by phase.
 
 Mockup: Design canvas "Wargame Interface", nine boards (the board, start a run, one decision opened, courses
@@ -832,10 +833,47 @@ Done when:
   the book-rate time printed by the Decision tab lies inside the run's range.
 - The agreement check of section 12 passes for ways and rates.
 - A deadline finding opens with at least one `rule`, one `data` and one `model` proof row.
-- With `runs: 1`, the En arrival time equals the book-rate time the Decision tab prints for the same avenue, to
-  the minute.
+- ~~With `runs: 1`, the En arrival time equals the book-rate time the Decision tab prints for the same avenue, to
+  the minute.~~ **Changed by the owner, 30 Nov 2026:** the service reads the going itself from the bundle's class
+  layer ("Service reads the ground"), not the Decision tab's IPB coding, so the two are not equal to the minute. The
+  check is that the service's book-rate time lies inside the Decision tab's earliest-latest range for the same
+  approach.
 - An `auto` run of a Bn scenario reaches steady; record how many runs it took and the wall time to run 0, to the
   first odds and to steady in `docs/wargame.md` (no target is promised here).
+
+**Phase 2 as built (30 Nov 2026).**
+- Model tests: `go test ./internal/wargame/...` (geo, grid, move, model, finding, run): first and last light within two
+  minutes of published tables (timeanddate.com, Lahore, Quetta, Karachi); on flat ground the time is length over the
+  modal rate; a wider range widens the spread and never moves run 0; night after last light; a wet run never faster;
+  the deadline falls when the En comes faster; the band is a disc of rate x time within a cell; a river with one
+  bridge delays the far bank; halving the width halves the elements abreast; a longer column takes proportionally
+  longer; no wait below a defile's rate, linear above; the fog share matches the grid within sampling error.
+- Real bundle, in the harness: the Bn Def sample with the Ground Guide's four approaches and Check my plan's three
+  what-if moves. Every En time lay inside the Decision tab's range (A 1.32 h in 1.08-1.38, B 1.42 in 1.17-1.47, C 1.68
+  in 1.42-1.71, D 1.45 in 1.20-1.50; H 05:30 in mid November, first light H+0:38).
+- Agreement check: 42 ways and 12 rate cases, no difference (`fixtures.mjs`, `TestAgreementFixtures`).
+- Deadline findings carry rule (IPB p 18 rates), data (the bundle), model (the sampling) and decision rows.
+- `auto` on the Bn Def sample: run 0 after 1.4 s, first odds at 100 runs after 1.7 s, steady at 300 runs after 1.8 s
+  (in `docs/wargame.md`).
+- The road graph (built 30 Nov 2026 at the owner's word, not left to phase 4): the bundle's `network/` read by the
+  service (`data/bundle/roads.go`); a vehicle move with no route given tries the roads and takes the quicker at the
+  column speeds of SO's Hbk p 901 (`MoveDoctrine.json road.speeds`), each road's state judged from the network
+  (`WargameDoctrine road.state`, E), tracked columns refusing bridges below class 50 or of unrecorded class (E, gap 4).
+- The time past a point: `MoveDoctrine.json road.tpp`, `road.speeds` and `road.density.specimen` now cite SO's Hbk pp
+  901, 903 and SD Vol II pp 14.1405, 14.1418 (checked by `verify.py`; the Move Planner reads only their values), so the
+  En column's time past the narrows is given where his units name an ORBAT id, and the waits at a shared defile are
+  worked out run by run. A defile is shared only by options with different units (the same units on two approaches
+  are alternatives).
+- What the old Mov Plan code (`Material/movplan`) and the books say of the figures to confirm: no notice or reaction
+  time in the code; SD Vol II Ch 11 (PDF p 432, Degree of Notice) makes the time from order to moving off the unit's
+  notice to move, a figure per occasion (so `move.reactionMin` stays a scenario input, 0 by default); the old code
+  takes first and last light as sunrise and sunset (MoveDoctrine `light`, sun 0.833 degrees below) while the Aprc
+  takes civil twilight (the owner chose civil twilight for the wargame, 30 Nov 2026); the stream pacing and the
+  in-time share are method settings no book covers.
+- Added on the way: a model that cannot prepare is left out with a finding saying why (the run goes on); the why
+  shares name only the inputs a finding depends on and only above the binning's noise; options with the same force
+  share one reach band; the light with no D Day takes the 15th of the month in a fixed year and says how far the times
+  move over the month.
 
 ### Phase 3: seeing
 
@@ -844,6 +882,39 @@ finding, exposure on own moves.
 Done when: section 7 tests pass; a viewshed from a hill on the synthetic bundle matches a hand-built expectation;
 the agreement check passes for line of sight; a missing drone figure yields a finding that names the figure and
 gives no number.
+
+**Phase 3 as built (30 Nov 2026).**
+- Gap 6, the owner's ruling (30 Nov 2026): **the mean time to detect is a scenario input** (`detect.meanTimeMin` or
+  `detect.meanTimeMin.<kind>`, minutes). No book in the library gives it, and the published search model (NVESD,
+  DTIC ADA442798) refuses automated reads, so it could not be read and checked. Without it M7, M9 and M10 give the
+  time in view and name the input, with no odds.
+- Gap 2: the ORBAT holds no drones, so every drone figure is an input (`drone.<id>.<figure>`, else `drone.<figure>`:
+  `enduranceH`, `cruiseKmh`, `launchMin`, `turnMin`, `airframes`, `heightM`, `reachM`). M8 names each missing one
+  and shows nothing that needs it. M8 is arithmetic, so its trust is strong.
+- GeoCore `internal/wargame/sight`: `Surface.To` and `Surface.Viewshed`, a port of `analyseSight` / `sightTo`, with
+  chances rounded to 1/250 as the browser keeps them; `TablesFrom` reads OcokaDoctrine `surfaceBlockers` and
+  `cropCalendar`, through a new doctrine reader `Block` for tables backed figure by figure. The window also reads
+  the `bld` layer.
+- Tests: the viewshed from an OP north of the synthetic hill against an analytic cone worked out by hand (99 % of
+  cells or more agree); no line of sight gives zero; a closer OP and a shorter tau never do worse; the time in view
+  never falls as the cut-off moves later; the drone arithmetic; the missing tau and drone figures named with no
+  number.
+- Agreement check (section 12): 120 lines of sight on invented hills, woods, crops and buildings: no difference.
+- Added on the way:
+  - The contract's sensor gains optional `label` and `orbit` (a drone's watch point; `at` is its launch site).
+  - A sensor's night reach is an input (`detect.nightRangeM.<kind>`). Without one it sees nothing at night: the
+    book's devices differ too much to pick one.
+  - M9 says so when the course's first decision falls before the En moves.
+  - M10 looks from the En's fixed posns only (En OP points gathered as units in no option's force) and never
+    invents one.
+  - Target heights: `WargameDoctrine.json sight.targetM`, man 1.7 m and vehicle 2.4 m (E: the browser's figures).
+- PAMS8: Gather reads Own OP / outpost / UAS points as sensors (`SENSOR_KEYS`) and the En's OPs as his posns. The
+  board's Sensors count. `wargame.inputs` carries your figures. The map styles cover seen stretches, exposed moves,
+  OPs, proposed sites and drones.
+- OcokaDoctrine `observation.eyeHeightM`, `observation.dayRangeM` and `visibilityRules.assumedView` were basis E
+  with no `decided` / `searched`, so the service refused them. Backed at the owner's word (30 Nov 2026), values
+  unchanged: no book or US manual in the library prints them (full-text search, recorded in `searched`). Live run
+  on the real bundle: `run.mjs` 153 of 153. Unlabelled sensors are named by kind ("OP s1", "UAV d1").
 
 ### Phase 4: obstacles, reserve, supply
 

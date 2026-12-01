@@ -4,7 +4,7 @@
 // `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
 // falls back to polling by itself when no event arrives within streamWaitMs.
 
-import type { EndEvent, FindingSet, Info, RunListItem, RunOptions, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
+import type { EndEvent, FindingDetail, FindingSet, Info, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
 
 export const WARGAME_STATUS_EVENT = 'wargame:status';
 
@@ -139,6 +139,16 @@ export class WargameClient {
 
   findings(id: string): Promise<WgResult<FindingSet>> {
     return this._req<FindingSet>('GET', `/runs/${encodeURIComponent(id)}/findings`);
+  }
+
+  /** One finding in full, with its sample runs (phase 2). */
+  finding(id: string, fid: string): Promise<WgResult<FindingDetail>> {
+    return this._req<FindingDetail>('GET', `/runs/${encodeURIComponent(id)}/findings/${encodeURIComponent(fid)}`);
+  }
+
+  /** The picture at a clock time, hours from H (phase 2): bands, units, the battle clock's lanes. */
+  state(id: string, h: number): Promise<WgResult<RunState>> {
+    return this._req<RunState>('GET', `/runs/${encodeURIComponent(id)}/state?h=${encodeURIComponent(String(Math.round(h * 1000) / 1000))}`);
   }
 
   stop(id: string): Promise<WgResult<{ run: string; status: string }>> {

@@ -1,6 +1,6 @@
 {
  "contract": 1,
- "name": "Example 4: Delay in the desert (Cholistan)",
+ "name": "Example 4: Bn delay in the desert, successive or alternate positions (Cholistan)",
  "kind": "delay",
  "data": {
   "bundle": "pk",
@@ -10,349 +10,575 @@
  "area": {
   "ring": [
    [
-    72.65747,
-    29.03669
+    72.723238,
+    29.04053
    ],
    [
-    72.92477,
-    29.03669
+    72.942566,
+    29.04053
    ],
    [
-    72.92477,
-    29.16331
+    72.942566,
+    29.151641
    ],
    [
-    72.65747,
-    29.16331
+    72.723238,
+    29.151641
    ]
   ]
  },
  "clock": {
   "hLocal": "06:00",
-  "dDay": "2026-12-01",
   "utcOffsetH": 5,
   "fromH": -6,
-  "toH": 30
+  "toH": 30,
+  "dDay": "2026-12-01"
  },
  "conditions": {
   "ground": "dry",
   "pWet": null,
-  "visibility": "clear"
+  "visibility": "odds"
  },
  "units": [
   {
-   "id": "u-rec",
+   "id": "u1",
    "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    72.757674,
+    29.117637
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.761106,
+     29.120512
+    ],
+    [
+     72.759426,
+     29.12451
+    ],
+    [
+     72.754284,
+     29.123729
+    ],
+    [
+     72.75408,
+     29.117471
+    ],
+    [
+     72.755027,
+     29.111266
+    ],
+    [
+     72.760233,
+     29.110963
+    ],
+    [
+     72.761429,
+     29.115093
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    72.75875,
+    29.099574
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.762182,
+     29.102449
+    ],
+    [
+     72.760502,
+     29.106447
+    ],
+    [
+     72.75536,
+     29.105666
+    ],
+    [
+     72.755157,
+     29.099408
+    ],
+    [
+     72.756103,
+     29.093203
+    ],
+    [
+     72.761309,
+     29.0929
+    ],
+    [
+     72.762505,
+     29.09703
+    ]
+   ],
+   "role": "fwdCUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    72.759826,
+    29.081511
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.763258,
+     29.084386
+    ],
+    [
+     72.761579,
+     29.088384
+    ],
+    [
+     72.756436,
+     29.087604
+    ],
+    [
+     72.756233,
+     29.081346
+    ],
+    [
+     72.757179,
+     29.075141
+    ],
+    [
+     72.762386,
+     29.074837
+    ],
+    [
+     72.763581,
+     29.078968
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "D Coy (Res)",
+   "mover": "dismounted",
+   "at": [
+    72.77415,
+    29.100284
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.777582,
+     29.103159
+    ],
+    [
+     72.775903,
+     29.107157
+    ],
+    [
+     72.77076,
+     29.106376
+    ],
+    [
+     72.770557,
+     29.100118
+    ],
+    [
+     72.771503,
+     29.093913
+    ],
+    [
+     72.77671,
+     29.09361
+    ],
+    [
+     72.777905,
+     29.09774
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    72.76799,
+    29.1
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "A Coy (Gp 1)",
+   "mover": "dismounted",
+   "at": [
+    72.758212,
+    29.108605
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.761644,
+     29.11148
+    ],
+    [
+     72.759964,
+     29.115478
+    ],
+    [
+     72.754822,
+     29.114698
+    ],
+    [
+     72.754619,
+     29.10844
+    ],
+    [
+     72.755565,
+     29.102235
+    ],
+    [
+     72.760771,
+     29.101931
+    ],
+    [
+     72.761967,
+     29.106062
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "B Coy (Gp 1)",
+   "mover": "dismounted",
+   "at": [
+    72.759288,
+    29.090543
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.76272,
+     29.093418
+    ],
+    [
+     72.76104,
+     29.097416
+    ],
+    [
+     72.755898,
+     29.096635
+    ],
+    [
+     72.755695,
+     29.090377
+    ],
+    [
+     72.756641,
+     29.084172
+    ],
+    [
+     72.761848,
+     29.083869
+    ],
+    [
+     72.763043,
+     29.087999
+    ]
+   ],
+   "role": "fwdCUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "Bn HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    72.76799,
+    29.1
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "e1",
+   "side": "en",
    "label": "Recce Sqn",
    "mover": "tracked",
    "at": [
-    72.81169,
-    29.1
+    72.860391,
+    29.10426
    ],
-   "orbatUnit": "armr-recce-sqn",
+   "sidc": "10061010151213000000",
    "echelon": "15",
-   "role": "screen"
+   "role": "en",
+   "orbatUnit": "en-indep-recce-sqn",
+   "confidence": "templated"
   },
   {
-   "id": "u-mib",
-   "side": "own",
-   "label": "Mech Inf Coy",
-   "mover": "tracked",
-   "at": [
-    72.77056,
-    29.10904
-   ],
-   "orbatUnit": "inf-coy-mib-rifle",
-   "echelon": "15",
-   "role": "dl1"
-  },
-  {
-   "id": "u-lat",
-   "side": "own",
-   "label": "LAT Coy",
-   "mover": "wheeled",
-   "at": [
-    72.77056,
-    29.09096
-   ],
-   "orbatUnit": "inf-coy-lat-jeep",
-   "echelon": "15",
-   "role": "dl1"
-  },
-  {
-   "id": "u-tk",
-   "side": "own",
-   "label": "Tk Sqn",
-   "mover": "tracked",
-   "at": [
-    72.71916,
-    29.1
-   ],
-   "orbatUnit": "armr-sqn-tk",
-   "echelon": "15",
-   "role": "res"
-  },
-  {
-   "id": "e-1",
+   "id": "e2",
    "side": "en",
    "label": "IAB lead",
    "mover": "tracked",
    "at": [
-    72.89393,
-    29.1
+    72.911724,
+    29.106626
    ],
-   "orbatUnit": "en-iab",
+   "sidc": "10061010181205000000",
    "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-iab",
    "confidence": "templated"
-  },
-  {
-   "id": "e-2",
-   "side": "en",
-   "label": "Recce Sqn",
-   "mover": "wheeled",
-   "at": [
-    72.86309,
-    29.10904
-   ],
-   "orbatUnit": "en-indep-recce-sqn",
-   "echelon": "15",
-   "confidence": "likely",
-   "seenAtH": -2
   }
  ],
  "courses": [
   {
    "id": "A",
-   "label": "Successive delay lines",
-   "planId": "example-a",
+   "label": "Successive DPs",
+   "planId": "ex4-desert-delay-A",
    "units": [
-    "u-rec",
-    "u-mib",
-    "u-lat",
-    "u-tk"
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5"
    ],
    "gates": [
     {
-     "name": "DL spacing",
+     "name": "En force",
      "st": "pass",
-     "reason": "Delay lines 4.2 km apart: each forces a fresh deployment.",
-     "refs": [
-      {
-       "book": "MIB",
-       "page": "233"
-      }
-     ]
+     "reason": "en Bde (Armd), read from the enemy symbols: about 3 : 1, the attack this plan is laid to hold (the attacker wants 3 : 1, IBB p 248)"
     },
     {
-     "name": "Mines on sand",
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
+    },
+    {
+     "name": "Frontage",
+     "st": "fail",
+     "reason": "7.2 km held by 5 forward posns: beyond the extended frontage too (Battalion, three companies up: IBB Annex U App 6, p481: 6.5 km; plains normal 5.0 km, IBB p 277)"
+    },
+    {
+     "name": "Depth",
      "st": "warn",
-     "reason": "Loose sand on DL 2: mines laid by hand, not by the MML.",
-     "detail": {
-      "head": "Mechanical mine laying fails in loose sand on DL 2",
-      "why": "Laying by hand halves the length laid in the time.",
-      "fix": [
-       "Mine only the dhar gaps on DL 2"
-      ]
-     },
-     "refs": [
-      {
-       "book": "DW",
-       "page": "65",
-       "quote": "Mechanical mine laying is not successful in loose sand"
-      }
-     ]
+     "reason": "12.5 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
     },
     {
-     "name": "Reserve",
+     "name": "Gaps",
      "st": "pass",
-     "reason": "Tk Sqn can be committed within 2 h of the decision.",
-     "refs": [
-      {
-       "book": "DW",
-       "page": "27",
-       "quote": "within 2 -- 6 hours"
-      }
-     ]
+     "reason": "widest 490 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
     },
     {
-     "name": "Time and space",
+     "name": "Mutual support",
      "st": "pass",
-     "reason": "Three DLs at the En's contested rate give 14 h against the 12 h ordered."
+     "reason": "widest gap 490 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "warn",
+     "reason": "A Coy, B Coy, C Coy carry their echelon mark on the side toward the threat: the mark goes on the rear side, or the posn faces the wrong way"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "D Coy (Res)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "D Coy (Res) to behind the farthest forward posn in 122 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
     }
    ],
-   "moves": [
-    {
-     "id": "m1",
-     "unit": "u-mib",
-     "to": [
-      72.72738,
-      29.10904
-     ],
-     "label": "Mech Inf Coy back to DL 2",
-     "trigger": {
-      "kind": "decision",
-      "needBy": {
-       "option": "o1"
-      }
-     },
-     "mounted": true,
-     "route": null
-    },
-    {
-     "id": "m2",
-     "unit": "u-lat",
-     "to": [
-      72.72738,
-      29.09096
-     ],
-     "label": "LAT Coy back to DL 2",
-     "trigger": {
-      "kind": "decision",
-      "needBy": {
-       "option": "o1"
-      }
-     },
-     "mounted": true,
-     "route": null
-    }
-   ],
+   "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   },
   {
    "id": "B",
-   "label": "Alternate delay lines",
-   "planId": "example-b",
+   "label": "Alternate DPs",
+   "planId": "ex4-desert-delay-B",
    "units": [
-    "u-rec",
-    "u-mib",
-    "u-lat",
-    "u-tk"
+    "u6",
+    "u7",
+    "u8"
    ],
    "gates": [
     {
-     "name": "DL spacing",
+     "name": "En force",
      "st": "pass",
-     "reason": "Alternate DLs 4.2 km apart.",
-     "refs": [
-      {
-       "book": "MIB",
-       "page": "233"
-      }
-     ]
+     "reason": "en Bde (Armd), read from the enemy symbols: about 6 : 1, the attack this plan is laid to hold (the attacker wants 3 : 1, IBB p 248)"
     },
     {
-     "name": "Disengagement",
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "6.2 km held by 3 forward posns; Bde 10-12 km (OOW1 Annexes B-D pp 103-105, a yardstick) allows 12.0 km"
+    },
+    {
+     "name": "Depth",
      "st": "warn",
-     "reason": "LAT Coy (jeep borne) disengages under his tank fire on DL 1.",
-     "detail": {
-      "head": "Jeep-borne LAT Coy breaks contact under tank fire",
-      "why": "Wheels are slower than his tanks off the track on sand.",
-      "fix": [
-       "Give DL 1 to the Mech Inf Coy alone"
-      ]
-     }
+     "reason": "12.3 km from the FDL to the rear of the posns held; a Bde wants 4.0 km-6.0 km"
     },
     {
-     "name": "Time and space",
-     "st": "pass",
-     "reason": "Two pairs of DLs give 13 h against the 12 h ordered."
-    }
-   ],
-   "moves": [
+     "name": "Gaps",
+     "st": "warn",
+     "reason": "DP 3: Gp 1 (planned) - A Coy (Gp 1) 0 m, A Coy (Gp 1) - B Coy (Gp 1) 500 m; A Coy (Gp 1) - B Coy (Gp 1) with no minefield or obstacle drawn across it: close it with mines, fire and patrols (gaps between Bns and Bdes are accepted, OOW1 p82)"
+    },
     {
-     "id": "m1",
-     "unit": "u-lat",
-     "to": [
-      72.6842,
-      29.09096
-     ],
-     "label": "LAT Coy leap-frogs to DL 3",
-     "trigger": {
-      "kind": "decision",
-      "needBy": {
-       "option": "o1"
-      }
-     },
-     "mounted": true,
-     "route": null
+     "name": "Facing the threat",
+     "st": "warn",
+     "reason": "A Coy (Gp 1), B Coy (Gp 1) carry their echelon mark on the side toward the threat: the mark goes on the rear side, or the posn faces the wrong way"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "DP 2: Gp 2 (C, D Coys)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
     }
    ],
+   "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   }
  ],
  "enOptions": [
   {
    "id": "o1",
-   "label": "IAB on the track to Fort Abbas",
-   "prior": 0.7,
+   "label": "Main Attk Main axis (drawn)",
    "force": [
-    "e-1",
-    "e-2"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      72.89393,
-      29.1
+      72.901458,
+      29.106153
      ],
      [
-      72.83225,
-      29.10452
+      72.860552,
+      29.10155
      ],
      [
-      72.77056,
-      29.1
-     ],
-     [
-      72.66775,
-      29.1
+      72.819324,
+      29.102367
      ]
-    ],
-    "widthM": [
-     3000,
-     3000,
-     3000,
-     3000
     ]
-   }
+   },
+   "prior": 0.7
   },
   {
    "id": "o2",
-   "label": "IAB round the south through the dunes",
-   "prior": 0.3,
+   "label": "Sp Attk Flank (drawn)",
    "force": [
-    "e-1"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      72.89393,
-      29.1
+      72.893074,
+      29.07407
      ],
      [
-      72.84253,
-      29.05478
+      72.852276,
+      29.067661
      ],
      [
-      72.75,
-      29.05026
-     ],
-     [
-      72.66775,
-      29.07287
+      72.815536,
+      29.079552
      ]
-    ],
-    "widthM": [
-     3000,
-     1500,
-     1500,
-     3000
     ]
-   }
+   },
+   "prior": 0.3
   }
  ],
  "success": [
@@ -360,27 +586,6 @@
    "id": "s1",
    "kind": "delayFor",
    "forH": 12
-  },
-  {
-   "id": "s2",
-   "kind": "lossesBelow",
-   "side": "own",
-   "pct": 20
-  },
-  {
-   "id": "s3",
-   "kind": "clearOfLineBy",
-   "line": [
-    [
-     72.66775,
-     29.06383
-    ],
-    [
-     72.66775,
-     29.13617
-    ]
-   ],
-   "byH": 18
   }
  ],
  "inputs": []

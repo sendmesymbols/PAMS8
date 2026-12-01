@@ -1,0 +1,161 @@
+// fixtures.mjs -- the one agreement check between PAMS8 and GeoCore's wargame service (Wargame_Plan.md section 12,
+// ruling 6). It runs PAMS8's own pure functions on small invented grids and invented rates and writes what they give
+// to a folder; GeoCore's TestAgreementFixtures (internal/wargame/agree_test.go) reads that folder, runs its own code
+// on the same inputs and requires the same answers:
+//   ways   GroundGuideOcoka.findAvenue: reached or not, and the way's length within one cell per hundred
+//   rates  GroundGuideIpbDecision.decRatesFrom + decide: the time along a way by day and by night within 1 %
+//   sights GroundGuideOcoka.sightTo with sightTables (Phase 3): the chance a target is seen within 0.02
+// Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
+//   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
+//   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/ -run Agreement
+import { register } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+register('../movement-test/hooks.mjs', import.meta.url);
+const O = await import('../../MS/Engines/GroundGuide/GroundGuideOcoka.ts');
+const D = await import('../../MS/Engines/GroundGuide/GroundGuideIpbDecision.ts');
+
+const out = resolve(process.argv[2] ?? join(tmpdir(), 'pams8-wargame-parity'));
+mkdirSync(out, { recursive: true });
+
+// ── invented grids: 0 open (GO), 1 trees (SLOW-GO), 2 water (NO-GO), 255 no data ──
+let seed = 12345;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+function grid(w, h, fill = 0) {
+  return { w, h, cls: new Uint8Array(w * h).fill(fill) };
+}
+function going(nogo, caution) {
+  const n = new Uint8Array(256), c = new Uint8Array(256);
+  for (const k of nogo) n[k] = 1;
+  for (const k of caution) c[k] = 1;
+  return { nogo: n, caution: c };
+}
+const grids = [];
+{
+  const g = grid(60, 60);
+  grids.push({ name: 'open', g, res: 20, pairs: [[5.5, 30.5, 55.5, 30.5], [3.5, 3.5, 56.5, 50.5]] });
+}
+{
+  const g = grid(90, 90);
+  for (let y = 0; y < 90; y++) g.cls[y * 90 + 45] = 2;
+  for (let y = 70; y < 73; y++) g.cls[y * 90 + 45] = 0; // a bridge 3 cells wide
+  grids.push({ name: 'river-bridge', g, res: 20, pairs: [[10.5, 10.5, 80.5, 10.5], [10.5, 80.5, 80.5, 80.5]] });
+}
+{
+  const g = grid(80, 80);
+  for (let y = 20; y < 60; y++) for (let x = 30; x < 50; x++) g.cls[y * 80 + x] = 1; // a wood in the middle
+  grids.push({ name: 'wood', g, res: 25, pairs: [[5.5, 40.5, 75.5, 40.5], [40.5, 5.5, 40.5, 75.5]] });
+}
+{
+  const w = 120, h = 100;
+  const g = grid(w, h);
+  for (let k = 0; k < 40; k++) {
+    const cx = Math.floor(rnd() * w), cy = Math.floor(rnd() * h), r = 2 + Math.floor(rnd() * 7), c = rnd() < 0.55 ? 2 : 1;
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h || (x - cx) ** 2 + (y - cy) ** 2 > r * r) continue;
+      g.cls[y * w + x] = c;
+    }
+  }
+  for (let k = 0; k < 30; k++) g.cls[Math.floor(rnd() * w * h)] = 255;
+  const pairs = [];
+  for (let k = 0; k < 8; k++) pairs.push([2.5 + rnd() * 20, 2.5 + rnd() * (h - 5), w - 22.5 + rnd() * 20, 2.5 + rnd() * (h - 5)]);
+  grids.push({ name: 'blobs', g, res: 16.5, pairs });
+}
+
+const ways = [];
+for (const G of grids) {
+  for (const [frontageM, tables] of [[100, [[2], [1]]], [500, [[2], [1]]], [100, [[1, 2], []]]]) {
+    const gt = going(tables[0], tables[1]);
+    for (const [sx, sy, tx, ty] of G.pairs) {
+      const a = O.findAvenue({ w: G.g.w, h: G.g.h, cls: G.g.cls, res: G.res }, sx, sy, tx, ty, { going: gt, frontageM });
+      ways.push({
+        name: `${G.name} f${frontageM} nogo${tables[0].join('+')}`, w: G.g.w, h: G.g.h, res: G.res, cls: Array.from(G.g.cls),
+        nogo: tables[0], caution: tables[1], sx, sy, tx, ty, frontageM,
+        out: { reached: a.reached, lengthM: a.lengthM, cost: a.cost, goPct: a.goPct, cells: a.path.length / 2 },
+      });
+    }
+  }
+}
+
+// ── invented rates in IpbDoctrine's shape (single figures, so the planning figure is the figure) ──
+const doc = {
+  format: 'parity-ipb', version: 'parity-1',
+  basisCodes: { D: 'doctrine, cited', M: 'a method setting' },
+  rates: {
+    basis: 'D', src: 'Invented Book p 1',
+    footKmh: { go: [4.5, 3.5], slow: [2.5, 1.5], nogo: [1, 0.4] },
+    vehicleKmh: { go: [22, 18], slow: [14, 7], nogo: [1, 0.3] },
+    mountain: { basis: 'D', src: 'Invented Book p 2', dayKmh: 3, nightKmh: 0.6, addMinPer300mAscent: [30, 30], addMinPer600mDescent: [30, 30] },
+  },
+};
+writeFileSync(join(out, 'IpbDoctrine.json'), JSON.stringify(doc, null, 1));
+
+const rates = [];
+const cls = ['go', 'slow', 'nogo'];
+for (const [mover, profile] of [['dismounted', 'dismounted'], ['armour', 'tracked']]) {
+  for (let k = 0; k < 6; k++) {
+    // a way of 100 m stretches, each GO, SLOW-GO or NO-GO (never "not assessed": its range differs by design)
+    const going = [];
+    const n = 20 + Math.floor(rnd() * 60);
+    for (let i = 0; i < n; i++) going.push({ fromM: i * 100, toM: (i + 1) * 100, cls: cls[Math.floor(rnd() * (k === 0 ? 1 : 3))] });
+    const r = D.decRatesFrom(doc, mover, {});
+    const res = D.decide({
+      aas: [{ id: 'a', viable: true, main: true, startM: 0, endM: n * 100, going, narrows: [], depthM: null }],
+      crossovers: [], rates: r, leadM: { a: 0 }, leadH: 2, reactionH: 0, mcWidthM: 500, catkMin: null, catkLabel: '',
+    });
+    rates.push({ name: `${profile} way ${k}`, profile, going, out: { dayH: res.profiles[0].endH[0], nightH: res.profiles[0].endH[1] } });
+  }
+}
+
+// ── Phase 3: line of sight (GroundGuideOcoka.sightTo with sightTables) on invented hills, woods, crops and buildings;
+// the blocker table is invented too (never OcokaDoctrine's rows: the cases leave the machine for GeoCore's tests) ──
+// GeoCore's sight.To must give the same chance within 0.02 (Wargame_Plan.md section 12), and off-grid alike.
+const blockers = {
+  surfaceBlockers: {
+    rows: [
+      { class: 1, aboveDsmM: 2.6, share: 0.55, grainM: 80, ownShare: 0.3 },
+      { class: '2, 5', aboveDsmM: 2.2, share: 'crop', grainM: 120 },
+      { class: 3, aboveDsmM: 2.5, share: 0.4, grainM: 40, withoutBuildingLayer: true },
+      { class: 4, aboveDsmM: 1.4, share: 0.9, grainM: 30 },
+    ],
+    built: { densityPerKm2: [0, 20, 70, 180, 520, 1400, 3200, 3200], widthBySizeM: [7, 6, 9, 12, 20, 36, 36, 36], aboveDsmByHeightM: [1.5, 2.5, 4, 7] },
+  },
+  cropCalendar: { crops: [{ share: 0.3, tall: [9], hides: [9, 10] }, { share: 0.1, tall: [], hides: [3] }] },
+};
+const sights = [];
+for (const [name, withBld, month] of [['hills', false, 9], ['hills-crops-bld', true, 9], ['hills-winter', true, 1]]) {
+  const w = 140, h = 120, res = 16.5;
+  const elev = new Float32Array(w * h), cls = new Uint8Array(w * h), bld = withBld ? new Uint8Array(w * h) : null;
+  const bumps = [];
+  for (let k = 0; k < 12; k++) bumps.push([rnd() * w, rnd() * h, 6 + rnd() * 25, 10 + rnd() * 120]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let e = 200;
+    for (const [bx, by, r, hm] of bumps) e += hm * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (2 * r * r));
+    elev[y * w + x] = e;
+  }
+  for (let k = 0; k < 30; k++) {
+    const cx = Math.floor(rnd() * w), cy = Math.floor(rnd() * h), r = 2 + Math.floor(rnd() * 9), c = 1 + Math.floor(rnd() * 5);
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h || (x - cx) ** 2 + (y - cy) ** 2 > r * r) continue;
+      cls[y * w + x] = c;
+      if (bld && c === 3) bld[y * w + x] = (1 + Math.floor(rnd() * 7)) | (Math.floor(rnd() * 5) << 3) | (Math.floor(rnd() * 4) << 6);
+    }
+  }
+  for (let k = 0; k < 15; k++) elev[Math.floor(rnd() * w * h)] = NaN;
+  const g = { w, h, res, elev, cls, bld };
+  const tables = O.sightTables(blockers, month, res);
+  const lines = [];
+  for (let k = 0; k < 40; k++) {
+    const ox = 1 + rnd() * (w - 2), oy = 1 + rnd() * (h - 2), tx = 1 + rnd() * (w - 2), ty = 1 + rnd() * (h - 2);
+    const eyeM = [1.6, 3, 10][k % 3], targetM = k % 2 ? 2.4 : 1.7;
+    const r = O.sightTo(g, ox, oy, tx, ty, { eyeM, targetM, radiusM: 0, effM: 0, tables, going: null });
+    lines.push({ ox, oy, tx, ty, eyeM, targetM, out: r ? { ok: true, p: r.p, pTerrain: r.pTerrain, distM: r.distM } : { ok: false } });
+  }
+  sights.push({ name, w, h, res, month, elev: Array.from(elev, (v) => (Number.isNaN(v) ? null : v)), cls: Array.from(cls), bld: bld ? Array.from(bld) : null, lines });
+}
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights }));
+const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
+console.log(`${ways.length} ways, ${rates.length} rate cases and ${nLines} lines of sight written to ${out}`);

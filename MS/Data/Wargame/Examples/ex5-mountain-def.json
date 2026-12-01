@@ -1,6 +1,6 @@
 {
  "contract": 1,
- "name": "Example 5: Mountain defence, ridge or valley (north of Kotli)",
+ "name": "Example 5: Mountain Bn defence, ridge or valley (north of Kotli)",
  "kind": "def",
  "data": {
   "bundle": "pk",
@@ -10,387 +10,683 @@
  "area": {
   "ring": [
    [
-    73.82227,
-    33.51478
+    73.833948,
+    33.518591
    ],
    [
-    73.95163,
-    33.51478
+    73.973943,
+    33.518591
    ],
    [
-    73.95163,
-    33.60522
+    73.973943,
+    33.611142
    ],
    [
-    73.82227,
-    33.60522
+    73.833948,
+    33.611142
    ]
   ]
  },
  "clock": {
   "hLocal": "05:00",
-  "dDay": "2027-01-20",
   "utcOffsetH": 5,
-  "fromH": -6,
-  "toH": 36
+  "fromH": -8,
+  "toH": 24,
+  "dDay": "2027-01-20"
  },
  "conditions": {
-  "ground": "wet",
+  "ground": "dry",
   "pWet": null,
-  "visibility": "fog"
+  "visibility": "odds"
  },
  "units": [
   {
-   "id": "u-a",
+   "id": "u1",
    "side": "own",
-   "label": "A Coy (ridge)",
+   "label": "A Coy",
    "mover": "dismounted",
    "at": [
-    73.87617,
-    33.57085
+    73.898716,
+    33.566782
    ],
-   "orbatUnit": "inf-coy-mtn-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "outline": [
+    [
+     73.895837,
+     33.563384
+    ],
+    [
+     73.898475,
+     33.559742
+    ],
+    [
+     73.90359,
+     33.561371
+    ],
+    [
+     73.902377,
+     33.567548
+    ],
+    [
+     73.899991,
+     33.57348
+    ],
+    [
+     73.894563,
+     33.572904
+    ],
+    [
+     73.894272,
+     33.568649
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
   },
   {
-   "id": "u-b",
+   "id": "u2",
    "side": "own",
-   "label": "B Coy (ridge)",
+   "label": "B Coy",
    "mover": "dismounted",
    "at": [
-    73.87617,
-    33.54915
+    73.886164,
+    33.564157
    ],
-   "orbatUnit": "inf-coy-mtn-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "outline": [
+    [
+     73.883285,
+     33.560759
+    ],
+    [
+     73.885923,
+     33.557116
+    ],
+    [
+     73.891038,
+     33.558745
+    ],
+    [
+     73.889825,
+     33.564923
+    ],
+    [
+     73.887439,
+     33.570855
+    ],
+    [
+     73.882011,
+     33.570279
+    ],
+    [
+     73.88172,
+     33.566024
+    ]
+   ],
+   "role": "depthUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
   },
   {
-   "id": "u-c",
+   "id": "u3",
    "side": "own",
-   "label": "C Coy",
+   "label": "D Coy less 12 Pl (Res)",
    "mover": "dismounted",
    "at": [
-    73.86,
+    73.873612,
+    33.561532
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.870733,
+     33.558133
+    ],
+    [
+     73.873371,
+     33.554491
+    ],
+    [
+     73.878487,
+     33.55612
+    ],
+    [
+     73.877273,
+     33.562297
+    ],
+    [
+     73.874888,
+     33.56823
+    ],
+    [
+     73.869459,
+     33.567653
+    ],
+    [
+     73.869169,
+     33.563398
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    73.86629,
     33.56
    ],
-   "orbatUnit": "inf-coy-mtn-rifle",
-   "echelon": "15",
-   "role": "res"
+   "sidc": "10031002001211000000",
+   "role": "hq"
   },
   {
-   "id": "u-a2",
+   "id": "u5",
    "side": "own",
-   "label": "A Coy (valley)",
+   "label": "81 mm Mor",
    "mover": "dismounted",
    "at": [
-    73.87078,
-    33.56362
+    73.869428,
+    33.560656
    ],
-   "orbatUnit": "inf-coy-mtn-rifle",
-   "echelon": "15",
-   "role": "fwd"
+   "sidc": "10031500001114020000",
+   "role": "mor"
   },
   {
-   "id": "u-b2",
+   "id": "u6",
    "side": "own",
-   "label": "B Coy (valley)",
+   "label": "A Coy, L spur",
    "mover": "dismounted",
    "at": [
-    73.87078,
-    33.55638
+    73.895586,
+    33.577313
    ],
-   "orbatUnit": "inf-coy-mtn-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "outline": [
+    [
+     73.892707,
+     33.573914
+    ],
+    [
+     73.895345,
+     33.570272
+    ],
+    [
+     73.900461,
+     33.571901
+    ],
+    [
+     73.899247,
+     33.578078
+    ],
+    [
+     73.896862,
+     33.584011
+    ],
+    [
+     73.891434,
+     33.583434
+    ],
+    [
+     73.891143,
+     33.579179
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
   },
   {
-   "id": "u-mule",
+   "id": "u7",
    "side": "own",
-   "label": "Adm Pl (mules)",
-   "mover": "pack",
+   "label": "B Coy, R spur",
+   "mover": "dismounted",
    "at": [
-    73.84383,
+    73.901845,
+    33.556252
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.898967,
+     33.552854
+    ],
+    [
+     73.901604,
+     33.549212
+    ],
+    [
+     73.90672,
+     33.550841
+    ],
+    [
+     73.905506,
+     33.557018
+    ],
+    [
+     73.903121,
+     33.56295
+    ],
+    [
+     73.897693,
+     33.562374
+    ],
+    [
+     73.897402,
+     33.558119
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "C Coy, L spur (2nd line)",
+   "mover": "dismounted",
+   "at": [
+    73.883034,
+    33.574687
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.880156,
+     33.571289
+    ],
+    [
+     73.882794,
+     33.567646
+    ],
+    [
+     73.887909,
+     33.569275
+    ],
+    [
+     73.886695,
+     33.575453
+    ],
+    [
+     73.88431,
+     33.581385
+    ],
+    [
+     73.878882,
+     33.580809
+    ],
+    [
+     73.878591,
+     33.576554
+    ]
+   ],
+   "role": "depthUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "D Coy less 12 Pl (Res) (2)",
+   "mover": "dismounted",
+   "at": [
+    73.873612,
+    33.561532
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.870733,
+     33.558133
+    ],
+    [
+     73.873371,
+     33.554491
+    ],
+    [
+     73.878487,
+     33.55612
+    ],
+    [
+     73.877273,
+     33.562297
+    ],
+    [
+     73.874888,
+     33.56823
+    ],
+    [
+     73.869459,
+     33.567653
+    ],
+    [
+     73.869169,
+     33.563398
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "Bn HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    73.86629,
     33.56
    ],
-   "orbatUnit": "inf-pl-mtn-adm",
-   "echelon": "14",
-   "role": "adm"
+   "sidc": "10031002001211000000",
+   "role": "hq"
   },
   {
-   "id": "e-1",
+   "id": "u11",
+   "side": "own",
+   "label": "81 mm Mor (2)",
+   "mover": "dismounted",
+   "at": [
+    73.869428,
+    33.560656
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "e1",
    "side": "en",
    "label": "Inf Bn",
    "mover": "dismounted",
    "at": [
-    73.92468,
-    33.56
+    73.941601,
+    33.575753
    ],
-   "orbatUnit": "en-inf-bn",
+   "sidc": "10061010161211000000",
    "echelon": "16",
-   "confidence": "confirmed",
-   "seenAtH": -24
+   "role": "en",
+   "orbatUnit": "en-inf-bn",
+   "confidence": "templated"
   },
   {
-   "id": "e-2",
+   "id": "e2",
    "side": "en",
    "label": "Ghatak Pl",
    "mover": "dismounted",
    "at": [
-    73.9139,
-    33.58261
+    73.925376,
+    33.555582
    ],
-   "orbatUnit": "en-inf-ghatak-pl",
+   "sidc": "10061000141211000000",
    "echelon": "14",
+   "role": "en",
+   "orbatUnit": "en-inf-ghatak-pl",
    "confidence": "likely"
   }
  ],
  "courses": [
   {
    "id": "A",
-   "label": "Two up on the ridge",
-   "planId": "example-a",
+   "label": "On the ridge",
+   "planId": "ex5-mountain-def-A",
    "units": [
-    "u-a",
-    "u-b",
-    "u-c",
-    "u-mule"
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5"
    ],
    "gates": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bn (Inf), read from the enemy symbols: about 0 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
+    },
     {
      "name": "Frontage",
      "st": "pass",
-     "reason": "Extended frontage on mountain ground, gaps covered by fire.",
-     "refs": [
-      {
-       "book": "MW",
-       "page": "148",
-       "quote": "Frontages are generally large which result in"
-      }
-     ]
+     "reason": "3.0 km held by 4 forward posns; a Bn in the plains normally holds 3.0 km-5.0 km (IBB S53 para 4 c p 277)"
     },
     {
-     "name": "Weapon angles",
-     "st": "warn",
-     "reason": "B Coy's MG bears onto the nullah at 9°, more than the MG's 8.5° in mountains.",
-     "detail": {
-      "head": "B Coy's MG fires too steeply down into the nullah",
-      "why": "Past the MG's depression the bottom of the nullah is dead ground.",
-      "fix": [
-       "Site an RR or mortar DF on the nullah floor"
-      ]
-     },
-     "refs": [
-      {
-       "book": "MW",
-       "page": "221"
-      }
-     ]
+     "name": "Depth",
+     "st": "pass",
+     "reason": "3.2 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "widest 280 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
+    },
+    {
+     "name": "Mutual support",
+     "st": "pass",
+     "reason": "widest gap 280 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "B Coy, D Coy less 12 Pl (Res), 8 Pl (C Coy), L nullah"
     },
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "C Coy reaches either forward Coy in 55 min with the climb.",
-     "refs": [
-      {
-       "book": "MW",
-       "page": "81"
-      }
-     ]
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 36 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
-     "name": "Rear area",
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
      "st": "unchecked",
-     "reason": "Rear-area measures against infiltration to be confirmed on the ground."
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
     }
    ],
    "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   },
   {
    "id": "B",
-   "label": "Two up in the valley",
-   "planId": "example-b",
+   "label": "Astride the valley",
+   "planId": "ex5-mountain-def-B",
    "units": [
-    "u-a2",
-    "u-b2",
-    "u-c",
-    "u-mule"
+    "u6",
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11"
    ],
    "gates": [
     {
-     "name": "Dominating ground",
-     "st": "fail",
-     "reason": "Both forward Coys are overlooked by the ridge 350 m above them within 600 m.",
-     "detail": {
-      "head": "The valley posns are overlooked from the ridge",
-      "items": [
-       "Ridge top 350 m above the posns",
-       "Within 600 m of A and B Coys"
-      ],
-      "why": "Whoever holds the ridge sees into and fires down onto both forward Coys.",
-      "fix": [
-       "Hold the ridge (course A)",
-       "Put at least a Pl SP on the ridge top"
-      ]
-     },
-     "refs": [
-      {
-       "book": "MW",
-       "page": "152"
-      }
-     ]
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bn (Inf), read from the enemy symbols: about 0.1 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.7 km held by 3 forward posns; a Bn in the plains normally holds 3.0 km-5.0 km (IBB S53 para 4 c p 277)"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "3.8 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "widest 340 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
+    },
+    {
+     "name": "Mutual support",
+     "st": "pass",
+     "reason": "widest gap 340 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "C Coy, L spur (2nd line), D Coy less 12 Pl (Res)"
     },
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "C Coy reaches either forward Coy in 25 min.",
-     "refs": [
-      {
-       "book": "MW",
-       "page": "81"
-      }
-     ]
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 39 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
     }
    ],
    "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   }
  ],
  "enOptions": [
   {
    "id": "o1",
-   "label": "Up the nullah onto B Coy",
-   "prior": 0.5,
+   "label": "Main Attk Valley (drawn)",
    "force": [
-    "e-1"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      73.92468,
-      33.56
+      73.937417,
+      33.574878
      ],
      [
-      73.89773,
-      33.55277
+      73.919899,
+      33.574009
      ],
      [
-      73.87617,
-      33.54915
+      73.905516,
+      33.570069
      ]
-    ],
-    "widthM": [
-     500,
-     500,
-     500
     ]
    },
-   "onto": [
-    73.87617,
-    33.54915
-   ]
+   "prior": 0.5
   },
   {
    "id": "o2",
-   "label": "Along the ridge line from the north-east",
-   "prior": 0.3,
+   "label": "Sp Attk Spur (drawn)",
    "force": [
-    "e-1"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      73.92468,
-      33.56
+      73.939764,
+      33.56698
      ],
      [
-      73.90312,
-      33.57809
+      73.926685,
+      33.558652
      ],
      [
-      73.87617,
-      33.57085
+      73.909952,
+      33.55888
      ]
-    ],
-    "widthM": [
-     500,
-     500,
-     500
     ]
    },
-   "onto": [
-    73.87617,
-    33.57085
-   ]
+   "prior": 0.3
   },
   {
    "id": "o3",
-   "label": "Ghatak Pl infiltrates to the mule track",
-   "prior": 0.2,
+   "label": "Sp Attk Infiltration (drawn)",
    "force": [
-    "e-2"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      73.9139,
-      33.58261
+      73.922238,
+      33.554925
      ],
      [
-      73.87078,
-      33.58713
+      73.904975,
+      33.545722
      ],
      [
-      73.84383,
-      33.56452
+      73.881969,
+      33.548367
      ]
-    ],
-    "widthM": [
-     100,
-     100,
-     100
     ]
    },
-   "onto": [
-    73.84383,
-    33.56
-   ]
+   "prior": 0.2
   }
  ],
- "success": [
-  {
-   "id": "s1",
-   "kind": "holdUntil",
-   "line": [
-    [
-     73.8794,
-     33.53287
-    ],
-    [
-     73.8794,
-     33.58713
-    ]
-   ],
-   "untilH": 24
-  },
-  {
-   "id": "s2",
-   "kind": "lossesBelow",
-   "side": "own",
-   "pct": 25
-  }
- ],
- "inputs": [
-  {
-   "path": "conditions.visibility",
-   "value": "fog",
-   "reason": "January: fog in the valleys till 0900-1000 (MW)."
-  }
- ]
+ "success": [],
+ "inputs": []
 }

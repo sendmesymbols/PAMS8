@@ -158,7 +158,7 @@ class SerializationEngine {
             }
             // a built plan's roles (Deployment Mgr, Intelligent Deployment): kept so Check my plan reads it as built
             if (g.attributes?.pbRole) {
-              drawEssObj.PB = { role: g.attributes.pbRole, recipe: g.attributes.pbRecipe ?? null, planId: g.attributes.pbPlanId ?? null, meta: g.attributes.pbMeta ?? null };
+              drawEssObj.PB = { role: g.attributes.pbRole, recipe: g.attributes.pbRecipe ?? null, planId: g.attributes.pbPlanId ?? null, meta: g.attributes.pbMeta ?? null, ...(g.attributes.deploymentName ? { name: g.attributes.deploymentName } : {}) };
             }
             const symbolId = g.attributes?.id || this._generateUUID();
             symbols.push(
@@ -798,6 +798,7 @@ class SerializationEngine {
       if (pb.recipe) created.attributes.pbRecipe = pb.recipe;
       if (pb.planId) created.attributes.pbPlanId = pb.planId;
       if (pb.meta) created.attributes.pbMeta = pb.meta;
+      if (pb.name && !created.attributes.deploymentName) created.attributes.deploymentName = pb.name;
     }
   }
 

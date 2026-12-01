@@ -10,434 +10,1002 @@
  "area": {
   "ring": [
    [
-    74.39257,
-    31.46574
+    74.404636,
+    31.471734
    ],
    [
-    74.54011,
-    31.46574
+    74.566922,
+    31.471734
    ],
    [
-    74.54011,
-    31.57426
+    74.566922,
+    31.567572
    ],
    [
-    74.39257,
-    31.57426
+    74.404636,
+    31.567572
    ]
   ]
  },
  "clock": {
   "hLocal": "04:45",
-  "dDay": "2027-03-05",
   "utcOffsetH": 5,
-  "fromH": -12,
-  "toH": 18
+  "fromH": -8,
+  "toH": 24,
+  "dDay": "2027-03-05"
  },
  "conditions": {
-  "ground": "odds",
-  "pWet": 0.2,
-  "visibility": "haze"
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
  },
  "units": [
   {
-   "id": "u-a",
+   "id": "u1",
    "side": "own",
    "label": "A Coy",
    "mover": "dismounted",
    "at": [
-    74.44316,
-    31.53357
+    74.461558,
+    31.532996
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "outline": [
+    [
+     74.457793,
+     31.531173
+    ],
+    [
+     74.45915,
+     31.528227
+    ],
+    [
+     74.464473,
+     31.528455
+    ],
+    [
+     74.465244,
+     31.532886
+    ],
+    [
+     74.464835,
+     31.537352
+    ],
+    [
+     74.459543,
+     31.537898
+    ],
+    [
+     74.457951,
+     31.535041
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-b",
+   "id": "u2",
    "side": "own",
    "label": "B Coy",
    "mover": "dismounted",
    "at": [
-    74.44316,
-    31.52
+    74.460999,
+    31.519258
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "outline": [
+    [
+     74.457234,
+     31.517435
+    ],
+    [
+     74.458591,
+     31.514489
+    ],
+    [
+     74.463914,
+     31.514717
+    ],
+    [
+     74.464685,
+     31.519148
+    ],
+    [
+     74.464276,
+     31.523614
+    ],
+    [
+     74.458984,
+     31.52416
+    ],
+    [
+     74.457392,
+     31.521303
+    ]
+   ],
+   "role": "fwdCUnit",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-c",
+   "id": "u3",
    "side": "own",
    "label": "C Coy",
    "mover": "dismounted",
    "at": [
-    74.44316,
-    31.50643
+    74.46044,
+    31.50552
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "outline": [
+    [
+     74.456675,
+     31.503697
+    ],
+    [
+     74.458032,
+     31.500751
+    ],
+    [
+     74.463355,
+     31.500979
+    ],
+    [
+     74.464126,
+     31.50541
+    ],
+    [
+     74.463717,
+     31.509876
+    ],
+    [
+     74.458425,
+     31.510422
+    ],
+    [
+     74.456833,
+     31.507565
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-d",
+   "id": "u4",
    "side": "own",
    "label": "D Coy",
    "mover": "dismounted",
    "at": [
-    74.42419,
-    31.52
+    74.4423,
+    31.526153
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "depth"
+   "outline": [
+    [
+     74.438503,
+     31.523552
+    ],
+    [
+     74.439812,
+     31.519441
+    ],
+    [
+     74.445142,
+     31.519824
+    ],
+    [
+     74.445986,
+     31.526043
+    ],
+    [
+     74.44565,
+     31.532297
+    ],
+    [
+     74.440364,
+     31.532998
+    ],
+    [
+     74.438724,
+     31.528975
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-a2",
+   "id": "u5",
    "side": "own",
-   "label": "A Coy (2 up)",
+   "label": "AA",
    "mover": "dismounted",
    "at": [
-    74.44316,
-    31.52904
+    74.44868,
+    31.540441
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "role": "cpAAUnit",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-b2",
+   "id": "u6",
    "side": "own",
-   "label": "B Coy (2 up)",
+   "label": "BB",
    "mover": "dismounted",
    "at": [
-    74.44316,
-    31.51096
+    74.446989,
+    31.498865
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "fwd"
+   "role": "cpBBUnit",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-c2",
-   "side": "own",
-   "label": "C Coy (2 up)",
-   "mover": "dismounted",
-   "at": [
-    74.42735,
-    31.52723
-   ],
-   "orbatUnit": "inf-coy-std-rifle",
-   "echelon": "15",
-   "role": "depth"
-  },
-  {
-   "id": "u-d2",
-   "side": "own",
-   "label": "D Coy (2 up)",
-   "mover": "dismounted",
-   "at": [
-    74.42735,
-    31.51277
-   ],
-   "orbatUnit": "inf-coy-std-rifle",
-   "echelon": "15",
-   "role": "depth"
-  },
-  {
-   "id": "u-hq",
+   "id": "u7",
    "side": "own",
    "label": "Bn HQ",
-   "mover": "wheeled",
+   "mover": "dismounted",
    "at": [
-    74.43157,
+    74.43625,
     31.52
    ],
-   "orbatUnit": "inf-bn-std-hq",
-   "echelon": "16",
+   "sidc": "10031002001211000000",
    "role": "hq"
   },
   {
-   "id": "e-1",
+   "id": "u8",
+   "side": "own",
+   "label": "BS",
+   "mover": "dismounted",
+   "at": [
+    74.461352,
+    31.527935
+   ],
+   "sidc": "10031500001112000000",
+   "role": "atgm"
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "BS (2)",
+   "mover": "dismounted",
+   "at": [
+    74.461205,
+    31.52432
+   ],
+   "sidc": "10031500001112000000",
+   "role": "atgm"
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "RR",
+   "mover": "dismounted",
+   "at": [
+    74.463664,
+    31.532933
+   ],
+   "sidc": "10031500001108000000",
+   "outline": [
+    [
+     74.461829,
+     31.526699
+    ],
+    [
+     74.463138,
+     31.522588
+    ],
+    [
+     74.468468,
+     31.522971
+    ],
+    [
+     74.469311,
+     31.52919
+    ],
+    [
+     74.468975,
+     31.535444
+    ],
+    [
+     74.46369,
+     31.536145
+    ],
+    [
+     74.46205,
+     31.532122
+    ]
+   ],
+   "role": "rr"
+  },
+  {
+   "id": "u11",
+   "side": "own",
+   "label": "RR (2)",
+   "mover": "dismounted",
+   "at": [
+    74.463105,
+    31.519195
+   ],
+   "sidc": "10031500001108000000",
+   "role": "rr"
+  },
+  {
+   "id": "u12",
+   "side": "own",
+   "label": "RR (3)",
+   "mover": "dismounted",
+   "at": [
+    74.462546,
+    31.505457
+   ],
+   "sidc": "10031500001108000000",
+   "outline": [
+    [
+     74.461001,
+     31.506363
+    ],
+    [
+     74.46231,
+     31.502252
+    ],
+    [
+     74.46764,
+     31.502635
+    ],
+    [
+     74.468484,
+     31.508854
+    ],
+    [
+     74.468148,
+     31.515108
+    ],
+    [
+     74.462862,
+     31.515809
+    ],
+    [
+     74.461222,
+     31.511786
+    ]
+   ],
+   "role": "rr"
+  },
+  {
+   "id": "u13",
+   "side": "own",
+   "label": "81 mm Mor",
+   "mover": "dismounted",
+   "at": [
+    74.446671,
+    31.516973
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "u14",
+   "side": "own",
+   "label": "RR (alt)",
+   "mover": "dismounted",
+   "at": [
+    74.461031,
+    31.533012
+   ],
+   "sidc": "10031510001108000000",
+   "role": "rrAlt"
+  },
+  {
+   "id": "u15",
+   "side": "own",
+   "label": "RR (alt) (2)",
+   "mover": "dismounted",
+   "at": [
+    74.460472,
+    31.519274
+   ],
+   "sidc": "10031510001108000000",
+   "role": "rrAlt"
+  },
+  {
+   "id": "u16",
+   "side": "own",
+   "label": "RR (alt) (3)",
+   "mover": "dismounted",
+   "at": [
+    74.459913,
+    31.505536
+   ],
+   "sidc": "10031510001108000000",
+   "role": "rrAlt"
+  },
+  {
+   "id": "u17",
+   "side": "own",
+   "label": "Prot Det",
+   "mover": "dismounted",
+   "at": [
+    74.471036,
+    31.532712
+   ],
+   "sidc": "10031010131211000000",
+   "echelon": "13",
+   "role": "protDet1"
+  },
+  {
+   "id": "u18",
+   "side": "own",
+   "label": "Prot Det (2)",
+   "mover": "dismounted",
+   "at": [
+    74.470477,
+    31.518974
+   ],
+   "sidc": "10031010131211000000",
+   "echelon": "13",
+   "role": "protDet2"
+  },
+  {
+   "id": "u19",
+   "side": "own",
+   "label": "Prot Det (3)",
+   "mover": "dismounted",
+   "at": [
+    74.469918,
+    31.505236
+   ],
+   "sidc": "10031010131211000000",
+   "echelon": "13",
+   "role": "protDet3"
+  },
+  {
+   "id": "u20",
+   "side": "own",
+   "label": "A Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.465625,
+    31.5293
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u21",
+   "side": "own",
+   "label": "B Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.464798,
+    31.508964
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u22",
+   "side": "own",
+   "label": "C Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.44214,
+    31.530004
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.438344,
+     31.527403
+    ],
+    [
+     74.439653,
+     31.523291
+    ],
+    [
+     74.444983,
+     31.523675
+    ],
+    [
+     74.445826,
+     31.529893
+    ],
+    [
+     74.44549,
+     31.536147
+    ],
+    [
+     74.440204,
+     31.536849
+    ],
+    [
+     74.438564,
+     31.532826
+    ]
+   ],
+   "role": "depthUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u23",
+   "side": "own",
+   "label": "D Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.441313,
+    31.509668
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.437516,
+     31.507067
+    ],
+    [
+     74.438825,
+     31.502956
+    ],
+    [
+     74.444155,
+     31.503339
+    ],
+    [
+     74.444999,
+     31.509557
+    ],
+    [
+     74.444663,
+     31.515811
+    ],
+    [
+     74.439377,
+     31.516513
+    ],
+    [
+     74.437737,
+     31.51249
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u24",
+   "side": "own",
+   "label": "AA (2)",
+   "mover": "dismounted",
+   "at": [
+    74.456034,
+    31.539768
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "cpAAUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u25",
+   "side": "own",
+   "label": "BB (2)",
+   "mover": "dismounted",
+   "at": [
+    74.455733,
+    31.519416
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "cpBBUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u26",
+   "side": "own",
+   "label": "CC",
+   "mover": "dismounted",
+   "at": [
+    74.454379,
+    31.499096
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "cpCCUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u27",
+   "side": "own",
+   "label": "Bn HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    74.43625,
+    31.52
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u28",
+   "side": "own",
+   "label": "BS (3)",
+   "mover": "dismounted",
+   "at": [
+    74.465285,
+    31.52094
+   ],
+   "sidc": "10031500001112000000",
+   "role": "atgm"
+  },
+  {
+   "id": "u29",
+   "side": "own",
+   "label": "BS (4)",
+   "mover": "dismounted",
+   "at": [
+    74.465138,
+    31.517324
+   ],
+   "sidc": "10031500001112000000",
+   "role": "atgm"
+  },
+  {
+   "id": "u30",
+   "side": "own",
+   "label": "RR (4)",
+   "mover": "dismounted",
+   "at": [
+    74.467732,
+    31.529237
+   ],
+   "sidc": "10031500001108000000",
+   "role": "rr"
+  },
+  {
+   "id": "u31",
+   "side": "own",
+   "label": "RR (5)",
+   "mover": "dismounted",
+   "at": [
+    74.466904,
+    31.508901
+   ],
+   "sidc": "10031500001108000000",
+   "role": "rr"
+  },
+  {
+   "id": "u32",
+   "side": "own",
+   "label": "81 mm Mor (2)",
+   "mover": "dismounted",
+   "at": [
+    74.449673,
+    31.516883
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "u33",
+   "side": "own",
+   "label": "RR (alt) (4)",
+   "mover": "dismounted",
+   "at": [
+    74.465099,
+    31.529316
+   ],
+   "sidc": "10031510001108000000",
+   "role": "rrAlt"
+  },
+  {
+   "id": "u34",
+   "side": "own",
+   "label": "RR (alt) (5)",
+   "mover": "dismounted",
+   "at": [
+    74.464271,
+    31.50898
+   ],
+   "sidc": "10031510001108000000",
+   "role": "rrAlt"
+  },
+  {
+   "id": "e1",
    "side": "en",
    "label": "Inf Bn (crossing)",
    "mover": "dismounted",
    "at": [
-    74.49269,
-    31.52452
+    74.502978,
+    31.514381
    ],
-   "orbatUnit": "en-inf-bn",
+   "sidc": "10061000161211000000",
    "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-inf-bn",
    "confidence": "likely"
   },
   {
-   "id": "e-2",
+   "id": "e2",
    "side": "en",
    "label": "Armd Regt",
    "mover": "tracked",
    "at": [
-    74.5243,
-    31.51096
+    74.535308,
+    31.53151
    ],
-   "orbatUnit": "en-armd-regt",
+   "sidc": "10061010161205000000",
    "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-armd-regt",
    "confidence": "templated"
   }
  ],
  "courses": [
   {
    "id": "A",
-   "label": "Three Coys on the bank (IBB Annex V)",
-   "planId": "example-a",
+   "label": "Three up on the bank (Annex V)",
+   "planId": "ex3-canal-def-A",
    "units": [
-    "u-a",
-    "u-b",
-    "u-c",
-    "u-d",
-    "u-hq"
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11",
+    "u12",
+    "u13",
+    "u14",
+    "u15",
+    "u16",
+    "u17",
+    "u18",
+    "u19"
    ],
    "gates": [
     {
-     "name": "Canal",
+     "name": "En force",
      "st": "pass",
-     "reason": "The canal runs 85° off the line to the En: laid along it."
+     "reason": "en Bn (Armd), read from the enemy symbols: about 0.7 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
     },
     {
      "name": "Frontage",
      "st": "pass",
-     "reason": "3.9 km along the canal, within IBB Annex V's 2750-4115 m.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "483"
-      }
-     ]
+     "reason": "4.1 km held by 3 forward posns; a Bn in the plains normally holds 3.0 km-5.0 km (IBB S53 para 4 c p 277)"
     },
     {
-     "name": "Obstacle value",
+     "name": "Depth",
      "st": "pass",
-     "reason": "Canal about 45 m wide with steep banks: NO-GO for tracks and wheels."
+     "reason": "2.9 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km; planned AA, BB centred 1.5 km-2.0 km behind the FDL (a D line, occupied later)"
     },
     {
-     "name": "Bridges in sector",
-     "st": "warn",
-     "reason": "Two bridges in the sector: one prepared for demolition, one not.",
-     "detail": {
-      "head": "The rail bridge is not prepared for demolition",
-      "why": "An intact bridge in the sector gives his armour a way over the obstacle.",
-      "fix": [
-       "Prepare the rail bridge for demolition",
-       "Site an ATGM pair covering it"
-      ]
-     }
-    },
-    {
-     "name": "Mines in time",
+     "name": "Gaps",
      "st": "pass",
-     "reason": "Minefields at the two likely crossing places: 8 h of the 12 h before H.",
-     "refs": [
-      {
-       "book": "IC",
-       "page": "596",
-       "quote": "Depth normally up to 250 to 300 metres"
-      }
-     ]
+     "reason": "widest 450 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
+    },
+    {
+     "name": "Mutual support",
+     "st": "pass",
+     "reason": "widest gap 450 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "D Coy, 2nd Line Force, AA, BB"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "D Coy to behind the farthest forward posn in 43 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Alternates",
+     "st": "pass",
+     "reason": "3 drawn for 3 forward posns"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
     }
    ],
    "moves": [],
    "obstacles": [],
-   "demolitions": [
-    {
-     "id": "d1",
-     "label": "Rd bridge (north)",
-     "at": [
-      74.44632,
-      31.5399
-     ],
-     "state": "prepared"
-    },
-    {
-     "id": "d2",
-     "label": "Rly bridge (south)",
-     "at": [
-      74.44632,
-      31.4983
-     ],
-     "state": "not prepared"
-    }
-   ],
-   "sensors": []
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
   },
   {
    "id": "B",
-   "label": "Two up, depth behind the canal",
-   "planId": "example-b",
+   "label": "Canal defence with depth",
+   "planId": "ex3-canal-def-B",
    "units": [
-    "u-a2",
-    "u-b2",
-    "u-c2",
-    "u-d2",
-    "u-hq"
+    "u20",
+    "u21",
+    "u22",
+    "u23",
+    "u24",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u33",
+    "u34"
    ],
    "gates": [
     {
-     "name": "Frontage",
-     "st": "warn",
-     "reason": "3.9 km of bank held by two Coys: 1.6 km gaps on the bank.",
-     "detail": {
-      "head": "1.6 km gaps on the bank between the forward Coys",
-      "why": "The obstacle is only as good as the fire that covers it; gaps this wide are uncovered at night.",
-      "fix": [
-       "Put a third Coy on the bank (course A)",
-       "Cover the gaps with patrols and DF"
-      ]
-     }
-    },
-    {
-     "name": "Mines in time",
-     "st": "fail",
-     "reason": "Minefields along 3.9 km of bank need 19 h; 12 h are available before H.",
-     "detail": {
-      "head": "The minefields cannot be laid in time",
-      "items": [
-       "Needed: 19 h",
-       "Available before H: 12 h"
-      ],
-      "why": "With two Coys up the gaps must be closed by mines, and there is not the time to lay them.",
-      "fix": [
-       "Ask for a second engineer Pl",
-       "Go three up and mine only the crossing places"
-      ]
-     },
-     "refs": [
-      {
-       "book": "IC",
-       "page": "596",
-       "quote": "Depth normally up to 250 to 300 metres"
-      }
-     ]
-    },
-    {
-     "name": "Canal",
+     "name": "En force",
      "st": "pass",
-     "reason": "Laid along the canal."
+     "reason": "en Bn (Armd), read from the enemy symbols: about 0.6 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.7 km held by 2 forward posns; a Bn in the plains normally holds 3.0 km-5.0 km (IBB S53 para 4 c p 277)"
+    },
+    {
+     "name": "Depth",
+     "st": "pass",
+     "reason": "3.3 km from the FDL to the rear of the posns held; Battalion, two companies up wants 3.0 km-4.0 km; planned AA, BB, CC centred 1.2 km-1.7 km behind the FDL (a D line, occupied later)"
+    },
+    {
+     "name": "Gaps",
+     "st": "warn",
+     "reason": "widest 750 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
+    },
+    {
+     "name": "Mutual support",
+     "st": "pass",
+     "reason": "widest gap 750 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "C Coy, D Coy, AA, BB, CC"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
     }
    ],
    "moves": [],
    "obstacles": [],
-   "demolitions": [
-    {
-     "id": "d1",
-     "label": "Rd bridge (north)",
-     "at": [
-      74.44632,
-      31.5399
-     ],
-     "state": "prepared"
-    }
-   ],
-   "sensors": []
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
   }
  ],
  "enOptions": [
   {
    "id": "o1",
-   "label": "Assault crossing at the rail bridge",
-   "prior": 0.55,
+   "label": "Main Attk Crossing (drawn)",
    "force": [
-    "e-1",
-    "e-2"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      74.5243,
-      31.51096
+      74.498765,
+      31.514507
      ],
      [
-      74.48215,
-      31.50191
+      74.481952,
+      31.515916
      ],
      [
-      74.44632,
-      31.4983
+      74.464158,
+      31.519164
      ]
-    ],
-    "widthM": [
-     1500,
-     1000,
-     500
     ]
    },
-   "onto": [
-    74.44316,
-    31.50643
-   ]
+   "prior": 0.6
   },
   {
    "id": "o2",
-   "label": "Silent crossing in the gap north of B Coy",
-   "prior": 0.45,
+   "label": "Sp Attk Armr (drawn)",
    "force": [
-    "e-1"
+    "e1",
+    "e2"
    ],
    "avenue": {
     "line": [
      [
-      74.49269,
-      31.52452
+      74.528989,
+      31.531699
      ],
      [
-      74.46108,
-      31.52723
+      74.501497,
+      31.529809
      ],
      [
-      74.44632,
-      31.52723
+      74.473968,
+      31.527014
      ]
-    ],
-    "widthM": [
-     500,
-     500,
-     500
     ]
    },
-   "onto": [
-    74.44316,
-    31.52723
-   ]
+   "prior": 0.4
   }
  ],
- "success": [
-  {
-   "id": "s1",
-   "kind": "noPenBeyond",
-   "line": [
-    [
-     74.44632,
-     31.49287
-    ],
-    [
-     74.44632,
-     31.54713
-    ]
-   ]
-  },
-  {
-   "id": "s2",
-   "kind": "holdUntil",
-   "line": [
-    [
-     74.44632,
-     31.49287
-    ],
-    [
-     74.44632,
-     31.54713
-    ]
-   ],
-   "untilH": 12
-  }
- ],
+ "success": [],
  "inputs": []
 }

@@ -1,0 +1,673 @@
+{
+ "contract": 1,
+ "name": "Plan 9: Bde Attk, as drawn (Sialkot sector)",
+ "kind": "attk",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.066524,
+    32.770544
+   ],
+   [
+    74.211809,
+    32.770544
+   ],
+   [
+    74.211809,
+    32.908801
+   ],
+   [
+    74.066524,
+    32.908801
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "05:30",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 30,
+  "month": 11
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "MG",
+   "mover": "dismounted",
+   "at": [
+    74.1397614,
+    32.8761971
+   ],
+   "sidc": "10031500001102000000"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "Anti Tank Gun - Light",
+   "mover": "dismounted",
+   "at": [
+    74.0985967,
+    32.8064789
+   ],
+   "sidc": "10031500001106010000"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "C Coy",
+   "mover": "tracked",
+   "at": [
+    74.1267123,
+    32.8144567
+   ],
+   "sidc": "10062500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.1283772,
+     32.8102173
+    ],
+    [
+     74.1249759,
+     32.8045831
+    ],
+    [
+     74.1228679,
+     32.8041373
+    ],
+    [
+     74.12089,
+     32.8101246
+    ],
+    [
+     74.1247946,
+     32.8210623
+    ],
+    [
+     74.1279981,
+     32.8231229
+    ],
+    [
+     74.1292771,
+     32.8230442
+    ],
+    [
+     74.1307355,
+     32.8197671
+    ],
+    [
+     74.1304944,
+     32.8140491
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "D Coy",
+   "mover": "tracked",
+   "at": [
+    74.1542429,
+    32.8185756
+   ],
+   "sidc": "10062500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.1625022,
+     32.8225047
+    ],
+    [
+     74.1661829,
+     32.8288585
+    ],
+    [
+     74.1613243,
+     32.8306252
+    ],
+    [
+     74.155413,
+     32.8283857
+    ],
+    [
+     74.144301,
+     32.8157707
+    ],
+    [
+     74.1421696,
+     32.809686
+    ],
+    [
+     74.1466906,
+     32.8058788
+    ],
+    [
+     74.1522823,
+     32.8102808
+    ],
+    [
+     74.1573203,
+     32.815186
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "10 FF",
+   "mover": "dismounted",
+   "at": [
+    74.1239947,
+    32.8607336
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "MG (2)",
+   "mover": "dismounted",
+   "at": [
+    74.1009762,
+    32.801958
+   ],
+   "sidc": "10031500001102000000"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "2",
+   "mover": "tracked",
+   "at": [
+    74.1491479,
+    32.821739
+   ],
+   "sidc": "10031000141205000000",
+   "echelon": "14"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "Anti Tank Gun - Hy",
+   "mover": "dismounted",
+   "at": [
+    74.1721221,
+    32.8553769
+   ],
+   "sidc": "10031500001106030000"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "MG - Hy",
+   "mover": "dismounted",
+   "at": [
+    74.1430927,
+    32.8788145
+   ],
+   "sidc": "10031500001102030000"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "2 (2)",
+   "mover": "tracked",
+   "at": [
+    74.1054349,
+    32.8426497
+   ],
+   "sidc": "10031000141205000000",
+   "echelon": "14"
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "3",
+   "mover": "tracked",
+   "at": [
+    74.0994862,
+    32.8289678
+   ],
+   "sidc": "10031000141205000000",
+   "echelon": "14"
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "MG (3)",
+   "mover": "dismounted",
+   "at": [
+    74.1031177,
+    32.7976749
+   ],
+   "sidc": "10031500001102000000"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "10 Rashtrya Rifles",
+   "mover": "tracked",
+   "at": [
+    74.1485434,
+    32.8266285
+   ],
+   "sidc": "10062500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     74.1615027,
+     32.8171218
+    ],
+    [
+     74.1563869,
+     32.8111731
+    ],
+    [
+     74.1529367,
+     32.807485
+    ],
+    [
+     74.146988,
+     32.8010604
+    ],
+    [
+     74.1354476,
+     32.7982051
+    ],
+    [
+     74.1139135,
+     32.8039158
+    ],
+    [
+     74.1218847,
+     32.8280673
+    ],
+    [
+     74.1286092,
+     32.8403874
+    ],
+    [
+     74.1434701,
+     32.8587561
+    ],
+    [
+     74.15139,
+     32.8664956
+    ],
+    [
+     74.1751846,
+     32.847222
+    ],
+    [
+     74.1726862,
+     32.8355626
+    ],
+    [
+     74.1706637,
+     32.8306847
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "u11",
+   "side": "own",
+   "label": "1",
+   "mover": "tracked",
+   "at": [
+    74.1141199,
+    32.8609716
+   ],
+   "sidc": "10031000141205000000",
+   "echelon": "14"
+  },
+  {
+   "id": "u12",
+   "side": "own",
+   "label": "Anti Tank Gun - Hy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.1476136,
+    32.8816699
+   ],
+   "sidc": "10031500001106030000"
+  },
+  {
+   "id": "u13",
+   "side": "own",
+   "label": "15 AK",
+   "mover": "dismounted",
+   "at": [
+    74.1128112,
+    32.841698
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16"
+  },
+  {
+   "id": "u14",
+   "side": "own",
+   "label": "MG (4)",
+   "mover": "dismounted",
+   "at": [
+    74.1758102,
+    32.8539492
+   ],
+   "sidc": "10031500001102000000"
+  },
+  {
+   "id": "u15",
+   "side": "own",
+   "label": "115",
+   "mover": "dismounted",
+   "at": [
+    74.0999621,
+    32.8509779
+   ],
+   "sidc": "10031000181211000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u16",
+   "side": "own",
+   "label": "27 SR",
+   "mover": "dismounted",
+   "at": [
+    74.1055538,
+    32.8267073
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16"
+  },
+  {
+   "id": "e4",
+   "side": "en",
+   "label": "A Coy",
+   "mover": "tracked",
+   "at": [
+    74.1519093,
+    32.8522253
+   ],
+   "sidc": "10062500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.1545532,
+     32.8476559
+    ],
+    [
+     74.1498794,
+     32.8435128
+    ],
+    [
+     74.1479278,
+     32.8433092
+    ],
+    [
+     74.1421713,
+     32.8459289
+    ],
+    [
+     74.1430088,
+     32.8501359
+    ],
+    [
+     74.1488896,
+     32.859395
+    ],
+    [
+     74.1545741,
+     32.862193
+    ],
+    [
+     74.1599758,
+     32.861306
+    ],
+    [
+     74.15956,
+     32.8558374
+    ],
+    [
+     74.158553,
+     32.8529762
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "e5",
+   "side": "en",
+   "label": "B Coy",
+   "mover": "tracked",
+   "at": [
+    74.1377775,
+    32.8347383
+   ],
+   "sidc": "10062500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.1381245,
+     32.8276509
+    ],
+    [
+     74.1311831,
+     32.8237728
+    ],
+    [
+     74.1272963,
+     32.827445
+    ],
+    [
+     74.1289767,
+     32.8346046
+    ],
+    [
+     74.1364589,
+     32.8451399
+    ],
+    [
+     74.1431214,
+     32.8427605
+    ],
+    [
+     74.1459768,
+     32.8401431
+    ],
+    [
+     74.1453819,
+     32.8380016
+    ],
+    [
+     74.1434783,
+     32.8331237
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "u17",
+   "side": "own",
+   "label": "31 BR",
+   "mover": "dismounted",
+   "at": [
+    74.1505756,
+    32.8214725
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16"
+  },
+  {
+   "id": "u18",
+   "side": "own",
+   "label": "MG - Hy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.1797364,
+    32.8528784
+   ],
+   "sidc": "10031500001102030000"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "As drawn",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11",
+    "u12",
+    "u13",
+    "u14",
+    "u15",
+    "u16",
+    "u17",
+    "u18"
+   ],
+   "gates": [
+    {
+     "name": "Force ratio",
+     "st": "pass",
+     "reason": "about 4 : 1 on the en Bn (Inf), read from the enemy symbols; the usual 3 : 1 superiority (IBB S47 para 17 a p 248); against a strong point or fortified Obj: a greater ratio of troops to task, attack at more than one point by the most difficult approach, the point isolated by smoke from the fire of the others (OOW2 pp 45-46; MW p 104)"
+    },
+    {
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: set the Ground if the attack goes over an obstacle, desert or mountains"
+    },
+    {
+     "name": "Objectives",
+     "st": "pass",
+     "reason": "1 of 5 enemy posns attacked; 4 not (C Coy, D Coy, A Coy, B Coy): fix them by fire, mask or bypass"
+    },
+    {
+     "name": "4: FUP from the Obj",
+     "st": "warn",
+     "reason": "no FUP drawn within 4 km of the axis tail"
+    },
+    {
+     "name": "4: SL square to the axis",
+     "st": "warn",
+     "reason": "no SL drawn across this axis"
+    },
+    {
+     "name": "4: BOF on a flank",
+     "st": "warn",
+     "reason": "no BOF drawn within 2.5 km of the Obj"
+    },
+    {
+     "name": "4: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
+    },
+    {
+     "name": "2: FUP from the Obj",
+     "st": "warn",
+     "reason": "2.7 km to the Obj's near edge; the light not known: the night figure 1.0 km-1.2 km (IC s68 para 12 e (1) p 333, para 5 h p 328; IBB S44 para 5 h p 201): a long approach in the open from the FUP; by day no distance is printed: a covered FUP, hidden from En observation and direct fire (IC s66 para 8 c pp 307-308), judged on the ground"
+    },
+    {
+     "name": "2: SL square to the axis",
+     "st": "pass",
+     "reason": "SL2 lies 82° to the axis (wants 60-120°, E)"
+    },
+    {
+     "name": "2: SL between FUP and Obj",
+     "st": "warn",
+     "reason": "SL2 is not between the FUP and the Obj"
+    },
+    {
+     "name": "2: BOF on a flank",
+     "st": "warn",
+     "reason": "no BOF drawn within 2.5 km of the Obj"
+    },
+    {
+     "name": "2: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
+    },
+    {
+     "name": "3: FUP from the Obj",
+     "st": "warn",
+     "reason": "2.7 km to the Obj's near edge; the light not known: the night figure 1.0 km-1.2 km (IC s68 para 12 e (1) p 333, para 5 h p 328; IBB S44 para 5 h p 201): a long approach in the open from the FUP; by day no distance is printed: a covered FUP, hidden from En observation and direct fire (IC s66 para 8 c pp 307-308), judged on the ground"
+    },
+    {
+     "name": "3: SL square to the axis",
+     "st": "pass",
+     "reason": "SL1 lies 68° to the axis (wants 60-120°, E)"
+    },
+    {
+     "name": "3: SL between FUP and Obj",
+     "st": "pass",
+     "reason": "SL1 2.9 km short of the Obj"
+    },
+    {
+     "name": "3: BOF on a flank",
+     "st": "warn",
+     "reason": "no BOF drawn within 2.5 km of the Obj"
+    },
+    {
+     "name": "3: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
+    },
+    {
+     "name": "1: FUP from the Obj",
+     "st": "warn",
+     "reason": "2.7 km to the Obj's near edge; the light not known: the night figure 1.0 km-1.2 km (IC s68 para 12 e (1) p 333, para 5 h p 328; IBB S44 para 5 h p 201): a long approach in the open from the FUP; by day no distance is printed: a covered FUP, hidden from En observation and direct fire (IC s66 para 8 c pp 307-308), judged on the ground"
+    },
+    {
+     "name": "1: SL square to the axis",
+     "st": "pass",
+     "reason": "SL1 lies 87° to the axis (wants 60-120°, E)"
+    },
+    {
+     "name": "1: SL between FUP and Obj",
+     "st": "pass",
+     "reason": "SL1 2.9 km short of the Obj"
+    },
+    {
+     "name": "1: BOF on a flank",
+     "st": "warn",
+     "reason": "no BOF drawn within 2.5 km of the Obj"
+    },
+    {
+     "name": "1: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
+  }
+ ],
+ "enOptions": [],
+ "success": [],
+ "inputs": []
+}

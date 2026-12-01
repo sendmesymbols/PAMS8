@@ -9,11 +9,11 @@ import { GroundGuideKeyNotice } from '../GroundGuide/GroundGuideKeyNotice';
 import type { PlanRecord } from '../DeploymentBuilder/PlanCheck';
 import { WargameBoard, type BoardState, type BoardView } from './WargameBoard';
 import { WargameClient, type WgResult } from './WargameClient';
-import type { FindingSet, Info, LonLat, Problem, RunOptions, RunStatus, Scenario } from './WargameContract';
+import type { FindingDetail, FindingSet, Info, LonLat, Problem, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
+import { WargameMap } from './WargameMap';
 import { dataMatch, type DataMatch, type LocalVersions } from './WargameFormat';
 import { buildScenario, planCentre, type Built } from './WargameScenario';
-import { WargameExampleMap } from './WargameExampleMap';
-import { exampleScene, sceneExtent } from './WargameExampleScene';
+import Extent from '@arcgis/core/geometry/Extent';
 
 export interface WargameOptions {
   /** The service: "/wargame" through the dev server's proxy, or "http://host:8748/wargame". */
@@ -46,10 +46,15 @@ export interface WargameOptions {
   areaMarginM: number;
   /** Where PAMS8 reads its own copies, for the data-match light, and the example scenarios (index.json there). */
   local: { bundleUrl: string; orbatUrl: string; doctrineUrl: string; examplesUrl: string };
+  /**
+   * Phase 3: the user's own figures sent with every scenario (shown as "Your input" in every proof that uses one):
+   * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>.
+   */
+  inputs: Array<{ path: string; value: number; reason?: string }>;
 }
 
 /** One example scenario listed in the examples folder's index.json. */
-export interface WargameExample { id: string; file: string; name: string; kind: string; courses: number; about: string }
+export interface WargameExample { id: string; file: string; plan: string | null; name: string; kind: string; courses: number; about: string }
 
 export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   serverUrl: '/wargame',
@@ -72,6 +77,7 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   visibility: 'odds',
   areaMarginM: 3000,
   local: { bundleUrl: '/terrain-bundle', orbatUrl: '/MS/Data/Orbat/PK', doctrineUrl: '/MS/Data', examplesUrl: '/MS/Data/Wargame/Examples' },
+  inputs: [],
 };
 
 /** What the engine reads from the host; every hook may return null. */
@@ -84,6 +90,12 @@ export interface WargameHost {
   /** H, D Day and the zone the Aprc holds, when it is on. */
   aprcClock: () => { hHour?: string; dDay?: string; utcOffsetH?: number } | null;
   threat: () => [number, number] | null;
+  /** Place a Plan document's symbols on the map as ordinary symbols, as one undo step; returns the graphics made. */
+  placePlan: (doc: unknown, label: string) => any[];
+  /** Remove symbols by their ids, as one undo step. */
+  removeSymbols: (ids: string[], label: string) => void;
+  /** Show or hide symbols (and their labels). */
+  setVisible: (graphics: any[], on: boolean) => void;
 }
 
 /** What rides in the plan file (registerPlanExtra 'wargame'): run ids and the last scenario, never findings. */
@@ -166,13 +178,27 @@ export default class Wargame {
   private _lastScenario: Scenario | null = null;
   private _svcReason = '';
   private _keyBound = false;
-  /** The example in play, drawn on the Wargame's own overlay layer (never as ordinary symbols). */
-  private _exMap: WargameExampleMap;
+  /** The example's plan placed on the map (ordinary symbols); its courses by pbPlanId, shown or hidden. */
+  private _exGraphics: any[] = [];
+  private _exShown = new Map<string, boolean>();
+  private _exNames = new Map<string, string>();
+  private readonly _getView: () => any;
+  /** The map layer ms-wargame, the battle clock's time and its picture, and the finding opened. */
+  private _map: WargameMap;
+  private _mapOn = true;
+  private _clockH = 0;
+  private _state: RunState | null = null;
+  private _stateBusy = false;
+  private _stateErr: string | null = null;
+  private _stateTimer: ReturnType<typeof setTimeout> | null = null;
+  private _stateSeq = 0;
+  private _detail: { id: string; data: FindingDetail | null; busy: boolean; error: string | null } | null = null;
 
   constructor(getView: () => any, host: WargameHost) {
     this._host = host;
     this._client = new WargameClient(this._clientCfg());
-    this._exMap = new WargameExampleMap(getView);
+    this._getView = getView;
+    this._map = new WargameMap(getView);
     this._board = new WargameBoard({
       gather: () => void this.gather(),
       run: () => void this.run(),
@@ -183,7 +209,11 @@ export default class Wargame {
       setRuns: (v) => { this._runs = v; this._render(); },
       viewChanged: (v) => this._onView(v),
       guideOn: () => { this._host.turnOnGuide(); this._error = null; this._render(); },
-      example: (id) => { if (id) void this.useExample(id); else void this.gather(); },
+      example: (id) => { if (id) void this.useExample(id); else { this.clearExample(); void this.gather(); } },
+      showCourse: (planId, on) => this.showCourse(planId, on),
+      openFinding: (id) => void this.openFinding(id),
+      clockH: (h) => this.setClock(h),
+      toggleMap: () => { this._mapOn = !this._mapOn; this._draw(); this._render(); },
     });
   }
 
@@ -231,6 +261,7 @@ export default class Wargame {
     next.seed = Math.round(num(next.seed, d.seed, -9e15, 9e15));
     next.utcOffsetH = num(next.utcOffsetH, d.utcOffsetH, -12, 14);
     next.areaMarginM = num(next.areaMarginM, d.areaMarginM, 0, 50000);
+    next.inputs = Array.isArray(next.inputs) ? next.inputs.filter((i) => i && typeof i.path === 'string' && /^[A-Za-z0-9_.]+$/.test(i.path) && typeof i.value === 'number' && Number.isFinite(i.value)) : [];
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
     const urlChanged = next.serverUrl !== this._opts.serverUrl || next.apiKey !== this._opts.apiKey;
@@ -263,20 +294,22 @@ export default class Wargame {
     this._unwatch = null;
     this._board.close();
     this._notice?.hide();
-    this._exMap.clear();
+    if (this._stateTimer) clearTimeout(this._stateTimer);
+    this._stateTimer = null;
+    this._map.clear();
   }
 
   destroy(): void {
     this.disable();
     this._board.destroy();
-    this._exMap.destroy();
+    this._map.destroy();
     this._notice?.destroy();
     this._notice = null;
   }
 
-  /** The host's view switch: an example in play is drawn again on the new view. */
+  /** The host's view switch: the example's symbols are ordinary symbols and follow the view with the rest. */
   onViewChanged(): void {
-    this._exMap.onViewChanged();
+    this._map.onViewChanged();
   }
 
   openPanel(open = true): void {
@@ -304,6 +337,7 @@ export default class Wargame {
   }
 
   private _onView(v: BoardView): void {
+    this._draw();
     if (v === 'start') void this.listExamples();
     if (v === 'start' && !this._built && this._busy === '') void this.gather();
   }
@@ -315,20 +349,27 @@ export default class Wargame {
     const list: unknown[] = Array.isArray(idx?.examples) ? idx.examples : [];
     this._examples = list
       .filter((e: any) => e && typeof e.id === 'string' && typeof e.file === 'string' && /^[\w.-]+\.json$/.test(e.file))
-      .map((e: any) => ({ id: e.id, file: e.file, name: String(e.name ?? e.id), kind: String(e.kind ?? ''), courses: Number(e.courses) || 0, about: String(e.about ?? '') }));
+      .map((e: any) => ({ id: e.id, file: e.file, plan: typeof e.plan === 'string' && /^[\w.-]+\.json$/.test(e.plan) ? e.plan : null, name: String(e.name ?? e.id), kind: String(e.kind ?? ''), courses: Number(e.courses) || 0, about: String(e.about ?? '') }));
     this._render();
     return this._examples;
   }
 
   /**
-   * Play an example scenario instead of the plan on the map: it is loaded as the gathered scenario (Run sends it),
-   * with the dataset keys set from wargame.dataset, and the map goes to its area. Gather again returns to the map's plan.
+   * Play an example: its plan (a Plan document: every course a real plan with its own pbPlanId, and the En) is placed
+   * on the map as ordinary symbols in one undo step, the first course shown and the others hidden (the board's "On the
+   * map" chips switch them), and its scenario, built from that same plan by Gather's own code
+   * (tools/wargame-test/make-examples.mjs), is what Run sends. Gather again reads the symbols as they are then.
+   * "The plan on the map" or another example takes the example's symbols off again.
    */
   async useExample(id: string): Promise<Built | null> {
     if (!this._enabled) return null;
     const ex = (await this.listExamples()).find((e) => e.id === id);
     if (!ex) return null;
-    const sc = parse(await fetchBytes(`${this._opts.local.examplesUrl}/${ex.file}`)) as Scenario | null;
+    const base = this._opts.local.examplesUrl;
+    const [sc, planDoc] = await Promise.all([
+      fetchBytes(`${base}/${ex.file}`).then(parse) as Promise<Scenario | null>,
+      ex.plan ? fetchBytes(`${base}/${ex.plan}`).then(parse) : Promise.resolve(null),
+    ]);
     if (!sc || !Array.isArray(sc.courses) || !Array.isArray(sc.units)) {
       this._error = `Could not read the example ${ex.file}.`;
       this._render();
@@ -336,22 +377,77 @@ export default class Wargame {
     }
     const o = this._opts.dataset;
     sc.data = { bundle: o.bundle, ...(o.orbat ? { orbat: o.orbat } : {}), ...(o.doctrine ? { doctrine: o.doctrine } : {}) };
-    const own = sc.units.filter((u) => u.side === 'own').length;
+    this.clearExample();
+    const notes: string[] = [];
+    if (planDoc) {
+      try {
+        this._exGraphics = this._host.placePlan(planDoc, `Wargame example: ${ex.name}`) ?? [];
+      } catch (err) {
+        console.warn('[Wargame] placing the example', err);
+        this._exGraphics = [];
+      }
+      for (const g of this._exGraphics) if (g?.attributes) g.attributes.wargameExample = id;
+      for (const c of sc.courses) if (c.planId) this._exNames.set(c.planId, `${c.id}: ${c.label}`);
+      const plans = [...new Set(this._exGraphics.map((g) => String(g?.attributes?.pbPlanId ?? '')).filter(Boolean))];
+      plans.forEach((p, i) => this.showCourse(p, i === 0, false));
+      notes.push(this._exGraphics.length
+        ? `${this._exGraphics.length} symbols placed on the map as one undo step${plans.length > 1 ? `: course ${this._exNames.get(plans[0]) ?? plans[0]} shown, the others hidden (On the map switches them)` : ''}.`
+        : "The example's plan could not be placed on the map; the scenario still runs.");
+    }
     this._exampleId = id;
     this._problems = null;
     this._error = null;
+    const own = sc.units.filter((u) => u.side === 'own').length;
     this._built = {
       scenario: sc,
       missing: [],
-      notes: ['An example scenario, not the plan on the map: its units and gates are invented for practice. It is drawn on its own layer (not as symbols of your plan) and taken off when you go back.', 'Gather again, or pick "The plan on the map", to go back to your own plan.'],
+      notes: [
+        'An example: its units and the En are real symbols on the map (a doctrinal plan per course, or your own plan as drawn); each course is gated by Check my plan on that course, geometry only (no terrain).',
+        ...notes,
+        'Gather again reads what is on the map then; "The plan on the map" takes the example\'s symbols off.',
+      ],
       counts: { own, en: sc.units.length - own, courses: sc.courses.length, options: sc.enOptions?.length ?? 0, gates: sc.courses.reduce((n, c) => n + (c.gates?.length ?? 0), 0) },
     };
-    const scene = exampleScene(sc);
-    try { this._exMap.show(scene); } catch (err) { console.warn('[Wargame] drawing the example', err); }
-    const ext = sceneExtent(scene);
-    if (ext) this._exMap.fit(ext, this._board.coverPx);
+    const ring = sc.area?.ring ?? [];
+    if (ring.length >= 3) this._fit(ring);
     this._render();
     return this._built;
+  }
+
+  /** Take the example's symbols off the map (one undo step), if one is placed. */
+  clearExample(): void {
+    const ids = this._exGraphics.map((g) => g?.attributes?.id).filter((x) => x != null).map(String);
+    this._exGraphics = [];
+    this._exShown.clear();
+    this._exNames.clear();
+    if (ids.length) {
+      try { this._host.removeSymbols(ids, 'Remove Wargame example'); } catch (err) { console.warn('[Wargame] removing the example', err); }
+    }
+  }
+
+  /** Show or hide one course of the example on the map. */
+  showCourse(planId: string, on: boolean, render = true): void {
+    const gs = this._exGraphics.filter((g) => String(g?.attributes?.pbPlanId ?? '') === planId);
+    if (!gs.length) return;
+    try { this._host.setVisible(gs, on); } catch { /* the map may be gone */ }
+    this._exShown.set(planId, on);
+    if (render) this._render();
+  }
+
+  /** Bring the area into view above the part of the map the board covers. */
+  private _fit(ring: LonLat[]): void {
+    const view = this._getView();
+    if (!view?.goTo) return;
+    const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let hidden = 0;
+    try {
+      const r = (view.container as HTMLElement | null)?.getBoundingClientRect();
+      const cover = this._board.coverPx;
+      if (r && r.height > 0) hidden = Math.min(0.7, Math.max(0, cover - Math.max(0, window.innerHeight - r.bottom)) / r.height);
+    } catch { hidden = 0; }
+    const grow = hidden > 0 ? ((y1 - y0) * hidden) / (1 - hidden) : 0;
+    try { void view.goTo(new Extent({ xmin: x0, ymin: y0 - grow, xmax: x1, ymax: y1, spatialReference: { wkid: 4326 } }))?.catch?.(() => undefined); } catch { /* the map move is a nicety */ }
   }
 
   private readonly _onKey = (e: KeyboardEvent): void => {
@@ -381,7 +477,7 @@ export default class Wargame {
       this._notice ??= new GroundGuideKeyNotice({ zIndex: 2147483000 });
       const open = this._board.isOpen;
       this._notice.show({
-        mode: open ? `Wargame: ${this._board.view === 'board' ? 'Board' : 'Start'}` : 'Wargame board closed',
+        mode: open ? `Wargame: ${this._board.view === 'board' ? 'Board' : this._board.view === 'start' ? 'Start' : 'Finding'}` : 'Wargame board closed',
         keys: open ? [['Z', 'close the board'], ['Shift Z', 'next view'], ['Esc', 'close']] : [['Z', 'open the board'], ['Shift Z', 'open on the next view']],
       });
     } catch { /* the notice is a nicety */ }
@@ -455,7 +551,6 @@ export default class Wargame {
     if (!this._enabled) return null;
     this._busy = 'gathering';
     this._exampleId = null;
-    this._exMap.clear();
     this._problems = null;
     this._render();
     try {
@@ -485,7 +580,7 @@ export default class Wargame {
         options: {
           dataset: ds, hLocal, dDay, utcOffsetH: utc, fromH: o.fromH, toH: o.toH, ground: o.ground, pWet: o.pWet,
           visibility: o.visibility, movers: bundle?.profiles ?? null, maxAreaKm2: this._info?.limits?.maxAreaKm2 ?? null,
-          areaMarginM: o.areaMarginM,
+          areaMarginM: o.areaMarginM, inputs: o.inputs,
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);
@@ -531,6 +626,10 @@ export default class Wargame {
       if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
       this._set = null;
       this._run = null;
+      this._state = null;
+      this._detail = null;
+      this._clockH = 0;
+      this._map.clear();
       this._board.resetChanges();
       this._follow(id);
       this._board.setView('board');
@@ -568,6 +667,8 @@ export default class Wargame {
         this._set = set;
         if (this._run) this._run = { ...this._run, basedOn: set.basedOn, steady: set.steady, rev: set.rev };
         this._render();
+        this._readState(400); // the picture at the clock time, over the runs this set rests on
+        if (this._detail && this._board.view === 'finding') void this.openFinding(this._detail.id, false);
       },
       onStatus: (s) => { this._run = s; this._render(); },
       onEnd: () => { void refresh(); this._unwatch = null; },
@@ -584,8 +685,89 @@ export default class Wargame {
     else {
       const f = await this._client.findings(id);
       if (f.ok) this._set = f.data;
+      if (this._set) this._readState(0);
     }
     this._render();
+  }
+
+  /** The clock's window: the scenario's fromH..toH. */
+  private _window(): { fromH: number; toH: number } {
+    const c = this._lastScenario?.clock ?? this._built?.scenario?.clock;
+    const fromH = Number.isFinite(c?.fromH) ? (c!.fromH as number) : this._opts.fromH;
+    const toH = Number.isFinite(c?.toH) ? (c!.toH as number) : this._opts.toH;
+    return { fromH, toH: Math.max(fromH + 1, toH) };
+  }
+
+  /** Move the battle clock (hours from H); the picture is read once the clock rests. */
+  setClock(h: number): void {
+    if (!Number.isFinite(h)) return;
+    const w = this._window();
+    this._clockH = Math.max(w.fromH, Math.min(w.toH, Math.round(h * 4) / 4));
+    this._render();
+    this._readState(250);
+  }
+
+  /** The battle clock's time, hours from H. */
+  get clockH(): number {
+    return this._clockH;
+  }
+
+  /** The last picture read from the service (null before one is read). */
+  get picture(): RunState | null {
+    return this._state;
+  }
+
+  /** Read the picture at the clock time after a short rest (the slider may still be moving). */
+  private _readState(delayMs: number): void {
+    if (this._stateTimer) clearTimeout(this._stateTimer);
+    this._stateTimer = setTimeout(() => { this._stateTimer = null; void this._fetchState(); }, delayMs);
+  }
+
+  private async _fetchState(): Promise<void> {
+    const id = this._run?.run;
+    if (!id || !this._set || this._set.basedOn < 1) return;
+    const seq = ++this._stateSeq;
+    this._stateBusy = true;
+    this._render();
+    const r = await this._client.state(id, this._clockH);
+    if (seq !== this._stateSeq) return; // a later clock time was asked for
+    this._stateBusy = false;
+    if (r.ok) {
+      this._state = r.data;
+      this._stateErr = null;
+    } else {
+      this._stateErr = r.reason === 'conflict' ? 'The service no longer holds this run\'s runs (it was restarted): run it again for the picture.' : `No picture: ${r.error}`;
+    }
+    this._draw();
+    this._render();
+  }
+
+  /** Open a finding in the Finding view, and read it in full (its sample runs). */
+  async openFinding(fid: string, show = true): Promise<void> {
+    const id = this._run?.run;
+    if (!id || !fid) return;
+    const keep = this._detail?.id === fid ? this._detail.data : null;
+    this._detail = { id: fid, data: keep, busy: true, error: null };
+    if (show) this._board.setView('finding');
+    this._draw();
+    this._render();
+    const r = await this._client.finding(id, fid);
+    if (this._detail?.id !== fid) return;
+    this._detail = { id: fid, data: r.ok ? r.data : keep, busy: false, error: r.ok ? null : r.reason === 'not-found' ? 'The finding is no longer in the latest set.' : `Could not read the finding: ${r.error}` };
+    this._draw();
+    this._render();
+  }
+
+  /** The map layer: the clock's picture always, the open finding while the Finding view shows it. */
+  private _draw(): void {
+    if (!this._mapOn || !this._enabled) {
+      this._map.clear();
+      return;
+    }
+    const f = this._board.view === 'finding' && this._detail
+      ? this._detail.data?.finding ?? this._set?.findings.find((x) => x.id === this._detail!.id) ?? null
+      : null;
+    this._map.draw(this._state, f);
   }
 
   /** Stop here: the run ends after the batch in hand and keeps its findings. */
@@ -628,6 +810,9 @@ export default class Wargame {
       built: this._built,
       examples: this._examples,
       exampleId: this._exampleId,
+      exampleCourses: this._exGraphics.length
+        ? [...this._exShown.entries()].map(([id, shown]) => ({ id, label: this._exNames.get(id) ?? id, shown, count: this._exGraphics.filter((g) => String(g?.attributes?.pbPlanId ?? '') === id).length }))
+        : null,
       problems: this._problems,
       runs: this._runs,
       seed: this._opts.seed,
@@ -639,6 +824,9 @@ export default class Wargame {
       stream: this._run?.stream ?? null,
       busy: this._busy,
       guide: !!g?.isEnabled,
+      clock: this._set && this._run ? { ...this._window(), h: this._clockH, state: this._state, busy: this._stateBusy, error: this._stateErr } : null,
+      detail: this._detail,
+      mapOn: this._mapOn,
     });
   }
 }

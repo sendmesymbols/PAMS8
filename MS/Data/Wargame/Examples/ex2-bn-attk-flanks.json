@@ -1,6 +1,6 @@
 {
  "contract": 1,
- "name": "Example 2: Bn attack, left flank, right flank or frontal (east of Kharian)",
+ "name": "Example 2: Bn attack by night, left flank, right flank or frontal (east of Kharian)",
  "kind": "attk",
  "data": {
   "bundle": "pk",
@@ -10,116 +10,278 @@
  "area": {
   "ring": [
    [
-    73.83725,
-    32.74574
+    73.877643,
+    32.750644
    ],
    [
-    74.00825,
-    32.74574
+    74.007081,
+    32.750644
    ],
    [
-    74.00825,
-    32.85426
+    74.007081,
+    32.848125
    ],
    [
-    73.83725,
-    32.85426
+    73.877643,
+    32.848125
    ]
   ]
  },
  "clock": {
   "hLocal": "02:00",
-  "dDay": "2027-02-10",
   "utcOffsetH": 5,
   "fromH": -8,
-  "toH": 12
+  "toH": 30,
+  "dDay": "2027-02-10"
  },
  "conditions": {
-  "ground": "odds",
-  "pWet": 0.25,
-  "visibility": "clear"
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
  },
  "units": [
   {
-   "id": "u-a",
+   "id": "u1",
    "side": "own",
    "label": "A Coy",
    "mover": "dismounted",
    "at": [
-    73.88,
-    32.80362
+    73.922043,
+    32.814589
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "aslt"
+   "role": "asltL",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-b",
+   "id": "u2",
    "side": "own",
    "label": "B Coy",
    "mover": "dismounted",
    "at": [
-    73.88,
-    32.79638
+    73.919993,
+    32.813283
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "aslt"
+   "role": "asltR",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-c",
-   "side": "own",
-   "label": "C Coy",
-   "mover": "dismounted",
-   "at": [
-    73.87145,
-    32.80362
-   ],
-   "orbatUnit": "inf-coy-std-rifle",
-   "echelon": "15",
-   "role": "ph2"
-  },
-  {
-   "id": "u-d",
+   "id": "u3",
    "side": "own",
    "label": "D Coy",
    "mover": "dismounted",
    "at": [
-    73.87145,
-    32.79638
+    73.923353,
+    32.798953
    ],
-   "orbatUnit": "inf-coy-std-rifle",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "res"
+   "role": "bofCoy",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "u-mor",
+   "id": "u4",
    "side": "own",
-   "label": "Mor Pl",
-   "mover": "wheeled",
+   "label": "C Coy",
+   "mover": "dismounted",
    "at": [
-    73.86397,
-    32.8
+    73.916514,
+    32.818999
    ],
-   "orbatUnit": "inf-pl-std-mor",
-   "echelon": "14",
-   "role": "fire"
-  },
-  {
-   "id": "u-tk",
-   "side": "own",
-   "label": "Tk Sqn",
-   "mover": "tracked",
-   "at": [
-    73.89603,
-    32.77739
-   ],
-   "orbatUnit": "armr-sqn-tk",
+   "sidc": "10031000151211000000",
    "echelon": "15",
-   "role": "bof"
+   "role": "res",
+   "orbatUnit": "inf-coy-std-rifle"
   },
   {
-   "id": "e-1",
+   "id": "u5",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    73.921426,
+    32.820994
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "81 mm Mor",
+   "mover": "dismounted",
+   "at": [
+    73.914337,
+    32.798016
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "A Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    73.924022,
+    32.784025
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "asltL",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "B Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    73.926385,
+    32.783177
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "asltR",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "D Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    73.923353,
+    32.798953
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "bofCoy",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "C Coy (2)",
+   "mover": "dismounted",
+   "at": [
+    73.92228,
+    32.777775
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "res",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u11",
+   "side": "own",
+   "label": "Bn HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    73.91778,
+    32.780369
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u12",
+   "side": "own",
+   "label": "81 mm Mor (2)",
+   "mover": "dismounted",
+   "at": [
+    73.914337,
+    32.798016
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "u13",
+   "side": "own",
+   "label": "A Coy (3)",
+   "mover": "dismounted",
+   "at": [
+    73.917363,
+    32.799424
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "asltL",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u14",
+   "side": "own",
+   "label": "B Coy (3)",
+   "mover": "dismounted",
+   "at": [
+    73.917675,
+    32.79727
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "asltR",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u15",
+   "side": "own",
+   "label": "D Coy (3)",
+   "mover": "dismounted",
+   "at": [
+    73.927307,
+    32.790252
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "bofCoy",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u16",
+   "side": "own",
+   "label": "C Coy (3)",
+   "mover": "dismounted",
+   "at": [
+    73.910094,
+    32.797575
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "res",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u17",
+   "side": "own",
+   "label": "Bn HQ (3)",
+   "mover": "dismounted",
+   "at": [
+    73.910503,
+    32.802174
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u18",
+   "side": "own",
+   "label": "81 mm Mor (3)",
+   "mover": "dismounted",
+   "at": [
+    73.909703,
+    32.800268
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "e1",
    "side": "en",
    "label": "Coy on Obj",
    "mover": "dismounted",
@@ -127,35 +289,100 @@
     73.93343,
     32.8
    ],
-   "orbatUnit": "en-inf-coy",
+   "sidc": "10061000151211000000",
    "echelon": "15",
-   "confidence": "confirmed",
-   "seenAtH": -12
+   "outline": [
+    [
+     73.936342,
+     32.79848
+    ],
+    [
+     73.935672,
+     32.795677
+    ],
+    [
+     73.931802,
+     32.795639
+    ],
+    [
+     73.930778,
+     32.799724
+    ],
+    [
+     73.930603,
+     32.803898
+    ],
+    [
+     73.93437,
+     32.804653
+    ],
+    [
+     73.935821,
+     32.802071
+    ]
+   ],
+   "role": "en",
+   "orbatUnit": "en-inf-coy",
+   "confidence": "likely"
   },
   {
-   "id": "e-2",
+   "id": "e2",
    "side": "en",
    "label": "Depth Coy",
    "mover": "dismounted",
    "at": [
-    73.94626,
-    32.81357
+    73.949732,
+    32.79896
    ],
-   "orbatUnit": "en-inf-coy",
+   "sidc": "10061010151211000000",
    "echelon": "15",
-   "confidence": "likely"
+   "outline": [
+    [
+     73.952618,
+     32.79762
+    ],
+    [
+     73.951909,
+     32.795086
+    ],
+    [
+     73.948043,
+     32.795013
+    ],
+    [
+     73.94708,
+     32.798685
+    ],
+    [
+     73.946965,
+     32.802445
+    ],
+    [
+     73.950737,
+     32.803165
+    ],
+    [
+     73.952149,
+     32.800852
+    ]
+   ],
+   "role": "en",
+   "orbatUnit": "en-inf-coy",
+   "confidence": "templated"
   },
   {
-   "id": "e-3",
+   "id": "e3",
    "side": "en",
    "label": "AFV Sqn (C attk)",
    "mover": "tracked",
    "at": [
-    73.97618,
-    32.8
+    73.975021,
+    32.787921
    ],
-   "orbatUnit": "en-armd-regt-afv-sqn",
+   "sidc": "10061010151205000000",
    "echelon": "15",
+   "role": "en",
+   "orbatUnit": "en-armd-regt-afv-sqn",
    "confidence": "templated"
   }
  ],
@@ -163,409 +390,245 @@
   {
    "id": "A",
    "label": "Left flank",
-   "planId": "example-a",
+   "planId": "ex2-bn-attk-flanks-A",
    "units": [
-    "u-a",
-    "u-b",
-    "u-c",
-    "u-d",
-    "u-mor",
-    "u-tk"
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
    ],
    "gates": [
     {
-     "name": "FUP distance",
-     "st": "pass",
-     "reason": "FUP 1.1 km from the Obj.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "201",
-       "quote": "Forming Up Places should not be less than 1000-1200 metres from the objective"
-      }
-     ]
-    },
-    {
-     "name": "Assault frontage",
-     "st": "pass",
-     "reason": "550 m by night with two Coys up.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "248",
-       "quote": "Each battalion assaulting with two companies up would attack a frontage of 450-650 metres"
-      }
-     ]
-    },
-    {
      "name": "Force ratio",
      "st": "pass",
-     "reason": "3.4 : 1 at the Obj.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "248",
-       "quote": "keeping the usual 3:1 superiority"
-      }
-     ]
+     "reason": "about 4 : 1 on the en Coy (Mech), read from the enemy symbols; the usual 3 : 1 superiority (IBB S47 para 17 a p 248); against a strong point or fortified Obj: a greater ratio of troops to task, attack at more than one point by the most difficult approach, the point isolated by smoke from the fire of the others (OOW2 pp 45-46; MW p 104)"
     },
     {
-     "name": "H-hour sum",
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: set the Ground if the attack goes over an obstacle, desert or mountains"
+    },
+    {
+     "name": "Objectives",
      "st": "pass",
-     "reason": "SL to Obj secured in 1 h 14 min; fire lifts in step."
+     "reason": "1 of 2 enemy posns attacked; 1 not (En Depth Coy): fix them by fire, mask or bypass"
     },
     {
-     "name": "En counter-attack",
-     "st": "warn",
-     "reason": "His AFV Sqn can be on the Obj 40 min after it falls; own ATGM pairs need 50 min to site.",
-     "detail": {
-      "head": "AT on the Obj is 10 min behind his counter-attack",
-      "items": [
-       "En AFV Sqn, 4 km at 8 km/h by night = 30 min + 10 min to deploy",
-       "Own ATGM pairs forward from the FUP: 50 min"
-      ],
-      "why": "The Obj is open to his tanks for the first ten minutes after it falls.",
-      "fix": [
-       "Bring the ATGM pairs up behind the assault Coys",
-       "Put a DF tgt on his way in at the nullah"
-      ]
-     },
-     "refs": [
-      {
-       "book": "IPB",
-       "page": "18",
-       "quote": "16 KMPH (day) 8 KMPH (night, blacked out)"
-      }
-     ]
-    }
-   ],
-   "moves": [
-    {
-     "id": "m1",
-     "unit": "u-a",
-     "to": [
-      73.93343,
-      32.8
-     ],
-     "label": "A, B Coys onto the Obj by the left",
-     "trigger": {
-      "kind": "time",
-      "atH": 0
-     },
-     "mounted": false,
-     "route": [
-      [
-       73.88,
-       32.80362
-      ],
-      [
-       73.90137,
-       32.8199
-      ],
-      [
-       73.92489,
-       32.81447
-      ],
-      [
-       73.93343,
-       32.8
-      ]
-     ]
+     "name": "A Coy, B Coy: FUP from the Obj",
+     "st": "pass",
+     "reason": "1.0 km to the Obj's near edge; the light not known: the night figure 1.0 km-1.2 km (IC s68 para 12 e (1) p 333, para 5 h p 328; IBB S44 para 5 h p 201); by day no distance is printed: a covered FUP, hidden from En observation and direct fire (IC s66 para 8 c pp 307-308), judged on the ground"
     },
     {
-     "id": "m2",
-     "unit": "u-tk",
-     "to": [
-      73.92275,
-      32.81628
-     ],
-     "label": "Tk Sqn to fire posn (left)",
-     "trigger": {
-      "kind": "time",
-      "atH": -0.5
-     },
-     "mounted": true,
-     "route": null
+     "name": "A Coy, B Coy: SL square to the axis",
+     "st": "pass",
+     "reason": "SL lies 90° to the axis (wants 60-120°, E)"
+    },
+    {
+     "name": "A Coy, B Coy: SL between FUP and Obj",
+     "st": "pass",
+     "reason": "SL 910 m short of the Obj"
+    },
+    {
+     "name": "A Coy, B Coy: BOF on a flank",
+     "st": "pass",
+     "reason": "fires 60° off the axis (wants 30° or more, E)"
+    },
+    {
+     "name": "A Coy, B Coy: BOF range",
+     "st": "pass",
+     "reason": "300 m to the Obj's near edge; 106 mm RR reaches 1.2 km (ORBAT)"
+    },
+    {
+     "name": "A Coy, B Coy: Assault frontage",
+     "st": "pass",
+     "reason": "420 m wide; the night figure 650 m (Battalion, night attack, two companies up: IBB S47 para 17 a p 248: 'Each battalion assaulting with two companies up would attack a frontage of 450-650 metres' (two Coys of 250 m and the gap). By day wider (OOW2 s9 p 36), no figure printed.)"
+    },
+    {
+     "name": "A Coy, B Coy: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
     }
    ],
+   "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   },
   {
    "id": "B",
    "label": "Right flank",
-   "planId": "example-b",
+   "planId": "ex2-bn-attk-flanks-B",
    "units": [
-    "u-a",
-    "u-b",
-    "u-c",
-    "u-d",
-    "u-mor",
-    "u-tk"
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11",
+    "u12"
    ],
    "gates": [
     {
-     "name": "FUP distance",
-     "st": "pass",
-     "reason": "FUP 1.2 km from the Obj.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "201",
-       "quote": "Forming Up Places should not be less than 1000-1200 metres from the objective"
-      }
-     ]
-    },
-    {
-     "name": "Approach",
-     "st": "warn",
-     "reason": "The right approach crosses a nullah: SLOW-GO for 1.2 km.",
-     "detail": {
-      "head": "1.2 km of SLOW-GO on the right approach",
-      "why": "On foot at the night rate the nullah adds 25 min before the SL.",
-      "fix": [
-       "Recce a crossing and mark it before last light"
-      ]
-     },
-     "refs": [
-      {
-       "book": "IPB",
-       "page": "18",
-       "quote": "4 KMPH (day) 3.2 KMPH (night)"
-      }
-     ]
-    },
-    {
      "name": "Force ratio",
      "st": "pass",
-     "reason": "3.4 : 1 at the Obj.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "248",
-       "quote": "keeping the usual 3:1 superiority"
-      }
-     ]
+     "reason": "about 4 : 1 on the en Coy (Mech), read from the enemy symbols; the usual 3 : 1 superiority (IBB S47 para 17 a p 248); against a strong point or fortified Obj: a greater ratio of troops to task, attack at more than one point by the most difficult approach, the point isolated by smoke from the fire of the others (OOW2 pp 45-46; MW p 104)"
     },
     {
-     "name": "Assault frontage",
-     "st": "pass",
-     "reason": "500 m by night with two Coys up.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "248",
-       "quote": "Each battalion assaulting with two companies up would attack a frontage of 450-650 metres"
-      }
-     ]
-    }
-   ],
-   "moves": [
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: set the Ground if the attack goes over an obstacle, desert or mountains"
+    },
     {
-     "id": "m1",
-     "unit": "u-a",
-     "to": [
-      73.93343,
-      32.8
-     ],
-     "label": "A, B Coys onto the Obj by the right",
-     "trigger": {
-      "kind": "time",
-      "atH": 0
-     },
-     "mounted": false,
-     "route": [
-      [
-       73.88,
-       32.79638
-      ],
-      [
-       73.90137,
-       32.7801
-      ],
-      [
-       73.92489,
-       32.78553
-      ],
-      [
-       73.93343,
-       32.8
-      ]
-     ]
+     "name": "Objectives",
+     "st": "pass",
+     "reason": "1 of 2 enemy posns attacked; 1 not (En Depth Coy): fix them by fire, mask or bypass"
+    },
+    {
+     "name": "A Coy, B Coy: FUP from the Obj",
+     "st": "pass",
+     "reason": "1.0 km to the Obj's near edge; the light not known: the night figure 1.0 km-1.2 km (IC s68 para 12 e (1) p 333, para 5 h p 328; IBB S44 para 5 h p 201); by day no distance is printed: a covered FUP, hidden from En observation and direct fire (IC s66 para 8 c pp 307-308), judged on the ground"
+    },
+    {
+     "name": "A Coy, B Coy: SL square to the axis",
+     "st": "pass",
+     "reason": "SL lies 90° to the axis (wants 60-120°, E)"
+    },
+    {
+     "name": "A Coy, B Coy: SL between FUP and Obj",
+     "st": "pass",
+     "reason": "SL 950 m short of the Obj"
+    },
+    {
+     "name": "A Coy, B Coy: BOF on a flank",
+     "st": "pass",
+     "reason": "fires 60° off the axis (wants 30° or more, E)"
+    },
+    {
+     "name": "A Coy, B Coy: BOF range",
+     "st": "pass",
+     "reason": "300 m to the Obj's near edge; 106 mm RR reaches 1.2 km (ORBAT)"
+    },
+    {
+     "name": "A Coy, B Coy: Assault frontage",
+     "st": "pass",
+     "reason": "420 m wide; the night figure 650 m (Battalion, night attack, two companies up: IBB S47 para 17 a p 248: 'Each battalion assaulting with two companies up would attack a frontage of 450-650 metres' (two Coys of 250 m and the gap). By day wider (OOW2 s9 p 36), no figure printed.)"
+    },
+    {
+     "name": "A Coy, B Coy: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
     }
    ],
+   "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   },
   {
    "id": "C",
    "label": "Frontal",
-   "planId": "example-c",
+   "planId": "ex2-bn-attk-flanks-C",
    "units": [
-    "u-a",
-    "u-b",
-    "u-c",
-    "u-d",
-    "u-mor",
-    "u-tk"
+    "u13",
+    "u14",
+    "u15",
+    "u16",
+    "u17",
+    "u18"
    ],
    "gates": [
     {
      "name": "Force ratio",
-     "st": "fail",
-     "reason": "2.1 : 1 at the Obj: his depth Coy covers the frontal approach.",
-     "detail": {
-      "head": "Short of 3 : 1 on the frontal approach",
-      "items": [
-       "Own: 2 Coys assaulting + fire",
-       "En: Coy on the Obj + depth Coy firing onto the frontal approach"
-      ],
-      "why": "Frontally both En Coys bear on the assault; from a flank only one does.",
-      "fix": [
-       "Attack from a flank (course A or B)",
-       "Neutralise the depth Coy with the Tk Sqn first"
-      ]
-     },
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "248",
-       "quote": "keeping the usual 3:1 superiority"
-      }
-     ]
+     "st": "pass",
+     "reason": "about 4 : 1 on the en Coy (Mech), read from the enemy symbols; the usual 3 : 1 superiority (IBB S47 para 17 a p 248); against a strong point or fortified Obj: a greater ratio of troops to task, attack at more than one point by the most difficult approach, the point isolated by smoke from the fire of the others (OOW2 pp 45-46; MW p 104)"
     },
     {
-     "name": "FUP distance",
-     "st": "pass",
-     "reason": "FUP 1.1 km from the Obj.",
-     "refs": [
-      {
-       "book": "IBB",
-       "page": "201",
-       "quote": "Forming Up Places should not be less than 1000-1200 metres from the objective"
-      }
-     ]
-    }
-   ],
-   "moves": [
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: set the Ground if the attack goes over an obstacle, desert or mountains"
+    },
     {
-     "id": "m1",
-     "unit": "u-a",
-     "to": [
-      73.93343,
-      32.8
-     ],
-     "label": "A, B Coys onto the Obj frontally",
-     "trigger": {
-      "kind": "time",
-      "atH": 0
-     },
-     "mounted": false,
-     "route": [
-      [
-       73.88,
-       32.8
-      ],
-      [
-       73.90672,
-       32.8
-      ],
-      [
-       73.93343,
-       32.8
-      ]
-     ]
+     "name": "Objectives",
+     "st": "pass",
+     "reason": "1 of 2 enemy posns attacked; 1 not (En Depth Coy): fix them by fire, mask or bypass"
+    },
+    {
+     "name": "A Coy, B Coy: FUP from the Obj",
+     "st": "pass",
+     "reason": "1.0 km to the Obj's near edge; the light not known: the night figure 1.0 km-1.2 km (IC s68 para 12 e (1) p 333, para 5 h p 328; IBB S44 para 5 h p 201); by day no distance is printed: a covered FUP, hidden from En observation and direct fire (IC s66 para 8 c pp 307-308), judged on the ground"
+    },
+    {
+     "name": "A Coy, B Coy: SL square to the axis",
+     "st": "pass",
+     "reason": "SL lies 90° to the axis (wants 60-120°, E)"
+    },
+    {
+     "name": "A Coy, B Coy: SL between FUP and Obj",
+     "st": "pass",
+     "reason": "SL 950 m short of the Obj"
+    },
+    {
+     "name": "A Coy, B Coy: BOF on a flank",
+     "st": "pass",
+     "reason": "fires 55° off the axis (wants 30° or more, E)"
+    },
+    {
+     "name": "A Coy, B Coy: BOF range",
+     "st": "pass",
+     "reason": "180 m to the Obj's near edge; 106 mm RR reaches 1.2 km (ORBAT)"
+    },
+    {
+     "name": "A Coy, B Coy: Assault frontage",
+     "st": "pass",
+     "reason": "420 m wide; the night figure 650 m (Battalion, night attack, two companies up: IBB S47 para 17 a p 248: 'Each battalion assaulting with two companies up would attack a frontage of 450-650 metres' (two Coys of 250 m and the gap). By day wider (OOW2 s9 p 36), no figure printed.)"
+    },
+    {
+     "name": "A Coy, B Coy: On the ground",
+     "st": "unchecked",
+     "reason": "needs terrain data: FUP unseen, the going, the BOF's view"
     }
    ],
+   "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": []
+   "sensors": [],
+   "fires": [],
+   "supply": null
   }
  ],
  "enOptions": [
   {
    "id": "o1",
-   "label": "Holds and counter-attacks with the AFV Sqn",
-   "prior": 0.7,
+   "label": "C Attk C attk (drawn)",
    "force": [
-    "e-1",
-    "e-2",
-    "e-3"
+    "e1",
+    "e2",
+    "e3"
    ],
    "avenue": {
     "line": [
      [
-      73.97618,
-      32.8
+      73.971839,
+      32.78759
      ],
      [
-      73.95481,
-      32.79548
+      73.957659,
+      32.78885
      ],
      [
-      73.93343,
-      32.8
+      73.938064,
+      32.797748
      ]
-    ],
-    "widthM": [
-     1500,
-     1000,
-     500
     ]
    },
-   "onto": [
-    73.93343,
-    32.8
-   ]
-  },
-  {
-   "id": "o2",
-   "label": "Falls back to the depth Coy",
-   "prior": 0.3,
-   "force": [
-    "e-1",
-    "e-2"
-   ],
-   "avenue": {
-    "line": [
-     [
-      73.93343,
-      32.8
-     ],
-     [
-      73.94626,
-      32.81357
-     ]
-    ],
-    "widthM": [
-     500,
-     500
-    ]
-   },
-   "onto": [
-    73.94626,
-    32.81357
-   ]
+   "prior": 1
   }
  ],
- "success": [
-  {
-   "id": "s1",
-   "kind": "capturedBy",
-   "at": [
-    73.93343,
-    32.8
-   ],
-   "byH": 2
-  },
-  {
-   "id": "s2",
-   "kind": "lossesBelow",
-   "side": "own",
-   "pct": 15
-  }
- ],
+ "success": [],
  "inputs": []
 }

@@ -537,15 +537,35 @@ MS/
   the course's gates), the Ground Guide's `ipbApproachesAround` (only while the guide is on) and the Aprc (H, D Day, delay),
   ORBAT ids only, and lists what is missing; `WargameClient.ts` talks HTTP (never throws, `X-API-Key`, `wargame:status` on
   document) and follows a run on its server-sent stream, polling when no event comes within `streamWaitMs`. Docked board
-  (`WargameBoard.ts`), **Z** open / close, **Shift+Z** views (Board, Start), Esc: what the findings rest on ("Book rates, one
+  (`WargameBoard.ts`), **Z** open / close, **Shift+Z** views (Board, Start, Finding), Esc: what the findings rest on ("Book rates, one
   run" ... "Steady at 1,000 runs"), Stop here, a tile per course (a failed gate stops it), the findings soonest decision
   first; Start: the scenario, the gaps, Runs Auto / 1 / a number, Run; lights for the service and for data and rules (the
-  board hashes its own bundle, ORBAT and doctrine copies against the service's `info`). Phase 1 has one service model,
-  `gate`. Run ids and the last scenario ride in the plan file (`registerPlanExtra('wargame')`). `/wargame/` dev proxy to
-  `WARGAME_URL` or :8748. `node tools/wargame-test/run.mjs` (86; with `WARGAME_TEST_URL` 96 against a running service).
-  Example scenarios (`MS/Data/Wargame/Examples/`, `index.json`; invented units and gates at real places) in the Start
-  view's **Play** list (`useExample(id)`, `wargame.local.examplesUrl`), drawn on the overlay layer `ms-wargame-example`
-  (`WargameExampleScene.ts` / `WargameExampleMap.ts`; never ordinary symbols, cleared on Gather or off); GeoCore's `scripts/wargame-play.ps1` plays them too.
+  board hashes its own bundle, ORBAT and doctrine copies against the service's `info`). Phase 1 had one service model,
+  `gate`; **phase 2** (30 Nov 2026) adds `light`, `weather`, `timespace` (En times along each approach, Own move deadlines
+  with odds; moves from Check my plan's what-if), `reach` (bands), `capacity` (the En column's time past the narrows, SO's Hbk p 901), `queue` (waits at defiles), the
+  road network (vehicle moves with no route go by road when quicker), the battle clock
+  (`WargameClock.ts`, lanes En / Own moves / Weather / Light, GET `state?h=`), the Finding view (answer, why bars, proof,
+  sample runs) and the map layer `ms-wargame` (`WargameMap.ts`); figures in `MS/Data/WargameDoctrine.json`
+  (`doctrine.mjs`), the agreement check `tools/wargame-test/fixtures.mjs` with GeoCore's `TestAgreementFixtures`. Run ids and the last scenario ride in the plan file (`registerPlanExtra('wargame')`). `/wargame/` dev proxy to
+  `WARGAME_URL` or :8748. `node tools/wargame-test/run.mjs` (135; with `WARGAME_TEST_URL` 153 against a running service).
+  Example scenarios (`MS/Data/Wargame/Examples/`, `index.json`) are real plans: `exN.plan.json` placed on the map as
+  ordinary symbols in one undo step (host `placePlan`, roles from drawEss `PB`; first course shown, the Start view's
+  **On the map** chips switch the others) and `exN.json` built from it by Gather with each course gated by its own Check
+  my plan; ex1-ex5 doctrinal plans from `PlanSolve` at real places with the En drawn (units, posns, Main / Sp / C Attk
+  arrows), ex6-ex11 the user's own plans as drawn; Bde Def, 12 Bde Def and Div Def had no En: their copies add him one
+  level up on the plan's own front (`frontOf`, `enDiv` / `enCorps`). Div Def (6,600 km²) needs GeoCore `wargame.yaml`
+  `max_area_km2: 10000` (default 2500). Written by
+  `node tools/wargame-test/make-examples.mjs`; Play list (`useExample(id)`, `clearExample()`, `showCourse()`). Gather
+  reads a posn with its unit symbol as one unit, skips own alternates, takes En options only from his attack arrows and
+  an attack check's per-axis rows as gates (`gatesFromCheck`). GeoCore's `scripts/wargame-play.ps1` plays them too.
+  **Phase 3** (30 Nov 2026, seeing): GeoCore `internal/wargame/sight` (a port of `analyseSight` / `sightTo`) and the models
+  `detect` (an OP's chance of seeing the En on each approach), `dronewatch`, `look` (where an OP is worth most before the
+  first decision; proposes up to three high places) and `exposure` (Own moves in the En OPs' view). Gather reads Own OP /
+  outpost / UAS points as each course's sensors (`SENSOR_KEYS`) and the En's OP points as his fixed posns (role `op`, in
+  no option's force). The mean time to detect is the user's input (user, 30 Nov 2026: no book gives it), as are night
+  reach and drone figures: `wargame.inputs` (`detect.meanTimeMin`, `detect.nightRangeM.<kind>`, `drone.<figure>`).
+  Target heights are `WargameDoctrine.json sight.targetM` (E). `fixtures.mjs` adds 120 `sightTo` cases (no difference).
+  `run.mjs` 135, with the service 153.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

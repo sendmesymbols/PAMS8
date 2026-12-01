@@ -41,6 +41,20 @@ export interface ScenarioUnit {
   seenAtH?: number;
 }
 
+/**
+ * Phase 3: an OP, post, patrol or drone the course places. kind: op, post, binocular, patrol, sentry, eye or drone
+ * (the service knows the eye and reach of each but a drone, whose figures are the user's inputs). label and orbit
+ * are additive; orbit is the place a drone watches over (at is its launch site).
+ */
+export interface Sensor {
+  id: string;
+  kind: string;
+  label?: string;
+  at: LonLat;
+  eyeM?: number;
+  orbit?: LonLat;
+}
+
 export interface Gate {
   name: string;
   st: GateState;
@@ -68,7 +82,7 @@ export interface Course {
   moves: Move[];
   obstacles: Array<{ id: string; kind: string; ring: LonLat[]; state: string }>;
   demolitions: Array<{ id: string; label: string; at: LonLat; state: string }>;
-  sensors: Array<{ id: string; kind: string; at: LonLat; eyeM?: number }>;
+  sensors: Sensor[];
   fires: unknown[];
   supply: unknown | null;
 }
@@ -135,9 +149,39 @@ export interface Finding {
   failsWhen: { text: string; conditions: unknown[]; coverage: number; density: number } | null;
   fix: Array<{ id: string; text: string; odds: Odds | null; cost: string; change: unknown }>;
   proof: Proof[];
-  map: { lines: unknown[]; polys: unknown[]; marks: unknown[] };
+  map: MapSpec;
   runs: { n: number; seed: number; sample: number[] };
   gate?: { name: string; st: GateState };
+}
+
+/** What a finding draws: lines, areas and marks, all [lon, lat]. */
+export interface MapSpec {
+  lines: Array<{ line: LonLat[]; label?: string; style?: string }>;
+  polys: Array<{ ring: LonLat[]; label?: string; style?: string }>;
+  marks: Array<{ at: LonLat; label?: string; style?: string }>;
+}
+
+/** One span on a battle-clock lane (fromH == toH: a moment). */
+export interface LaneItem { fromH: number; toH: number; text: string; kind?: string; finding?: string; range?: [number, number] | null }
+
+/** GET /runs/{id}/state?h=: the picture at a clock time (phase 2). */
+export interface RunState {
+  h: number;
+  clock: string;
+  light: 'day' | 'night' | '';
+  weather: { vis?: string; ground?: string };
+  bands: Array<{ side: 'own' | 'en'; option?: string; label: string; likely: LonLat[]; possible: LonLat[] }>;
+  units: Array<{ id: string; label: string; side: 'own' | 'en'; at: LonLat; state: string; move?: string }>;
+  lanes: { en: LaneItem[]; own: LaneItem[]; fires: LaneItem[]; air: LaneItem[]; supply: LaneItem[]; weather: LaneItem[]; light: LaneItem[] };
+  basedOn: number;
+}
+
+/** GET /runs/{id}/findings/{fid}: one finding in full with its sample runs (phase 2). */
+export interface FindingDetail {
+  finding: Finding;
+  basedOn: number;
+  samples: Array<{ run: number; draws: Record<string, number>; outcomes: Record<string, number> }>;
+  inputs: string[];
 }
 
 export interface CourseState { id: string; label: string; stopped: boolean; why?: string }

@@ -8,8 +8,8 @@
     "E": "Estimate / proposal to correct"
   },
   "sources": [
-    { "name": "SO's Handbook (2019) Sec 9 Mov: Rd Mov Calcs (901-902), Specimen Mov Tables (903-905), Planning Table (906-907), Mov Schedule (908), Mov Planning Graph (909), Mov Planning Data, Rail (910-913), Mil Load Cl (916)", "dataDate": "2019" },
-    { "name": "Staff Duties in the Field Vol II Operations: Road Movement (14.1401-14.1428), Rail Movement (14.1439-14.1448), Annex D to Chapter 7 (induction matrix), Mov Plan Appx I to Annex A to Section 6 (rail data, trains req)", "dataDate": "in Material/Literature" },
+    { "id": "soh9", "file": "Material/Literature/1. Books/SO's Handbook (2019)/Sec 9 - Mov.pdf", "name": "SO's Handbook (2019) Sec 9 Mov: Rd Mov Calcs (901-902), Specimen Mov Tables (903-905), Planning Table (906-907), Mov Schedule (908), Mov Planning Graph (909), Mov Planning Data, Rail (910-913), Mil Load Cl (916)", "dataDate": "2019" },
+    { "id": "sd2", "file": "Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf", "name": "Staff Duties in the Field Vol II Operations: Road Movement (14.1401-14.1428), Rail Movement (14.1439-14.1448), Annex D to Chapter 7 (induction matrix), Mov Plan Appx I to Annex A to Section 6 (rail data, trains req)", "dataDate": "in Material/Literature" },
     { "name": "Old Mov Plan code: dimov, enmov, movassy, railmov, rdmov (Material/movplan); rules extracted 2026-11-13", "dataDate": "legacy" }
   ],
 
@@ -29,6 +29,12 @@
       "extraMin": 2,
       "extraPerVehs": 25,
       "extra": "part",
+      "src": "SO's Hbk Sec 9 p 901 (Rd Mov Calcs para 3 a); SD Vol II p 14.1405 (Key Formulae b) and p 14.1418 (extra time allowance)",
+      "refs": [
+        { "book": "soh9", "page": "901", "quote": "This calc incl extra time allce of 2 mins per 25 vehs", "role": "rule", "checked": { "status": "ok", "pdfPage": 2, "on": "2026-11-30", "how": "pdftotext of Material/Literature/1. Books/SO's Handbook (2019)/Sec 9 - Mov.pdf" } },
+        { "book": "sd2", "page": "14.1405", "quote": "Flow (vph) = Density x average speed", "role": "context", "checked": { "status": "ok", "pdfPage": 725, "on": "2026-11-30", "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf" } },
+        { "book": "sd2", "page": "14.1418", "quote": "an extra time allowance of two minutes per 25 vehicles will always be allotted over and above the calculated pass time", "role": "context", "checked": { "status": "ok", "pdfPage": 739, "on": "2026-11-30", "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf" } }
+      ],
       "extraOptions": { "part": "2 min per 25 vehs or part thereof (SD Vol II 14.1402; graph example 318 vehs = 26 min)", "prorata": "2 / 25 min per vehicle (old code: N x 2/25)" },
       "round": "ceil"
     },
@@ -37,6 +43,8 @@
     "speeds": {
       "basis": "R",
       "rule": "Average speeds, standard planning figures (kmph, day / night). Commanders may change them for the road and the operation.",
+      "src": "SO's Hbk Sec 9 p 901 (Rd Mov Calcs para 1: average speed, day / night)",
+      "refs": [{ "book": "soh9", "page": "901", "quote": "Average Speed. Std figs for planning purposes are", "role": "rule", "checked": { "status": "ok", "pdfPage": 2, "on": "2026-11-30", "how": "pdftotext of Material/Literature/1. Books/SO's Handbook (2019)/Sec 9 - Mov.pdf" } }],
       "exclTanks": { "good": [40, 30], "hilly": [30, 20], "bad": [30, 20] },
       "allTypes": { "good": [25, 20], "bad": [20, 15], "hilly": [20, 15] },
       "labels": { "good": "Good Rds", "hilly": "Winding / Hilly Rds, Good Surface", "bad": "Bad Rds" },
@@ -51,7 +59,7 @@
         "di": { "day": 25, "night": 40 },
         "enemy": { "day": 20, "night": 30 }
       },
-      "specimen": { "day": 20, "night": 30 }
+      "specimen": { "basis": "R", "day": 20, "night": 30, "src": "SO's Hbk Sec 9 p 903 (Specimen Mov Table No 1: density by night 30 vpkm, by day 20 vpkm)", "refs": [{ "book": "soh9", "page": "903", "quote": "Density. Ni - 30 vpkm, Day - 20 vpkm", "role": "rule", "checked": { "status": "ok", "pdfPage": 4, "on": "2026-11-30", "how": "pdftotext of Material/Literature/1. Books/SO's Handbook (2019)/Sec 9 - Mov.pdf" } }] }
     },
     "speedByKind": {
       "basis": "O",

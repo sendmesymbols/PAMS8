@@ -999,6 +999,7 @@
     "pWet": null,
     "visibility": "odds",
     "areaMarginM": 3000,
+    "inputs": [],
     "local": {
       "bundleUrl": "/terrain-bundle",
       "orbatUrl": "/MS/Data/Orbat/PK",

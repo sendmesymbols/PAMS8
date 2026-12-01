@@ -1,0 +1,151 @@
+{
+  "format": "pams-wargame-doctrine",
+  "version": "1",
+  "updated": "2026-11-30",
+  "status": "Phases 2 and 3 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
+  "basisKey": {
+    "R": "Written in a Pakistani book (IBB, IC, OoW, MW, DW, IPB, SO's Handbook, C&SC handouts), page cited",
+    "U": "US doctrine or a published paper cited, checked against the copies kept in Material/Literature/2. Online",
+    "S": "A civil standard cited, page and words",
+    "E": "Decision or proposal: no figure in the books searched (listed under searched); the reason is given; decided = taken for the tool, to be replaced when a book figure is found",
+    "M": "Method setting of the wargame service: how it paces runs, reads the ground or states odds. Not a military rule; the reason is given"
+  },
+  "sources": [],
+  "stream": {
+    "oddsFromRuns": {
+      "value": 100,
+      "basis": "M",
+      "src": "Odds are shown in whole tenths. With n runs a share near one half is known to about 1/sqrt(n): one tenth at 100 runs. Below 100 runs a finding gives the book-rate time and deadline only and says how many runs it rests on.",
+      "note": "Proposed 30 Nov 2026 (Wargame plan 8.4a): confirm or change."
+    },
+    "checkpoints": {
+      "value": [
+        10,
+        30,
+        100,
+        300,
+        1000
+      ],
+      "basis": "M",
+      "src": "Findings are published after these many runs (run 0, the book-rate run, is always published first). Roughly a factor of three apart, so each set is visibly firmer than the last without flooding the board.",
+      "note": "Proposed 30 Nov 2026 (Wargame plan 8.4a)."
+    },
+    "every": {
+      "value": 1000,
+      "basis": "M",
+      "src": "After the last checkpoint, a set is published every 1,000 runs.",
+      "note": "Proposed 30 Nov 2026."
+    },
+    "steadyMin": {
+      "value": 5,
+      "basis": "M",
+      "src": "A set is steady only when no deadline moved by more than 5 minutes since the last set (and no odds by more than a tenth). Five minutes is finer than any decision a commander's watch keeper times.",
+      "note": "Proposed 30 Nov 2026."
+    },
+    "steadyFromRuns": {
+      "value": 300,
+      "basis": "M",
+      "src": "No set counts as steady before 300 runs: at 300 a share near one half is known to about 0.06, inside the tenth the odds are shown in.",
+      "note": "Proposed 30 Nov 2026."
+    },
+    "defaultMaxRuns": {
+      "value": 5000,
+      "basis": "M",
+      "src": "Runs: auto stops at the first steady set, or at 5,000 runs when the request gives no cap.",
+      "note": "Proposed 30 Nov 2026 (the plan's example request)."
+    }
+  },
+  "decide": {
+    "inTimeAt": {
+      "value": 0.8,
+      "basis": "M",
+      "src": "A move's deadline is the latest release that 8 runs in 10 make in time (the board shows odds as n in 10). Higher would leave the commander more margin and an earlier deadline; lower a later one.",
+      "note": "Proposed 30 Nov 2026 (Wargame plan 7, M1: decide.inTimeAt, a method setting)."
+    }
+  },
+  "move": {
+    "reactionMin": {
+      "value": 0,
+      "basis": "E",
+      "src": "Minutes from the order to moving off, added to every Own move before the march. 0, as the Intelligent Deployment tab's what-if takes it (PlanWhatIf: march + settle only); the time to settle in is PlanDoctrine cpen.settleMin. A commander's own notice-to-move figure goes in the scenario's inputs as move.reactionMin.",
+      "decided": "2026-11-30, for the wargame's phase 2, to agree with the what-if already in use",
+      "searched": "IBB, IC, OoW Vol I-III, MW, DW, GSP 1947 Inf Div in Battle, SZB, IPB, AMP (30 Nov 2026: 'notice to move', 'NTM', 'minutes notice', 'hours notice', 'reaction time'): the books speak of reaction time only as the En's or the higher commander's, with no figure for an Own unit from order to moving off"
+    }
+  },
+  "light": {
+    "twilightZenithDeg": {
+      "value": 96,
+      "basis": "E",
+      "src": "First light is the start of morning civil twilight and last light the end of evening civil twilight: the sun's centre 6 degrees below the horizon (zenith 96). The same convention the Aprc already uses for its first and last light (AprcWrite.ts).",
+      "decided": "The user, 30 Nov 2026: civil twilight, as the Aprc, chosen over sunrise and sunset (the old Mov Plan code and the Move Planner's default, MoveDoctrine light, sun 0.833 degrees below the horizon)",
+      "searched": "IC s66 p 300 and OoW Vol II p 30 (day, night, dawn and dusk attacks by first and last light), IBB p 372, MW p 191, AMP, SD Vol II p 14.1418 (mark first and last light on the movement graph): the books use first and last light without defining them"
+    }
+  },
+  "road": {
+    "snapM": {
+      "value": 2000,
+      "basis": "M",
+      "src": "A move goes by road only when both its ends lie within 2 km of the bundle's road network; the legs to and from the road go cross-country (the least-cost way). Farther than that the road is not a sensible way to start or finish, and the move goes cross-country only.",
+      "note": "Proposed 30 Nov 2026."
+    },
+    "state": {
+      "value": "bad if condition Bad or Needs repair, a track, or unpaved; winding / hilly where the mountain test holds; else good",
+      "basis": "E",
+      "src": "SO's Hbk p 901 gives column speeds for good, winding / hilly and bad roads; the Move Planner takes one state for a whole plan, chosen by the user. The service judges each road from the network's own attributes: Bad when its 1:50k condition is Bad or Needs repair, its class a track, or the satellite survey reads it unpaved; Winding / hilly where the ground within 5 km rises 400 m or more (the books' mountain test, IpbTemplates mountainTest); Good otherwise. Paths (foot only) are left out, and a road closed in the scenario's month is closed.",
+      "decided": "2026-11-30, for the wargame's road moves (the user asked for the road graph to be used)",
+      "searched": "SO's Hbk Sec 9 pp 901-916 and SD Vol II pp 14.1401-14.1428 (30 Nov 2026): the speed table names good, winding / hilly and bad roads but no test for which a road is; the old Mov Plan code takes the state from the user"
+    },
+    "trackedBridges": {
+      "value": "refuse below class 50 and not recorded",
+      "basis": "E",
+      "src": "A tracked column's road route does not cross a bridge recorded below class 50, nor one whose class the 1:50k map does not record: a crossing of unknown class is never passable for heavy vehicles by default (Wargame plan section 15, gap 4). Wheeled columns are not held to the bridge class here.",
+      "decided": "2026-11-30, from the plan's gap 4 (agreed 29 Nov 2026)",
+      "searched": "The network's crossing codebook (bridge class 60+, 50-59, below 50, not recorded) and the 1:50k map's load classes (recorded for few bridges)"
+    }
+  },
+  "way": {
+    "stepM": {
+      "value": 100,
+      "basis": "M",
+      "src": "A way is read every 100 m, its going at the middle of each stretch: the Extended View's Decision tab reads its avenues the same way, so the two time the same stretches.",
+      "note": "Fixed in the service (move.StepM); listed here so it is not hidden."
+    },
+    "nogoSearchM": {
+      "value": 250,
+      "basis": "M",
+      "src": "A drawn or smoothed centre line can clip NO-GO beside the way it stands for. A stretch read as NO-GO takes the best going within half the approach's narrowest width, at most 250 m (half a Coy corridor), as the Decision tab does; Own routes found on the ground search 50 m.",
+      "note": "Fixed in the service (timespace); listed here so it is not hidden."
+    },
+    "unclassedLean": {
+      "value": "safe end",
+      "basis": "M",
+      "src": "Ground the bundle cannot class is timed as a range from the SLOW-GO to the GO rate. Its planning figure leans to the safe end for the side: GO for the En (never count on him being slow; the Decision tab's earliest takes it as GO), SLOW-GO for Own moves (never count on being fast).",
+      "note": "Fixed in the service (move.RatesFor); listed here so it is not hidden."
+    },
+    "sampling": {
+      "value": "triangular, one draw per unit",
+      "basis": "M",
+      "src": "Each run draws one quantile per unit and takes every book range that unit meets at that quantile of a triangular distribution over the range, its peak at the planning figure (the middle where the book prints none). One draw per unit keeps a slow unit slow all the way. Confirmed by the user, 29 Nov 2026.",
+      "note": "Run 0 takes every range at its planning figure."
+    }
+  },
+  "sight": {
+    "note": "Phase 3 (Wargame_Plan.md M7-M10): what the sight models look for. The eye heights, day reach, night devices and the view by visibility are read from OcokaDoctrine.json observation and visibilityRules, not copied here.",
+    "targetM": {
+      "man": {
+        "value": 1.7,
+        "basis": "E",
+        "src": "The height of a man on foot the sight models look for: a standing man, the same 1.7 m the browser's Extended View looks for, so the service and the browser judge one line alike (the agreement check compares them). A crouching or prone man is lower and harder to see: the figure does not understate sight.",
+        "decided": "2026-11-30, for the wargame's detect, look and exposure models (the user chose the mean time to detect as a scenario input the same day)",
+        "searched": "OcokaDoctrine.json observation.eyeHeightM (standing 1.6 m, vehicleCommander 2.4 m: eyes, not what is seen); IC, IBB and MW on observation and fieldcraft (no target heights printed); the browser's Extended View, GroundGuide.ts fireCoverage and ocokaViewshed, which look for a man of 1.7 m and a vehicle of 2.4 m"
+      },
+      "vehicle": {
+        "value": 2.4,
+        "basis": "E",
+        "src": "The height of a vehicle the sight models look for: 2.4 m, the browser's figure for a vehicle (a tank or an APC hull and turret top; a truck stands higher). Taken with the vehicle commander's eye of OcokaDoctrine.json, so a vehicle sees and is seen at the same height.",
+        "decided": "2026-11-30, for the wargame's detect, look, exposure and dronewatch models",
+        "searched": "OcokaDoctrine.json observation.eyeHeightM (standing 1.6 m, vehicleCommander 2.4 m: eyes, not what is seen); IC, IBB and MW on observation and fieldcraft (no target heights printed); the browser's Extended View, GroundGuide.ts fireCoverage and ocokaViewshed, which look for a man of 1.7 m and a vehicle of 2.4 m"
+      }
+    }
+  }
+}

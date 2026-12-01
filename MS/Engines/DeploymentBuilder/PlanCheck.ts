@@ -912,9 +912,11 @@ function checkAttack(mp: MappedPlan, doc: DoctrineSet, opts: CheckOptions): Chec
   const own = mp.syms.filter((s) => s.side === 'own'), en = mp.syms.filter((s) => s.side === 'enemy');
   const axes = mergeCoyArrows(own.filter((s) => isAxisKey(s.key) && s.pts.length >= 2));
   const fups = own.filter((s) => s.key === '25140302'), sls = own.filter((s) => s.key === '25140303'), bofs = own.filter((s) => s.key === '25152100' || s.key === '25152000');
+  // an En posn drawn inside an Obj the plan marks is that Obj (one objective, not two: the Obj named, the posn not left over)
+  const ownObjs = own.filter((s) => s.key === '25151700' && s.pts.length >= 3);
   const objs = [
-    ...en.filter((s) => isPosnKey(s.key) && s.pts.length >= 3).map((s) => ({ label: s.label || s.name, pts: s.pts })),
-    ...own.filter((s) => s.key === '25151700' && s.pts.length >= 3).map((s) => ({ label: s.label || 'Obj', pts: s.pts })),
+    ...en.filter((s) => isPosnKey(s.key) && s.pts.length >= 3 && !ownObjs.some((o) => inPoly(centroid(s.pts), o.pts))).map((s) => ({ label: s.label || s.name, pts: s.pts })),
+    ...ownObjs.map((s) => ({ label: s.label || 'Obj', pts: s.pts })),
   ];
   const anyY = (own[0] ?? en[0])?.pts[0]?.y ?? 0;
   const k = kAt(anyY);

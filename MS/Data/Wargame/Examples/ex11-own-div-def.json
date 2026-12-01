@@ -1,0 +1,1220 @@
+{
+ "contract": 1,
+ "name": "Plan 11: Div Def, as drawn, En Corps added",
+ "kind": "def",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    73.417477,
+    30.371744
+   ],
+   [
+    74.139336,
+    30.371744
+   ],
+   [
+    74.139336,
+    31.243428
+   ],
+   [
+    73.417477,
+    31.243428
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "05:30",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 24,
+  "month": 11
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "888",
+   "mover": "tracked",
+   "at": [
+    73.9860067,
+    30.6715662
+   ],
+   "sidc": "10031000161211020000",
+   "echelon": "16"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "222",
+   "mover": "tracked",
+   "at": [
+    73.9214043,
+    31.1645905
+   ],
+   "sidc": "10031000161205000000",
+   "echelon": "16"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "(-)",
+   "mover": "dismounted",
+   "at": [
+    73.9589195,
+    30.9598328
+   ],
+   "sidc": "10031000151204010000",
+   "echelon": "15"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "333",
+   "mover": "tracked",
+   "at": [
+    73.9296135,
+    31.1555486
+   ],
+   "sidc": "10031000161211020000",
+   "echelon": "16"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "555",
+   "mover": "tracked",
+   "at": [
+    73.9830324,
+    30.6864378
+   ],
+   "sidc": "10031000161205000000",
+   "echelon": "16"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "30 FF",
+   "mover": "dismounted",
+   "at": [
+    73.9176344,
+    30.5718672
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.9014555,
+     30.5735273
+    ],
+    [
+     73.9232242,
+     30.6184592
+    ],
+    [
+     73.9340541,
+     30.610171
+    ],
+    [
+     73.9312549,
+     30.5847303
+    ],
+    [
+     73.9233465,
+     30.5393821
+    ],
+    [
+     73.9126951,
+     30.5215556
+    ],
+    [
+     73.8974104,
+     30.5552055
+    ]
+   ]
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "21 Ranger",
+   "mover": "dismounted",
+   "at": [
+    73.863271,
+    31.200114
+   ],
+   "sidc": "10082500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8516011,
+     31.2002746
+    ],
+    [
+     73.8539611,
+     31.2155451
+    ],
+    [
+     73.860918,
+     31.2162964
+    ],
+    [
+     73.8732912,
+     31.2019007
+    ],
+    [
+     73.8835229,
+     31.1898844
+    ],
+    [
+     73.865082,
+     31.1851255
+    ],
+    [
+     73.8545204,
+     31.1917666
+    ]
+   ]
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "27 FF",
+   "mover": "dismounted",
+   "at": [
+    73.9107679,
+    30.8437466
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8970501,
+     30.8493264
+    ],
+    [
+     73.8880082,
+     30.8692054
+    ],
+    [
+     73.9301247,
+     30.8758679
+    ],
+    [
+     73.930128,
+     30.8556124
+    ],
+    [
+     73.9217999,
+     30.8289625
+    ],
+    [
+     73.9143046,
+     30.8013607
+    ],
+    [
+     73.8939602,
+     30.8258692
+    ]
+   ]
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "12",
+   "mover": "dismounted",
+   "at": [
+    73.8385187,
+    30.8867834
+   ],
+   "sidc": "10031002181211000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "B",
+   "mover": "dismounted",
+   "at": [
+    73.5878187,
+    30.8815253
+   ],
+   "sidc": "10032500151512030000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.5772539,
+     30.888568
+    ],
+    [
+     73.5996208,
+     30.8942787
+    ],
+    [
+     73.6055695,
+     30.8776225
+    ],
+    [
+     73.5817749,
+     30.8657251
+    ],
+    [
+     73.5748744,
+     30.8814296
+    ]
+   ]
+  },
+  {
+   "id": "u11",
+   "side": "own",
+   "label": "Reserves",
+   "mover": "dismounted",
+   "at": [
+    73.760175,
+    31.0573312
+   ],
+   "sidc": "10033000181800000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u12",
+   "side": "own",
+   "label": "Reserves (2)",
+   "mover": "dismounted",
+   "at": [
+    73.8458356,
+    30.5826288
+   ],
+   "sidc": "10033000181800000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u13",
+   "side": "own",
+   "label": "13",
+   "mover": "dismounted",
+   "at": [
+    73.8401752,
+    30.6487161
+   ],
+   "sidc": "10031002181211000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u14",
+   "side": "own",
+   "label": "Reserves (3)",
+   "mover": "dismounted",
+   "at": [
+    73.8711768,
+    30.8925536
+   ],
+   "sidc": "10033000181800000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u15",
+   "side": "own",
+   "label": "HQ 31 Div",
+   "mover": "dismounted",
+   "at": [
+    73.4488728,
+    30.8266998
+   ],
+   "sidc": "10031002211211000000",
+   "echelon": "21"
+  },
+  {
+   "id": "u16",
+   "side": "own",
+   "label": "26 Punjab",
+   "mover": "dismounted",
+   "at": [
+    73.907568,
+    30.9284832
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8945517,
+     30.9389131
+    ],
+    [
+     73.9139443,
+     30.9603283
+    ],
+    [
+     73.9215585,
+     30.9314178
+    ],
+    [
+     73.9144202,
+     30.890729
+    ],
+    [
+     73.8933652,
+     30.9210144
+    ]
+   ]
+  },
+  {
+   "id": "u17",
+   "side": "own",
+   "label": "Strong Pt",
+   "mover": "dismounted",
+   "at": [
+    73.8486505,
+    31.01735
+   ],
+   "sidc": "10032500151512030000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.8398453,
+     31.0232197
+    ],
+    [
+     73.858487,
+     31.0279793
+    ],
+    [
+     73.8634449,
+     31.0140972
+    ],
+    [
+     73.8436133,
+     31.0041815
+    ],
+    [
+     73.8378622,
+     31.0172703
+    ]
+   ]
+  },
+  {
+   "id": "u18",
+   "side": "own",
+   "label": "29 Punjab",
+   "mover": "dismounted",
+   "at": [
+    73.9194374,
+    30.6672133
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.9014555,
+     30.6741785
+    ],
+    [
+     73.9154943,
+     30.7058254
+    ],
+    [
+     73.9269157,
+     30.6920245
+    ],
+    [
+     73.9281054,
+     30.6725129
+    ],
+    [
+     73.9304849,
+     30.6503839
+    ],
+    [
+     73.9278675,
+     30.6299206
+    ],
+    [
+     73.9057385,
+     30.645625
+    ]
+   ]
+  },
+  {
+   "id": "u19",
+   "side": "own",
+   "label": "28 NLI",
+   "mover": "dismounted",
+   "at": [
+    73.9066393,
+    30.7580914
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8936032,
+     30.7634083
+    ],
+    [
+     73.8969345,
+     30.778161
+    ],
+    [
+     73.9093077,
+     30.7900583
+    ],
+    [
+     73.9172789,
+     30.7704277
+    ],
+    [
+     73.9195394,
+     30.7431829
+    ],
+    [
+     73.9131148,
+     30.7148673
+    ],
+    [
+     73.8966965,
+     30.7465141
+    ]
+   ]
+  },
+  {
+   "id": "u20",
+   "side": "own",
+   "label": "36 Sind(-)",
+   "mover": "dismounted",
+   "at": [
+    73.8692824,
+    30.6547814
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8570962,
+     30.6646448
+    ],
+    [
+     73.8599515,
+     30.6823122
+    ],
+    [
+     73.8731575,
+     30.6910568
+    ],
+    [
+     73.8849359,
+     30.6510818
+    ],
+    [
+     73.8804744,
+     30.6271682
+    ],
+    [
+     73.871016,
+     30.6271682
+    ],
+    [
+     73.8583454,
+     30.6400173
+    ]
+   ]
+  },
+  {
+   "id": "u21",
+   "side": "own",
+   "label": "Strong Pt (2)",
+   "mover": "dismounted",
+   "at": [
+    73.8353388,
+    30.5794127
+   ],
+   "sidc": "10032500151512030000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.824774,
+     30.5864554
+    ],
+    [
+     73.8471409,
+     30.5921661
+    ],
+    [
+     73.8530896,
+     30.5755099
+    ],
+    [
+     73.8292949,
+     30.5636126
+    ],
+    [
+     73.8223945,
+     30.5793171
+    ]
+   ]
+  },
+  {
+   "id": "u22",
+   "side": "own",
+   "label": "13 NLI",
+   "mover": "dismounted",
+   "at": [
+    73.9043445,
+    31.0743398
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8928891,
+     31.0783826
+    ],
+    [
+     73.8962204,
+     31.0952767
+    ],
+    [
+     73.9047864,
+     31.107174
+    ],
+    [
+     73.9140663,
+     31.0824276
+    ],
+    [
+     73.9190632,
+     31.0507808
+    ],
+    [
+     73.9062141,
+     31.0474496
+    ],
+    [
+     73.8971722,
+     31.058871
+    ]
+   ]
+  },
+  {
+   "id": "u23",
+   "side": "own",
+   "label": "10",
+   "mover": "dismounted",
+   "at": [
+    73.8265749,
+    31.116023
+   ],
+   "sidc": "10031002181211000000",
+   "echelon": "18"
+  },
+  {
+   "id": "u24",
+   "side": "own",
+   "label": "C",
+   "mover": "dismounted",
+   "at": [
+    73.8264787,
+    30.7375679
+   ],
+   "sidc": "10032500151512030000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.8159138,
+     30.7446106
+    ],
+    [
+     73.8382808,
+     30.7503213
+    ],
+    [
+     73.8442294,
+     30.7336651
+    ],
+    [
+     73.8204348,
+     30.7217678
+    ],
+    [
+     73.8135344,
+     30.7374722
+    ]
+   ]
+  },
+  {
+   "id": "u25",
+   "side": "own",
+   "label": "Reserves (4)",
+   "mover": "dismounted",
+   "at": [
+    73.6867091,
+    30.9068898
+   ],
+   "sidc": "10033000211800000000",
+   "echelon": "21"
+  },
+  {
+   "id": "u26",
+   "side": "own",
+   "label": "12 F",
+   "mover": "dismounted",
+   "at": [
+    73.8902085,
+    31.1430567
+   ],
+   "sidc": "10032501151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.8784866,
+     31.1447695
+    ],
+    [
+     73.8742036,
+     31.1747507
+    ],
+    [
+     73.8891562,
+     31.1744008
+    ],
+    [
+     73.903233,
+     31.1451264
+    ],
+    [
+     73.9065643,
+     31.1208559
+    ],
+    [
+     73.8970464,
+     31.1105053
+    ],
+    [
+     73.8827697,
+     31.1309686
+    ]
+   ]
+  },
+  {
+   "id": "u27",
+   "side": "own",
+   "label": "25 AK",
+   "mover": "dismounted",
+   "at": [
+    73.904858,
+    30.9992254
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     73.8867025,
+     31.0078315
+    ],
+    [
+     73.9157289,
+     31.0371848
+    ],
+    [
+     73.9158163,
+     30.9965361
+    ],
+    [
+     73.9164427,
+     30.9724635
+    ],
+    [
+     73.8895996,
+     30.9820975
+    ]
+   ]
+  },
+  {
+   "id": "u28",
+   "side": "own",
+   "label": "Q",
+   "mover": "dismounted",
+   "at": [
+    73.8871787,
+    30.6576413
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u29",
+   "side": "own",
+   "label": "R",
+   "mover": "dismounted",
+   "at": [
+    73.6793328,
+    30.7070151
+   ],
+   "sidc": "10031010151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u30",
+   "side": "own",
+   "label": "R (2)",
+   "mover": "dismounted",
+   "at": [
+    73.8800403,
+    30.8384803
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u31",
+   "side": "own",
+   "label": "Q (2)",
+   "mover": "dismounted",
+   "at": [
+    73.8604098,
+    31.1430513
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u32",
+   "side": "own",
+   "label": "R (3)",
+   "mover": "dismounted",
+   "at": [
+    73.8836095,
+    30.5624628
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u33",
+   "side": "own",
+   "label": "Q (3)",
+   "mover": "dismounted",
+   "at": [
+    73.6799276,
+    30.8920182
+   ],
+   "sidc": "10031010151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u34",
+   "side": "own",
+   "label": "P",
+   "mover": "dismounted",
+   "at": [
+    73.8758763,
+    30.7480608
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u35",
+   "side": "own",
+   "label": "Q (4)",
+   "mover": "dismounted",
+   "at": [
+    73.8717122,
+    30.9211666
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u36",
+   "side": "own",
+   "label": "P (2)",
+   "mover": "dismounted",
+   "at": [
+    73.8776609,
+    30.9925504
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u37",
+   "side": "own",
+   "label": "P (3)",
+   "mover": "dismounted",
+   "at": [
+    73.7334655,
+    30.596965
+   ],
+   "sidc": "10031010151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u38",
+   "side": "own",
+   "label": "Q (5)",
+   "mover": "dismounted",
+   "at": [
+    73.6942044,
+    30.3988749
+   ],
+   "sidc": "10031010151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u39",
+   "side": "own",
+   "label": "Q (6)",
+   "mover": "dismounted",
+   "at": [
+    73.6889696,
+    30.9705404
+   ],
+   "sidc": "10031010151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u40",
+   "side": "own",
+   "label": "P (4)",
+   "mover": "dismounted",
+   "at": [
+    73.8360203,
+    31.1876662
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u41",
+   "side": "own",
+   "label": "Q (7)",
+   "mover": "dismounted",
+   "at": [
+    73.8729019,
+    31.0716675
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u42",
+   "side": "own",
+   "label": "P (5)",
+   "mover": "dismounted",
+   "at": [
+    73.6861142,
+    31.0907032
+   ],
+   "sidc": "10031010151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u43",
+   "side": "own",
+   "label": "222 (2)",
+   "mover": "dismounted",
+   "at": [
+    73.5749934,
+    30.8330076
+   ],
+   "sidc": "10031000161611000000",
+   "echelon": "16"
+  },
+  {
+   "id": "u44",
+   "side": "own",
+   "label": "123",
+   "mover": "dismounted",
+   "at": [
+    73.6015244,
+    30.8430013
+   ],
+   "sidc": "10031000001102140000"
+  },
+  {
+   "id": "u45",
+   "side": "own",
+   "label": "Ordinance",
+   "mover": "dismounted",
+   "at": [
+    73.5839164,
+    30.8462136
+   ],
+   "sidc": "10031000001102120000"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Inf Div (L)",
+   "mover": "dismounted",
+   "at": [
+    74.01314,
+    31.0563
+   ],
+   "sidc": "10061010211211000000",
+   "echelon": "21",
+   "role": "en",
+   "orbatUnit": "en-inf-div",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "Inf Div (R)",
+   "mover": "dismounted",
+   "at": [
+    74.036213,
+    30.706487
+   ],
+   "sidc": "10061010211211000000",
+   "echelon": "21",
+   "role": "en",
+   "orbatUnit": "en-inf-div",
+   "confidence": "templated"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "IAB",
+   "mover": "tracked",
+   "at": [
+    74.05569,
+    30.888043
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-iab",
+   "confidence": "templated"
+  },
+  {
+   "id": "e4",
+   "side": "en",
+   "label": "Armd Div",
+   "mover": "tracked",
+   "at": [
+    74.10794,
+    30.890616
+   ],
+   "sidc": "10061010211205000000",
+   "echelon": "21",
+   "role": "en",
+   "orbatUnit": "en-armd-div",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "As drawn",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11",
+    "u12",
+    "u13",
+    "u14",
+    "u15",
+    "u16",
+    "u17",
+    "u18",
+    "u19",
+    "u20",
+    "u21",
+    "u22",
+    "u23",
+    "u24",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u37",
+    "u38",
+    "u39",
+    "u40",
+    "u41",
+    "u42",
+    "u43",
+    "u44",
+    "u45"
+   ],
+   "gates": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Div (Armd), read from the enemy symbols: about 1 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "unchecked",
+     "reason": "Plains, assumed: no terrain data"
+    },
+    {
+     "name": "Frontage",
+     "st": "fail",
+     "reason": "77.1 km held by 8 forward posns: beyond the 12.0 km Bde 10-12 km (OOW1 Annexes B-D pp 103-105, a yardstick) allows"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "26.3 km from the FDL to the rear of the posns held; a Bde wants 4.0 km-6.0 km; planned C2, D2, D1, C3, D4, C1, D5, D3 centred 12.5 km-43.7 km behind the FDL (a D line, occupied later)"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "21 Ranger - 13 NLI 9.2 km, 13 NLI - 25 AK 1.3 km, 25 AK - 26 Punjab 1.3 km, 26 Punjab - 27 FF 1.9 km, 27 FF - 28 NLI 1.2 km, 28 NLI - 29 Punjab 1.0 km, 29 Punjab - 30 FF 1.2 km; each closed by a minefield or obstacle drawn across it (gaps between Bns and Bdes are accepted, OOW1 p82)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "C2, (BattlePosition), D2, D1, C3, D4, C1, D5, D3, 36 Sind(-), (Strong Pt), Res, Res, Res"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "(Strong Pt) to behind the farthest forward posn in 1042 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    },
+    {
+     "name": "Exposure",
+     "st": "unchecked",
+     "reason": "needs terrain data"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Main (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.007915,
+      31.056042
+     ],
+     [
+      73.97246,
+      31.037261
+     ],
+     [
+      73.93081,
+      31.00114
+     ]
+    ]
+   },
+   "prior": 0.5
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Sp (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.030988,
+      30.70623
+     ],
+     [
+      73.993226,
+      30.72243
+     ],
+     [
+      73.946962,
+      30.756272
+     ]
+    ]
+   },
+   "prior": 0.3
+  },
+  {
+   "id": "o3",
+   "label": "Sp Attk IAB (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.050465,
+      30.887786
+     ],
+     [
+      73.98963,
+      30.935896
+     ],
+     [
+      73.941485,
+      30.95056
+     ]
+    ]
+   },
+   "prior": 0.2
+  }
+ ],
+ "success": [],
+ "inputs": []
+}

@@ -1480,6 +1480,9 @@ class SymbolEngine implements Evented {
           return o ? { hHour: o.hHour, dDay: o.dDay, utcOffsetH: o.utcOffsetH } : null;
         },
         threat: () => this._threatLngLat(),
+        placePlan: (doc, label) => this._placeWargamePlan(doc, label),
+        removeSymbols: (ids, label) => void this.removeGraphicsById(ids, label),
+        setVisible: (graphics, on) => this._setSymbolsVisible(graphics, on),
       });
       this._wargame = wg;
       wg.setOptions((settingsData as any).wargame ?? {});
@@ -1491,6 +1494,67 @@ class SymbolEngine implements Evented {
       this._wargamePending = null;
     }
     console.info('[SymbolEngine] Wargame loaded');
+  }
+
+  /**
+   * A Plan document's symbols placed as ordinary symbols, one undo step (the Wargame's examples). A built plan's roles
+   * ride in each symbol's drawEss PB (role, recipe, plan id, meta, name), as Save Plan writes them: put back on the
+   * graphic as the plan loader does, so Check my plan and Gather read the courses again.
+   */
+  private _placeWargamePlan(planDoc: any, label: string): Graphic[] {
+    const ser: any = this.serializationEngine;
+    if (!ser?.loadPlanSymbolsFromData) return [];
+    const doc = JSON.parse(JSON.stringify(planDoc));
+    const pbOf = new Map<string, any>();
+    for (const o of doc?.poObj?.plnOrdrOverlay ?? []) for (const sym of o?.plnOrdrSymbolSet ?? []) {
+      try {
+        const de = JSON.parse(sym.drawEss);
+        if (de?.PB && typeof de.PB === 'object') {
+          pbOf.set(String(sym.plnOrdrSymbolPK?.plnOrdrSymbolId), de.PB);
+          delete de.PB;
+          sym.drawEss = JSON.stringify(de);
+        }
+      } catch { /* a malformed symbol is skipped by the loader */ }
+    }
+    const out: Graphic[] = [];
+    const placementId = `wg-${Date.now().toString(36)}`;
+    this.runUndoGroup(label, () => ser.loadPlanSymbolsFromData(doc, undefined, {
+      onLoaded: (g: Graphic | null, id: string) => {
+        if (!g) return;
+        out.push(g);
+        // the loader's id is `<source id>-<placement id>`: the longest source id it starts with
+        let src = '';
+        for (const k of pbOf.keys()) if (id.startsWith(`${k}-`) && k.length > src.length) src = k;
+        const pb = src ? pbOf.get(src) : null;
+        if (!g.attributes) return;
+        g.attributes.deploymentId = placementId;
+        if (pb?.name) g.attributes.deploymentName = pb.name;
+        if (pb?.role) g.attributes.pbRole = pb.role;
+        if (pb?.recipe) g.attributes.pbRecipe = pb.recipe;
+        if (pb?.planId) g.attributes.pbPlanId = pb.planId;
+        if (pb?.meta) g.attributes.pbMeta = pb.meta;
+      },
+    }));
+    return out;
+  }
+
+  /** Show or hide symbols and the labels drawn for them (annotations carry their symbol's id as parentId). */
+  private _setSymbolsVisible(graphics: Graphic[], on: boolean): void {
+    const ids = new Set<string>();
+    for (const g of graphics) {
+      if (!g) continue;
+      g.visible = on;
+      if (g.attributes?.id != null) ids.add(String(g.attributes.id));
+    }
+    const map: any = this._getView()?.map;
+    if (!map || !ids.size) return;
+    for (const layer of map.allLayers.toArray()) {
+      if ((layer as any).type !== 'graphics') continue;
+      for (const g of (layer as any).graphics.toArray()) {
+        const pid = g.attributes?.parentId;
+        if (pid != null && ids.has(String(pid))) g.visible = on;
+      }
+    }
   }
 
   private _platoonGuideMenuRegistered = false;

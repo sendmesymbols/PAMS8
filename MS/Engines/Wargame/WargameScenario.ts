@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { Course, EnOption, Gate, GateState, LonLat, Scenario, ScenarioKind, ScenarioUnit, Success } from './WargameContract';
+import type { Course, EnOption, Gate, GateState, LonLat, Scenario, ScenarioKind, ScenarioUnit, Sensor, Success } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -28,6 +28,11 @@ export interface ScenarioOptions {
   areaMarginM?: number;
   /** Today's month, used only when neither dDay nor month is set (said in the notes). */
   todayMonth?: number;
+  /**
+   * Phase 3: the user's own figures, passed to the service as they are (each shown as "Your input" in every proof
+   * that uses it): detect.meanTimeMin[.kind], detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<id>.<figure>.
+   */
+  inputs?: Array<{ path: string; value: number; reason?: string }>;
 }
 
 export interface BuildInput {
@@ -55,10 +60,14 @@ export interface Built {
 const R = 6378137;
 const DEG = 180 / Math.PI;
 
-/** Web Mercator to [lon, lat], rounded to about a centimetre. */
-export function toLonLat(p: { x: number; y: number }): LonLat {
-  const lon = (p.x / R) * DEG;
-  const lat = (2 * Math.atan(Math.exp(p.y / R)) - Math.PI / 2) * DEG;
+/**
+ * Web Mercator to [lon, lat], rounded to about a centimetre. Takes a point as {x, y} (plan records) or as [x, y] (the
+ * Ground Guide's MercXY: its approach lines, FUPs and objective points).
+ */
+export function toLonLat(p: { x: number; y: number } | [number, number]): LonLat {
+  const x = Array.isArray(p) ? p[0] : p.x, y = Array.isArray(p) ? p[1] : p.y;
+  const lon = (x / R) * DEG;
+  const lat = (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * DEG;
   return [Math.round(lon * 1e7) / 1e7, Math.round(lat * 1e7) / 1e7];
 }
 
@@ -106,7 +115,56 @@ export function moverFor(s: DrawnSymbol, side: 'own' | 'en'): { mover: string; a
   return side === 'own' ? { mover: 'dismounted', assumed: true } : { mover: 'tracked', assumed: true };
 }
 
+/** Battle Posn and its kinds (2525D 151200, 151201, 151203): a posn the unit in it holds. */
+export const isPosnKey = (k: string): boolean => k === '25151200' || k === '25151201' || k === '25151203';
+
+/**
+ * The En's ways in, as drawn: Main Attk, Sp Attk, Multi Head Main Attk, Avenue of Apchs, Mob Corridors, Counter Attk
+ * (2525D 151403, 151404, 151408, 120204, 110101, 340600), each read along its centre line (CTRL_PTS). Phase lines,
+ * start lines, FUPs and other control lines are not ways in.
+ */
+export const EN_WAY_KEYS: Record<string, string> = {
+  '25151403': 'Main Attk', '25151408': 'Main Attk', '25151404': 'Sp Attk', '25120204': 'Avenue of Apchs',
+  '25110101': 'Mob Corridor', '25340600': 'C Attk',
+};
+
+function inRing(p: { x: number; y: number }, poly: { x: number; y: number }[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
 const GATE_STATES: GateState[] = ['pass', 'warn', 'fail', 'unchecked'];
+
+function gateOf(r: any, prefix = ''): Gate {
+  const g: Gate = { name: `${prefix}${String(r.name)}`, st: GATE_STATES.includes(r.st) ? r.st : 'unchecked', reason: String(r.reason ?? '') };
+  const d = r.detail;
+  if (d && typeof d === 'object') {
+    g.detail = {};
+    if (d.head) g.detail.head = String(d.head);
+    if (Array.isArray(d.items) && d.items.length) g.detail.items = d.items.map(String);
+    if (d.why) g.detail.why = String(d.why);
+    if (Array.isArray(d.fix) && d.fix.length) g.detail.fix = d.fix.map(String);
+  }
+  return g;
+}
+
+/**
+ * A Check my plan report as gates: the plan's rows, and for an attack each axis's own rows (Obj, FUP, SL, BOF, H-hour,
+ * fire lifts ...) named after the axis, as the check lays them out in its groups.
+ */
+export function gatesFromCheck(check: any): Gate[] {
+  const out: Gate[] = [];
+  for (const r of Array.isArray(check?.rows) ? check.rows : []) if (r && r.name) out.push(gateOf(r));
+  for (const gr of Array.isArray(check?.groups) ? check.groups : []) {
+    const label = String(gr?.label ?? gr?.id ?? 'Axis').trim();
+    for (const r of Array.isArray(gr?.rows) ? gr.rows : []) if (r && r.name) out.push(gateOf(r, `${label}: `));
+  }
+  return out;
+}
 const OK_ID = /^[\w.-]{1,80}$/;
 
 function centroid(pts: { x: number; y: number }[]): { x: number; y: number } {
@@ -143,6 +201,41 @@ export function widthsAtVertices(line: LonLat[], alongM: number[], widthM: numbe
 
 const COURSE_IDS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
+/**
+ * Phase 3: the 2525D points that are sensors, with the kind the service reads them as (an OP's 3 m eye and optical
+ * reach; a post's standing eye and binoculars; a drone's figures are the user's inputs). Own ones are a course's
+ * sensors; En ones are his posns that look (the exposure model), never part of an option's moving force.
+ */
+export const SENSOR_KEYS: Record<string, string> = {
+  '25160100': 'op', // Obsn Post / Outpost (unspecified)
+  '25160200': 'op', // Obsn Post / Outpost (specified)
+  '25160202': 'op', // Fwd Observer Outpost / Posn
+  '25160206': 'op', // Recce Outpost
+  '25160204': 'post', // Sensor Outpost / Listening Post
+  '25160205': 'post', // Combat Outpost
+  '25182000': 'drone', // Unmanned Aerial Sys (UAS / UA) point
+  '01110300': 'drone', // UA / UAV / UAS / RPV
+  '01110400': 'drone', // Vertical-Takeoff UAV
+};
+
+/** A plan-metre point to Web Mercator through the check's frame (PlanFit.toWorld, the same three lines). */
+export function planToWorld(f: { anchor: { x: number; y: number }; bearing: number; k: number; pivot?: { x: number; y: number } }, p: { x: number; y: number }): { x: number; y: number } {
+  const pv = f.pivot ?? { x: 0, y: 0 };
+  const lx = (p.x - pv.x) * f.k, ly = (p.y - pv.y) * f.k;
+  const c = Math.cos(f.bearing), s = Math.sin(f.bearing);
+  return { x: f.anchor.x + lx * c + ly * s, y: f.anchor.y - lx * s + ly * c };
+}
+
+/** The unit nearest a place, or null. */
+function nearestUnit(list: ScenarioUnit[], at: LonLat): ScenarioUnit | null {
+  let best: ScenarioUnit | null = null, bd = Infinity;
+  for (const u of list) {
+    const d = metres(u.at, at);
+    if (d < bd) ((bd = d), (best = u));
+  }
+  return best;
+}
+
 /** The middle of the Own units on the map as [lon, lat] (where the Ground Guide reads the En's approaches), or null. */
 export function planCentre(records: PlanRecord[]): LonLat | null {
   const own = readSymbols(records ?? []).filter((s) => s.side === 'own' && isUnit(s));
@@ -165,8 +258,23 @@ export function buildScenario(input: BuildInput): Built {
   const labels = new Map<string, number>();
   let assumedOwn = 0, assumedEn = 0, offMovers = 0;
   const movers = o.movers && o.movers.length ? o.movers : null;
+  // A posn drawn with its unit symbol inside is one unit (the symbol, which says what it is), with the posn's outline;
+  // an Own posn planned (an alternate, a D line to be occupied later) holds nobody now and is left out.
+  const unitSyms = syms.filter((s) => isUnit(s) && !isPosnKey(s.key));
+  const outlineOf = new Map<string, { x: number; y: number }[]>();
+  const skip = new Set<string>();
+  let altSkipped = 0, merged = 0;
   for (const s of syms) {
-    if (!isUnit(s)) continue;
+    if (!isUnit(s) || !isPosnKey(s.key)) continue;
+    if (s.side === 'own' && s.status === '1') { skip.add(String(s.id)); altSkipped++; continue; }
+    if (s.pts.length < 3) continue;
+    const inside = unitSyms.find((u) => u.side === s.side && !outlineOf.has(String(u.id)) && inRing(u.pts[0], s.pts) && (!s.ech || !u.ech || u.ech === s.ech));
+    if (inside) { outlineOf.set(String(inside.id), s.pts); skip.add(String(s.id)); merged++; }
+  }
+  if (merged) notes.push(`${merged} posn${merged > 1 ? 's' : ''} read with the unit symbol in ${merged > 1 ? 'them' : 'it'} as one unit each.`);
+  if (altSkipped) notes.push(`${altSkipped} planned Own posn${altSkipped > 1 ? 's' : ''} (alternates) left out: nobody holds ${altSkipped > 1 ? 'them' : 'it'} at H.`);
+  for (const s of syms) {
+    if (!isUnit(s) || skip.has(String(s.id))) continue;
     const side: 'own' | 'en' = s.side === 'own' ? 'own' : 'en';
     const n = units.filter((u) => u.side === side).length + 1;
     const id = `${side === 'own' ? 'u' : 'e'}${n}`;
@@ -188,7 +296,8 @@ export function buildScenario(input: BuildInput): Built {
     const u: ScenarioUnit = { id, side, label, mover, at: toLonLat(polygon ? centroid(s.pts) : s.pts[0]) };
     if (s.sidc) u.sidc = s.sidc;
     if (s.ech) u.echelon = s.ech;
-    if (polygon) u.outline = s.pts.map(toLonLat);
+    const ring = outlineOf.get(String(s.id)) ?? (polygon ? s.pts : null);
+    if (ring) u.outline = ring.map(toLonLat);
     if (s.pbRole) u.role = String(s.pbRole);
     const ou = attrsOf.get(String(s.id))?.pbMeta?.orbatUnit ?? s.pbMeta?.orbatUnit;
     if (typeof ou === 'string' && OK_ID.test(ou)) u.orbatUnit = ou;
@@ -203,6 +312,18 @@ export function buildScenario(input: BuildInput): Built {
   if (offMovers) notes.push(`${offMovers} mover${offMovers > 1 ? 's' : ''} not in the bundle replaced by the nearest it holds.`);
   if (!own.length) missing.push({ id: 'units', text: 'No Own units on the map.', fix: 'Build a plan in the Deployment Mgr, or draw it.', blocking: true });
   if (!en.length) missing.push({ id: 'enUnits', text: 'No En units on the map.', fix: 'Draw the En you expect (a templated symbol is enough).', blocking: false });
+  // ── Phase 3: the En's OPs and posts drawn as points look from where they stand (his fixed posns, never in a force) ──
+  const enPosts: ScenarioUnit[] = [];
+  for (const s of syms) {
+    const kind = SENSOR_KEYS[s.key];
+    if (s.side !== 'enemy' || !kind || kind === 'drone' || !s.pts.length) continue;
+    enPosts.push({ id: `e${en.length + enPosts.length + 1}`, side: 'en', label: (s.label || s.name || 'En OP').trim(), mover: movers && !movers.includes('dismounted') ? movers[0] : 'dismounted',
+      at: toLonLat(s.pts[0]), role: 'op', confidence: s.status === '1' ? 'templated' : 'likely' });
+  }
+  if (enPosts.length) {
+    units.push(...enPosts);
+    notes.push(`${enPosts.length} En OP${enPosts.length > 1 ? 's' : ''} on the map look${enPosts.length > 1 ? '' : 's'} at the Own moves from where ${enPosts.length > 1 ? 'they stand' : 'it stands'}.`);
+  }
   if (units.some((u) => u.orbatUnit) && !o.dataset.orbat) {
     for (const u of units) delete u.orbatUnit;
     notes.push('ORBAT ids left out: no ORBAT dataset is set.');
@@ -230,31 +351,72 @@ export function buildScenario(input: BuildInput): Built {
   else if (loose.length) notes.push(`${loose.length} Own unit${loose.length > 1 ? 's' : ''} not part of a built plan left out of the courses.`);
   if (own.length && !courses.length) missing.push({ id: 'courses', text: 'No course to play.', blocking: true });
 
+  // ── Phase 3: the Own OPs, posts and drones on the map are the courses' sensors (a built plan's own to its course,
+  //    one drawn by hand to every course) ──
+  let sensorsN = 0;
+  const sensorIds = new Set<string>();
+  for (const s of syms) {
+    const kind = SENSOR_KEYS[s.key];
+    if (s.side !== 'own' || !kind || !s.pts.length) continue;
+    const plan = String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+    const targets = courses.filter((c) => plan && c.planId === plan);
+    let n = sensorIds.size + 1;
+    while (sensorIds.has(`s${n}`)) n++;
+    const id = `s${n}`;
+    sensorIds.add(id);
+    const sn: Sensor = { id, kind, at: toLonLat(s.pts.length >= 3 && /polygon|area/i.test(s.geo) ? centroid(s.pts) : s.pts[0]) };
+    const label = (s.label || s.name || '').trim();
+    if (label) sn.label = label;
+    for (const c of targets.length ? targets : courses) c.sensors.push({ ...sn });
+    sensorsN++;
+  }
+  if (sensorsN) notes.push(`${sensorsN} Own OP${sensorsN > 1 ? 's' : ''}, post${sensorsN > 1 ? 's' : ''} or drone${sensorsN > 1 ? 's' : ''} on the map read as sensors (one drawn outside a built plan watches for every course).`);
+  if (courses.some((c) => c.sensors.some((x) => x.kind === 'drone')) && !(o.inputs ?? []).some((i) => i.path.startsWith('drone.'))) {
+    missing.push({ id: 'drone', text: 'A drone is on the map but none of its figures (endurance, speed, reach ...) is given.', fix: 'Add them to wargame.inputs (drone.enduranceH, drone.cruiseKmh ...).', blocking: false });
+  }
+
   // ── gates: the last Check my plan's rows, for the course it was made on ──
   let gates = 0;
-  const rows: any[] = Array.isArray(input.check?.rows) ? input.check.rows : [];
+  const rows: Gate[] = gatesFromCheck(input.check);
   if (!rows.length) {
     missing.push({ id: 'gates', text: 'No plan check yet: the gates come from it.', fix: 'Deployment Mgr → Intelligent Deployment → Check my plan.', blocking: false });
   } else if (courses.length) {
     const planId = String(input.check?.planId ?? input.check?.mapped?.planId ?? '');
     const target = courses.find((c) => c.planId && c.planId === planId) ?? courses[0];
-    target.gates = rows.filter((r) => r && r.name).map((r): Gate => {
-      const g: Gate = { name: String(r.name), st: GATE_STATES.includes(r.st) ? r.st : 'unchecked', reason: String(r.reason ?? '') };
-      const d = r.detail;
-      if (d && typeof d === 'object') {
-        g.detail = {};
-        if (d.head) g.detail.head = String(d.head);
-        if (Array.isArray(d.items) && d.items.length) g.detail.items = d.items.map(String);
-        if (d.why) g.detail.why = String(d.why);
-        if (Array.isArray(d.fix) && d.fix.length) g.detail.fix = d.fix.map(String);
-      }
-      return g;
-    });
+    target.gates = rows;
     gates = target.gates.length;
     if (courses.length > 1) {
       notes.push(`The gates are the last plan check's, given to course ${target.id} (${target.label}).`);
       for (const c of courses) if (c !== target) missing.push({ id: `gates-${c.id}`, text: `Course ${c.id} (${c.label}) has no gates: only the last plan check can be read.`, fix: 'Check that plan last to give it its gates.', blocking: false });
     }
+  }
+
+  // ── Own moves: the last Check my plan's what-if (Sup / C Pen moves with their routes), on the checked course ──
+  let movesN = 0;
+  const wi = input.check?.whatIf;
+  const frame = input.check?.frame;
+  if (courses.length && Array.isArray(wi?.triggers) && frame?.anchor) {
+    const planId = String(input.check?.planId ?? input.check?.mapped?.planId ?? '');
+    const target = courses.find((c) => c.planId && c.planId === planId) ?? courses[0];
+    let shelled = 0;
+    for (const t of wi.triggers) {
+      const pts = Array.isArray(t?.route?.pts) ? t.route.pts : [];
+      if (String(t?.id ?? '').startsWith('shell-')) { shelled++; continue; } // a move under shelling has no En arrival to beat
+      if (!pts.length || t.route.blocked) continue;
+      const line = pts.map((p: any) => toLonLat(planToWorld(frame, p)));
+      if (line.length === 1) line.unshift(line[0]);
+      const who = String(t.who ?? '').trim();
+      const unit = own.find((u) => u.label === who) ?? nearestUnit(own, line[0]);
+      if (!unit) continue;
+      const to = line[line.length - 1];
+      movesN++;
+      target.moves.push({
+        id: `m${movesN}`, unit: unit.id, to, label: `${who || unit.label} to ${String(t.to ?? 'the new posn')}`,
+        trigger: { kind: 'decision', needBy: { enAt: to } }, route: line, mounted: !!t.route.mounted,
+      });
+    }
+    if (movesN) notes.push(`${movesN} Own move${movesN > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found; each must beat the En on whichever approach reaches the place first.`);
+    if (shelled) notes.push(`${shelled} move${shelled > 1 ? 's' : ''} under shelling left out: no En arrival to time them against.`);
   }
 
   // ── En options: the Ground Guide's approaches, else approaches drawn on the map ──
@@ -267,17 +429,24 @@ export function buildScenario(input: BuildInput): Built {
     const opt: EnOption = { id: `o${options.length + 1}`, label: `Apch ${aa.id ?? options.length + 1}`, force: enIds, avenue: { line } };
     const w = widthsAtVertices(line, aa.alongM, aa.widthM);
     if (w) opt.avenue!.widthM = w;
-    if (aa.onto && Number.isFinite(aa.onto.x)) opt.onto = toLonLat(aa.onto);
+    // where it meets the objective: the Ground Guide's hitAt ([x, y]); its `onto` is a word (frontal, left ...)
+    const hit = Array.isArray(aa.hitAt) ? aa.hitAt : aa.onto && typeof aa.onto === 'object' && Number.isFinite(aa.onto.x) ? aa.onto : null;
+    if (hit) opt.onto = toLonLat(hit);
     options.push(opt);
   }
   if (!options.length) {
     for (const s of syms) {
-      if (s.side !== 'enemy' || !/polyline|line/i.test(s.geo) || s.pts.length < 2) continue;
-      options.push({ id: `o${options.length + 1}`, label: `Drawn apch ${options.length + 1}`, force: enIds, avenue: { line: s.pts.map(toLonLat) } });
+      const kind = EN_WAY_KEYS[s.key];
+      if (s.side !== 'enemy' || !kind || s.pts.length < 2) continue;
+      const n = options.length + 1;
+      options.push({ id: `o${n}`, label: `${kind}${s.label ? ` ${s.label}` : ''} (drawn)`, force: enIds, avenue: { line: s.pts.map(toLonLat) } });
     }
-    if (options.length) notes.push('En options are the approaches drawn on the map.');
+    if (options.length) notes.push('En options are the En attack arrows drawn on the map (Main Attk, Sp Attk, Avenue of Apchs ...).');
   }
   if (!options.length) missing.push({ id: 'enOptions', text: 'No En options: turn on the Ground Guide, or draw an approach.', blocking: false });
+  if (sensorsN && !(o.inputs ?? []).some((i) => i.path.startsWith('detect.meanTimeMin'))) {
+    notes.push('No mean time to detect is given: the sight findings give the time in view and no odds (add detect.meanTimeMin to wargame.inputs).');
+  }
   else notes.push('En option priors are not set: the options count alike until you give them.');
 
   // ── success: what the Aprc limits say that a test can carry ──
@@ -336,7 +505,7 @@ export function buildScenario(input: BuildInput): Built {
     courses,
     enOptions: options,
     success,
-    inputs: [],
+    inputs: (o.inputs ?? []).filter((i) => i && typeof i.path === 'string' && Number.isFinite(i.value)).map((i) => ({ path: i.path, value: i.value, reason: i.reason ?? 'Your figure (wargame.inputs).' })),
   };
   if (o.ground === 'odds' && (scenario.conditions.pWet == null)) {
     missing.push({ id: 'pWet', text: 'Ground "odds" needs the chance of wet ground.', fix: 'Set wargame.pWet (0 to 1).', blocking: true });

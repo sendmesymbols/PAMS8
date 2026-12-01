@@ -1,47 +1,106 @@
 {
  "format": "pams8-wargame-examples",
- "version": 1,
- "note": "Example scenarios (contract 1) to try the Wargame board and GeoCore's wargame service. Invented units and gates at real places; not a plan.",
+ "version": 2,
+ "note": "Example scenarios (contract 1) as real plans: each has a plan file placed on the map as ordinary symbols and the scenario built from it by the board's own code. Written by tools/wargame-test/make-examples.mjs.",
  "examples": [
   {
    "id": "ex1-bn-def-plains",
    "file": "ex1-bn-def-plains.json",
+   "plan": "ex1-bn-def-plains.plan.json",
    "name": "Example 1: Bn defence, two up or three up (plains, Sialkot sector)",
    "kind": "def",
    "courses": 2,
-   "about": "Bn defence in the plains: two up against three up. Course B fails a gate and is stopped; course A warns on a late counter-penetration move."
+   "about": "Std Inf Bn with a Tk Sqn astride the Phillora road: two up two back (IBB Annex U App 6) against three up. An Armd Regt and a MIB come from the east, an Inf Bn feints from the north-east."
   },
   {
    "id": "ex2-bn-attk-flanks",
    "file": "ex2-bn-attk-flanks.json",
-   "name": "Example 2: Bn attack, left flank, right flank or frontal (east of Kharian)",
+   "plan": "ex2-bn-attk-flanks.plan.json",
+   "name": "Example 2: Bn attack by night, left flank, right flank or frontal (east of Kharian)",
    "kind": "attk",
    "courses": 3,
-   "about": "Night attack by a Bn: three courses. Frontal fails its force-ratio gate and stops; left flank warns on the En counter-attack."
+   "about": "Std Inf Bn attacks an En Coy posn with a Coy in depth and an AFV Sqn for the counter-attack: left flank, right flank and frontal (ranked last), each with FUP, SL, BOF, LOE and Coy arrows as the solver lays them."
   },
   {
    "id": "ex3-canal-def",
    "file": "ex3-canal-def.json",
+   "plan": "ex3-canal-def.plan.json",
    "name": "Example 3: Bn defence on a canal (east of Lahore)",
    "kind": "def",
    "courses": 2,
-   "about": "Canal defence: three up on the bank or two up with depth. Course B cannot lay its mines in time and stops."
+   "about": "Bn on the home bank of a canal: three Coys up on the bank (IBB Annex V / App 8) against the canal layout with depth. An Inf Bn crosses in the gap, an Armd Regt waits for the bridgehead."
   },
   {
    "id": "ex4-desert-delay",
    "file": "ex4-desert-delay.json",
-   "name": "Example 4: Delay in the desert (Cholistan)",
+   "plan": "ex4-desert-delay.plan.json",
+   "name": "Example 4: Bn delay in the desert, successive or alternate positions (Cholistan)",
    "kind": "delay",
    "courses": 2,
-   "about": "Desert delay: successive or alternate DLs, both pass with warnings; a 12 h delay to win."
+   "about": "Bn delay on the desert axis (MIB s28, OoW Vol III): successive against alternate delay positions, 12 h to win in front of an IAB."
   },
   {
    "id": "ex5-mountain-def",
    "file": "ex5-mountain-def.json",
-   "name": "Example 5: Mountain defence, ridge or valley (north of Kotli)",
+   "plan": "ex5-mountain-def.plan.json",
+   "name": "Example 5: Mountain Bn defence, ridge or valley (north of Kotli)",
    "kind": "def",
    "courses": 2,
-   "about": "Mountain Bn defence: the ridge warns on a weapon angle; the valley fails because the ridge overlooks it."
+   "about": "Mtn Bn defence (MW s12): on the ridge against astride the valley. An Inf Bn comes up the valley and over the spur, a Ghatak Pl infiltrates."
+  },
+  {
+   "id": "ex6-own-bn-def",
+   "file": "ex6-own-bn-def.json",
+   "plan": "ex6-own-bn-def.plan.json",
+   "name": "Plan 6: Bn Def, as drawn (Sialkot sector)",
+   "kind": "def",
+   "courses": 1,
+   "about": "Your Bn Def template: four Battle Posns facing an En Bn attack drawn with its FUP, SL, phase lines and Sp Attk arrows."
+  },
+  {
+   "id": "ex7-own-bn-attk",
+   "file": "ex7-own-bn-attk.json",
+   "plan": "ex7-own-bn-attk.plan.json",
+   "name": "Plan 7: Bn Attk, as drawn (Sialkot sector)",
+   "kind": "attk",
+   "courses": 1,
+   "about": "Your Bn Attk template: FUP, SL, phase lines, Sp Attk arrows and BOF onto four En Battle Posns."
+  },
+  {
+   "id": "ex8-own-bde-def",
+   "file": "ex8-own-bde-def.json",
+   "plan": "ex8-own-bde-def.plan.json",
+   "name": "Plan 8: Bde Def, as drawn, En Div added",
+   "kind": "def",
+   "courses": 1,
+   "about": "Your Bde Def template (eight Battle Posns, C Pen posns, reserve, guns, boundaries) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind. Your template file is not changed."
+  },
+  {
+   "id": "ex9-own-bde-attk",
+   "file": "ex9-own-bde-attk.json",
+   "plan": "ex9-own-bde-attk.plan.json",
+   "name": "Plan 9: Bde Attk, as drawn (Sialkot sector)",
+   "kind": "attk",
+   "courses": 1,
+   "about": "Your Bde Attk template: two Bns on Sp Attk arrows with FUP, SL, phase lines and BOFs onto five En Battle Posns."
+  },
+  {
+   "id": "ex10-own-12-bde-def",
+   "file": "ex10-own-12-bde-def.json",
+   "plan": "ex10-own-12-bde-def.plan.json",
+   "name": "Plan 10: 12 Bde Def on the DCB, as drawn, En Div added",
+   "kind": "def",
+   "courses": 1,
+   "about": "12 Bde on the ditch cum bund (posns, minefields, arcs of fire, guns, reserve) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind."
+  },
+  {
+   "id": "ex11-own-div-def",
+   "file": "ex11-own-div-def.json",
+   "plan": "ex11-own-div-def.plan.json",
+   "name": "Plan 11: Div Def, as drawn, En Corps added",
+   "kind": "def",
+   "courses": 1,
+   "about": "Your Div Def template (Bdes on the DCB, strong points, minefields, arcs of fire, reserves, guns, Div Adm Area, lines of denial) facing an En Corps added for the wargame: two Inf Divs up, an IAB and an Armd Div behind. Needs the service's max_area_km2 at 10000 or more (the area is about 6,000 km2)."
   }
  ]
 }
