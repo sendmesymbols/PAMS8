@@ -294,3 +294,46 @@ export interface ValidateResult { valid: boolean; problems: Problem[] }
 
 export interface StageEvent { stage: string; done: number; of: number | null }
 export interface EndEvent { status: RunStatusWord; message?: string }
+
+/**
+ * Phase 5: the courses of one or more runs side by side (POST /compare). Gates first (a course with a failed gate is
+ * listed and never ranked), each measure apart with how it is worked out ("better" only beyond the 8-in-10 ranges),
+ * the course by En option table (the safest course, the largest regret), and a ranking with its flip point only
+ * when the user set weights.
+ */
+export interface CompareResult {
+  runs: string[];
+  basedOn: number;
+  courses: Array<{ id: string; label: string; run: string; failed: boolean; why?: string }>;
+  measures: CompareMeasure[];
+  byOption: ByOption | null;
+  weights: WeightResult | null;
+  text: string;
+}
+
+export interface CompareMeasure {
+  id: string;
+  label: string;
+  unit: string;
+  better: 'higher' | 'lower';
+  how: string;
+  cells: Array<{ course: string; value: number | null; range: [number, number] | null; text: string; better: boolean }>;
+  best?: string;
+}
+
+export interface ByOption {
+  options: Array<{ id: string; label: string; prior: number | null }>;
+  rows: Array<{ course: string; shares: Record<string, number | null>; worst?: string; regret: number }>;
+  maximin?: string;
+  bestFor: Record<string, string>;
+  minRegret?: string;
+  notJudged: string[];
+  aim: string;
+}
+
+export interface WeightResult {
+  given: Record<string, number>;
+  ranking: Array<{ course: string; score: number }>;
+  flip: { measure: string; course: string; from: number; to: number; text: string } | null;
+  text: string;
+}

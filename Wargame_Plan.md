@@ -1,7 +1,7 @@
 # Wargame: a forecasting service in GeoCore and its board in PAMS8
 
-Status: **Phases 1 to 3 built, 30 Nov 2026; Phase 4 built 1 Dec 2026** (not yet committed in either repository);
-phases 5 to 8 not started. Phase 1 (closed and committed 30 Nov:
+Status: **Phases 1 to 3 built, 30 Nov 2026; Phase 4 built and committed 1 Dec 2026; Phase 5 built 1 Dec 2026**
+(not yet committed); phases 6 to 8 not started. Phase 1 (closed and committed 30 Nov:
 GeoCore d4f0db95, PAMS8 fe5f5ba): the contract, the service, the board, the `gate` model. Phase 2 (GeoCore committed
 54d62dc9; PAMS8 not yet committed): models M1-M6, the `state` and finding-detail addresses, the battle clock, the
 Finding view, the map layer, `WargameDoctrine.json`, the agreement check. Phase 3 (not yet committed): `sight/`, models
@@ -978,6 +978,39 @@ the Finding view, "Copy for the Aprc" as text.
 Done when: on a synthetic scenario built to fail under one known condition, "fails when" names that condition; a
 lever is shown only when it beats the spread; a course with a failed gate never appears in a ranking; with all
 weights equal and one course better on every measure, that course ranks first and no flip point is shown.
+
+**Phase 5 as built (1 Dec 2026).** All four acceptance checks pass (GeoCore `model/phase5_test.go`,
+`finding/phase5_test.go`, `run/phase5_test.go`).
+- GeoCore `finding/discovery.go`: `FailsWhen` (boxes of up to three conditions, a value or a decile cut each, beam
+  search, coverage kept above density `discovery.minDensity` 0.8, coverage `minCoverage` 0.5, `minFails` 10),
+  `Spread` and `Beats` (a lever beats the base share by more than `lever.spreadSE` 2 standard errors). Run 0 (book
+  rates) is left out of both.
+- Fails-when on every move decision (late when released at its deadline) and on the new `aim` finding (failing
+  against the course's worst option); conditions in words ("the ground is wet", "the En's Tk Sqn moves fast: the
+  fastest 30 % of runs").
+- Levers (`model/levers.go`, in the decision's `fix` with `change`): release earlier (the smallest of 10, 20, 30 min
+  that beats the spread), the reserve at its M13 site, the M12 bridges blown. "Another route" and "add a sensor"
+  are not levers yet: the first needs a second way per move, the second belongs to the aim, not to a move.
+- New model `aim` (fitted): per course and En option, run by run, the parts of the aim the runs can judge (moves in
+  time when released once the course's sensors see the En on that option, at H without them; `delayFor` after the
+  course's obstacles; `reserveUncommittedUntil`). Combat tests are listed as not judged. Timespace now also records
+  each move against each option (`move.<id>.en.<opt>.H`).
+- `model.Measurer`: `decideBy`, `reserveWorst`, `obstacleDelay`, `supplyHalf`, `casevacWorst`, and the aim table;
+  `finding/compare.go` and `run.Manager.Compare`; `POST /wargame/v1/compare` (contract additive: `CompareRequest`,
+  `Compare`). Gates first; better only beyond the 8-in-10 ranges and the smallest real difference (the run's
+  `stream.steadyMin` for times, a tenth for shares: real data showed a 1 min edge on a planning figure being called
+  better and ranking a course); maximin, best per option, Savage regret; ranking and flip point only under the
+  user's weights; a tie said so.
+- PAMS8: a Compare view (Shift+Z walks to it; Board, Compare and the Finding view link to it): measures with a
+  weight selector each (none set until the user sets one), the aim table, the ranking and its flip point; the Finding
+  view shows Fails when and the Levers; "Copy for the Aprc" (`WargameFormat.aprcText`: decisions soonest first with
+  local times, fails-when and levers; what to watch; the courses compared; a forecast, not a result) to the clipboard,
+  or shown in a box to copy by hand when the clipboard is refused.
+- Settings `discovery.*` and `lever.*` in `WargameDoctrine.json` (M, proposed: confirm or change).
+- Real data: the canal and plains Bn defence examples compared (2.7 s and 1.4 s for 300 runs); the examples carry no
+  moves and no aim test, so their comparison rests on the obstacle and reserve measures.
+- Open: change A (the Aprc taking the text as drafted paragraphs) is still not built: the text is copied, the planner
+  pastes it as his own.
 
 ### Phase 6: combat, fires, air and air defence
 

@@ -4,7 +4,7 @@
 // `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
 // falls back to polling by itself when no event arrives within streamWaitMs.
 
-import type { EndEvent, FindingDetail, FindingSet, Info, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
+import type { CompareResult, EndEvent, FindingDetail, FindingSet, Info, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult } from './WargameContract';
 
 export const WARGAME_STATUS_EVENT = 'wargame:status';
 
@@ -149,6 +149,16 @@ export class WargameClient {
   /** The picture at a clock time, hours from H (phase 2): bands, units, the battle clock's lanes. */
   state(id: string, h: number): Promise<WgResult<RunState>> {
     return this._req<RunState>('GET', `/runs/${encodeURIComponent(id)}/state?h=${encodeURIComponent(String(Math.round(h * 1000) / 1000))}`);
+  }
+
+  /**
+   * Phase 5: the courses of held runs side by side. weights (0 to 3 per measure id) only when the user set them: the
+   * service never proposes any, and gives no ranking without them.
+   */
+  compare(runs: string[], weights?: Record<string, number> | null): Promise<WgResult<CompareResult>> {
+    const body: { runs: string[]; weights?: Record<string, number> } = { runs };
+    if (weights && Object.keys(weights).length) body.weights = weights;
+    return this._req<CompareResult>('POST', '/compare', body);
   }
 
   stop(id: string): Promise<WgResult<{ run: string; status: string }>> {

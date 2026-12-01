@@ -277,6 +277,22 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 3: a map with no sensors gives none', S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses.every((c) => c.sensors.length === 0));
 }
 
+// ── Phase 5: the text for the Aprc ──
+{
+  const f = (o) => ({ id: 'f', kind: 'decision', model: 'timespace', trust: 'strong', course: 'A', title: 'Res Coy to C Pen 1', decideByH: 2.17, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 300, seed: 7, sample: [0] }, answer: { text: 'In time 8 in 10 if released by H+2:10.', odds: { n: 8, of: 10 }, range: null, unit: 'min' }, ...o });
+  const set = { rev: 4, basedOn: 300, steady: true, book: false, courses: [], findings: [
+    f({ failsWhen: { text: 'Late when released at H+2:10 if the ground is wet: 9 in 10 of the late runs are such runs, and 10 in 10 of such runs are late.', conditions: [], coverage: 0.9, density: 1 },
+      fix: [{ id: 'x1', text: 'Release 20 min earlier, by H+1:50', odds: { n: 10, of: 10 }, cost: '20 min less to decide', change: {} }] }),
+    f({ id: 'w', kind: 'watch', model: 'obstacle', title: 'Obstacles off the En\'s ways', decideByH: null, answer: { text: '2 of 5 obstacles lie across none of his ways.', odds: null, range: null, unit: '' } }),
+  ] };
+  const cmp = { runs: ['r-1'], basedOn: 300, courses: [{ id: 'A', label: 'Two up', run: 'r-1', failed: false }, { id: 'B', label: 'One up', run: 'r-1', failed: true, why: 'frontage' }], measures: [], byOption: { options: [], rows: [], bestFor: {}, notJudged: ['holding a line until a time (needs the combat models, phase 6)'], aim: 'x' }, weights: null, text: 'Not ranked (a failed gate): One up.' };
+  const t = F.aprcText(set, { run: 'r-1', seed: 7 }, cmp, '05:30');
+  check('Phase 5: the Aprc text leads with what it rests on and that it is a forecast', t.startsWith('WARGAME FORECAST (Steady at 300 runs; run r-1, seed 7)') && t.includes('Runs, not battles'));
+  check('Phase 5: the Aprc text gives each decision with its local time, fails-when and lever', /DECISIONS[\s\S]*a\. Res Coy to C Pen 1 \(Course A\)/.test(t) && t.includes('Decide by H+2:10 (07:40)') && t.includes('if the ground is wet') && t.includes('Lever: Release 20 min earlier, by H+1:50 (in time 10 in 10); cost: 20 min less to decide.'), t);
+  check('Phase 5: the Aprc text lists what to watch and the courses compared', t.includes('TO WATCH') && t.includes('COURSES COMPARED') && t.includes('Not judged by the runs yet: holding a line'), t);
+  check('Phase 5: no findings, no text', F.aprcText(null, null, null, '05:30') === '' && F.aprcText({ ...set, findings: [] }, null, null, '05:30') === '');
+}
+
 // ── Phase 4: obstacles, bridges to blow, the supply source and medical sites from the map ──
 {
   const c0 = S.planCentre(plan);
@@ -411,7 +427,8 @@ if (url) {
     // the fixture plan names no ORBAT units, so the strength is given
     const ins = [{ path: 'casevac.intensity', value: 2, reason: 'test figure' }, { path: 'casevac.strength', value: 600, reason: 'test figure' }, { path: 'supply.ammo.stockT', value: 30, reason: 'test figure' },
       { path: 'supply.ammo.rateTPerDay', value: 40, reason: 'test figure' }, { path: 'supply.lift.vehicles', value: 2, reason: 'test figure' }, { path: 'supply.lift.payloadT', value: 5, reason: 'test figure' }];
-    const sc4 = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] },
+    // the Aprc's limits give a delay to impose (phase 5: the aim then has a test the runs can judge)
+    const sc4 = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] }, limits: { delayH: 2 },
       options: { ...OPTS, hLocal: '10:00', movers, maxAreaKm2: inf.body.limits?.maxAreaKm2, inputs: ins } }).scenario;
     const v4 = await post('/scenarios/validate', sc4);
     check('service: a scenario with obstacles and supply is valid', v4.status === 200 && v4.body.valid, JSON.stringify(v4.body.problems ?? []).slice(0, 300));
@@ -435,6 +452,17 @@ if (url) {
     const sup = fs4.findings.find((f) => f.model === 'supply' && f.course);
     check('service: days in hand: the user\'s ammunition with the lift, rations from the book', !!sup && /Ammunition: 30 t held/.test(sup.answer.text) && /Rations: 4 days/.test(sup.answer.text), sup?.answer?.text);
     if (!quiet) console.log(`INFO  phase 4 run of 40: ${((Date.now() - t0) / 1000).toFixed(1)} s; ${fs4.findings.filter((f) => p4.includes(f.model) || ['reserve', 'release'].includes(f.model)).map((f) => `\n      [${f.model}] ${f.answer.text.slice(0, 260)}`).join('')}`);
+    // Phase 5: the courses compared, the aim against each option; weights only when given
+    const cmp = await post('/compare', { runs: [r4.body.run] });
+    check('service: compare answers with the courses, measures and the aim', cmp.status === 200 && cmp.body.courses.length >= 1 && Array.isArray(cmp.body.measures) && typeof cmp.body.text === 'string' && cmp.body.weights === null,
+      `${cmp.status} ${JSON.stringify(cmp.body).slice(0, 300)}`);
+    check('service: the aim finding is in the set', fs4.findings.some((f) => f.model === 'aim'), [...models4].join(','));
+    const cmpW = await post('/compare', { runs: [r4.body.run], weights: { decideBy: 1 } });
+    check('service: compare with a weight answers (a ranking needs two courses in play)', cmpW.status === 200, `${cmpW.status}`);
+    const badW = await post('/compare', { runs: [r4.body.run], weights: { decideBy: 9 } });
+    check('service: a weight outside 0 to 3 is refused with its reason', badW.status === 400 && /0 to 3/.test(JSON.stringify(badW.body)), JSON.stringify(badW.body));
+    const noRun = await post('/compare', { runs: ['r-999999'] });
+    check('service: compare of a run the service does not have is 404', noRun.status === 404, `${noRun.status}`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

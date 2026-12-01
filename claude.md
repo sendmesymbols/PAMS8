@@ -576,6 +576,15 @@ MS/
   bridges labelled Dml / reserved, the nearest supply point (`SUPPLY_KEYS`) and Medical Facility symbols; contract
   additive (an obstacle `line`, the `supply` object). Battle clock Supply lane; map styles for each. `run.mjs` 146, with
   the service 170; `doctrine.mjs` 172.
+  **Phase 5** (1 Dec 2026, break my plan, courses compared, to the Aprc): GeoCore `finding/discovery.go` (fails-when:
+  the smallest set of up to three conditions holding most failing runs, `discovery.*` M), levers on each move decision
+  (`model/levers.go`: release earlier, the reserve at its best site, the bridges blown; shown only beyond the spread,
+  `lever.*` M), model `aim` (each course against each En option: moves in time once seen, delayFor, reserve test;
+  combat tests listed as not judged), `model.Measurer` and `POST /wargame/v1/compare` (gates first, measures apart,
+  better only beyond the 8-in-10 ranges and the smallest real difference, maximin / regret, ranking and flip point only
+  under the user's weights). PAMS8: Compare view (weights 0-3 per measure, none proposed), Fails when and Levers in the
+  Finding view, Copy for the Aprc (`WargameFormat.aprcText`; a box to copy by hand when the clipboard is refused).
+  `run.mjs` 150, with the service 179; `doctrine.mjs` 187.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

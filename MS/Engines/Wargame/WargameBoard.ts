@@ -1,18 +1,26 @@
 // WargameBoard.ts -- the Wargame board, docked at the map's foot (as the Move Planner's panel). Views: Board (what the
 // findings rest on, Stop here, the battle clock, a tile per course with its gates, the decision list), Start (the
-// scenario gathered from the map, what is missing, the runs to play, Run) and Finding (one finding opened: answer,
-// why, proof, the sample runs). It renders what the engine hands it; every text from the map, the user or the
-// service goes through esc().
+// scenario gathered from the map, what is missing, the runs to play, Run), Finding (one finding opened: answer,
+// why, fails when, levers, proof, the sample runs) and Compare (phase 5: the courses side by side, your weights).
+// It renders what the engine hands it; every text from the map, the user or the service goes through esc().
 
 import { ensureTokensCss, TONE } from '../GroundGuide/GroundGuideTokens';
 import { CLOCK_CSS, clockHtml, type ClockView } from './WargameClock';
-import type { Finding, FindingDetail, FindingSet, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
+import type { CompareResult, Finding, FindingDetail, FindingSet, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
 import type { Built } from './WargameScenario';
 import { esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, trustWord, type DataMatch } from './WargameFormat';
 
-export type BoardView = 'board' | 'start' | 'finding';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding'];
-const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding' };
+export type BoardView = 'board' | 'start' | 'finding' | 'compare';
+export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare'];
+const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare' };
+
+/** Phase 5: the Compare view's state: the last comparison, and the weights the user set (none until set). */
+export interface CompareView {
+  data: CompareResult | null;
+  busy: boolean;
+  error: string | null;
+  weights: Record<string, number>;
+}
 
 export interface BoardState {
   service: { state: 'unknown' | 'available' | 'unavailable'; url: string; reason?: string };
@@ -41,6 +49,12 @@ export interface BoardState {
   detail: { id: string; data: FindingDetail | null; busy: boolean; error: string | null } | null;
   /** The map layer shows the clock's picture and the open finding. */
   mapOn: boolean;
+  /** Phase 5: the Compare view. */
+  compare: CompareView;
+  /** A short notice shown for a few seconds ("Copied for the Aprc"). */
+  notice: string | null;
+  /** The Aprc text when the clipboard refused it: shown to copy by hand. */
+  aprcText: string | null;
 }
 
 export interface BoardActions {
@@ -64,6 +78,12 @@ export interface BoardActions {
   clockH(h: number): void;
   /** Show or hide the Wargame's map layer. */
   toggleMap(): void;
+  /** Phase 5: compare the run's courses again (with the weights set). */
+  compare(): void;
+  /** Phase 5: set a measure's weight, 0 to 3, or clear it (null). */
+  setWeight(measure: string, w: number | null): void;
+  /** Phase 5: copy the findings and the comparison as text for the Aprc. */
+  copyAprc(): void;
 }
 
 export const DOCK_EVENT = 'ms-dock-change';
@@ -135,6 +155,8 @@ const CSS = `
 .ms-wg-tbl{border-collapse:collapse;font-size:12px}
 .ms-wg-tbl td,.ms-wg-tbl th{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
 .ms-wg-tbl th{color:#c3cbd3;font-weight:600}
+.ms-wg-ta{width:100%;min-height:120px;padding:6px 8px;border-radius:7px;border:1px solid #5d6772;background:#14181d;color:#f1f3f6;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+.ms-wg-tbl select{padding:2px 4px;border-radius:5px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit}
 ${CLOCK_CSS}`;
 
 function ensureCss(): void {
@@ -291,6 +313,8 @@ export class WargameBoard {
       case 'course': this._act.showCourse(t.dataset.plan ?? '', t.getAttribute('aria-pressed') !== 'true'); break;
       case 'finding': if (t.dataset.fid) this._act.openFinding(t.dataset.fid); break;
       case 'map': this._act.toggleMap(); break;
+      case 'compare': this._act.compare(); break;
+      case 'aprc': this._act.copyAprc(); break;
     }
   }
 
@@ -298,6 +322,8 @@ export class WargameBoard {
     const t = e.target as HTMLInputElement;
     if (t?.dataset?.clock !== undefined) {
       this._act.clockH(Number(t.value));
+    } else if (t?.dataset?.weight !== undefined) {
+      this._act.setWeight(t.dataset.weight, t.value === '' ? null : Number(t.value));
     } else if (t?.name === 'ms-wg-ex') {
       this._act.example(t.value || null);
     } else if (t?.name === 'ms-wg-runs') {
@@ -335,7 +361,7 @@ export class WargameBoard {
         return;
       }
     }
-    const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._findingView(s);
+    const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._view === 'compare' ? this._compareView(s) : this._findingView(s);
     el.innerHTML = this._head(s) + `<div class="ms-wg-b">${body}</div>` + this._foot();
     if (keepFocus) (el.querySelector(`[data-act="${keepFocus}"],[name="${keepFocus}"]`) as HTMLElement | null)?.focus?.();
   }
@@ -372,7 +398,9 @@ export class WargameBoard {
     const rest = restsOn(s.set, s.stream, running);
     const btns = running
       ? `<button class="ms-wg-btn ms-pri" data-act="stop" title="End after the batch in hand and keep the findings so far">Stop here</button><button class="ms-wg-btn" data-act="cancel">Cancel</button>`
-      : `<button class="ms-wg-btn" data-act="view" data-v="start">Start a run…</button>`;
+      : `${s.set?.findings.length ? `<button class="ms-wg-btn" data-act="aprc" title="The decisions, what to watch and the courses compared, as plain text for an Aprc paragraph">Copy for the Aprc</button><button class="ms-wg-btn" data-act="view" data-v="compare">Compare courses</button>` : ''}<button class="ms-wg-btn" data-act="view" data-v="start">Start a run…</button>`;
+    if (s.notice) parts.push(`<div class="ms-wg-msg">${esc(s.notice)}</div>`);
+    if (s.aprcText) parts.push(`<textarea class="ms-wg-ta" readonly aria-label="The text for the Aprc" rows="8">${esc(s.aprcText)}</textarea>`);
     if (s.run || s.set) {
       const mode = running && s.mode ? ` · ${s.mode === 'stream' ? 'streaming' : 'polling'}` : '';
       parts.push(`<div class="ms-wg-rest"><b>${esc(rest)}</b><span class="ms-wg-meta">${esc(statusText(s.run))}${s.run ? ` · ${esc(s.run.run)} · seed ${esc(s.run.seed)}` : ''}${esc(mode)}</span><span class="ms-wg-sp"></span>${btns}</div>`);
@@ -414,6 +442,73 @@ export class WargameBoard {
       + `<div class="ms-wg-side">${side}</div><div class="ms-wg-sub">${sub}</div></div>`;
   }
 
+  /**
+   * Phase 5: the courses side by side. Gates first (failed courses listed, never ranked); each measure a row with how
+   * it is worked out and "better" only beyond the 8-in-10 ranges; the course by En option table; a weight for each
+   * measure the user may set (the service never proposes one) and, only then, the ranking and where it flips.
+   */
+  private _compareView(s: BoardState): string {
+    const cv = s.compare;
+    const parts: string[] = [];
+    const running = s.run?.status === 'running' || s.run?.status === 'queued';
+    parts.push(`<div class="ms-wg-rest"><b>Compare the courses</b><span class="ms-wg-meta">${cv.data ? `over ${esc(cv.data.basedOn)} runs of ${esc(cv.data.runs.join(', '))}` : ''}</span><span class="ms-wg-sp"></span>`
+      + `<button class="ms-wg-btn" data-act="compare"${!s.run || cv.busy ? ' disabled' : ''}>${cv.busy ? 'Comparing…' : 'Compare again'}</button>`
+      + `<button class="ms-wg-btn" data-act="aprc"${!s.set?.findings.length ? ' disabled' : ''}>Copy for the Aprc</button></div>`);
+    if (s.notice) parts.push(`<div class="ms-wg-msg">${esc(s.notice)}</div>`);
+    if (s.aprcText) parts.push(`<textarea class="ms-wg-ta" readonly aria-label="The text for the Aprc" rows="8">${esc(s.aprcText)}</textarea>`);
+    if (!s.run) return parts.join('') + `<div class="ms-wg-msg">No run yet: play the courses first (Start), then compare them here.</div>`;
+    if (running) parts.push(`<div class="ms-wg-meta">The run is still going: the comparison rests on the runs published so far.</div>`);
+    if (cv.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(cv.error)}</div>`);
+    const c = cv.data;
+    if (!c) return parts.join('') + (cv.busy ? '' : `<div class="ms-wg-msg">Not compared yet.</div>`);
+    const label = new Map(c.courses.map((k) => [k.id, k.label]));
+    const name = (id: string) => `${esc(id)}${label.get(id) ? `: ${esc(label.get(id))}` : ''}`;
+    const failed = c.courses.filter((k) => k.failed);
+    const ranked = c.courses.filter((k) => !k.failed);
+    if (failed.length) {
+      parts.push(`<div class="ms-wg-msg ms-bad"><b>Not ranked</b> (a failed gate): ${failed.map((k) => `${name(k.id)}${k.why ? ` (${esc(k.why)})` : ''}`).join('; ')}.</div>`);
+    }
+    if (ranked.length < 2) parts.push(`<div class="ms-wg-msg">Only ${ranked.length} course in play: nothing to compare it with. Build or draw another course and run again.</div>`);
+    parts.push(`<div class="ms-wg-big">${esc(c.text)}</div>`);
+    // the measures, each apart, with a weight the user may set
+    if (c.measures.length) {
+      const wsel = (id: string) => {
+        const v = cv.weights[id];
+        const opt = (x: string, lab: string) => `<option value="${x}"${(v === undefined && x === '') || String(v) === x ? ' selected' : ''}>${lab}</option>`;
+        return `<select data-weight="${esc(id)}" aria-label="Weight">${opt('', '–')}${opt('0', '0')}${opt('1', '1')}${opt('2', '2')}${opt('3', '3')}</select>`;
+      };
+      parts.push(`<div><b>Measures</b> <span class="ms-wg-meta">better (bold) only where a course's whole 8-in-10 range beats every other's; weights are yours, 0 to 3, and none is proposed</span>`
+        + `<table class="ms-wg-tbl"><tr><th>Measure</th>${ranked.map((k) => `<th>${name(k.id)}</th>`).join('')}<th>Weight</th></tr>`
+        + c.measures.map((m) => `<tr><td title="${esc(m.how)}">${esc(m.label)} <span class="ms-wg-meta">(${m.better === 'lower' ? 'lower' : 'higher'} is better)</span></td>`
+          + ranked.map((k) => {
+            const cell = m.cells.find((x) => x.course === k.id);
+            return `<td>${cell ? (cell.better ? `<b style="color:${TONE.go.text}">${esc(cell.text)}</b>` : esc(cell.text)) : '<span class="ms-wg-meta">–</span>'}</td>`;
+          }).join('') + `<td>${wsel(m.id)}</td></tr>`).join('') + `</table></div>`);
+    }
+    // the course by En option
+    const b = c.byOption;
+    if (b && b.rows.length) {
+      const pct = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v * 10)} in 10`);
+      parts.push(`<div><b>The aim against each En option</b> <span class="ms-wg-meta">the share of runs in which ${esc(b.aim)}</span>`
+        + `<table class="ms-wg-tbl"><tr><th>Course</th>${b.options.map((o) => `<th>${esc(o.label)}${o.prior != null ? ` <span class="ms-wg-meta">(prior ${Math.round(o.prior * 100)} %)</span>` : ''}</th>`).join('')}<th>Largest regret</th></tr>`
+        + b.rows.map((r) => `<tr><td>${name(r.course)}</td>${b.options.map((o) => {
+          const v = r.shares[o.id];
+          const best = b.bestFor[o.id] === r.course && b.rows.length > 1;
+          const worst = r.worst === o.id;
+          return `<td>${best ? `<b style="color:${TONE.go.text}">${pct(v)}</b>` : pct(v)}${worst ? ' <span class="ms-wg-meta">worst</span>' : ''}</td>`;
+        }).join('')}<td>${r.regret > 0 ? pct(r.regret) + ' short' : 'none'}</td></tr>`).join('') + `</table>`
+        + `<div class="ms-wg-meta">${b.maximin ? `Safest against the En's worst option (maximin): ${name(b.maximin)}. ` : ''}${b.minRegret ? `Least regret (Savage): ${name(b.minRegret)}.` : ''}</div>`
+        + (b.notJudged.length ? `<div class="ms-wg-meta">Not judged by the runs yet: ${esc(b.notJudged.join('; '))}.</div>` : '') + `</div>`);
+    }
+    if (c.weights) {
+      parts.push(`<div class="ms-wg-msg"><b>Ranking</b> ${esc(c.weights.text)}`
+        + `<ul class="ms-wg-ul">${c.weights.ranking.map((r) => `<li>${name(r.course)}: ${r.score.toFixed(2)}</li>`).join('')}</ul></div>`);
+    } else if (ranked.length >= 2) {
+      parts.push(`<div class="ms-wg-meta">No ranking: set a weight on the measures that matter to you to see one and where it would flip.</div>`);
+    }
+    return parts.join('');
+  }
+
   private _findingView(s: BoardState): string {
     const d = s.detail;
     const back = `<button class="ms-wg-btn" data-act="view" data-v="board">Back to the board</button>`;
@@ -449,7 +544,12 @@ export class WargameBoard {
     } else if (f.kind !== 'gate') {
       parts.push(`<div class="ms-wg-meta">Why it spreads is shown once enough runs exist (odds and shares from ${esc(s.stream?.oddsFromRuns ?? 100)} runs).</div>`);
     }
-    if (f.fix.length) parts.push(`<div class="ms-wg-msg"><b>Fix</b><ul class="ms-wg-ul">${f.fix.map((x) => `<li>${esc(x.text)}${x.odds ? ` (${esc(oddsText(x.odds))})` : ''}${x.cost ? ` Cost: ${esc(x.cost)}` : ''}</li>`).join('')}</ul></div>`);
+    // phase 5: when it fails (the smallest set of conditions holding most failing runs), and the levers that beat the spread
+    if (f.failsWhen) {
+      parts.push(`<div class="ms-wg-msg ms-warn"><b>Fails when</b> ${esc(f.failsWhen.text)}`
+        + `<div class="ms-wg-meta">${Math.round(f.failsWhen.coverage * 100)} % of the failing runs are inside these conditions; ${Math.round(f.failsWhen.density * 100)} % of the runs inside them fail.</div></div>`);
+    }
+    if (f.fix.length) parts.push(`<div class="ms-wg-msg"><b>Levers</b> <span class="ms-wg-meta">each worked out on the same runs; shown only when it beats the run-to-run spread</span><ul class="ms-wg-ul">${f.fix.map((x) => `<li>${esc(x.text)}${x.odds ? `: in time ${esc(oddsText(x.odds))}` : ''}${x.cost ? `. Cost: ${esc(x.cost)}` : ''}</li>`).join('')}</ul></div>`);
     parts.push(`<div><b>What it rests on</b><div class="ms-wg-pf">${f.proof.map((p) => this._proof(p)).join('')}</div></div>`);
     const smp = d.data?.samples ?? [];
     if (smp.length) {

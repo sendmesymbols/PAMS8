@@ -193,6 +193,42 @@
       "note": "1 Dec 2026."
     }
   },
+  "discovery": {
+    "note": "Phase 5 (Wargame_Plan.md section 9.3): when a finding fails. Among the runs that fail, the smallest set of conditions on the sampled inputs (a value of an input with few values, or a cut at a decile of one with many; at most three conditions, searched a depth at a time) that holds most of them.",
+    "minDensity": {
+      "value": 0.8,
+      "basis": "M",
+      "src": "A set of conditions is named only when at least 8 in 10 of the runs inside it fail: a set where failing is merely common does not say when the plan breaks. The same 8 in 10 as decide.inTimeAt.",
+      "note": "Proposed 1 Dec 2026: confirm or change."
+    },
+    "minCoverage": {
+      "value": 0.5,
+      "basis": "M",
+      "src": "The set named must hold at least half of the failed runs; a set that explains fewer leaves most failures unexplained and is not named.",
+      "note": "Proposed 1 Dec 2026: confirm or change."
+    },
+    "minFails": {
+      "value": 10,
+      "basis": "M",
+      "src": "No search on fewer than 10 failed runs: with fewer, any condition can look decisive by chance.",
+      "note": "Proposed 1 Dec 2026: confirm or change."
+    }
+  },
+  "lever": {
+    "note": "Phase 5 (Wargame_Plan.md section 9.4): a change to the plan worked out on the same runs (same seeds), shown only when it beats the run-to-run spread.",
+    "spreadSE": {
+      "value": 2,
+      "basis": "M",
+      "src": "A lever is shown only when it improves the share of runs in time by more than twice the binomial standard error of that share, sqrt(p (1 - p) / n): a smaller gain may be the dice, not the change.",
+      "note": "Proposed 1 Dec 2026: confirm or change."
+    },
+    "releaseStepsMin": {
+      "value": [10, 20, 30],
+      "basis": "M",
+      "src": "A release earlier than the deadline is tried in steps of 10, 20 and 30 minutes; the smallest that beats the spread is shown, with the minutes it takes from the time to decide as its cost.",
+      "note": "Proposed 1 Dec 2026: confirm or change."
+    }
+  },
   "reserve": {
     "maxSites": {
       "value": 2500,

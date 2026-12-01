@@ -7,11 +7,11 @@
 
 import { GroundGuideKeyNotice } from '../GroundGuide/GroundGuideKeyNotice';
 import type { PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import { WargameBoard, type BoardState, type BoardView } from './WargameBoard';
+import { WargameBoard, type BoardState, type BoardView, type CompareView } from './WargameBoard';
 import { WargameClient, type WgResult } from './WargameClient';
-import type { FindingDetail, FindingSet, Info, LonLat, Problem, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
+import type { CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
 import { WargameMap } from './WargameMap';
-import { dataMatch, type DataMatch, type LocalVersions } from './WargameFormat';
+import { aprcText, dataMatch, type DataMatch, type LocalVersions } from './WargameFormat';
 import { buildScenario, planCentre, type Built } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
@@ -193,6 +193,12 @@ export default class Wargame {
   private _stateTimer: ReturnType<typeof setTimeout> | null = null;
   private _stateSeq = 0;
   private _detail: { id: string; data: FindingDetail | null; busy: boolean; error: string | null } | null = null;
+  /** Phase 5: the last comparison of the run's courses, the weights the user set, and a short notice. */
+  private _compare: CompareView = { data: null, busy: false, error: null, weights: {} };
+  private _compareKey = '';
+  private _boardNote: string | null = null;
+  private _boardNoteTimer: ReturnType<typeof setTimeout> | null = null;
+  private _aprcFallback: string | null = null;
 
   constructor(getView: () => any, host: WargameHost) {
     this._host = host;
@@ -214,7 +220,77 @@ export default class Wargame {
       openFinding: (id) => void this.openFinding(id),
       clockH: (h) => this.setClock(h),
       toggleMap: () => { this._mapOn = !this._mapOn; this._draw(); this._render(); },
+      compare: () => void this.compare(),
+      setWeight: (m, w) => this.setWeight(m, w),
+      copyAprc: () => void this.copyForAprc(),
     });
+  }
+
+  /**
+   * Phase 5: compare the courses of the current run (POST /compare) with the weights the user set. Never proposes
+   * weights; without any the comparison gives no ranking.
+   */
+  async compare(): Promise<CompareResult | null> {
+    const id = this._run?.run;
+    if (!id) {
+      this._compare = { ...this._compare, data: null, error: 'No run to compare: play the courses first.' };
+      this._render();
+      return null;
+    }
+    this._compare = { ...this._compare, busy: true, error: null };
+    this._render();
+    const r = await this._client.compare([id], this._compare.weights);
+    this._compareKey = `${id}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}`;
+    this._compare = {
+      ...this._compare, busy: false,
+      data: r.ok ? r.data : this._compare.data,
+      error: r.ok ? null : r.reason === 'conflict' ? 'The service no longer holds this run\'s runs (it restarted): play it again to compare.' : `Could not compare: ${r.error}`,
+    };
+    this._render();
+    return r.ok ? r.data : null;
+  }
+
+  /** Phase 5: a measure's weight (0 to 3), or none (null); compares again. */
+  setWeight(measure: string, w: number | null): void {
+    const weights = { ...this._compare.weights };
+    if (w == null || !Number.isFinite(w)) delete weights[measure];
+    else weights[measure] = Math.max(0, Math.min(3, Math.round(w)));
+    this._compare = { ...this._compare, weights };
+    void this.compare();
+  }
+
+  /** Phase 5: the findings and the comparison as plain text for the Aprc, put on the clipboard; returns the text. */
+  async copyForAprc(): Promise<string> {
+    const text = aprcText(this._set, this._run, this._compare.data, this._built?.scenario?.clock.hLocal ?? this._opts.hLocal);
+    if (!text) return '';
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      // the clipboard is refused (no focus, no permission): fall back to a hidden text box
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch { /* nothing more to try */ }
+    }
+    // the clipboard refused it (no permission, the page not focused): the board shows the text to copy by hand
+    this._aprcFallback = ok ? null : text;
+    this._showNotice(ok ? `Copied for the Aprc (${text.split('\n').length} lines): paste it into the paragraph and make it your own.` : 'The clipboard refused the text: select it in the box below and copy it.');
+    return text;
+  }
+
+  private _showNotice(text: string): void {
+    this._boardNote = text;
+    if (this._boardNoteTimer) clearTimeout(this._boardNoteTimer);
+    this._boardNoteTimer = setTimeout(() => { this._boardNote = null; this._boardNoteTimer = null; this._render(); }, 5000);
+    this._render();
   }
 
   get isEnabled(): boolean {
@@ -305,6 +381,7 @@ export default class Wargame {
     this._map.destroy();
     this._notice?.destroy();
     this._notice = null;
+    if (this._boardNoteTimer) clearTimeout(this._boardNoteTimer);
   }
 
   /** The host's view switch: the example's symbols are ordinary symbols and follow the view with the rest. */
@@ -338,6 +415,8 @@ export default class Wargame {
 
   private _onView(v: BoardView): void {
     this._draw();
+    // phase 5: compare again when the runs behind the last comparison have changed
+    if (v === 'compare' && this._run && this._compareKey !== `${this._run.run}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}`) void this.compare();
     if (v === 'start') void this.listExamples();
     if (v === 'start' && !this._built && this._busy === '') void this.gather();
   }
@@ -628,6 +707,9 @@ export default class Wargame {
       this._run = null;
       this._state = null;
       this._detail = null;
+      this._compare = { ...this._compare, data: null, error: null };
+      this._compareKey = '';
+      this._aprcFallback = null;
       this._clockH = 0;
       this._map.clear();
       this._board.resetChanges();
@@ -827,6 +909,9 @@ export default class Wargame {
       clock: this._set && this._run ? { ...this._window(), h: this._clockH, state: this._state, busy: this._stateBusy, error: this._stateErr } : null,
       detail: this._detail,
       mapOn: this._mapOn,
+      compare: this._compare,
+      notice: this._boardNote,
+      aprcText: this._aprcFallback,
     });
   }
 }

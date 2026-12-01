@@ -1,7 +1,7 @@
 // WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
 // on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
 
-import type { FindingSet, GateState, Info, Odds, RunStatus, StreamSettings, Trust } from './WargameContract';
+import type { CompareResult, Finding, FindingSet, GateState, Info, Odds, RunStatus, StreamSettings, Trust } from './WargameContract';
 
 /** HTML-escape text that came from the user, the map or the service. */
 export function esc(s: unknown): string {
@@ -158,4 +158,52 @@ export function dataMatch(info: Info | null, local: LocalVersions | null, keys: 
   if (differs) return { state: 'differs', lines };
   if (unknown) return { state: 'unknown', lines };
   return { state: 'match', lines: ['Data and rules match.'] };
+}
+
+/**
+ * Phase 5: the findings and the comparison as text for the Aprc ("Copy for the Aprc"): plain lettered lines the
+ * planner pastes into a paragraph and edits as his own. Decisions soonest first with their deadline, odds, when they
+ * fail and what makes them surer; what to watch; the courses compared. Every line says it is a forecast from runs.
+ */
+export function aprcText(set: FindingSet | null, run: Pick<RunStatus, 'run' | 'seed'> | null, compare: CompareResult | null, hLocal: string): string {
+  if (!set || !set.findings.length) return '';
+  const L: string[] = [];
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const rest = restsOn(set);
+  L.push(`WARGAME FORECAST (${rest}${run ? `; run ${run.run}, seed ${run.seed}` : ''}). Runs, not battles: times and odds are forecasts from the books' rates over the ground, not results.`);
+  const when = (f: Finding) => {
+    const by = hClock(f.decideByH);
+    const local = localClock(f.decideByH, hLocal);
+    return by ? `decide by ${by}${local ? ` (${local})` : ''}` : '';
+  };
+  const line = (f: Finding, i: number) => {
+    const parts = [`${letters[i % 26]}. ${f.title}${f.course ? ` (Course ${f.course})` : ''}: ${f.answer.text}`];
+    const w = when(f);
+    if (w) parts.push(`${w[0].toUpperCase()}${w.slice(1)}.`);
+    if (f.failsWhen?.text) parts.push(f.failsWhen.text);
+    for (const x of f.fix) parts.push(`Lever: ${x.text}${x.odds ? ` (in time ${oddsText(x.odds)})` : ''}${x.cost ? `; cost: ${x.cost}` : ''}.`);
+    return '   ' + parts.join(' ');
+  };
+  const decisions = set.findings.filter((f) => f.kind === 'decision');
+  if (decisions.length) {
+    L.push('', 'DECISIONS (soonest first)');
+    decisions.forEach((f, i) => L.push(line(f, i)));
+  }
+  const aims = set.findings.filter((f) => f.model === 'aim');
+  if (aims.length) {
+    L.push('', 'THE AIM AGAINST EACH EN OPTION');
+    aims.forEach((f, i) => L.push(line(f, i)));
+  }
+  const watch = set.findings.filter((f) => f.kind === 'watch' && f.model !== 'gate' && f.model !== 'aim');
+  if (watch.length) {
+    L.push('', 'TO WATCH');
+    watch.forEach((f, i) => L.push(line(f, i)));
+  }
+  if (compare && compare.courses.length > 1) {
+    L.push('', 'COURSES COMPARED');
+    L.push(`   ${compare.text}`);
+    if (compare.weights) L.push(`   ${compare.weights.text}`);
+    if (compare.byOption?.notJudged.length) L.push(`   Not judged by the runs yet: ${compare.byOption.notJudged.join('; ')}.`);
+  }
+  return L.join('\n');
 }

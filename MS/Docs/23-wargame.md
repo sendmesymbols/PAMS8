@@ -245,6 +245,36 @@ dashed) with the link itself (amber X), medical sites (rose crosses) and casevac
 sensors the earlier rewrite left out); a plan with no D Day is read in November, so the files no longer change with
 the calendar.
 
+## Phase 5: break my plan, courses compared, to the Aprc (1 Dec 2026)
+
+**Fails when.** A move's decision, once odds are shown, says when it is late if released at its deadline: the smallest
+set of conditions (at most three) that holds most of the late runs, for example "Late when released at H+2:10 if the
+ground is wet: 9 in 10 of the late runs are such runs, and 10 in 10 of such runs are late." The aim finding says the
+same for the course's worst En option. Shown in the Finding view and in the Aprc text.
+
+**Levers.** Under it, the changes worked out on the same runs that make the move surer at the same deadline, each
+shown only when it beats the run-to-run spread: release earlier (10, 20 or 30 min), the reserve at its best site,
+the bridges to blow. Each says its odds and what it costs.
+
+**The aim** (service model `aim`). For each course and each En option, the share of runs in which the moves are in
+time once the course's sensors see the En on that option (at H without sensors), the delay the Aprc limits ask for is
+imposed, and the reserve need not move before the time set. Holding a line, no penetration and losses wait for the
+combat models (phase 6), and the finding says so.
+
+**Compare** (a new view, also from the Board's *Compare courses*). The courses of the run side by side: a course with
+a failed gate is listed and never ranked; each measure a row with how it is worked out (first decision due by,
+reserve's slowest task, delay the obstacles buy, first stock below half, slowest casualty run, meets the aim on its
+worst option), the better course in bold only when its whole 8-in-10 range beats the others by more than the
+smallest real difference (5 min, a tenth); the aim against each En option with the safest course (maximin) and the
+largest regret; a weight 0-3 per measure that you set (none is proposed): only then the ranking and the weight at
+which it would flip. The difference in words heads the view.
+
+**Copy for the Aprc.** On the Board and in Compare: the decisions soonest first with their local times, when they
+fail and their levers, what to watch, and the courses compared, as plain lettered lines headed "WARGAME FORECAST
+(what it rests on)". It goes to the clipboard; when the browser refuses the clipboard the text is shown in a box to
+copy by hand. Paste it into the Aprc paragraph and make it your own: the Aprc marks pasted text as yours (the Aprc
+taking it as drafted text is change A of the plan, not built).
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -260,7 +290,7 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/Wargame/WargameScenario.ts` | The scenario from the map, with what is missing (pure) |
 | `MS/Engines/Wargame/WargameFormat.ts` | Odds, clock times, what the findings rest on, the data-match light (pure) |
 | `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel; the stream with polling as the fallback |
-| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding) |
+| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare) |
 | `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes and the clock-time slider (pure HTML) |
 | `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding |
 | `MS/Data/WargameDoctrine.json` | The figures the service's models add (section 14 of the plan) |
@@ -271,12 +301,13 @@ from the service. Findings are never stored in the plan.
 
 ## Tests
 
-`node tools/wargame-test/run.mjs` (146 checks; every example's plan read back by Gather gives its scenario's units and courses; Phase 3: sensors, En OPs and your inputs gathered; Phase 4: obstacles, demolitions, the supply source and medical sites gathered, decoys and the En's obstacles left out): the builder on the plan samples (`MS/Data/Deployments/Plans/Own`,
+`node tools/wargame-test/run.mjs` (150 checks; every example's plan read back by Gather gives its scenario's units and courses; Phase 3: sensors, En OPs and your inputs gathered; Phase 4: obstacles, demolitions, the supply source and medical sites gathered, decoys and the En's obstacles left out; Phase 5: the Aprc text): the builder on the plan samples (`MS/Data/Deployments/Plans/Own`,
 `tools/planbuilder-test/fixtures`) and on a built plan with an invented check, approach and limits; movers; the
 blocking gaps; the formatting and the data-match light. With `WARGAME_TEST_URL` (for example
 `http://127.0.0.1:8749/wargame`) it also sends the scenario to a running service: validate, an invalid one with its
 paths, a run of 1 (book rates, no odds, the gates as findings with proof), a run of 37 streamed to its end, the
 state at H+1 and one finding in full, and (Phase 3) a scenario with an OP, an En OP and the mean time to detect played
 to its sight findings, and (Phase 4) a scenario with an Own minefield, a Sup P, an ADS and your supply and casualty
-figures played to its phase 4 findings (170 checks). `node tools/wargame-test/doctrine.mjs` (172) checks the wargame's
+figures played to its phase 4 findings, then (Phase 5) compared with and without a weight, a weight out of range
+refused, a run it does not have 404 (179 checks). `node tools/wargame-test/doctrine.mjs` (187) checks the wargame's
 figures; `node tools/wargame-test/fixtures.mjs <folder>` writes the agreement check's cases.
