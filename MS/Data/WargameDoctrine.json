@@ -1,8 +1,8 @@
 {
   "format": "pams-wargame-doctrine",
   "version": "1",
-  "updated": "2026-11-30",
-  "status": "Phases 2 and 3 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
+  "updated": "2026-12-01",
+  "status": "Phases 2 to 4 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
   "basisKey": {
     "R": "Written in a Pakistani book (IBB, IC, OoW, MW, DW, IPB, SO's Handbook, C&SC handouts), page cited",
     "U": "US doctrine or a published paper cited, checked against the copies kept in Material/Literature/2. Online",
@@ -10,7 +10,15 @@
     "E": "Decision or proposal: no figure in the books searched (listed under searched); the reason is given; decided = taken for the tool, to be replaced when a book figure is found",
     "M": "Method setting of the wargame service: how it paces runs, reads the ground or states odds. Not a military rule; the reason is given"
   },
-  "sources": [],
+  "sources": [
+    {
+      "id": "lsf",
+      "name": "Logistics Support in the Field (Staff Course Entrance Examination Handout, Logistics Staff Branch): 1st line holdings (p 23), Supply Point (p 27), medical (pp 47-51)",
+      "dataDate": "in Material/Literature",
+      "short": "Logistics Support in the Field",
+      "file": "Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+    }
+  ],
   "stream": {
     "oddsFromRuns": {
       "value": 100,
@@ -146,6 +154,285 @@
         "decided": "2026-11-30, for the wargame's detect, look, exposure and dronewatch models",
         "searched": "OcokaDoctrine.json observation.eyeHeightM (standing 1.6 m, vehicleCommander 2.4 m: eyes, not what is seen); IC, IBB and MW on observation and fieldcraft (no target heights printed); the browser's Extended View, GroundGuide.ts fireCoverage and ocokaViewshed, which look for a man of 1.7 m and a vehicle of 2.4 m"
       }
+    }
+  },
+  "ground": {
+    "maxCells": {
+      "value": 160000,
+      "basis": "M",
+      "src": "Phase 4 searches the whole area many times (the bridges to blow, the way round an obstacle, the reserve's site), so it reads the ground a few cells to one, at most 160,000 cells: a cell takes the going of highest rank among its cells, a crossing the mover may use over NO-GO (a bridge stays a gap in the water), NO-GO over SLOW-GO over GO (a canal one cell wide stays a line).",
+      "note": "Fixed in the service (model.GroundMaxCells); listed here so it is not hidden."
+    },
+    "ontoNearestOwnM": {
+      "value": 3000,
+      "basis": "M",
+      "src": "An En option that does not say what it is onto (an attack arrow drawn on the map ends short of its objective) is taken on to the Own posn nearest the end of its approach, when one lies within 3 km: the arrow points at it. The obstacle and bridge searches time him to that posn; timespace still times the approach as drawn.",
+      "note": "Fixed in the service (model.OntoNearestOwnM); listed here so it is not hidden."
+    }
+  },
+  "obstacle": {
+    "breachRange": {
+      "value": "quickest means to slowest, planning figure the quickest",
+      "basis": "E",
+      "src": "A minefield's breach time is drawn each run between the book's figures for the light the En meets it in: by day from the time with a baby viper to the time without one; by night from a baby viper by moonlight to none on a dark night. Its planning figure is the quickest: never count on the En being slow (the safe end for Own, as ground the bundle cannot class leans to GO for the En). The user's own figure goes in the inputs as obstacle.breachH.",
+      "decided": "2026-12-01, for the wargame's obstacle model (Wargame plan M11: the delay by the means the En holds, which the scenario does not give)",
+      "searched": "PlanDoctrine.json crossing.breach (IBB Annex Q p 468, the only breach times in the doctrine files: by day, moonlight and dark, with and without a baby viper, a 108 m lane a platoon); the scenario carries no En engineer means"
+    }
+  },
+  "interdict": {
+    "maxBridges": {
+      "value": 3,
+      "basis": "M",
+      "src": "The bridges to blow are chosen as a set of up to three: every set of up to three among the 25 best single candidates is tried exactly, greedily beyond three (Wargame plan M12). A commander's own number goes in the inputs as interdict.maxBridges.",
+      "note": "1 Dec 2026, the plan's method."
+    },
+    "littleMin": {
+      "value": 5,
+      "basis": "M",
+      "src": "A set of bridges that holds the En's quickest option less than 5 minutes buys little: the finding says so (he has ways round them) rather than advising the demolition. Five minutes, as stream.steadyMin: finer than any decision a commander's watch keeper times.",
+      "note": "1 Dec 2026."
+    }
+  },
+  "reserve": {
+    "maxSites": {
+      "value": 2500,
+      "basis": "M",
+      "src": "The reserve's candidate sites are a lattice over the course's units and tasks with 1 km round them, at most 2,500 sites, in depth (no nearer the En's units and approach ends than the course's forward posns); each site and the cells round it on going its mover can use, never a bridge.",
+      "note": "Fixed in the service (model.ReserveSites); listed here so it is not hidden."
+    }
+  },
+  "msr": {
+    "narrowShare": {
+      "value": 0.5,
+      "basis": "E",
+      "src": "A road the network marks narrow carries traffic one way at a time: half the flow of a two-way road of its state. Every other road is taken as two-way, as the Move Planner takes it (MoveDoctrine.json road.crossing.twoWay).",
+      "decided": "2026-12-01, for the wargame's msr model (the supply roads' weakest link)",
+      "searched": "MoveDoctrine.json road (the time-past-a-point rule, densities and speeds cited from SO's Hbk Sec 9 pp 901-903 and SD Vol II pp 14.1405, 14.1418: flow by density and speed, no rule for a narrow road); the network's narrow flag (network.json flagBits)"
+    }
+  },
+  "supply": {
+    "rationsDays": {
+      "value": {
+        "reserve": 3,
+        "nextDay": 1,
+        "emergency": 1
+      },
+      "basis": "R",
+      "src": "A unit holds 3 days' rations in its store as reserve and the following day's just drawn from the Supply Point, and each man one day's emergency pack (LSF p 23). The wargame counts the reserve and the next day's: 4 days, a day eaten each day; the emergency pack is not counted.",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "23",
+          "quote": "3 Days ration in unit's store as reserves",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 26,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        },
+        {
+          "book": "lsf",
+          "page": "23",
+          "quote": "Following day's ration in unit just drawn from",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 26,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "polReserveKm": {
+      "value": 80,
+      "basis": "R",
+      "src": "A vehicle's tank is full at the end of the day's duty, and the unit's 1st line reserve for its A and B vehicles is 80 km (LSF p 23). The wargame sets the km a course's moves drive against it.",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "23",
+          "quote": "For A&B Vehicles, 80 Kilometres reserves",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 26,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "supPointDailyH": {
+      "value": 2,
+      "basis": "R",
+      "src": "Supplies are issued daily; the Supply Point opens for 2 hours a day and units draw on a timed programme (LSF p 27).",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "27",
+          "quote": "Supply Point opens for a limited time, i.e. for 2 hours daily",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 30,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "stepMin": {
+      "value": 5,
+      "basis": "M",
+      "src": "A stock the user gives (supply.<class>.stockT, rateTPerDay) is stepped every 5 minutes over the window: it falls by its rate, rises by each load the lift delivers, never above the stock held at the start and never below zero.",
+      "note": "Fixed in the service (model.SupplyStepH); listed here so it is not hidden."
+    }
+  },
+  "casevac": {
+    "expertH": {
+      "value": 4,
+      "basis": "R",
+      "src": "Casualties must never wait longer than four hours without expert medical treatment (LSF p 47, principles of deployment of field medical units).",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "47",
+          "quote": "Casualties must never wait longer than four hours without expert medical treatment",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 50,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "surgeryH": {
+      "value": 12,
+      "basis": "R",
+      "src": "Surgical treatment must never be delayed for more than twelve hours from the time the casualties occur (LSF p 47).",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "47",
+          "quote": "This treatment must never be delayed for more than twelve hours from the time the casualties occur",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 50,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "adsPerDay": {
+      "value": 75,
+      "basis": "R",
+      "src": "Each ADS acts as an evacuating unit capable of evacuating 75 casualties in a day (LSF p 48).",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "48",
+          "quote": "capable of evacuating 75 causalities in a day",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 51,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "nonBattlePctPerDay": {
+      "value": 0.1,
+      "basis": "R",
+      "src": "The daily admission to medical units of sick and injured is calculated at 0.10 % of the total force (LSF p 50).",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "50",
+          "quote": "calculated at 0.10% of the total force",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 53,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "battlePctPerDay": {
+      "value": {
+        "AC": {
+          "intense": [2.3, 2.5, 2.0],
+          "moderate": [1.1, 1.2, 0.7],
+          "low": [0.2, 0.2, 0.1]
+        },
+        "SIB": {
+          "intense": [2.9, 3.1, 2.4],
+          "moderate": [1.3, 1.2, 0.8],
+          "low": [0.6, 0.6, 0.2]
+        },
+        "MIB": {
+          "intense": [2.5, 2.5, 1.8],
+          "moderate": [1.0, 0.9, 0.6],
+          "low": [0.2, 0.2, 0.1]
+        }
+      },
+      "basis": "R",
+      "src": "Battle casualties, % of strength a day, by arm and intensity: Offrs, JCOs, Sldrs (LSF p 50). The wargame takes the soldiers' rate for all ranks (Offrs and JCOs run higher: a unit heavy in them is a little understated), the arm from the unit's 2525D entity: armour AC, mechanised infantry MIB, else infantry SIB.",
+      "refs": [
+        {
+          "book": "lsf",
+          "page": "50",
+          "quote": "AC 2.3 2.5 2.0 1.1 1.2 0.7 0.2 0.2 0.1",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 53,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        },
+        {
+          "book": "lsf",
+          "page": "50",
+          "quote": "SIB 2.9 3.1 2.4 1.3 1.2 0.8 0.6 0.6 0.2",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 53,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        },
+        {
+          "book": "lsf",
+          "page": "50",
+          "quote": "MIB 2.5 2.5 1.8 1.0 0.9 0.6 0.2 0.2 0.1",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 53,
+            "on": "2026-12-01",
+            "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
+          }
+        }
+      ]
+    },
+    "expertAt": {
+      "value": "the ADS",
+      "basis": "E",
+      "src": "Expert medical treatment is taken as reached at the ADS, the evacuating unit of the medical battalion (LSF p 48); the run to the RAP is shorter, so the four-hour test at the ADS is the stricter one. The time a casualty takes from where he falls to the ambulance is not counted.",
+      "decided": "2026-12-01, for the wargame's casevac model: safety first, the stricter test",
+      "searched": "LSF in full, 1 Dec 2026: 'expert' appears only on p 47, with no definition; pp 47-51 and Annex L pp 81-82 give the chain CAP, RAP, ADS, FTC"
     }
   }
 }

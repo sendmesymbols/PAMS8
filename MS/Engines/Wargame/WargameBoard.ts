@@ -501,7 +501,11 @@ export class WargameBoard {
         + `<div class="ms-wg-num" title="${esc(labels)}"><b>${c.courses}</b>Courses</div><div class="ms-wg-num"><b>${c.gates}</b>Gates</div>`
         + `<div class="ms-wg-num"><b>${c.options}</b>En options</div>`
         // Phase 3: the OPs, posts and drones the courses carry (one drawn outside a plan counts once)
-        + `<div class="ms-wg-num" title="Own OPs, posts and drones on the map; the sight models read them"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => (k.sensors ?? []).map((x) => x.id))).size}</b>Sensors</div></div>`);
+        + `<div class="ms-wg-num" title="Own OPs, posts and drones on the map; the sight models read them"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => (k.sensors ?? []).map((x) => x.id))).size}</b>Sensors</div>`
+        // Phase 4: the Own obstacles and bridges to blow, and whether a supply source and medical sites are on the map
+        + `<div class="ms-wg-num" title="Own minefields, ditches and wire, and bridges labelled Dml / reserved, on the map"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => [...(k.obstacles ?? []).map((x) => x.id), ...(k.demolitions ?? []).map((x) => x.id)])).size}</b>Obstacles</div>`
+        + `<div class="ms-wg-num" title="Courses with a supply source (Sup P, replenishment point, admin area) on the map"><b>${(b.scenario?.courses ?? []).filter((k) => k.supply?.source).length}</b>Sup sources</div>`
+        + `<div class="ms-wg-num" title="Medical facilities on the map (labelled ADS, FTC or RAP)"><b>${new Set((b.scenario?.courses ?? []).flatMap((k) => (k.supply?.medical ?? []).map((m) => `${m.at[0]},${m.at[1]}`))).size}</b>Medical</div></div>`);
       const block = b.missing.filter((m) => m.blocking), soft = b.missing.filter((m) => !m.blocking);
       if (block.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>Needed before a run</b><ul class="ms-wg-ul">${block.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}</li>`).join('')}</ul></div>`);
       const offer = (id: string) => (id === 'enOptions' && !s.guide

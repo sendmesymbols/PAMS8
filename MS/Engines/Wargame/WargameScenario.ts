@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { Course, EnOption, Gate, GateState, LonLat, Scenario, ScenarioKind, ScenarioUnit, Sensor, Success } from './WargameContract';
+import type { Course, Demolition, EnOption, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -218,6 +218,44 @@ export const SENSOR_KEYS: Record<string, string> = {
   '01110400': 'drone', // Vertical-Takeoff UAV
 };
 
+/**
+ * Phase 4: the Own obstacles on the map, with the kind the service reads them as: minefields and mined areas
+ * (areas: the book's breach time), ditches and DCBs, wire, obstacle lines (lines: timed by the way round only).
+ * Decoy minefields are left out.
+ */
+export const OBSTACLE_KEYS: Record<string, string> = {
+  '25270701': 'minefield', '25270702': 'minefield', '25270703': 'minefield', '25270704': 'minefield',
+  '25270705': 'minefield', '25270706': 'minefield', '25270707': 'minefield', '25270800': 'minefield',
+  '25290201': 'ditch', '25290202': 'ditch', '25290203': 'ditch',
+  '25290301': 'wire', '25290302': 'wire', '25290303': 'wire', '25290304': 'wire', '25290305': 'wire',
+  '25290306': 'wire', '25290307': 'wire', '25290308': 'wire', '25290309': 'wire',
+  '25290100': 'obstacle line',
+};
+
+/** Phase 4: bridge symbols; one whose label says it is to be blown (Dml, demolish, reserved, blow) is a demolition. */
+export const BRIDGE_KEYS = new Set(['25271400', '25271100', '20110701']);
+const DML_WORDS = /\b(dml|demol\w*|reserved|blow\w*)\b/i;
+
+/**
+ * Phase 4: where a course is supplied from, best first: a supply or replenishment point, then an admin or support
+ * area, then a depot. The nearest of the best kind present is the course's source.
+ */
+export const SUPPLY_KEYS: Record<string, number> = {
+  '25321700': 1, '25181101': 1, '25181100': 1, '25321200': 1, '25181102': 1, '25320200': 1, '25320300': 1,
+  '25150207': 2, '25150202': 2, '25310500': 2, '25310600': 2, '25310700': 2,
+  '20120601': 3, '20120504': 3,
+};
+
+/** Phase 4: a medical facility; its label says which (FTC, RAP, else an ADS). */
+export const MEDICAL_KEY = '20121412';
+
+/** The medical kind a label names. */
+export function medicalKind(label: string): 'ads' | 'ftc' | 'rap' {
+  if (/\bftc\b|treatment cent|hospital|\bcmh\b/i.test(label)) return 'ftc';
+  if (/\brap\b|aid post/i.test(label)) return 'rap';
+  return 'ads';
+}
+
 /** A plan-metre point to Web Mercator through the check's frame (PlanFit.toWorld, the same three lines). */
 export function planToWorld(f: { anchor: { x: number; y: number }; bearing: number; k: number; pivot?: { x: number; y: number } }, p: { x: number; y: number }): { x: number; y: number } {
   const pv = f.pivot ?? { x: 0, y: 0 };
@@ -373,6 +411,80 @@ export function buildScenario(input: BuildInput): Built {
   if (sensorsN) notes.push(`${sensorsN} Own OP${sensorsN > 1 ? 's' : ''}, post${sensorsN > 1 ? 's' : ''} or drone${sensorsN > 1 ? 's' : ''} on the map read as sensors (one drawn outside a built plan watches for every course).`);
   if (courses.some((c) => c.sensors.some((x) => x.kind === 'drone')) && !(o.inputs ?? []).some((i) => i.path.startsWith('drone.'))) {
     missing.push({ id: 'drone', text: 'A drone is on the map but none of its figures (endurance, speed, reach ...) is given.', fix: 'Add them to wargame.inputs (drone.enduranceH, drone.cruiseKmh ...).', blocking: false });
+  }
+
+  // ── Phase 4: the Own obstacles and bridges to blow on the map (a built plan's own to its course, one drawn by hand
+  //    to every course), the supply source nearest each course and the medical sites ──
+  const forCourses = (s: DrawnSymbol): Course[] => {
+    const plan = String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+    const own = courses.filter((c) => plan && c.planId === plan);
+    return own.length ? own : courses;
+  };
+  let obstaclesN = 0, dmlN = 0, enObstacles = 0;
+  for (const s of syms) {
+    const kind = OBSTACLE_KEYS[s.key];
+    if (!kind || !s.pts.length) continue;
+    if (s.side !== 'own') { if (s.side === 'enemy') enObstacles++; continue; }
+    const area = s.pts.length >= 3 && /polygon|area/i.test(s.geo);
+    if (!area && s.pts.length < 2) continue;
+    obstaclesN++;
+    const ob: Obstacle = { id: `ob${obstaclesN}`, kind, state: s.status === '1' ? 'planned' : 'built' };
+    // the label the user gave it (the catalogue name would say only what kind it is, which `kind` already says)
+    const label = (s.label || '').trim();
+    if (label) ob.label = label;
+    if (area) ob.ring = s.pts.map(toLonLat);
+    else ob.line = s.pts.map(toLonLat);
+    for (const c of forCourses(s)) c.obstacles.push({ ...ob });
+  }
+  for (const s of syms) {
+    if (s.side !== 'own' || !BRIDGE_KEYS.has(s.key) || !s.pts.length) continue;
+    const label = (s.label || s.name || '').trim();
+    if (!DML_WORDS.test(label)) continue;
+    dmlN++;
+    const d: Demolition = { id: `d${dmlN}`, label: label || `Br ${dmlN}`, at: toLonLat(centroid(s.pts)), state: /reserv/i.test(label) ? 'reserved' : 'planned' };
+    for (const c of forCourses(s)) c.demolitions.push({ ...d });
+  }
+  if (obstaclesN) notes.push(`${obstaclesN} Own obstacle${obstaclesN > 1 ? 's' : ''} on the map timed against the En's ways (minefields by the book's breach time, ditches and wire by the way round).`);
+  if (enObstacles) notes.push(`${enObstacles} En obstacle${enObstacles > 1 ? 's' : ''} on the map not read: the wargame times Own obstacles against the En.`);
+  if (dmlN) notes.push(`${dmlN} bridge${dmlN > 1 ? 's' : ''} marked for demolition (a bridge symbol labelled Dml, demolish or reserved).`);
+  const supplySyms = syms.filter((s) => s.side === 'own' && SUPPLY_KEYS[s.key] && s.pts.length);
+  const medical = syms.filter((s) => s.side === 'own' && s.key === MEDICAL_KEY && s.pts.length);
+  let sourced = 0;
+  for (const c of courses) {
+    const centre = (() => {
+      const pts = c.units.map((id) => own.find((u) => u.id === id)?.at).filter((p): p is LonLat => !!p);
+      return pts.length ? ([pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length] as LonLat) : null;
+    })();
+    const sup: Supply = {};
+    const mine = supplySyms.filter((s) => { const p = String(attrsOf.get(String(s.id))?.pbPlanId ?? ''); return !p || p === c.planId; });
+    if (centre && mine.length) {
+      const best = Math.min(...mine.map((s) => SUPPLY_KEYS[s.key]));
+      const pick = mine.filter((s) => SUPPLY_KEYS[s.key] === best)
+        .map((s) => ({ s, at: toLonLat(s.pts.length >= 3 && /polygon|area/i.test(s.geo) ? centroid(s.pts) : s.pts[0]) }))
+        .sort((a, b) => metres(a.at, centre) - metres(b.at, centre))[0];
+      sup.source = { at: pick.at };
+      const label = (pick.s.label || pick.s.name || '').trim();
+      if (label) sup.source.label = label;
+      sourced++;
+    }
+    const meds = medical.filter((s) => { const p = String(attrsOf.get(String(s.id))?.pbPlanId ?? ''); return !p || p === c.planId; });
+    if (meds.length) {
+      sup.medical = meds.map((s) => {
+        const label = (s.label || s.name || '').trim();
+        const site: Site = { at: toLonLat(s.pts[0]), kind: medicalKind(label) };
+        if (label) site.label = label;
+        return site;
+      });
+    }
+    if (sup.source || sup.medical) c.supply = sup;
+  }
+  const inputs = o.inputs ?? [];
+  if (sourced) {
+    const figures = inputs.some((i) => /^supply\.[^.]+\.(stockT|rateTPerDay)$/.test(i.path));
+    notes.push(`The supply source${sourced > 1 ? 's' : ''} on the map ${sourced > 1 ? 'are' : 'is'} read for the supply roads and the lift.` + (figures ? '' : ' Rations and POL come from the book; other classes need supply.<class>.stockT and rateTPerDay in wargame.inputs.'));
+  }
+  if (medical.length && !inputs.some((i) => i.path === 'casevac.perDay' || i.path === 'casevac.intensity')) {
+    notes.push('Medical sites are on the map but no casualty load is given: add casevac.intensity (1 low, 2 moderate, 3 intense) or casevac.perDay to wargame.inputs.');
   }
 
   // ── gates: the last Check my plan's rows, for the course it was made on ──

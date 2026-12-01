@@ -446,9 +446,36 @@
    "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": [],
+   "sensors": [
+    {
+     "id": "s1",
+     "kind": "op",
+     "at": [
+      72.754105,
+      29.108416
+     ],
+     "label": "OP 1"
+    },
+    {
+     "id": "s2",
+     "kind": "op",
+     "at": [
+      72.755181,
+      29.090353
+     ],
+     "label": "OP 2"
+    }
+   ],
    "fires": [],
-   "supply": null
+   "supply": {
+    "source": {
+     "at": [
+      72.8388308,
+      29.1032658
+     ],
+     "label": "Ech"
+    }
+   }
   },
   {
    "id": "B",
@@ -524,9 +551,36 @@
    "moves": [],
    "obstacles": [],
    "demolitions": [],
-   "sensors": [],
+   "sensors": [
+    {
+     "id": "s3",
+     "kind": "op",
+     "at": [
+      72.754105,
+      29.108416
+     ],
+     "label": "OP 1"
+    },
+    {
+     "id": "s4",
+     "kind": "op",
+     "at": [
+      72.755181,
+      29.090353
+     ],
+     "label": "OP 2"
+    }
+   ],
    "fires": [],
-   "supply": null
+   "supply": {
+    "source": {
+     "at": [
+      72.8388308,
+      29.1032658
+     ],
+     "label": "Ech"
+    }
+   }
   }
  ],
  "enOptions": [

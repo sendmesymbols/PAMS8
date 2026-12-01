@@ -73,6 +73,43 @@ export interface Move {
   mounted?: boolean;
 }
 
+/**
+ * An obstacle the course holds: an area (ring) or, phase 4 (additive), a line (a ditch, a wire fence). kind
+ * "minefield" (or any kind naming mines) gets the book's breach time; others are timed by the way round only.
+ */
+export interface Obstacle {
+  id: string;
+  kind: string;
+  label?: string;
+  ring?: LonLat[];
+  line?: LonLat[];
+  state: string;
+}
+
+/** A bridge or culvert the course prepares for demolition; the service matches it to a bridge on the ground. */
+export interface Demolition {
+  id: string;
+  label: string;
+  at: LonLat;
+  state: string;
+}
+
+/** Phase 4 (additive): a place on the map, and for a medical site its kind. */
+export interface Site {
+  at: LonLat;
+  label?: string;
+  kind?: 'ads' | 'ftc' | 'rap' | 'other';
+}
+
+/**
+ * Phase 4 (additive): where the course is supplied from and its medical sites. The figures (stocks, rates, lift,
+ * casualty load) are the user's inputs: supply.<class>.stockT, supply.<class>.rateTPerDay, supply.lift.*, casevac.*.
+ */
+export interface Supply {
+  source?: Site;
+  medical?: Site[];
+}
+
 export interface Course {
   id: string;
   label: string;
@@ -80,11 +117,11 @@ export interface Course {
   units: string[];
   gates: Gate[];
   moves: Move[];
-  obstacles: Array<{ id: string; kind: string; ring: LonLat[]; state: string }>;
-  demolitions: Array<{ id: string; label: string; at: LonLat; state: string }>;
+  obstacles: Obstacle[];
+  demolitions: Demolition[];
   sensors: Sensor[];
   fires: unknown[];
-  supply: unknown | null;
+  supply: Supply | null;
 }
 
 export interface EnOption {

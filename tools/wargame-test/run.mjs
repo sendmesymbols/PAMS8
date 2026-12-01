@@ -277,6 +277,45 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 3: a map with no sensors gives none', S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses.every((c) => c.sensors.length === 0));
 }
 
+// ── Phase 4: obstacles, bridges to blow, the supply source and medical sites from the map ──
+{
+  const c0 = S.planCentre(plan);
+  const sym = (id, sidc, geo, pts, label) => ({ id, drawEss: { SIDC: sidc, SYM_GEO_TYPE: geo, CTRL_PTS: pts.map(([lo, la]) => merc(lo, la)), ...(label ? { AMPLIFIER: { SIDC: sidc, UNIQUE_DESIG: label } } : {}) } });
+  const [lo, la] = c0;
+  const box = (dx, dy, w, h) => [[lo + dx, la + dy], [lo + dx + w, la + dy], [lo + dx + w, la + dy + h], [lo + dx, la + dy + h]];
+  const recs = [...plan,
+    sym('mf1', '10032500002707070000', 'Polygon', box(-0.01, 0.02, 0.02, 0.003), 'Mf A'), // a built mixed minefield
+    sym('mf2', '10032510002707030000', 'Polygon', box(0.015, 0.02, 0.01, 0.003)), // a planned AT minefield
+    sym('dcb1', '10032500002902010000', 'Polyline', [[lo - 0.02, la + 0.03], [lo + 0.02, la + 0.03]], 'DCB'),
+    sym('decoy', '10032500002709000000', 'Polygon', box(0, -0.02, 0.01, 0.003)), // a decoy: left out
+    sym('enmf', '10062500002707070000', 'Polygon', box(0, 0.05, 0.01, 0.003)), // his minefield: not read
+    sym('br1', '10032500002714000000', 'Polyline', [[lo + 0.03, la + 0.04], [lo + 0.031, la + 0.04]], 'Br Alpha (reserved dml)'),
+    sym('br2', '10032500002714000000', 'Polyline', [[lo - 0.03, la + 0.04], [lo - 0.031, la + 0.04]], 'Br Bravo'), // no dml word
+    sym('supp', '10032500003217000000', 'Point', [[lo, la - 0.03]], 'Sup P'),
+    sym('daa', '10032500001502020000', 'Polygon', box(0, -0.08, 0.02, 0.02), 'DAA'), // farther and a lesser kind
+    sym('ads', '10032000001214120000', 'FPoint', [[lo + 0.005, la - 0.02]], 'ADS 1'),
+    sym('ftc', '10032000001214120000', 'FPoint', [[lo + 0.01, la - 0.05]], 'FTC'),
+  ];
+  const b = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] }, options: OPTS });
+  const c = b.scenario?.courses[0];
+  const obs = c?.obstacles ?? [];
+  check('Phase 4: Own minefields and a DCB on the map are the course\'s obstacles; a decoy and his minefield are not', obs.length === 3, JSON.stringify(obs.map((o) => o.kind)));
+  const mfA = obs.find((o) => o.label === 'Mf A');
+  check('Phase 4: a minefield is an area of kind minefield, built unless drawn planned', !!mfA && mfA.kind === 'minefield' && mfA.ring.length === 4 && mfA.state === 'built' && obs.some((o) => o.kind === 'minefield' && o.state === 'planned'), JSON.stringify(mfA));
+  const dcb = obs.find((o) => o.kind === 'ditch');
+  check('Phase 4: a DCB is a line obstacle of kind ditch', !!dcb && dcb.line?.length === 2 && !dcb.ring, JSON.stringify(dcb));
+  check('Phase 4: his minefield is said not to be read', b.notes.some((t) => /En obstacle/.test(t)));
+  check('Phase 4: only a bridge labelled for demolition is one; reserved when it says so', c.demolitions.length === 1 && c.demolitions[0].label.startsWith('Br Alpha') && c.demolitions[0].state === 'reserved', JSON.stringify(c.demolitions));
+  check('Phase 4: the supply source is the Sup P (a supply point before an admin area)', c.supply?.source?.label === 'Sup P' && Math.abs(c.supply.source.at[1] - (la - 0.03)) < 1e-6, JSON.stringify(c.supply));
+  const med = c.supply?.medical ?? [];
+  check('Phase 4: medical facilities are the medical sites, their kind from the label', med.length === 2 && med.some((m) => m.kind === 'ads' && m.label === 'ADS 1') && med.some((m) => m.kind === 'ftc'), JSON.stringify(med));
+  check('Phase 4: without a casualty load the notes say what to give', b.notes.some((t) => t.includes('casevac.intensity')));
+  check('Phase 4: without stocks the notes say rations and POL come from the book', b.notes.some((t) => t.includes('supply.<class>.stockT')));
+  check('Phase 4: medicalKind reads RAP, FTC, else ADS', S.medicalKind('RAP 2 FF') === 'rap' && S.medicalKind('Fwd Treatment Centre') === 'ftc' && S.medicalKind('Med') === 'ads');
+  const bare = S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses[0];
+  check('Phase 4: a map with none of them gives empty lists and no supply', bare.obstacles.length === 0 && bare.demolitions.length === 0 && bare.supply === null);
+}
+
 if (url) {
   const base = url.replace(/\/+$/, '');
   const post = async (path, body) => { const r = await fetch(`${base}/v1${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
@@ -358,6 +397,44 @@ if (url) {
     const det3 = fs3.findings.find((f) => f.model === 'detect' && f.kind !== 'watch' && /Apch/.test(f.title));
     check('service: the finding of the OP carries the input and the data of the bundle', !!det3 && det3.proof.some((p) => p.kind === 'input' && /meanTimeMin/.test(p.path ?? '')) && det3.proof.some((p) => p.kind === 'data'), det3?.answer?.text ?? fs3.findings.filter((f) => f.model === 'detect').map((f) => f.answer.text).join(' | '));
     check('service: no Phase 3 model left out for want of a figure', !fs3.findings.some((f) => /^(detect|look|exposure)$/.test(f.model) && /cannot|left out/i.test(f.answer.text)), fs3.findings.filter((f) => /left out|cannot/i.test(f.answer.text)).map((f) => f.answer.text).join(' | ').slice(0, 300));
+  }
+  // Phase 4: an Own minefield across the approach, a Sup P and an ADS behind the plan, the user's supply and casualty
+  // figures: every phase 4 model gives its finding with its proof, none left out for want of a doctrine figure
+  {
+    const [lo, la] = S.planCentre(plan);
+    const sym = (id, sidc, geo, pts, label) => ({ id, drawEss: { SIDC: sidc, SYM_GEO_TYPE: geo, CTRL_PTS: pts.map(([x, y]) => merc(x, y)), ...(label ? { AMPLIFIER: { SIDC: sidc, UNIQUE_DESIG: label } } : {}) } });
+    const recs = [...plan,
+      sym('mf1', '10032500002707070000', 'Polygon', [[lo - 0.03, la + 0.025], [lo + 0.03, la + 0.025], [lo + 0.03, la + 0.028], [lo - 0.03, la + 0.028]], 'Mf A'),
+      sym('supp', '10032500003217000000', 'Point', [[lo, la - 0.03]], 'Sup P'),
+      sym('ads', '10032000001214120000', 'FPoint', [[lo + 0.005, la - 0.02]], 'ADS 1'),
+    ];
+    // the fixture plan names no ORBAT units, so the strength is given
+    const ins = [{ path: 'casevac.intensity', value: 2, reason: 'test figure' }, { path: 'casevac.strength', value: 600, reason: 'test figure' }, { path: 'supply.ammo.stockT', value: 30, reason: 'test figure' },
+      { path: 'supply.ammo.rateTPerDay', value: 40, reason: 'test figure' }, { path: 'supply.lift.vehicles', value: 2, reason: 'test figure' }, { path: 'supply.lift.payloadT', value: 5, reason: 'test figure' }];
+    const sc4 = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] },
+      options: { ...OPTS, hLocal: '10:00', movers, maxAreaKm2: inf.body.limits?.maxAreaKm2, inputs: ins } }).scenario;
+    const v4 = await post('/scenarios/validate', sc4);
+    check('service: a scenario with obstacles and supply is valid', v4.status === 200 && v4.body.valid, JSON.stringify(v4.body.problems ?? []).slice(0, 300));
+    const t0 = Date.now();
+    const r4 = await post('/runs', { scenario: sc4, options: { runs: 40, seed: 7 } });
+    let st4 = null;
+    for (let i = 0; i < 3000; i++) {
+      st4 = (await get(`/runs/${r4.body.run}`)).body;
+      if (st4.status !== 'queued' && st4.status !== 'running') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const fs4 = (await get(`/runs/${r4.body.run}/findings`)).body;
+    const models4 = new Set(fs4.findings.map((f) => f.model));
+    const p4 = ['obstacle', 'interdict', 'supply', 'msr', 'casevac'];
+    check('service: Phase 4 models give findings (obstacle, interdict, supply, msr, casevac)', st4.status === 'done' && p4.every((m) => models4.has(m)), `${st4.status} ${st4.message ?? ''} ${[...models4].join(',')}`);
+    check('service: every Phase 4 finding carries a rule, data or decision proof', fs4.findings.filter((f) => p4.includes(f.model)).every((f) => f.proof.some((p) => ['rule', 'data', 'decision'].includes(p.kind))));
+    check('service: no Phase 4 model left out for want of a figure', !fs4.findings.some((f) => /model .* (could not|cannot) (run|prepare)|left out/i.test(f.answer.text) && p4.includes(f.model)), fs4.findings.filter((f) => /left out|could not/i.test(f.answer.text)).map((f) => `${f.model}: ${f.answer.text}`).join(' | ').slice(0, 400));
+    const cas = fs4.findings.find((f) => f.model === 'casevac' && f.course);
+    // 600 all ranks at the book's moderate infantry rate (0.8 %) and 0.10 % sick: 5.4 a day
+    check('service: the casualty load comes from the book\'s rates, the ADS run against the limit', !!cas && /Load: 5\.4 casualties a day/.test(cas.answer.text) && /Slowest to the ADS/.test(cas.answer.text) && cas.proof.some((p) => p.kind === 'rule' && p.book === 'lsf' && p.page === '50'), cas?.answer?.text);
+    const sup = fs4.findings.find((f) => f.model === 'supply' && f.course);
+    check('service: days in hand: the user\'s ammunition with the lift, rations from the book', !!sup && /Ammunition: 30 t held/.test(sup.answer.text) && /Rations: 4 days/.test(sup.answer.text), sup?.answer?.text);
+    if (!quiet) console.log(`INFO  phase 4 run of 40: ${((Date.now() - t0) / 1000).toFixed(1)} s; ${fs4.findings.filter((f) => p4.includes(f.model) || ['reserve', 'release'].includes(f.model)).map((f) => `\n      [${f.model}] ${f.answer.text.slice(0, 260)}`).join('')}`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

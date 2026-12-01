@@ -206,6 +206,45 @@ a drone's launch site and orbit (squares).
 `decided`, `why` and `searched` (the books and US manuals were searched in full text; none prints these figures),
 values unchanged. With them the live run reads the OPs on the real bundle: `run.mjs` with the service 153 of 153.
 
+## Phase 4: obstacles, reserve, supply (1 Dec 2026)
+
+**From the map** (`WargameScenario.ts`): Own minefields and mined areas (2525D `2707xx`, `270800`: kind `minefield`,
+an area), DCBs and AT ditches (`2902xx`: `ditch`, a line), wire (`2903xx`: `wire`) and obstacle lines (`290100`)
+become the course's `obstacles` (`OBSTACLE_KEYS`; drawn planned = `planned`, else `built`; decoys and the En's
+obstacles are left out, said so). A bridge symbol (`25271400`, `25271100`, `20110701`) whose label says Dml, demolish,
+blow or reserved is a `demolition` (`reserved` when it says so). The course's supply `source` is the nearest Own
+supply or replenishment point (Gen Sup Pt, Replenishment Pt / Sta, R3P, POL Pt, Ammo Sup / Transfer Pt), else admin
+or support area (BAA, DAA, RSA, BSA, DSA), else depot; a Medical Facility (`20121412`) is a medical site, its kind
+from its label (FTC / hospital, RAP / aid post, else ADS). One built into a plan goes to that plan's course; one drawn
+by hand to every course. The Start view counts Obstacles, Sup sources and Medical.
+
+**Your figures** (`wargame.inputs`): `supply.<class>.stockT` and `supply.<class>.rateTPerDay` (tonnes; ammo, water,
+anything), `supply.lift.vehicles`, `supply.lift.payloadT`, `supply.lift.turnMin`; `casevac.perDay`, or
+`casevac.intensity` (1 low, 2 moderate, 3 intense) with the units' ORBAT strengths (else `casevac.strength`, all
+ranks); `obstacle.breachH` to replace the book's breach time; `interdict.maxBridges`. No book in the library gives a
+consumption rate by posture, so supply other than rations and POL runs only on yours; Gather's notes say what is
+missing.
+
+**What the service reads** (GeoCore models `obstacle`, `interdict`, `reserve`, `release`, `supply`, `msr`,
+`casevac`; GeoCore `docs/wargame.md`): what each obstacle holds the En on his quickest way (the shorter of the book's
+breach, IBB Annex Q p 468, and the way round) and what the course's obstacles hold him **together** (or that his way
+passes between them: close or cover the gaps); which bridges to blow to make his quickest option latest, with the cost
+to the Own moves and the supply route; where the reserve sits best (in depth, on going it can use, the least worst
+time to its tasks at 9 runs in 10) and its release deadlines; days in hand (rations and POL at 1st line from LSF p 23;
+other classes on your figures, a stock stopping at zero with the time it ran out); the supply roads' weakest link
+(maximum flow and minimum cut over the road network, the way round and its extra time); the casualty load against what
+the ADSs evacuate (LSF p 48) and the slowest run to the ADS and FTC against the four and twelve hours of LSF p 47.
+
+**Battle clock**: a Supply lane (a stock below half, a stock out). **Map** (`WargameMap.ts`): Own obstacles (brown),
+bridges to blow (red X) and other candidates (grey squares), the En's way after the demolitions (red, dotted) and
+through or round the obstacles (red, dash-dot), the reserve's best sites (hollow blue circles) and where it is now, its
+tasks (hollow diamonds), the supply source (green square), route (green) and the way round its weakest link (green,
+dashed) with the link itself (amber X), medical sites (rose crosses) and casevac runs.
+
+**Examples**: `make-examples.mjs` rewrote the examples with their obstacles and supply sources (and the Phase 3
+sensors the earlier rewrite left out); a plan with no D Day is read in November, so the files no longer change with
+the calendar.
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -232,11 +271,12 @@ from the service. Findings are never stored in the plan.
 
 ## Tests
 
-`node tools/wargame-test/run.mjs` (135 checks; every example's plan read back by Gather gives its scenario's units and courses; Phase 3: sensors, En OPs and your inputs gathered): the builder on the plan samples (`MS/Data/Deployments/Plans/Own`,
+`node tools/wargame-test/run.mjs` (146 checks; every example's plan read back by Gather gives its scenario's units and courses; Phase 3: sensors, En OPs and your inputs gathered; Phase 4: obstacles, demolitions, the supply source and medical sites gathered, decoys and the En's obstacles left out): the builder on the plan samples (`MS/Data/Deployments/Plans/Own`,
 `tools/planbuilder-test/fixtures`) and on a built plan with an invented check, approach and limits; movers; the
 blocking gaps; the formatting and the data-match light. With `WARGAME_TEST_URL` (for example
 `http://127.0.0.1:8749/wargame`) it also sends the scenario to a running service: validate, an invalid one with its
 paths, a run of 1 (book rates, no odds, the gates as findings with proof), a run of 37 streamed to its end, the
 state at H+1 and one finding in full, and (Phase 3) a scenario with an OP, an En OP and the mean time to detect played
-to its sight findings (153 checks). `node tools/wargame-test/doctrine.mjs` (85) checks the wargame's
+to its sight findings, and (Phase 4) a scenario with an Own minefield, a Sup P, an ADS and your supply and casualty
+figures played to its phase 4 findings (170 checks). `node tools/wargame-test/doctrine.mjs` (172) checks the wargame's
 figures; `node tools/wargame-test/fixtures.mjs <folder>` writes the agreement check's cases.

@@ -1,4 +1,4 @@
-// WargameClock.ts -- the battle clock: the run's window as a strip of lanes (En, Own moves, Weather, Light) with a
+// WargameClock.ts -- the battle clock: the run's window as a strip of lanes (En, Own moves, Supply, Weather, Light) with a
 // slider for the clock time the board and the map show. Pure: it returns HTML from the service's state (GET
 // /runs/{id}/state); every text from the service goes through esc().
 
@@ -19,6 +19,8 @@ export interface ClockView {
 export const LANES: Array<{ key: keyof RunState['lanes']; label: string }> = [
   { key: 'en', label: 'En' },
   { key: 'own', label: 'Own moves' },
+  // Phase 4: a stock below half (a moment) and out (a span to the window's end)
+  { key: 'supply', label: 'Supply' },
   { key: 'weather', label: 'Weather' },
   { key: 'light', label: 'Light' },
 ];
@@ -53,8 +55,9 @@ export const CLOCK_CSS = CSS;
 
 const FILL: Record<string, string> = {
   night: '#2b3a55', day: '#d9c77a', move: TONE.chk.fill, deadline: TONE.nogo.fill, arrive: TONE.slow.fill, weather: '#7d8c9c',
+  'supply-half': TONE.slow.fill, 'supply-out': TONE.nogo.fill,
 };
-const FG: Record<string, string> = { night: '#c9d6ee', day: '#14181d', deadline: '#fff' };
+const FG: Record<string, string> = { night: '#c9d6ee', day: '#14181d', deadline: '#fff', 'supply-out': '#fff' };
 
 /** The clock as HTML. */
 export function clockHtml(c: ClockView): string {

@@ -219,6 +219,9 @@ const OPTS = (e) => ({
   name: e.name, kind: e.kind, dataset: { bundle: 'pk', orbat: 'pk', doctrine: 'pams' },
   hLocal: e.clock?.hLocal ?? '05:30', dDay: e.clock?.dDay, utcOffsetH: 5, fromH: e.kind === 'delay' ? -6 : -8, toH: e.kind === 'def' ? 24 : 30,
   ground: 'dry', pWet: null, visibility: 'odds', areaMarginM: 3000,
+  // a plan with no D Day is read in November (the month the examples were first written), never today's month: the
+  // same script writes the same files whenever it runs
+  todayMonth: 11,
 });
 
 function overlaysOf(planDoc) { return planDoc.poObj.plnOrdrOverlay; }

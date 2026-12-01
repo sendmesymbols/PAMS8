@@ -22,9 +22,24 @@ const rgba = (c: number[], a: number) => [c[0], c[1], c[2], a];
 // for one (hollow circle), an En OP (red triangle), a drone's launch site and orbit (square, hollow square).
 const SEEN = [240, 180, 40];
 const EXPOSED = [245, 120, 40];
+// Phase 4 (obstacles, reserve, supply): an Own obstacle (brown), the supply route and the way round its weakest link
+// (green), a casevac run (rose); the En's way after the bridges are blown (red, dotted) and round an obstacle (red,
+// dash-dot). Marks: a bridge to blow (red X), another candidate bridge (hollow grey square), where the En meets an
+// obstacle (red diamond), the reserve's best sites (hollow blue circles) and where it is now (blue circle), its tasks
+// (hollow blue diamond), the supply source (green square), the weakest link (amber X), a medical site (rose cross).
+const OBST = [176, 112, 60];
+const SUPPLY = [70, 180, 105];
+const MED = [225, 80, 120];
+const GREY = [150, 156, 164];
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
   seen: { c: SEEN, width: 5, dash: 'solid' },
   exposed: { c: EXPOSED, width: 5, dash: 'dash' },
+  'en-way-after': { c: EN, width: 3, dash: 'dot' },
+  'en-way-round': { c: EN, width: 3, dash: 'dash-dot' },
+  obstacle: { c: OBST, width: 4, dash: 'solid' },
+  'supply-route': { c: SUPPLY, width: 3, dash: 'solid' },
+  'supply-round': { c: SUPPLY, width: 3, dash: 'dash' },
+  casevac: { c: MED, width: 3, dash: 'short-dash' },
 };
 const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hollow?: boolean }> = {
   sensor: { style: 'triangle', size: 13, c: OWN },
@@ -32,6 +47,18 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'en-sensor': { style: 'triangle', size: 13, c: EN },
   drone: { style: 'square', size: 11, c: OWN },
   'drone-orbit': { style: 'square', size: 16, c: OWN, hollow: true },
+  demolish: { style: 'x', size: 16, c: EN, hollow: true },
+  bridge: { style: 'square', size: 11, c: GREY, hollow: true },
+  'obstacle-meet': { style: 'diamond', size: 11, c: EN },
+  'reserve-site': { style: 'circle', size: 15, c: OWN, hollow: true },
+  'reserve-now': { style: 'circle', size: 11, c: OWN },
+  task: { style: 'diamond', size: 13, c: OWN, hollow: true },
+  'supply-source': { style: 'square', size: 12, c: SUPPLY },
+  'weak-link': { style: 'x', size: 16, c: SEEN, hollow: true },
+  medical: { style: 'cross', size: 15, c: MED, hollow: true },
+};
+const POLY_STYLE: Record<string, { c: number[]; fill: number; dash: string }> = {
+  obstacle: { c: OBST, fill: 0.18, dash: 'solid' },
 };
 
 /** Label text in a map label: plain, short. */
@@ -127,8 +154,13 @@ export class WargameMap {
       if (l.label) g.push(label(l.line[Math.floor(l.line.length / 2)], short(l.label), c));
     }
     for (const p of f?.map?.polys ?? []) {
-      if (!p.ring || p.ring.length < 4) continue;
-      g.push(new Graphic({ geometry: ring(p.ring), symbol: { type: 'simple-fill', color: rgba(EN, 0.06), outline: { color: rgba(EN, 0.8), width: 1.2, style: 'dash' } } as any }));
+      if (!p.ring || p.ring.length < 3) continue;
+      const ps = POLY_STYLE[p.style ?? ''];
+      const c = ps ? ps.c : EN;
+      // a ring the service sends closed or open: close it for the polygon
+      const r = p.ring[0][0] === p.ring[p.ring.length - 1][0] && p.ring[0][1] === p.ring[p.ring.length - 1][1] ? p.ring : [...p.ring, p.ring[0]];
+      g.push(new Graphic({ geometry: ring(r), symbol: { type: 'simple-fill', color: rgba(c, ps ? ps.fill : 0.06), outline: { color: rgba(c, 0.85), width: ps ? 2 : 1.2, style: ps?.dash ?? 'dash' } } as any }));
+      if (ps && p.label) g.push(label(r[0], short(p.label), c));
     }
     for (const m of f?.map?.marks ?? []) {
       const ms = MARK_STYLE[m.style ?? ''];

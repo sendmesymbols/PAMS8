@@ -565,7 +565,17 @@ MS/
   no option's force). The mean time to detect is the user's input (user, 30 Nov 2026: no book gives it), as are night
   reach and drone figures: `wargame.inputs` (`detect.meanTimeMin`, `detect.nightRangeM.<kind>`, `drone.<figure>`).
   Target heights are `WargameDoctrine.json sight.targetM` (E). `fixtures.mjs` adds 120 `sightTo` cases (no difference).
-  `run.mjs` 135, with the service 153.
+  **Phase 4** (1 Dec 2026, obstacles, reserve, supply): GeoCore models `obstacle` (each obstacle and the course's all
+  together: the book's breach, IBB p 468, or the way round; "passes between them" when the panels leave gaps),
+  `interdict` (bridges to blow, sets of up to 3 among the best 25, the cost to Own moves and supply), `reserve` (sites in
+  depth, least worst time at 9 runs in 10), `release`, `supply` (rations / POL at 1st line from LSF p 23; other classes
+  only on the user's `supply.<class>.stockT` / `rateTPerDay` / `supply.lift.*`: no book gives consumption by posture),
+  `msr` (max flow / min cut on the road network, the weakest link and the way round) and `casevac` (LSF pp 47-50; load
+  from `casevac.perDay` or `casevac.intensity` with ORBAT strengths), on a coarse whole-area grid (`grid.Coarse`) that
+  keeps bridges (rules.json kind `crossing`) as gaps. Gather reads Own minefields / DCBs / wire (`OBSTACLE_KEYS`),
+  bridges labelled Dml / reserved, the nearest supply point (`SUPPLY_KEYS`) and Medical Facility symbols; contract
+  additive (an obstacle `line`, the `supply` object). Battle clock Supply lane; map styles for each. `run.mjs` 146, with
+  the service 170; `doctrine.mjs` 172.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

@@ -1,6 +1,7 @@
 # Wargame: a forecasting service in GeoCore and its board in PAMS8
 
-Status: **Phases 1 to 3 built, 30 Nov 2026**; phases 4 to 8 not started. Phase 1 (closed and committed 30 Nov:
+Status: **Phases 1 to 3 built, 30 Nov 2026; Phase 4 built 1 Dec 2026** (not yet committed in either repository);
+phases 5 to 8 not started. Phase 1 (closed and committed 30 Nov:
 GeoCore d4f0db95, PAMS8 fe5f5ba): the contract, the service, the board, the `gate` model. Phase 2 (GeoCore committed
 54d62dc9; PAMS8 not yet committed): models M1-M6, the `state` and finding-detail addresses, the battle clock, the
 Finding view, the map layer, `WargameDoctrine.json`, the agreement check. Phase 3 (not yet committed): `sight/`, models
@@ -923,6 +924,52 @@ GeoCore: M11 to M17, the road graph's maximum flow. PAMS8: obstacles and demolit
 Done when: tests pass; removing the only bridge on the synthetic bundle makes the far bank unreachable by vehicles
 and the finding says so; the reserve location never lies on NO-GO for its mover; a supply stock never goes
 negative (it stops at zero with a "ran out at" time).
+
+**Phase 4 as built (1 Dec 2026).**
+- GeoCore models `obstacle` (M11), `interdict` (M12), `reserve` (M13), `release` (M14), `supply` (M15), `msr` (M16),
+  `casevac` (M17), registered and on. The acceptance list passes (`internal/wargame/model/phase4_test.go`): the only
+  bridge blown leaves the far bank "unreachable for his tracked vehicles"; the reserve's sites never stand on NO-GO
+  (even with the reserve itself on the river); a stock stops at zero with "ran out at H-3:36". All GeoCore tests pass.
+- The whole-area searches run on a coarse grid (`grid.Coarse`, at most 160,000 cells; a crossing keeps its gap in the
+  water, a canal stays a line) with A* (`grid.LeastTime`, `LeastTimeP` with a step penalty). A bridge is a class of
+  kind `crossing` named a bridge in `rules.json` (the bundle's classes 39-44; `Rules.Bridge`, `Class.Kind` added). The
+  synthetic bundle's bridge is now class 3 (a crossing) instead of open ground; earlier tests are unchanged.
+- Choices made on the way (each in `WargameDoctrine.json` with its backing, or named as fixed in the service):
+  - The En sets off at H (as M1 times him); an option with no `onto` is taken on to the Own posn nearest the end of
+    its approach within 3 km (`ground.ontoNearestOwnM`, M): the drawn arrows end short of their objective.
+  - Breach time (`obstacle.breachRange`, E): between the book's baby-viper and no-viper figures for the light, its
+    planning figure the quickest. Kinds with no book breach time (ditch, wire) are timed by the way round only.
+  - Obstacles are read one by one and **all together** (the course's system: a minefield costs the breach on entry,
+    the rest are not crossed). Real data showed why: the Plan Builder's protective panels have gaps, and the En's
+    quickest way passes between them; the finding says so and advises closing or covering the gaps.
+  - `interdict.maxBridges` 3 (M), `interdict.littleMin` 5 min (M: a set gaining less "buys little").
+  - The reserve's sites stay in depth (no nearer the En than the course's forward posns); with no move planned its
+    tasks are the posns of its own echelon, never an HQ.
+  - Supply: rations and POL at 1st line are LSF p 23 (`supply.rationsDays`, `supply.polReserveKm`, R, checked by
+    verify.py); no book gives a consumption rate by posture (gap 5), so every other class runs only on the user's
+    `supply.<class>.stockT` / `rateTPerDay` and `supply.lift.*`; the finding names what is missing.
+  - MSR: a road's flow is the TPP rule's density x speed (MoveDoctrine); a narrow road carries half
+    (`msr.narrowShare`, E); of equal roads in the minimum cut a bridge is named first.
+  - Casevac: LSF p 47 (four hours to expert treatment, twelve to surgery), p 48 (an ADS evacuates 75 a day), p 50
+    (battle casualty rates by arm and intensity, 0.10 % sick); expert treatment taken at the ADS (`casevac.expertAt`,
+    E, the stricter test). The load is `casevac.perDay`, or the book's rates on the units' ORBAT strengths with the
+    user's `casevac.intensity` (1-3).
+- Contract 1, additive only: an obstacle may be a `line` (ditch, wire) and carry a `label`; a course's `supply` is
+  `{ source: {at, label}, medical: [{at, label, kind}] }`.
+- Found on the way and fixed: the doctrine reader dropped every ref whose `checked` is verify.py's object (the files
+  it writes now), so proofs from those files lost book, page and quote; `Ref.Checked` now keeps either form.
+- PAMS8: Gather reads Own minefields (2525D 2707xx, 270800), DCBs / AT ditches (2902xx) and wire (2903xx) as obstacles
+  (decoys and the En's left out, said so), bridge symbols labelled Dml / demolish / reserved as demolitions, the
+  nearest supply point (else admin area, else depot) as the source and Medical Facility symbols as ADS / FTC / RAP by
+  their label. The board's Start view counts Obstacles, Sup sources and Medical; the battle clock has a Supply lane;
+  the map draws obstacles, bridges to blow, the reserve's sites, the supply route and weakest link, casevac runs.
+- Examples rewritten (`make-examples.mjs`, now with the month pinned to November for plans without a D Day so the
+  files do not change with the calendar): they carry their obstacles, supply sources and the Phase 3 sensors the
+  earlier rewrite left out; nothing else changed.
+- Tests: GeoCore `go test ./internal/wargame/... ./cmd/wargame/`; PAMS8 `run.mjs` 146, with the service 170;
+  `doctrine.mjs` 172. Real data, 40 runs: Bn Def 1.4 s, Canal Def 2.7 s, Div Def 1.1 s.
+- Open (to confirm): the user's figures for supply and casualties are inputs by design; Phase 4 adds no new
+  additive change to an existing engine.
 
 ### Phase 5: break my plan, courses compared, to the Aprc
 
