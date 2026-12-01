@@ -590,11 +590,15 @@ MS/
   each killing area, rounds at the ORBAT's `rofRpm` against its first line, `fires.shiftMin` 1 min FM 3-09.21 p B-11),
   `adcover` (air avenues seen within slant range / ceiling at both ends of the band), `airsupport` (SD Vol II pp
   12.1217-12.1221, IPB Annex A 5 km, held in haze / fog), `ratio` (Coys and tanks apart vs 3 : 1 IBB p 248, C attk 1 : 1
-  AMP p 1.11). Off, needs figures: `attrition` (Lanchester, Poisson losses), `breakpoint`, `salvo` (no kill rate,
-  kill chance vs range or both Pk and targets-at-once in the library). Gather: gun areas / AD sites of built plans
+  AMP p 1.11). The library holds no kill rate, kill chance vs range or Lanchester coefficient; by the owner's ruling (1 Dec
+  2026, "use whatever you have now") the rest run on the nearest figures, each stand-in an E decision said in the
+  finding: `attrition` at LSF p 50 planning casualty rates (all-ranks ORBAT strength, intense in contact, the En at the
+  same rates; the Lanchester path, `model.Alternatives`, waits for cited kill rates), `breakpoint` at TC 3-09.81 p 3-22
+  (10 % neutralized, 30 % ineffective), `salvo` on the Stinger's 70 % (IBB p 81, the stand-in for other missiles, one
+  aircraft a launcher, AD guns left out). Gather: gun areas / AD sites of built plans
   (`pbMeta.arty` / `.ad`), killing areas (25242300 / 25242302 / 25151300), `guide.ipbAir()` avenues (an LLTR only with
   its band). Air view, Losses and *Off: needs figures* tiles, Fires and Air lanes. Contract additive (`fires` items,
-  `air.avenues`, `needsFigures`). `run.mjs` 160, with the service 197; `doctrine.mjs` 322.
+  `air.avenues`, `needsFigures`). `run.mjs` 160, with the service 199; `doctrine.mjs` 357.
   **Phase 7** (1 Dec 2026, a new report, an order, a branch): GeoCore `POST /runs/{id}/branch` (`run/branch.go`): a new
   run from a clock time of a run that has ended and is held, with a `report` (unit / kind seen within `errorM` at
   `seenAtH`, or the `option`; confirmed / likely / doubtful), `orders` (a unit to a place now, or a planned move set off

@@ -523,15 +523,22 @@ if (url) {
     check('service: a weight outside 0 to 3 is refused with its reason', badW.status === 400 && /0 to 3/.test(JSON.stringify(badW.body)), JSON.stringify(badW.body));
     const noRun = await post('/compare', { runs: ['r-999999'] });
     check('service: compare of a run the service does not have is 404', noRun.status === 404, `${noRun.status}`);
-    // Phase 6: the combat models off until their figures are cited; fires, AD cover, air support and the ratio on
+    // Phase 6: every model on (the owner's ruling, 1 Dec 2026, "use whatever you have now": losses at the book's
+    // planning casualty rates, the limit at TC 3-09.81's marks, the salvo on the Stinger's kill chance)
     const info6 = (await get('/info')).body;
     const mi = (id) => info6.models.find((m) => m.id === id);
-    check('service: the losses, casualty limit and salvo models are off and name the figures they need',
-      ['attrition', 'breakpoint', 'salvo'].every((id) => mi(id) && !mi(id).enabled && (mi(id).needsFigures ?? []).length > 0), JSON.stringify(info6.models.filter((m) => m.needsFigures)).slice(0, 400));
-    check('service: fires, AD cover, air support and the force ratio are on', ['fires', 'adcover', 'airsupport', 'ratio'].every((id) => mi(id)?.enabled), JSON.stringify(['fires', 'adcover', 'airsupport', 'ratio'].map(mi)));
+    const p6ids = ['fires', 'adcover', 'airsupport', 'ratio', 'attrition', 'breakpoint', 'salvo'];
+    check('service: every phase 6 model is on, none needing figures', p6ids.every((id) => mi(id)?.enabled && !(mi(id).needsFigures ?? []).length), JSON.stringify(p6ids.map(mi)).slice(0, 500));
     if (p6) {
       const t6 = Date.now();
-      const r6 = await post('/runs', { scenario: p6, options: { runs: 30, seed: 7 } });
+      // ORBAT ids (ids only) so the losses have strengths: the Own Coys a rifle Coy, the En an infantry Bn; the raid size
+      const p6b = JSON.parse(JSON.stringify(p6));
+      for (const u of p6b.units) {
+        if (u.side === 'own' && u.echelon === '15') u.orbatUnit = 'inf-coy-std-rifle';
+        if (u.side === 'en' && u.role !== 'op') u.orbatUnit = 'en-inf-bn';
+      }
+      p6b.inputs = [...(p6b.inputs ?? []), { path: 'air.raid', value: 4, reason: 'test raid' }];
+      const r6 = await post('/runs', { scenario: p6b, options: { runs: 30, seed: 7 } });
       let st6 = r6.body;
       for (let i = 0; i < 240 && !['done', 'failed', 'cancelled'].includes(st6.status); i++) { await new Promise((r) => setTimeout(r, 500)); st6 = (await get(`/runs/${r6.body.run}`)).body; }
       const fs6 = (await get(`/runs/${r6.body.run}/findings`)).body.findings ?? [];
@@ -540,10 +547,13 @@ if (url) {
       check('service: the fires model times the En under the guns\' reach, trust strong, with the handbook\'s pages', by('fires').some((f) => f.kind === 'measure' && f.trust === 'strong' && f.proof.some((p) => p.kind === 'data' && /SO's Handbook/.test(p.book ?? ''))), by('fires').map((f) => f.answer.text).join(' | ').slice(0, 500));
       check('service: AD cover reads the air avenue against the course\'s fire unit', by('adcover').some((f) => /RBS-70|sees/.test(f.answer.text)), by('adcover').map((f) => f.answer.text).join(' | ').slice(0, 400));
       check('service: close air support carries the book\'s times and the weather', by('airsupport').some((f) => /air alert/.test(f.answer.text) && f.proof.some((p) => p.book === 'sd2')), by('airsupport').map((f) => f.answer.text).join(' | ').slice(0, 300));
-      const needs = fs6.filter((f) => f.id.startsWith('f-needs-'));
-      check('service: a model needing figures gives no number, only what it needs', needs.length >= 2 && needs.every((f) => !f.answer.odds && !f.answer.range && /needs figures/.test(f.answer.text)), needs.map((f) => f.id).join(','));
-      check('service: every combat finding says it is not yet checked against results', fs6.filter((f) => ['ratio', 'attrition', 'breakpoint', 'salvo'].includes(f.model) && !f.id.startsWith('f-needs-')).every((f) => /Not yet checked against results/.test(f.answer.text) && ['fitted', 'judgement'].includes(f.trust)));
-      if (!quiet) console.log(`INFO  phase 6 run of 30: ${((Date.now() - t6) / 1000).toFixed(1)} s; ${fs6.filter((f) => ['fires', 'adcover', 'airsupport', 'ratio'].includes(f.model)).map((f) => `\n      [${f.model}] ${f.answer.text.slice(0, 300)}`).join('')}`);
+      check('service: no phase 6 model needs figures', !fs6.some((f) => f.id.startsWith('f-needs-')), fs6.filter((f) => f.id.startsWith('f-needs-')).map((f) => f.id).join(','));
+      check('service: losses at the book\'s planning casualty rates, whole numbers of all ranks, from LSF p 50',
+        by('attrition').some((f) => /loses \d+ of \d+ all ranks/.test(f.answer.text) && /planning casualty rates/.test(f.answer.text) && f.proof.some((p) => p.book === 'lsf' && p.page === '50')), by('attrition').map((f) => f.answer.text).join(' | ').slice(0, 500));
+      check('service: the casualty limit gives the book\'s marks (TC 3-09.81 p 3-22)', by('breakpoint').some((f) => /neutralized/.test(f.answer.text) && f.proof.some((p) => p.book === 'tc30981')), by('breakpoint').map((f) => f.answer.text).join(' | ').slice(0, 400));
+      check('service: the salvo runs on the Stinger\'s kill chance, the stand-in said so', by('salvo').some((f) => /of a raid of 4/.test(f.answer.text) && /takes? the Stinger's kill chance/.test(f.answer.text)), by('salvo').map((f) => f.answer.text).join(' | ').slice(0, 400));
+      check('service: every combat finding says it is not yet checked against results', fs6.filter((f) => ['ratio', 'attrition', 'breakpoint', 'salvo'].includes(f.model)).every((f) => /Not yet checked against results/.test(f.answer.text) && ['fitted', 'judgement'].includes(f.trust)));
+      if (!quiet) console.log(`INFO  phase 6 run of 30: ${((Date.now() - t6) / 1000).toFixed(1)} s; ${fs6.filter((f) => p6ids.includes(f.model)).map((f) => `\n      [${f.model}] ${f.answer.text.slice(0, 360)}`).join('')}`);
     }
   }
   // Phase 7: a new report, an order, a branch (POST /runs/{id}/branch). Two approaches and a move of the reserve.

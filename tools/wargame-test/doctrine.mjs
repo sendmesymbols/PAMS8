@@ -63,7 +63,7 @@ for (const [path, f] of figures) {
 // phase 6: the figures the service's phase 6 models read (Wargame_Plan.md section 7): each either cited (R / U / S with
 // refs checked) or needed (N, so the model is off and says "needs figures"); never E or M for a combat coefficient
 const P6 = ['combat.direct', 'combat.indirect', 'combat.factor.night', 'combat.factor.haze', 'combat.factor.fog', 'combat.factor.defending',
-  'combat.ratio.counterAttack', 'air.salvo.pk', 'air.salvo.engageAtOnce',
+  'combat.ratio.counterAttack', 'combat.breakpoint.neutralizedPct', 'combat.breakpoint.ineffectivePct', 'air.salvo.pk',
   'air.request.airAlertMin', 'air.request.groundAlertMin', 'air.request.availableMaxMin', 'air.request.emergencyMaxH', 'air.wx.casVisKm'];
 ok(typeof codes.N === 'string' && codes.N.length > 40 && /decision/.test(codes.N), 'basis N is described (and reads as a decision to the service, never as a rule)');
 for (const p of P6) {
@@ -75,6 +75,14 @@ for (const p of ['air.request.airAlertMin', 'air.request.groundAlertMin']) {
   const v = band(p);
   ok(Array.isArray(v) && v.length === 2 && v[0] <= v[1], `${p} is a band [least, most]`, JSON.stringify(v));
 }
+// the owner's ruling (1 Dec 2026, "use whatever you have now"): the stand-ins the combat models run on are decisions
+// that say so; the Stinger's kill chance is cited
+for (const p of ['combat.contactIntensity', 'combat.enAtOwnRates', 'air.salvo.pkStandIn', 'air.salvo.perLauncher']) {
+  const f = figures.find(([q]) => q === p)?.[1];
+  ok(!!f && f.basis === 'E' && /use whatever you have now/.test(f.decided ?? ''), `${p}: a decision under the owner's ruling`, f ? f.basis : 'missing');
+}
+ok(band('air.salvo.pk')?.stinger === 0.7, 'air.salvo.pk: the Stinger 70 % (IBB p 81)');
+ok(['intense', 'moderate', 'low'].includes(band('combat.contactIntensity')), 'combat.contactIntensity is an intensity the casualty table holds');
 const vis = band('air.wx.casVisKm');
 ok(vis && vis.favourable > vis.marginal && vis.marginal > 0, 'air.wx.casVisKm: favourable above marginal', JSON.stringify(vis));
 

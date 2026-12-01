@@ -1030,10 +1030,21 @@ and the words "not yet checked against results".
   at both ends of its band, the longest gap), `airsupport` (M24, fitted: SD Vol II pp 12.1217-12.1221 request
   timings, IPB Annex A pdf 19 visibility; sorties need a figure and say so), `ratio` (M18, fitted: Coys and tanks
   counted apart against PlanDoctrine `enemy.ratio` 3 : 1 and `combat.ratio.counterAttack` 1 : 1, AMP p 1.11).
-- **Off, needs figures:** `attrition` (M19), `breakpoint` (M20), `salvo` (M23). Three researchers read the whole library
-  (Pakistani books, SO's Handbook, KYE, the US manuals): no kill rate, kill chance against range, Lanchester
-  coefficient, light / weather factor on fire, combat-power weights between arms, or AD weapon with both a kill chance
-  and a number engaged at once. Their searches are in each N figure's `searched`.
+- First built **off** (needs figures): `attrition` (M19), `breakpoint` (M20), `salvo` (M23). Three researchers read the
+  whole library (Pakistani books, SO's Handbook, KYE, the US manuals): no kill rate, kill chance against range,
+  Lanchester coefficient, light / weather factor on fire, combat-power weights between arms, or AD weapon with both a
+  kill chance and a number engaged at once. Their searches are in each N figure's `searched`.
+- **Owner's ruling, 1 Dec 2026: "use whatever you have now"** (asked whether losses might run on the user's own figures).
+  This changes the rule for phase 6: a combat model runs on the nearest figures the library holds, each stand-in a
+  decision (E, `decided` naming the ruling) said in the finding. Now on: `attrition` at the book's planning casualty
+  rates (LSF p 50, all-ranks ORBAT strength x the rate for the arm and intensity for each hour in contact; intensity
+  `combat.contactIntensity` intense unless `casevac.intensity`; the En at the same rates, `combat.enAtOwnRates`; losses
+  by time in contact, not by fire), the Lanchester path kept for when kill rates are cited (`model.Alternatives`: on
+  when one set of figures is all cited); `breakpoint` at TC 3-09.81 p 3-22 (10 % neutralizes, 30 % ineffective, U),
+  the success test first; `salvo` on the Stinger's 70 % (IBB p 81, R), the same as the stand-in for other missiles
+  (`air.salvo.pkStandIn`, E), one aircraft a launcher (`air.salvo.perLauncher`, E), AD guns left out. Tests
+  (`TestLossesAtBookRates`, `TestBookMarksAndStop`, `TestSalvoStandIn`); `run.mjs` 160, with the service 199;
+  `doctrine.mjs` 357. Real data: Own loses 3 of 141 all ranks by H+24 at the intense rate; an RBS-70 lets 1 of 4 through.
 - Changes from this plan: M18 counts companies and tanks apart (no cited weights) and is judged at the En's arrival
   and for an Own move onto that place, not hour by hour (the En's force is timed by its lead only); M21's ammunition is
   shown at the normal and the intense rate (no book says which rate a killing area is fired at); M24 is timed from a
@@ -1046,8 +1057,9 @@ and the words "not yet checked against results".
   25151300), the Ground Guide's IPB air avenues (an LLTR drawn only with their band); the Air view, the Losses tile,
   the *Off: needs figures* tile, Fires and Air lanes, map styles. `run.mjs` 160 (197 with the service), `doctrine.mjs`
   322. Real data: 30 runs of a phase 6 scenario on the Bn Def sample in 1.6 s.
-- Open (to confirm): `fires.shiftMin` is a US figure (no Pakistani book gives one); whether a combat coefficient may be
-  the user's own input (marked Your input), as the mean time to detect is, or must wait for a book.
+- Open (to confirm): `fires.shiftMin` and the breakpoint marks are US figures (no Pakistani book gives them); the
+  stand-ins under the owner's ruling (intense contact, the En at Own rates, the Stinger's kill chance for every missile,
+  one aircraft a launcher) are to be replaced as soon as a book gives the figure.
 
 ### Phase 7: new report, branch, move a unit, tracker
 

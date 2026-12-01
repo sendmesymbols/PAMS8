@@ -46,6 +46,20 @@
       "dataDate": "2001",
       "short": "FM 3-09.21",
       "file": "Material/Literature/2. Online/FM 3-09.21 (2001).pdf"
+    },
+    {
+      "id": "tc30981",
+      "name": "TC 3-09.81 Field Artillery Manual Cannon Gunnery (2016)",
+      "dataDate": "2016",
+      "short": "TC 3-09.81",
+      "file": "Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
+    },
+    {
+      "id": "ibb",
+      "name": "Infantry Battalion in Battle, AP 8360 E",
+      "dataDate": "in Material/Literature",
+      "short": "IBB",
+      "file": "Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
     }
   ],
   "stream": {
@@ -596,6 +610,60 @@
         "searched": "IBB, OoW Vol I-III, GSP-1947, MIB, LSF, KYE 2019 (and parts 1-3), IDD, Proactive Strategy, Understanding Aprc, SO's Handbook Secs 1, 2, 4, 6, 13, SD Vol II, IC, DW, MW, SZB, IPB, AMP, the Glossary; FM 3-90 (2023), FM 3-96, ATP 3-90.5, ATP 3-21.20, ATP 3-91, FM 71-123, FM 100-2-1, FM 4-02.4, FM 8-10-4, FM 63-2/20/21, FM 4-0, ATP 4-90, FM 4-90, FM 3-09, FM 6-50, FM 3-09.21, TC 3-09.81. Terms: Lanchester, attrition, kill rate, probability of hit / kill, Pk, first round hit, exchange ratio, loss rate, casualty rate, combat ineffective, night / fog / smoke / terrain factor (searched 1 Dec 2026). Only planning ratios (3 : 1 to attack); no loss rates by posture."
       }
     },
+    "contactIntensity": {
+      "value": "intense",
+      "basis": "E",
+      "src": "The losses at the book's rates take the fighting at the posn the En falls on as intense, from his arrival to the end of the window, unless the user gives casevac.intensity (1 low, 2 moderate, 3 intense). The book's rates (LSF p 50) are a day's planning average for casualty evacuation; intense is the heaviest the book gives.",
+      "decided": "1 Dec 2026, for the wargame's losses model at the book's rates. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
+      "searched": "LSF pp 50-51 (rates by arm and intensity, no rule for which intensity a fight is), IBB p 35 (wastage by month, intense or normal), SZB pp 4, 26-27, the US texts (FM 4-02.4, FM 8-10-4, FM 63-21): no rule ties an intensity to a posn under attack."
+    },
+    "enAtOwnRates": {
+      "value": "the same planning rates by arm as Own",
+      "basis": "E",
+      "src": "The En's losses are worked out at the same planning rates by arm as Own: no book gives his casualty rates. Losses at these rates do not depend on the other side's numbers.",
+      "decided": "1 Dec 2026, for the wargame's losses model at the book's rates. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
+      "searched": "KYE 2019 and parts 1-3, SO's Handbook Sec 13 (the threat), Indian Military, IDD: no Indian casualty or loss rate. KYE pdf 102 gives only Indian fire-effect aims (60 % damage, 30 % casualties)."
+    },
+    "breakpoint": {
+      "neutralizedPct": {
+        "value": 10,
+        "basis": "U",
+        "src": "Casualties of 10 percent or more neutralize a unit (TC 3-09.81 p 3-22, US, on the effects of fire). The breakpoint model gives the time each side reaches it.",
+        "refs": [
+          {
+            "book": "tc30981",
+            "page": "3-22",
+            "quote": "Casualties of 10 percent or more neutralize a unit",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 58,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
+            }
+          }
+        ]
+      },
+      "ineffectivePct": {
+        "value": 30,
+        "basis": "U",
+        "src": "30 percent casualties or materiel damage inflicted during a short time span normally renders a unit permanently ineffective (TC 3-09.81 p 3-22, US). The losses model stops a side there (the fight ends) when the scenario's success test gives no limit for it. Pakistani books give no breakpoint: SZB p 27 holds a force at 10 % may stay viable under strong leadership, IBB p 288 lets a screen withdraw at 50 %.",
+        "refs": [
+          {
+            "book": "tc30981",
+            "page": "3-22",
+            "quote": "30 percent casualties or materiel damage inflicted during a short time span normally renders a unit permanently ineffective",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 58,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
+            }
+          }
+        ]
+      }
+    },
     "stepMin": {
       "value": 5,
       "basis": "M",
@@ -756,16 +824,51 @@
     },
     "salvo": {
       "pk": {
-        "value": null,
-        "basis": "N",
-        "src": "Each AD weapon's single-shot kill chance against an aircraft, by ORBAT weapon id (salvo model).",
-        "searched": "SO's Handbook Secs 1-13, IBB, OoW I-III, DW, MW, GSP, MIB, IPB, SD Vol I-II, KYE, the US texts; terms probability, kill, salvo, reload. Only the Stinger's is printed (IBB p 81: kill probability 70 %, reaction 6 s); none for Anza, RBS-70, FN-6, QW-II or the AD guns, so no fire unit has both figures (1 Dec 2026)."
+        "value": {
+          "stinger": 0.7
+        },
+        "basis": "R",
+        "src": "The single-shot kill probability of the Stinger is 70 % (IBB p 81, its characteristics table), keyed by the ORBAT weapon id. The only kill chance of an AD weapon the library prints: Anza, RBS-70, FN-6, QW-II and the AD guns have none.",
+        "refs": [
+          {
+            "book": "ibb",
+            "page": "81",
+            "quote": "Warhead Kill probability Elevation limits (8) Operation temperature Excess of 4 kilometres",
+            "role": "context",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 98,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
+            }
+          },
+          {
+            "book": "ibb",
+            "page": "81",
+            "quote": "IR having modified propor tional navigation. High Explosive. 70%. 10 to 65 degree.",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 98,
+              "on": "2026-12-01",
+              "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
+            }
+          }
+        ]
       },
-      "engageAtOnce": {
-        "value": null,
-        "basis": "N",
-        "src": "How many aircraft each AD fire unit engages at once, by ORBAT weapon id (salvo model).",
-        "searched": "As air.salvo.pk. Only a Med AD Bty 'can engage two tgts simultaneously' (SO's Handbook Sec 3 p 310): a battery of guns, not a fire unit, and with no kill chance (1 Dec 2026)."
+      "pkStandIn": {
+        "value": 0.7,
+        "basis": "E",
+        "src": "A missile whose kill chance the books do not print (Anza, RBS-70, FN-6, QW-II) takes the Stinger's 70 % (IBB p 81), the only one printed; the finding names each weapon that takes it. The real figure may differ, either way.",
+        "decided": "1 Dec 2026, for the wargame's salvo model. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
+        "searched": "SO's Handbook Secs 1-13, IBB, OoW I-III, DW, MW, GSP, MIB, IPB, SD Vol I-II, KYE, the US texts; terms probability, kill, salvo, reload (1 Dec 2026). AD guns are left out of the salvo model: no kill chance for any gun."
+      },
+      "perLauncher": {
+        "value": 1,
+        "basis": "E",
+        "src": "Each missile launcher (a MANPADS or a fire unit's launcher, as the ORBAT counts them) engages one aircraft at a time. The only figure printed is a Med AD Bty's two targets at once (SO's Handbook Sec 3 p 310: 57 mm guns, a battery, with no kill chance).",
+        "decided": "1 Dec 2026, for the wargame's salvo model. The owner's ruling, 1 Dec 2026: \"use whatever you have now\" (run the combat models on the nearest figures the library holds, each stand-in marked).",
+        "searched": "SO's Handbook Sec 3 (pp 308-319), IBB pp 81-83, ATP 3-90.5 p 8-1 (an Avenger carries eight Stingers, no rate of engagement), FM 3-96, KYE (1 Dec 2026)."
       }
     },
     "sorties": {

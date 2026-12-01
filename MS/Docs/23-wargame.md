@@ -300,11 +300,25 @@ fitted or judgement and ends "Not yet checked against results."
   and tanks **counted apart** (no book weighs a tank Sqn against a Coy), against the usual 3 : 1 an attacker keeps
   (IBB p 248); an Own move onto that place against the 1 : 1 the books give a counter-attack (AMP p 1.11).
 
-**What is off (needs figures).** Losses (heterogeneous Lanchester equations by weapon type), the casualty limit (from
-the success test) and the salvo model (what gets through the AD): no book or paper in the library gives a kill rate,
-a kill chance against range, a Lanchester coefficient, a light or weather factor on fire, or both a kill chance and a
-number of targets engaged at once for any AD weapon (only the Stinger's 70 %, IBB p 81, and a Med AD Bty's two targets,
-SO's Handbook Sec 3 p 310). The searches are in each figure's `searched`.
+**Losses, casualty limit and salvo: on what the library holds** (your ruling, 1 Dec 2026: "use whatever you have
+now"). No book or paper in the library gives a kill rate, a kill chance against range, a Lanchester coefficient or a
+light or weather factor on fire (each kept as a needed figure, basis N, with where it was searched), so:
+
+- **Losses** run at the book's planning casualty rates: each unit's all-ranks strength (ORBAT) times the rate for its
+  arm and the intensity (LSF p 50: infantry 2.4 %, armour 2.0 % a day intense) for every hour in contact, from the
+  En's arrival; intense unless you give `casevac.intensity` (a decision); the En at the same rates (no book gives his).
+  Losses by the time in contact, not by fire: they do not depend on the other side's numbers, and a day's planning
+  average understates an assault. The Lanchester equations by weapon type (built and tested) take over when kill rates
+  are cited. A unit the ORBAT gives no strength is named and not counted.
+- **Casualty limit**: when each side is neutralized (10 %) and when it reaches its limit, your success test's, else the
+  30 % that renders a unit ineffective (TC 3-09.81 p 3-22, US: no Pakistani book gives a breakpoint). A side at its
+  limit stops: the fight ends.
+- **Salvo** (what gets through the AD, with your `air.raid`): one aircraft a launcher at a time (a decision), the
+  Stinger's 70 % kill chance (IBB p 81) for the Stinger and as the stand-in for every other missile (Anza, RBS-70,
+  FN-6, QW-II: named in the finding); AD guns left out, no book gives their kill chance.
+
+Each stand-in is a decision in `WargameDoctrine.json` naming your ruling; trust is judgement, and every combat finding
+ends "Not yet checked against results."
 
 **On the board.** The **Air** view (Shift+Z walks to it): the air avenues gathered, the AD fire units, which air models
 are on or need figures, and their findings. The Board has a **Losses** tile (the losses findings, or *Needs figures*
@@ -386,7 +400,7 @@ to its sight findings, and (Phase 4) a scenario with an Own minefield, a Sup P, 
 figures played to its phase 4 findings, then (Phase 5) compared with and without a weight, a weight out of range
 refused, a run it does not have 404, and (Phase 6) the combat models off with their figures named, a scenario with a
 gun area, an AD fire unit, a killing zone and an air avenue played to its fires, AD cover and air support findings,
-the needs-figures findings carrying no number (197 checks). `node tools/wargame-test/doctrine.mjs` (322) checks the
+losses at the book's rates, the casualty limit's marks and the salvo on the Stinger's kill chance (199 checks). `node tools/wargame-test/doctrine.mjs` (357) checks the
 wargame's figures, the needed (N) ones and the phase 6 figures the service reads; `node tools/wargame-test/fixtures.mjs <folder>` writes the agreement check's cases.
 
 Phase 7 in `run.mjs`: the decision alarm (due within the set time, passed, a watch never alarms), a branch in words,
