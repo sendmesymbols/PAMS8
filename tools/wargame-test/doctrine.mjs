@@ -23,8 +23,15 @@ for (const k of ['R', 'U', 'S', 'E', 'M']) ok(typeof codes[k] === 'string' && co
 
 // every node with a value or a basis is a figure; walk them all
 const figures = [];
+const blocks = [];
 const walk = (node, path) => {
   if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+  // a table whose figures each carry their own backing (basis "per figure, ..."): walk into it, every figure checked
+  if (typeof node.basis === 'string' && node.basis.startsWith('per ')) {
+    blocks.push([path, node]);
+    for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
+    return;
+  }
   if ('basis' in node || 'value' in node) {
     figures.push([path, node]);
     return;
@@ -98,6 +105,43 @@ ok(Array.isArray(cps) && cps.length > 0 && cps.every((x, i) => Number.isInteger(
 ok(num('decide.inTimeAt') > 0 && num('decide.inTimeAt') < 1, 'decide.inTimeAt is a share');
 ok(num('light.twilightZenithDeg') > 90 && num('light.twilightZenithDeg') < 110, 'light.twilightZenithDeg is below the horizon');
 ok(num('stream.steadyFromRuns') >= num('stream.oddsFromRuns'), 'nothing is steady before odds are shown');
+
+// gap 2 (2 Dec 2026): the drone types the books give. Each type has a name and match words, every figure it holds is
+// cited (R / U, checked), bands rise, a ceiling is above the height a type is flown at; the decisions on which end of
+// a band and the night reach say so
+const types = blocks.find(([p]) => p === 'drone.types')?.[1];
+ok(!!types && typeof types.searched === 'string' && types.searched.length > 40, 'drone.types: a table backed figure by figure, with where it was searched');
+const TYPE_FIGS = ['rangeKm', 'enduranceH', 'cruiseKmh', 'ceilingM', 'heightM', 'night'];
+let nTypes = 0;
+for (const [id, t] of Object.entries(types ?? {})) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) continue;
+  nTypes++;
+  ok(typeof t.name === 'string' && t.name.length > 2, `drone.types.${id}: a name`);
+  ok(['own', 'en'].includes(t.side), `drone.types.${id}: whose drone it is`, String(t.side));
+  ok(Array.isArray(t.match) && t.match.length > 0 && t.match.every((m) => typeof m === 'string' && m === m.toLowerCase() && !/[^a-z0-9 ]/.test(m)),
+    `drone.types.${id}: match words, lower case, letters, digits and spaces`, JSON.stringify(t.match));
+  const figs = TYPE_FIGS.filter((k) => t[k]);
+  ok(figs.length >= 2, `drone.types.${id}: at least two figures`, figs.join(', '));
+  for (const k of figs) {
+    const f = t[k];
+    ok(['R', 'U'].includes(f.basis), `drone.types.${id}.${k}: cited (R or U)`, f.basis);
+    const v = f.value;
+    if (k === 'night') ok(typeof v === 'boolean', `drone.types.${id}.night: true or false`);
+    else ok((typeof v === 'number' && v > 0) || (Array.isArray(v) && v.length === 2 && v[0] > 0 && v[0] <= v[1]),
+      `drone.types.${id}.${k}: a number, or a band [least, most]`, JSON.stringify(v));
+  }
+  const top = (k) => (Array.isArray(t[k]?.value) ? t[k].value[1] : t[k]?.value);
+  if (t.ceilingM && t.heightM) ok(top('heightM') <= t.ceilingM.value, `drone.types.${id}: flown below its ceiling`);
+}
+ok(nTypes >= 4, 'drone.types: the Searcher Mk I and Mk II, the Heron and the Raven', String(nTypes));
+for (const [a, b] of [['searcherMk1', 'searcherMk2']]) {
+  const ma = types?.[a]?.match ?? [], mb = types?.[b]?.match ?? [];
+  ok(!ma.some((m) => mb.includes(m)), `${a} and ${b} share no match words`);
+}
+const be = figures.find(([q]) => q === 'drone.bandEnd')?.[1]?.value;
+ok(be?.own === 'low' && be?.en === 'high', 'drone.bandEnd: Own read at the low end, the En at the high end', JSON.stringify(be));
+ok(figures.find(([q]) => q === 'drone.nightReach')?.[1]?.value === 'day', 'drone.nightReach: a thermal sensor sees at night to its day reach');
+ok(num('drone.held.uavBty') === 16 && num('drone.held.uavTp') === 8, 'drone.held: a UAV Bty 16, a UAV Tp 8 (KYE-2019 pdf 199)');
 
 console.log(`\n${pass} of ${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

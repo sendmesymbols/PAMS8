@@ -31,6 +31,11 @@ export interface Scenario {
   nowH?: number;
   /** 2 Dec 2026 (additive): bridges whose military load class the planner gives (a bridge symbol carrying its class, or an answer to an ask). */
   bridges?: BridgeClass[];
+  /**
+   * 2 Dec 2026 (additive, data gap 2): the En's drones on the map, outside any course (kind drone). One with no orbit
+   * watches over where it is drawn, taken as launched there (the longest it can stay, the safe side for Own).
+   */
+  enSensors?: Sensor[];
 }
 
 /** A bridge whose load class the planner gives; the service takes it for the road bridge nearest it (WargameDoctrine road.bridgeSnapM). */
@@ -172,8 +177,9 @@ export interface ScenarioUnit {
 
 /**
  * Phase 3: an OP, post, patrol or drone the course places. kind: op, post, binocular, patrol, sentry, eye or drone
- * (the service knows the eye and reach of each but a drone, whose figures are the user's inputs). label and orbit
- * are additive; orbit is the place a drone watches over (at is its launch site).
+ * (the service knows the eye and reach of each; a drone's figures come from the book when its label names a type in
+ * WargameDoctrine.json drone.types, else from the user's inputs). label and orbit are additive; orbit is the place a
+ * drone watches over (at is its launch site).
  */
 export interface Sensor {
   id: string;

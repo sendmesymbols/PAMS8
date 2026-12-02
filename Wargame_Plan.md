@@ -5,7 +5,8 @@ Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled an
 (section 15); Phase 8 built 1 Dec 2026 and committed 2 Dec 2026 (GeoCore 94aff768, PAMS8 450e44e); every open
 choice settled by the user 2 Dec 2026 (section 15); the board's Analyst view (batch, what happened, calibration) built 2 Dec
 2026; a batch may vary an En option's prior since 2 Dec 2026 (section 15); data gap 1 (daily rain odds) closed 2 Dec 2026 by
-the bundle's rain grid, and data gap 4 (bridge classes) the same day by every source on hand and asks (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+the bundle's rain grid, and data gap 4 (bridge classes) the same day by every source on hand and asks; data gap 2 (drone
+figures) built 2 Dec 2026 from KYE-2019 and ATP 3-90.5, with the En's drones on the map (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1252,7 +1253,19 @@ Data gaps:
    ground "odds" with no `pWet` is valid for a bundle with the grid; the weather model reads `wet_MM` at the area's
    middle and cites it. A `pWet` the user gives still wins.
 2. **Drone and air defence figures.** Endurance, cruise speed, sensor reach, and how many targets a weapon engages
-   at once. Check the ORBAT first; if absent, they are scenario inputs.
+   at once. Check the ORBAT first; if absent, they are scenario inputs. **Built 2 Dec 2026** (the user: Own and En).
+   The ORBAT holds no drones. `WargameDoctrine.json drone.types` holds the types the books describe: Searcher Mk I,
+   Searcher Mk II and Heron (KYE-2019 pdf 202: control range, endurance, cruise speed, ceiling, a thermal sensor) and
+   the RQ-11B Raven (ATP 3-90.5 p 8-27: endurance, range, height); `drone.held` the En's UAV Bty of 16 and Tp of 8
+   (KYE pdf 199). A drone whose label names a type takes the book's figures; a bare "Searcher" names no mark and is
+   asked for it. A band is read at its low end for an Own drone and its high end for the En's (`drone.bandEnd` E, the
+   end worse for Own); `drone.nightReach` E (a thermal sensor sees by night to its day reach). Precedence:
+   `drone.<id>.<figure>` > the book > `drone.<figure>` (Own) or `drone.en.<figure>` (En). The En's drones on the map
+   go as scenario `enSensors` (contract additive): `dronewatch` (version 2) times them on station as launched where
+   drawn and reads the share of each Own move's way they see; `exposure` counts them as observers for the share of
+   the time they are on watch. Orbit height and sensor reach stay inputs: no book gives them. US manuals with more
+   types (Shadow, Gray Eagle, Raven's cruise speed in FMI 3-04.155) are not in the library and are not cited. "Targets
+   at once" stays the E stand-in `air.salvo.perLauncher` 1, confirmed by the user 1 Dec 2026.
 3. **Hit and kill chances.** The ORBAT has ranges only. Combat models stay off until figures with sources exist.
 4. **Bridge load classes** are recorded for few bridges. A crossing of unknown class is "not known" for vehicles,
    never passable by default. **Built 2 Dec 2026** (the user: "use whatever you have, users can be asked about when

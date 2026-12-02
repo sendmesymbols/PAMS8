@@ -43,6 +43,75 @@ export interface ScenarioOptions {
    * that uses it): detect.meanTimeMin[.kind], detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<id>.<figure>.
    */
   inputs?: Array<{ path: string; value: number; reason?: string }>;
+  /**
+   * Data gap 2: the drone types the books describe (droneTypesFrom(WargameDoctrine.json)), so a drone whose label names
+   * one is said to take the book's figures and only what the book leaves out is asked for. Absent: every figure is asked.
+   */
+  droneTypes?: DroneTypeInfo[] | null;
+}
+
+/** Data gap 2: a drone type the books describe (WargameDoctrine.json drone.types), as the board reads it. */
+export interface DroneTypeInfo {
+  id: string;
+  name: string;
+  side: 'own' | 'en';
+  /** Types sharing a family (Searcher Mk I and Mk II): a label naming only the family picks no mark. */
+  family?: string;
+  match: string[];
+  exclude: string[];
+  /** The figures the book gives for it (enduranceH, cruiseKmh, rangeKm, ceilingM, heightM ...). */
+  figures: string[];
+}
+
+/** The figures a drone on the map needs (Gather sets no orbit, so no cruise speed), with the words for them. */
+export const DRONE_NEEDS: Array<[string, string]> = [
+  ['enduranceH', 'endurance'], ['launchMin', 'launch and recovery'], ['turnMin', 'turnaround'], ['airframes', 'airframes'],
+  ['heightM', 'height'], ['reachM', 'sensor reach'],
+];
+
+/** Data gap 2: the drone types of a WargameDoctrine.json document, sorted by id as the service reads them. */
+export function droneTypesFrom(doc: any): DroneTypeInfo[] {
+  const types = doc?.drone?.types;
+  if (!types || typeof types !== 'object') return [];
+  const words = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : [])
+    .map((x) => droneWords(String(x)).trim()).filter(Boolean);
+  const out: DroneTypeInfo[] = [];
+  for (const id of Object.keys(types).sort()) {
+    const t = types[id];
+    if (!t || typeof t !== 'object' || Array.isArray(t)) continue;
+    const name = String(t.name ?? id);
+    const figures = Object.keys(t).filter((k) => {
+      const v = t[k]?.value;
+      return k !== 'name' && k !== 'side' && k !== 'family' && k !== 'match' && k !== 'exclude' && k !== 'night'
+        && (typeof v === 'number' || (Array.isArray(v) && v.length === 2 && v.every((x: unknown) => typeof x === 'number')));
+    });
+    const ti: DroneTypeInfo = { id, name, side: t.side === 'own' ? 'own' : 'en', match: words(t.match), exclude: words(t.exclude), figures };
+    if (typeof t.family === 'string' && t.family) ti.family = droneWords(t.family).trim();
+    if (ti.match.length) out.push(ti);
+  }
+  return out;
+}
+
+/** A label as the service matches it: lower case, every run of other characters one space, a space each end. */
+export function droneWords(s: string): string {
+  return ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+}
+
+/**
+ * The type a drone's label names, as the service finds it: the first type (by id) one of whose words is in the label
+ * and none of whose excluded words is; else, when the label names only a family the books split into marks, that family.
+ */
+export function droneTypeOf(label: string, types: DroneTypeInfo[] | null | undefined): { type: DroneTypeInfo | null; family: string } {
+  const w = droneWords(label || '');
+  if (!w.trim() || !types?.length) return { type: null, family: '' };
+  for (const t of types) {
+    if (t.exclude.some((x) => w.includes(` ${x} `))) continue;
+    if (t.match.some((m) => w.includes(` ${m} `))) return { type: t, family: '' };
+  }
+  const fams = new Map<string, number>();
+  for (const t of types) if (t.family) fams.set(t.family, (fams.get(t.family) ?? 0) + 1);
+  for (const [fam, n] of fams) if (n > 1 && w.includes(` ${fam} `)) return { type: null, family: fam };
+  return { type: null, family: '' };
 }
 
 export interface BuildInput {
@@ -513,6 +582,16 @@ export function buildScenario(input: BuildInput): Built {
     units.push(...enPosts);
     notes.push(`${enPosts.length} En OP${enPosts.length > 1 ? 's' : ''} on the map look${enPosts.length > 1 ? '' : 's'} at the Own moves from where ${enPosts.length > 1 ? 'they stand' : 'it stands'}.`);
   }
+  // ── data gap 2: the En's drones on the map watch from where they are drawn (scenario enSensors, in no course) ──
+  const enSensors: Sensor[] = [];
+  for (const s of syms) {
+    if (s.side !== 'enemy' || SENSOR_KEYS[s.key] !== 'drone' || !s.pts.length) continue;
+    const sn: Sensor = { id: `ed${enSensors.length + 1}`, kind: 'drone', at: toLonLat(s.pts.length >= 3 && /polygon|area/i.test(s.geo) ? centroid(s.pts) : s.pts[0]) };
+    const label = (s.label || s.name || '').trim();
+    if (label) sn.label = label;
+    enSensors.push(sn);
+  }
+  if (enSensors.length) notes.push(`${enSensors.length} En drone${enSensors.length > 1 ? 's' : ''} on the map watch${enSensors.length > 1 ? '' : 'es'} the Own moves from where ${enSensors.length > 1 ? 'they are' : 'it is'} drawn, timed on station as launched there (the safe side for Own).`);
   if (units.some((u) => u.orbatUnit) && !o.dataset.orbat) {
     for (const u of units) delete u.orbatUnit;
     notes.push('ORBAT ids left out: no ORBAT dataset is set.');
@@ -560,8 +639,29 @@ export function buildScenario(input: BuildInput): Built {
     sensorsN++;
   }
   if (sensorsN) notes.push(`${sensorsN} Own OP${sensorsN > 1 ? 's' : ''}, post${sensorsN > 1 ? 's' : ''} or drone${sensorsN > 1 ? 's' : ''} on the map read as sensors (one drawn outside a built plan watches for every course).`);
-  if (courses.some((c) => c.sensors.some((x) => x.kind === 'drone')) && !(o.inputs ?? []).some((i) => i.path.startsWith('drone.'))) {
-    missing.push({ id: 'drone', text: 'A drone is on the map but none of its figures (endurance, speed, reach ...) is given.', fix: 'Add them to wargame.inputs (drone.enduranceH, drone.cruiseKmh ...).', blocking: false });
+  // data gap 2: each drone takes its user's figure, else its type's book figure, else the general input (drone.<k> for
+  // Own, drone.en.<k> for the En); what is still short is one gap, drone by drone (as the service reads them)
+  {
+    const given = new Set((o.inputs ?? []).filter((i) => i && typeof i.path === 'string' && Number.isFinite(i.value) && i.value >= 0).map((i) => i.path));
+    const drones: Array<{ sn: Sensor; en: boolean }> = [];
+    const seen = new Set<string>();
+    for (const c of courses) for (const x of c.sensors) if (x.kind === 'drone' && !seen.has(x.id)) { seen.add(x.id); drones.push({ sn: x, en: false }); }
+    for (const x of enSensors) drones.push({ sn: x, en: true });
+    const typed: string[] = [], fams: string[] = [], short: string[] = [];
+    for (const { sn, en } of drones) {
+      const name = `${en ? 'En ' : ''}${sn.label || 'drone'} (${sn.id})`;
+      const m = droneTypeOf(sn.label ?? '', o.droneTypes);
+      if (m.type) typed.push(`${name} as a ${m.type.name}`);
+      else if (m.family) fams.push(`${name} says ${m.family} but not the mark`);
+      const lacks = DRONE_NEEDS.filter(([k]) => !given.has(`drone.${sn.id}.${k}`) && !m.type?.figures.includes(k) && !given.has(en ? `drone.en.${k}` : `drone.${k}`)).map(([, w]) => w);
+      if (lacks.length) short.push(`${name}: ${lacks.join(', ')}`);
+    }
+    if (typed.length) notes.push(`Drones read as a type the books describe: ${typed.join('; ')}. The book's figures are used unless you give your own (drone.<id>.<figure>); a band is read at its low end for Own and its high end for the En.`);
+    if (fams.length) notes.push(`${fams.join('; ')}: name the mark in the label (Mk I or Mk II) to take the book's figures.`);
+    if (short.length) {
+      missing.push({ id: 'drone', text: `Drone figures not given (what needs them is not shown): ${short.join('; ')}.`,
+        fix: 'Add them to wargame.inputs: drone.<figure> for Own drones, drone.en.<figure> for the En\'s, drone.<id>.<figure> for one (enduranceH, launchMin, turnMin, airframes, heightM, reachM).', blocking: false });
+    }
   }
 
   // ── Phase 4: the Own obstacles and bridges to blow on the map (a built plan's own to its course, one drawn by hand
@@ -826,6 +926,7 @@ export function buildScenario(input: BuildInput): Built {
     inputs: (o.inputs ?? []).filter((i) => i && typeof i.path === 'string' && Number.isFinite(i.value)).map((i) => ({ path: i.path, value: i.value, reason: i.reason ?? 'Your figure (wargame.inputs).' })),
   };
   if (airAvenues.length) scenario.air = { avenues: airAvenues };
+  if (enSensors.length) scenario.enSensors = enSensors;
   if (bridges.length) {
     // answers far from the area are left out (the service would say each is not near any road bridge)
     const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);

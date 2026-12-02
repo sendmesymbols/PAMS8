@@ -349,6 +349,44 @@ const url = process.env.WARGAME_TEST_URL;
   const noTau = S.buildScenario({ records: recs, check: check1, apchs: { aas: [aa] }, options: OPTS });
   check('Phase 3: without a mean time to detect the notes say the sight findings give no odds', noTau.notes.some((t) => t.includes('detect.meanTimeMin')));
   check('Phase 3: a map with no sensors gives none', S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses.every((c) => c.sensors.length === 0));
+
+  // ── data gap 2: drone types from the books, the En's drones ──
+  const wd = json('MS/Data/WargameDoctrine.json');
+  const types = S.droneTypesFrom(wd);
+  const byId = Object.fromEntries(types.map((t) => [t.id, t]));
+  check('Gap 2: the drone types read from WargameDoctrine.json, sorted by id', types.length >= 4 && types.map((t) => t.id).join() === [...types.map((t) => t.id)].sort().join(), types.map((t) => t.id).join());
+  check('Gap 2: a type lists the figures its book gives (Heron: endurance, speed, range, ceiling; no height)', byId.heron && ['enduranceH', 'cruiseKmh', 'rangeKm', 'ceilingM'].every((k) => byId.heron.figures.includes(k)) && !byId.heron.figures.includes('heightM') && !byId.heron.figures.includes('night'), JSON.stringify(byId.heron));
+  check('Gap 2: the Raven is Own, the Heron the En\'s', byId.raven?.side === 'own' && byId.heron?.side === 'en');
+  const of = (l) => S.droneTypeOf(l, types);
+  check('Gap 2: labels find their type as the service does', of('Heron 1').type?.id === 'heron' && of('EN SEARCHER MK-II').type?.id === 'searcherMk2' && of('Searcher Mk I').type?.id === 'searcherMk1' && of('RQ-11B Raven').type?.id === 'raven',
+    ['Heron 1', 'EN SEARCHER MK-II', 'Searcher Mk I', 'RQ-11B Raven'].map((l) => of(l).type?.id).join());
+  check('Gap 2: an excluded word blocks a type (Heron TP is not a Heron)', of('Heron TP').type === null);
+  check('Gap 2: a bare family word names no mark', of('Searcher').type === null && of('Searcher').family === 'searcher', JSON.stringify(of('Searcher')));
+  check('Gap 2: a label naming no type, and no types, give none', of('UAV 3').type === null && S.droneTypeOf('Heron', null).type === null && S.droneTypeOf('', types).type === null);
+  check('Gap 2: the service\'s word rule (case, dashes, padding)', S.droneWords('  Mk-II/Heron ') === ' mk ii heron ');
+
+  const enUav = (id, lon, lat, label) => ({ id, drawEss: { SIDC: '10062500001820000000', SYM_GEO_TYPE: 'Point', CTRL_PTS: [merc(lon, lat)], ...(label ? { AMPLIFIER: { SIDC: '10062500001820000000', UNIQUE_DESIG: label } } : {}) } });
+  const ownUav = (id, lon, lat, label) => ({ id, drawEss: { SIDC: '10032500001820000000', SYM_GEO_TYPE: 'Point', CTRL_PTS: [merc(lon, lat)], AMPLIFIER: { SIDC: '10032500001820000000', UNIQUE_DESIG: label } } });
+  const gr = [...plan, enUav('eu1', c0[0], c0[1] + 0.06, 'Heron'), enUav('eu2', c0[0] + 0.02, c0[1] + 0.06, 'Searcher'), ownUav('ou1', c0[0], c0[1] - 0.01, 'Raven 1')];
+  const g = S.buildScenario({ records: gr, check: check1, apchs: { aas: [aa] }, options: { ...OPTS, droneTypes: types } });
+  const es = g.scenario?.enSensors ?? [];
+  check('Gap 2: the En\'s drones go as scenario enSensors, ids ed1.., labels kept, never units or course sensors',
+    es.length === 2 && es[0].id === 'ed1' && es[0].kind === 'drone' && es[0].label === 'Heron' && es[1].id === 'ed2'
+    && !g.scenario.units.some((u) => u.role === 'op') && g.scenario.courses.every((c) => c.sensors.every((x) => !x.id.startsWith('ed'))), JSON.stringify(es));
+  check('Gap 2: an En drone at [lon, lat] where drawn', Math.abs(es[0].at[0] - c0[0]) < 1e-6 && Math.abs(es[0].at[1] - (c0[1] + 0.06)) < 1e-6);
+  check('Gap 2: the notes say which drones take the book\'s figures, and that a bare Searcher names no mark',
+    g.notes.some((t) => t.includes('En Heron (ed1) as a Heron') && t.includes('Raven 1 (s1) as a RQ-11B Raven')) && g.notes.some((t) => t.includes('says searcher but not the mark')), g.notes.join(' | '));
+  const gap = g.missing.find((m) => m.id === 'drone');
+  check('Gap 2: the gap asks each drone only what its book leaves out (Heron: launch, turnaround, airframes, height, reach; never endurance)',
+    !!gap && !gap.blocking && /En Heron \(ed1\): launch and recovery, turnaround, airframes, height, sensor reach/.test(gap.text) && !/En Heron \(ed1\): endurance/.test(gap.text)
+    && /Raven 1 \(s1\): launch and recovery, turnaround, airframes, sensor reach/.test(gap.text), gap?.text);
+  const ins2 = ['launchMin', 'turnMin', 'airframes', 'heightM', 'reachM'].map((k) => ({ path: `drone.en.${k}`, value: 1 }));
+  const g2 = S.buildScenario({ records: gr, check: check1, apchs: { aas: [aa] }, options: { ...OPTS, droneTypes: types, inputs: [...ins2, { path: 'drone.ed2.enduranceH', value: 12 }] } });
+  const gap2 = g2.missing.find((m) => m.id === 'drone');
+  check('Gap 2: drone.en.<figure> answers for the En\'s drones only; drone.<id>.<figure> for one', !!gap2 && !gap2.text.includes('(ed1)') && !gap2.text.includes('(ed2)') && gap2.text.includes('Raven 1 (s1)'), gap2?.text);
+  const g3 = S.buildScenario({ records: gr, check: check1, apchs: { aas: [aa] }, options: { ...OPTS, inputs: [] } });
+  check('Gap 2: without the types every figure is asked, endurance too', /En Heron \(ed1\): endurance, /.test(g3.missing.find((m) => m.id === 'drone')?.text ?? ''));
+  check('Gap 2: no En drone on the map, no enSensors', S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.enSensors === undefined);
 }
 
 // ── Phase 5: the text for the Aprc ──
@@ -796,6 +834,41 @@ if (url) {
     const det3 = fs3.findings.find((f) => f.model === 'detect' && f.kind !== 'watch' && /Apch/.test(f.title));
     check('service: the finding of the OP carries the input and the data of the bundle', !!det3 && det3.proof.some((p) => p.kind === 'input' && /meanTimeMin/.test(p.path ?? '')) && det3.proof.some((p) => p.kind === 'data'), det3?.answer?.text ?? fs3.findings.filter((f) => f.model === 'detect').map((f) => f.answer.text).join(' | '));
     check('service: no Phase 3 model left out for want of a figure', !fs3.findings.some((f) => /^(detect|look|exposure)$/.test(f.model) && /cannot|left out/i.test(f.answer.text)), fs3.findings.filter((f) => /left out|cannot/i.test(f.answer.text)).map((f) => f.answer.text).join(' | ').slice(0, 300));
+  }
+  // Data gap 2: an En Heron over the plan and an Own Raven; the book gives their figures, the user the rest
+  {
+    const c0 = S.planCentre(plan);
+    const uav = (id, side, lon, lat, label) => { const sidc = `100${side}2500001820000000`; return { id, drawEss: { SIDC: sidc, SYM_GEO_TYPE: 'Point', CTRL_PTS: [merc(lon, lat)], AMPLIFIER: { SIDC: sidc, UNIQUE_DESIG: label } } }; };
+    const recs = [...plan, uav('eu1', '6', c0[0], c0[1] + 0.02, 'Heron'), uav('ou1', '3', c0[0], c0[1] + 0.01, 'Raven 1')];
+    const ins = [{ path: 'drone.en.launchMin', value: 30 }, { path: 'drone.en.heightM', value: 1500 }, { path: 'drone.en.reachM', value: 8000 },
+      { path: 'drone.launchMin', value: 5 }, { path: 'drone.reachM', value: 2000 }].map((i) => ({ ...i, reason: 'test figure' }));
+    const types = S.droneTypesFrom(json('MS/Data/WargameDoctrine.json'));
+    // an Own move for the En drone to watch: the reserve to the C Pen posn (the check's what-if)
+    const who = live.units.filter((u) => u.side === 'own' && live.courses[0].units.includes(u.id))[0].label;
+    const frame = { anchor: merc(centre[0], centre[1]), bearing: 0, k: 1 / Math.cos((centre[1] * Math.PI) / 180), pivot: { x: 0, y: 0 } };
+    const whatIf = { triggers: [{ id: 'cpen-main', trigger: 'Penetration on 1 (main)', who, from: who, to: 'C Pen posn', route: { pts: [{ x: 0, y: 0 }, { x: 0, y: 1000 }, { x: 500, y: 2000 }], lengthM: 2100, min: 30, slowPct: 0, coveredPct: null, detour: false, blocked: false }, min: 30, enemyMin: 60, st: 'pass', reason: '', coveredBy: '' }] };
+    // a clear day: the exposure model caps every observer's reach at the day's view (December's mean view is 2.5 km,
+    // fog 0.5 km), and this check is of the drone, not the weather
+    const scd = S.buildScenario({ records: recs, check: { ...check1, whatIf, frame }, apchs: { aas: [aa] },
+      options: { ...OPTS, visibility: 'clear', hLocal: '10:00', movers, maxAreaKm2: inf.body.limits?.maxAreaKm2, inputs: ins, droneTypes: types } }).scenario;
+    const vd = await post('/scenarios/validate', scd);
+    check('service: a scenario with an En drone (enSensors) is valid', vd.status === 200 && vd.body.valid && scd.enSensors?.length === 1, JSON.stringify(vd.body.problems ?? []).slice(0, 300));
+    const rd = await post('/runs', { scenario: scd, options: { runs: 1, seed: 7 } });
+    let std = null;
+    for (let i = 0; i < 1800; i++) {
+      std = (await get(`/runs/${rd.body.run}`)).body;
+      if (std.status !== 'queued' && std.status !== 'running') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const fsd = (await get(`/runs/${rd.body.run}/findings`)).body;
+    const en = fsd.findings.find((f) => f.id === 'f-drone-en-ed1');
+    check('service: the En Heron takes the book\'s figures at the high end (52 h, 350 km) and says what the En holds',
+      std.status === 'done' && !!en && /Read as a Heron from the book: endurance 52 h \(the high end of 36-52\)/.test(en.answer.text) && /UAV Bty/.test(en.answer.text)
+      && en.proof.some((p) => p.basis === 'R' && /drone\.types\.heron/.test(p.path ?? '')) && en.map.marks.some((m) => m.style === 'drone-en'), en?.answer?.text ?? std.status);
+    const own = fsd.findings.find((f) => f.model === 'dronewatch' && f.course && /Raven/.test(f.title));
+    check('service: the Own Raven takes the low end of the book\'s height and its endurance', !!own && /Read as a RQ-11B Raven from the book: endurance 1 h \(the low end of 1-1\.5\)/.test(own.answer.text), own?.answer?.text);
+    const exp = fsd.findings.filter((f) => f.model === 'exposure');
+    check('service: the exposure model counts the En Heron as an observer of the Own moves', exp.some((f) => /En Heron/.test(f.answer.text) && f.map.marks.some((m) => m.style === 'drone-en')), exp.map((f) => f.answer.text).join(' | ').slice(0, 400));
   }
   // Phase 4: an Own minefield across the approach, a Sup P and an ADS behind the plan, the user's supply and casualty
   // figures: every phase 4 model gives its finding with its proof, none left out for want of a doctrine figure

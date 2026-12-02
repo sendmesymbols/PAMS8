@@ -647,6 +647,16 @@ MS/
   across country too; **Bridges to confirm** (`f-bridges`, finding `asks`, map style `ask`) asks for a bridge's class
   when it would give a tracked move a quicker way (`road.bridgeAskMin` 10 min) or its only way; the Finding view's
   Give the class box. `run.mjs` 257 (326 with the service), `doctrine.mjs` 394.
+  **Drone figures** (2 Dec 2026, data gap 2; the user: Own and En): the ORBAT holds no drones; `WargameDoctrine.json
+  drone.types` holds Searcher Mk I / Mk II and Heron (KYE-2019 pdf 202) and the RQ-11B Raven (ATP 3-90.5 p 8-27), and
+  `drone.held` the En's UAV Bty 16 / Tp 8 (pdf 199). A drone whose label names a type takes the book's figures (a bare
+  "Searcher" names no mark), a band at its low end for Own and its high end for the En (`drone.bandEnd` E); precedence
+  `drone.<id>.<figure>` > book > `drone.<figure>` (Own) / `drone.en.<figure>` (En); height and reach stay the user's.
+  The En's drone points go as scenario `enSensors` (contract additive, ids `ed1`...): GeoCore `dronewatch` v2 (control
+  range, ceiling, launched where drawn, share of each Own move seen) and `exposure` (an observer for the share of the
+  time on watch, `detect.meanTimeMin.drone`); the ground read takes them in. Board: `droneTypesFrom` / `droneTypeOf`
+  (the service's word rule) read the local doctrine, the **drone** gap lists per drone only what the book leaves out,
+  map styles `drone-en` / `drone-en-orbit`. `run.mjs` 272 (345 with the service), `doctrine.mjs` 590.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

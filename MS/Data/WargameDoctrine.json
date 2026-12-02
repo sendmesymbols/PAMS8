@@ -75,6 +75,22 @@
       "short": "ETCCDI core indices",
       "url": "https://etccdi.pacificclimate.org/list_27_indices.shtml",
       "file": "Material/Literature/2. Online/ETCCDI - Definitions of the 27 core indices (2009).txt"
+    },
+    {
+      "id": "kye",
+      "name": "Know Your Enemy 2019 (Sixth Edition), MI Dte (SECRET): Indian UAVs pp 213-216 (pdf 199-202), Chars of Held UAVs - Indian AFs p 216 (pdf 202)",
+      "dataDate": "2019",
+      "short": "KYE-2019",
+      "file": "Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf",
+      "cite": "PDF page (pdf N): the printed page numbers are in the scan's image, not its text layer"
+    },
+    {
+      "id": "atp3905",
+      "name": "ATP 3-90.5 Combined Arms Battalion (2021): the RQ-11B Raven (p 8-27)",
+      "dataDate": "2021",
+      "short": "ATP 3-90.5",
+      "file": "Material/Literature/2. Online/ATP 3-90.5 (2021).pdf",
+      "cite": "PDF page (pdf N): this copy's printed page numbers do not come through pdftotext (p 8-27 = pdf 306)"
     }
   ],
   "stream": {
@@ -276,6 +292,186 @@
       }
     }
   },
+  "drone": {
+    "note": "Data gap 2 (Wargame_Plan.md section 15), 2 Dec 2026: the drones the books give figures for. A drone on the map whose label names one of these types (its match words) takes the book's figures; the user's figure for that drone (drone.<id>.<figure>) still wins, and the general input (drone.<figure> for Own, drone.en.<figure> for the En) fills only what the book leaves out. The ORBAT holds no drones, and no book in the library gives a Pakistani drone's figures (searched below), so an Own drone of another type keeps your inputs. Orbit height, the sensor's reach, launch and recovery, turnaround and airframes on watch stay your inputs except where a book prints them.",
+    "types": {
+      "basis": "per figure, in its backing: R (KYE-2019) or U (ATP 3-90.5)",
+      "searched": "Every PDF under Material/Literature/1. Books for UAV, UAS, RPV, drone, Heron, Searcher, Shahpar, Burraq, Rustom near endurance, km/h, ceiling, altitude, hours (2 Dec 2026): figures only in KYE-2019 pp 213-216 (Indian AFs); mentions without figures in IBB pdf 422, SZB pdf 24, DW pdf 36 / 38, GSP-1947 pdf 168, Amplification of Military Terms pdf 52-60. The US texts in Material/Literature/2. Online: the RQ-11B Raven in ATP 3-90.5 p 8-27 (the same words again in chapter 7, for the scout platoon) and ATP 3-09.70 (no figures); no Shadow or Gray Eagle figures. Left out: KYE's Lakshya, a pilotless target aircraft, not a watching drone; Rustom-I and the planned types of KYE pdf 200 and 203, not held. Read online the same day and NOT kept in Material/Literature, so not cited here: FMI 3-04.155 Army UAS Operations (2006, expired 2008: Raven 34 kt cruise, launch in under 3 min plus 1-2 min climb; Shadow 5 h, 70 kt, sensor 3-5 km on an APC; Hunter 8-9 h; Shadow and Hunter flight hours on watch a day), FM 3-04 (2025: Gray Eagle 22+ h, 80 kt), FM 3-01.44 (2022: threat small UAS stand off and detect up to 25 km), the US Army UAS Roadmap 2010-2035 (a concept paper). None gives a Searcher's or a Heron's orbit height, sensor reach, launch or turnaround time, and no source maps US types onto them; they stay your inputs.",
+      "searcherMk1": {
+        "name": "Searcher Mk I",
+        "whose": "Indian AFs (KYE-2019): held in the SATA Regts' UAV Btys and Tps",
+        "side": "en",
+        "family": "searcher",
+        "match": ["searcher mk i", "searcher mk 1", "searcher mki", "searcher mk1", "searcher i", "searcher 1"],
+        "rangeKm": {
+          "value": [120, 200],
+          "basis": "R",
+          "src": "Searcher Mk I: range 120-200 km (KYE-2019 p 216, pdf 202, Chars of Held UAVs - Indian AFs). Read as the control range: the farthest from its launch site it can watch.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 120 - 200 12- 14 120 15,000 68", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "enduranceH": {
+          "value": [12, 14],
+          "basis": "R",
+          "src": "Searcher Mk I: endurance 12-14 hours (KYE-2019 p 216, pdf 202).",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 120 - 200 12- 14 120 15,000 68", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "cruiseKmh": {
+          "value": 120,
+          "basis": "R",
+          "src": "Searcher Mk I: speed 120 km/h (KYE-2019 p 216, pdf 202), taken as its cruise speed to and from the orbit.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 120 - 200 12- 14 120 15,000 68", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "ceilingM": {
+          "value": 4572,
+          "basis": "R",
+          "src": "Searcher Mk I: ceiling 15,000 ft (KYE-2019 p 216, pdf 202), 4,572 m above sea level. A ceiling, not the height it watches from.",
+          "calc": "15,000 ft x 0.3048 = 4,572 m",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 120 - 200 12- 14 120 15,000 68", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "night": {
+          "value": true,
+          "basis": "R",
+          "src": "Searcher Mk I carries a TV, a FLIR and a CCD camera (KYE-2019 p 216, pdf 202): a FLIR is a thermal camera, so it sees at night. The book gives no night reach.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 120 - 200 12- 14 120 15,000 68 TV, FUR, CCD Camera", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        }
+      },
+      "searcherMk2": {
+        "name": "Searcher Mk II",
+        "whose": "Indian AFs (KYE-2019): held in the SATA Regts' UAV Btys and Tps",
+        "side": "en",
+        "family": "searcher",
+        "match": ["searcher mk ii", "searcher mk 2", "searcher mkii", "searcher mk2", "searcher ii", "searcher 2"],
+        "rangeKm": {
+          "value": [200, 250],
+          "basis": "R",
+          "src": "Searcher Mk II: range 200-250 km (KYE-2019 p 216, pdf 202; the type's name is in the page's image, not its text layer). Read as the control range.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 200-250 15 200 20,000 500", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "enduranceH": {
+          "value": 15,
+          "basis": "R",
+          "src": "Searcher Mk II: endurance 15 hours (KYE-2019 p 216, pdf 202).",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 200-250 15 200 20,000 500", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "cruiseKmh": {
+          "value": 200,
+          "basis": "R",
+          "src": "Searcher Mk II: speed 200 km/h (KYE-2019 p 216, pdf 202), taken as its cruise speed to and from the orbit.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 200-250 15 200 20,000 500", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "ceilingM": {
+          "value": 6096,
+          "basis": "R",
+          "src": "Searcher Mk II: ceiling 20,000 ft (KYE-2019 p 216, pdf 202), 6,096 m above sea level.",
+          "calc": "20,000 ft x 0.3048 = 6,096 m",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 200-250 15 200 20,000 500", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "night": {
+          "value": true,
+          "basis": "R",
+          "src": "Searcher Mk II carries a TV, a FLIR and a CCD camera (KYE-2019 p 216, pdf 202): it sees at night. The book gives no night reach.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "Israel 200-250 15 200 20,000 500", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        }
+      },
+      "heron": {
+        "name": "Heron",
+        "whose": "Indian AFs (KYE-2019): 16 in a UAV Bty (Pivot Corps, Arty Div); also IAF UAV Sqns, RAW (2 setups of 3) and the BSF / CRPF",
+        "side": "en",
+        "match": ["heron"],
+        "exclude": ["heron tp"],
+        "rangeKm": {
+          "value": 350,
+          "basis": "R",
+          "src": "Heron (MALE): range 350 km (KYE-2019 p 216, pdf 202). Read as the control range.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "HERON (MALE) Israel 350 36 - 52 210 32,800 250", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "enduranceH": {
+          "value": [36, 52],
+          "basis": "R",
+          "src": "Heron (MALE): endurance 36-52 hours (KYE-2019 p 216, pdf 202).",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "HERON (MALE) Israel 350 36 - 52 210 32,800 250", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "cruiseKmh": {
+          "value": 210,
+          "basis": "R",
+          "src": "Heron (MALE): speed 210 km/h (KYE-2019 p 216, pdf 202), taken as its cruise speed to and from the orbit.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "HERON (MALE) Israel 350 36 - 52 210 32,800 250", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "ceilingM": {
+          "value": 9997,
+          "basis": "R",
+          "src": "Heron (MALE): ceiling 32,800 ft (KYE-2019 p 216, pdf 202), 9,997 m above sea level.",
+          "calc": "32,800 ft x 0.3048 = 9,997 m",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "HERON (MALE) Israel 350 36 - 52 210 32,800 250", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        },
+        "night": {
+          "value": true,
+          "basis": "R",
+          "src": "Heron carries a TV, a FLIR, a SAR and a camera (KYE-2019 p 216, pdf 202): it sees at night. The book gives no night reach.",
+          "refs": [{ "book": "kye", "page": "pdf 202", "quote": "HERON (MALE) Israel 350 36 - 52 210 32,800 250", "role": "rule", "checked": { "status": "ok", "pdfPage": 202, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf (raw mode)" } }]
+        }
+      },
+      "raven": {
+        "name": "RQ-11B Raven",
+        "whose": "a man-portable, hand-launched drone; in the US CAB each Infantry Coy holds one (ATP 3-90.5)",
+        "side": "own",
+        "match": ["raven", "rq 11", "rq 11b"],
+        "enduranceH": {
+          "value": [1, 1.5],
+          "basis": "U",
+          "src": "Raven: mission time 60 to 90 minutes, depending on the battery (ATP 3-90.5 p 8-27, pdf 306).",
+          "refs": [{ "book": "atp3905", "page": "pdf 306", "quote": "Depending on the battery used, mission time can range from 60 to 90 minutes.", "role": "rule", "checked": { "status": "ok", "pdfPage": 306, "on": "2026-12-02", "how": "pdftotext of Material/Literature/2. Online/ATP 3-90.5 (2021).pdf" } }]
+        },
+        "rangeKm": {
+          "value": 10,
+          "basis": "U",
+          "src": "Raven: the area covered is limited to 10 km line of sight from the ground control unit (ATP 3-90.5 p 8-27, pdf 306); handing over between ground control units reaches farther, which the scenario does not model.",
+          "refs": [{ "book": "atp3905", "page": "pdf 306", "quote": "The area covered during the mission is limited to a 10-kilometers LOS from the ground control unit", "role": "rule", "checked": { "status": "ok", "pdfPage": 306, "on": "2026-12-02", "how": "pdftotext of Material/Literature/2. Online/ATP 3-90.5 (2021).pdf" } }]
+        },
+        "heightM": {
+          "value": [30, 91],
+          "basis": "U",
+          "src": "Raven: most missions are flown between 100 and 300 ft (ATP 3-90.5 p 8-27, pdf 306), 30-91 m above the ground.",
+          "calc": "100 ft x 0.3048 = 30 m; 300 ft x 0.3048 = 91 m",
+          "refs": [{ "book": "atp3905", "page": "pdf 306", "quote": "Most Raven missions occur between 100 and 300 feet.", "role": "rule", "checked": { "status": "ok", "pdfPage": 306, "on": "2026-12-02", "how": "pdftotext of Material/Literature/2. Online/ATP 3-90.5 (2021).pdf" } }]
+        },
+        "night": {
+          "value": true,
+          "basis": "U",
+          "src": "Raven: two infrared or thermal noses for night operations (ATP 3-90.5 p 8-27, pdf 306).",
+          "refs": [{ "book": "atp3905", "page": "pdf 306", "quote": "two infrared or thermal noses for night operations", "role": "rule", "checked": { "status": "ok", "pdfPage": 306, "on": "2026-12-02", "how": "pdftotext of Material/Literature/2. Online/ATP 3-90.5 (2021).pdf" } }]
+        }
+      }
+    },
+    "held": {
+      "uavBty": {
+        "value": 16,
+        "basis": "R",
+        "src": "An Indian UAV Bty holds 16 UAVs (Herons), with a Pivot Corps or an Arty Div (KYE-2019 p 213, pdf 199; its org at Annex A, pdf 201). Said in a finding beside an En drone; how many fly one watch stays your input.",
+        "refs": [{ "book": "kye", "page": "pdf 199", "quote": "Bty (16 x UAVs) ex Pivot Corps/ Arty Div", "role": "rule", "checked": { "status": "ok", "pdfPage": 199, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf" } }]
+      },
+      "uavTp": {
+        "value": 8,
+        "basis": "R",
+        "src": "An Indian UAV Tp holds 8 UAVs, with a Strike or a Mtn Corps (KYE-2019 p 213, pdf 199). Said in a finding beside an En drone; how many fly one watch stays your input.",
+        "refs": [{ "book": "kye", "page": "pdf 199", "quote": "UAVs) ex Strike/ Mtn Corps", "role": "rule", "checked": { "status": "ok", "pdfPage": 199, "on": "2026-12-02", "how": "pdftotext of Material/Literature/1. Books/KYE/5. Know Your Enemy 2019.pdf" } }]
+      }
+    },
+    "bandEnd": {
+      "value": { "own": "low", "en": "high" },
+      "basis": "E",
+      "src": "Where the book gives a band (endurance 36-52 h, range 120-200 km, height 100-300 ft), an Own drone is read at the low end and an En drone at the high end: the end worse for Own, so the model never overstates Own's watch nor understates the En's. The finding names the end it took.",
+      "decided": "2 Dec 2026, for the wargame's drone and exposure models (gap 2): the safety-first rule the user set for the Ground Guide (never overstate cover or going; delegated rule choices fall to the safe side), carried to drones; the user chose to read En drones the same day.",
+      "searched": "KYE-2019 p 216 and ATP 3-90.5 p 8-27 print the bands with no planning figure inside them (2 Dec 2026)."
+    },
+    "nightReach": {
+      "value": "day",
+      "basis": "E",
+      "src": "A drone whose book names a thermal sensor (FLIR, infrared) sees at night as far as by day (the reach you give); one with none named sees nothing at night unless detect.nightRangeM.drone is given. The books give no night reach for any drone; taking the day reach never understates the En's watch at night.",
+      "decided": "2 Dec 2026, for the exposure model's En drones (gap 2), on the same safety-first rule as drone.bandEnd.",
+      "searched": "KYE-2019 pp 213-216 (sensors named, no reach), ATP 3-90.5 p 8-27 (thermal noses, no reach), OcokaDoctrine.json observation (night devices for men on the ground only) (2 Dec 2026)."
+    }
+  },
   "ground": {
     "maxCells": {
       "value": 160000,
@@ -386,7 +582,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 26,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         },
@@ -398,7 +594,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 26,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -417,7 +613,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 26,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -436,7 +632,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 30,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -463,7 +659,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 50,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -482,7 +678,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 50,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -501,7 +697,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 51,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -520,7 +716,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 53,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -555,7 +751,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 53,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         },
@@ -567,7 +763,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 53,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         },
@@ -579,7 +775,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 53,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/1. Books/6. Logistics Support in the Field.pdf"
           }
         }
@@ -609,7 +805,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 11,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/9. Amplification of Military Terms.pdf"
             }
           },
@@ -621,7 +817,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 97,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/9. Amplification of Military Terms.pdf"
             }
           }
@@ -702,7 +898,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 58,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
             }
           }
@@ -722,7 +918,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 58,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/2. Online/TC 3-09.81 (2016).pdf"
             }
           }
@@ -754,7 +950,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 549,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
             }
           },
@@ -766,7 +962,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 548,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
             }
           }
@@ -788,7 +984,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 548,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
             }
           }
@@ -807,7 +1003,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 548,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
             }
           }
@@ -826,7 +1022,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 546,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
             }
           }
@@ -845,7 +1041,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 545,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf"
             }
           }
@@ -869,7 +1065,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 19,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/11. Intelligence Preparation of the Battlefield.pdf (raw mode)"
             }
           },
@@ -881,7 +1077,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 20,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/11. Intelligence Preparation of the Battlefield.pdf (layout mode)"
             }
           }
@@ -904,7 +1100,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 98,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
             }
           },
@@ -916,7 +1112,7 @@
             "checked": {
               "status": "ok",
               "pdfPage": 98,
-              "on": "2026-12-01",
+              "on": "2026-12-02",
               "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
             }
           }
@@ -975,7 +1171,7 @@
           "checked": {
             "status": "ok",
             "pdfPage": 336,
-            "on": "2026-12-01",
+            "on": "2026-12-02",
             "how": "pdftotext of Material/Literature/2. Online/FM 3-09.21 (2001).pdf"
           }
         }

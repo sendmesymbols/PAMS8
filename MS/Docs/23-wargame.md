@@ -180,15 +180,29 @@ rate cases, no difference.
 drones (`25182000`, `01110300`, `01110400`) as each course's `sensors` (`SENSOR_KEYS` in `WargameScenario.ts`). One
 built into a plan (`pbPlanId`) goes to that plan's course; one drawn by hand goes to every course. The En's OP points
 become En units with `role: 'op'` and no option's force: they are his fixed posns that look at the Own moves. The
-Start view counts the Sensors.
+En's drone points (the same three codes, hostile) go as the scenario's `enSensors` (ids `ed1`, `ed2` ...; data gap 2,
+2 Dec 2026): each watches the Own moves from where it is drawn. The Start view counts the Own Sensors; the notes count
+the En drones.
 
 **Your figures** (`wargame.inputs` in the settings, sent with every scenario and shown as "Your input" in every proof
 that uses one): `detect.meanTimeMin` (or `detect.meanTimeMin.op` / `.post` ...), the mean time to spot a target in
 clear view, which no book gives (you chose a scenario input, 30 Nov 2026); `detect.nightRangeM.<kind>`, a night
 sight's reach (without one a sensor sees nothing at night); `detect.rangeM.<kind>` to override a day reach; a drone's
-`drone.<id>.<figure>` or `drone.<figure>`: `enduranceH`, `cruiseKmh`, `launchMin`, `turnMin`, `airframes`, `heightM`,
-`reachM` (the ORBAT holds no drones). Without the mean time to detect the sight findings give the time in view and no
-odds, and Gather says so.
+figures `enduranceH`, `cruiseKmh`, `launchMin`, `turnMin`, `airframes`, `heightM`, `reachM` (and `rangeKm`, its control
+range, `ceilingM`). Without the mean time to detect the sight findings give the time in view and no odds, and Gather
+says so; `detect.meanTimeMin.drone` is the En drones' own.
+
+**Drones the books describe** (data gap 2, 2 Dec 2026). The ORBAT holds no drones, but `WargameDoctrine.json
+drone.types` holds the types the books give figures for: **Searcher Mk I**, **Searcher Mk II** and **Heron** (KYE-2019:
+control range, endurance, cruise speed, ceiling) and the **RQ-11B Raven** (ATP 3-90.5: endurance, range, height). Write
+the type in the drone's label (Heron, Searcher Mk II, Raven) and it takes the book's figures; a bare "Searcher" names no
+mark, and the notes ask for it. A book band is read at its low end for an Own drone and its high end for the En's (the
+end worse for Own). Each figure is taken from, in order: `drone.<id>.<figure>` (one drone, over the book), the book,
+then `drone.<figure>` for Own drones or `drone.en.<figure>` for the En's. The orbit height and sensor reach are always
+yours: no book gives them. Gather lists, drone by drone, only the figures still missing after the book (gap **drone**,
+not blocking). An En drone with no orbit is taken as launched where it is drawn (the longest it can stay, the safe
+side for Own); one whose orbit lies beyond its control range is not watched; a height over its ceiling is capped.
+The finding beside an En drone whose airframes are not given says what the En holds (a UAV Bty of 16, a Tp of 8).
 
 **What the service reads** (GeoCore `internal/wargame/sight` and the models `detect`, `dronewatch`, `look`,
 `exposure`; see GeoCore `docs/wargame.md`): line of sight as a chance over the 30 m elevation with the earth's curvature
@@ -196,11 +210,12 @@ and refraction 0.13, screened by OcokaDoctrine's `surfaceBlockers` and the month
 1.7 m and a vehicle 2.4 m (`WargameDoctrine.json sight.targetM`, E: the browser's own figures); each OP's chance of
 seeing the En on each approach before he ends it; where an OP is worth most before the course's first decision (its
 own OPs and up to three high places the service proposes near its units); a drone's time on station, gap per cycle
-and the share of each approach it sees; and how long each Own move is in the En OPs' view.
+and the share of each approach it sees (an En drone: the share of each Own move's way); and how long each Own move is
+in the En OPs' and En drones' view (a drone counted for the share of the time it is on watch).
 
 **Map** (`WargameMap.ts`): the stretches of an approach an Own sensor sees (amber), the stretches of an Own move the
 En sees (orange, dashed), Own OPs (blue triangles), sites proposed for an OP (hollow circles), En OPs (red triangles),
-a drone's launch site and orbit (squares).
+a drone's launch site and orbit (squares; red for the En's drones, `drone-en` / `drone-en-orbit`).
 
 **Agreement** (`fixtures.mjs`): 120 lines of sight on invented hills, woods, crops and buildings, `sightTo` with
 `sightTables` against the service's `sight.To`: no difference (30 Nov 2026).

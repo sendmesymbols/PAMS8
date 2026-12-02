@@ -16,7 +16,7 @@ import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
 import { WargameAnalyst } from './WargameAnalyst';
 import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
-import { buildScenario, planCentre, type Built } from './WargameScenario';
+import { buildScenario, droneTypesFrom, planCentre, type Built, type DroneTypeInfo } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
 export interface WargameOptions {
@@ -52,7 +52,8 @@ export interface WargameOptions {
   local: { bundleUrl: string; orbatUrl: string; doctrineUrl: string; examplesUrl: string };
   /**
    * Phase 3: the user's own figures sent with every scenario (shown as "Your input" in every proof that uses one):
-   * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>.
+   * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>
+   * (Own drones), drone.en.<figure> (the En's), drone.<id>.<figure> (one drone, over its type's book figure).
    */
   inputs: Array<{ path: string; value: number; reason?: string }>;
   /** Phase 7: the decision alarm: a notice when the clock is this many minutes or fewer before a deadline (0: off). */
@@ -222,6 +223,8 @@ export default class Wargame {
   private _notice: GroundGuideKeyNotice | null = null;
   private _info: Info | null = null;
   private _local: LocalVersions | null = null;
+  /** Data gap 2: the drone types the books describe, read once from the local WargameDoctrine.json. */
+  private _droneTypes: DroneTypeInfo[] | null = null;
   private _match: DataMatch | null = null;
   private _built: Built | null = null;
   /** The examples folder's list (null until read; [] when there is none) and the example in play, if any. */
@@ -1054,6 +1057,10 @@ export default class Wargame {
       const ds = { bundle: o.dataset.bundle, orbat: o.dataset.orbat || undefined, doctrine: o.dataset.doctrine || undefined };
       if (this._info && ds.orbat && !this._info.data.orbats?.[ds.orbat]) ds.orbat = undefined;
       if (this._info && ds.doctrine && !this._info.data.doctrine?.[ds.doctrine]) ds.doctrine = undefined;
+      if (!this._droneTypes) {
+        const t = droneTypesFrom(parse(await fetchBytes(`${o.local.doctrineUrl.replace(/\/+$/, '')}/WargameDoctrine.json`)));
+        if (t.length) this._droneTypes = t;
+      }
       this._built = buildScenario({
         records,
         check,
@@ -1068,6 +1075,7 @@ export default class Wargame {
           rainOdds: bundle ? (bundle.grids ?? []).includes('rain') : null,
           areaMarginM: o.areaMarginM, inputs: o.inputs,
           bridgeClasses: [...o.bridgeClasses, ...this._bridgeAnswers],
+          droneTypes: this._droneTypes,
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);

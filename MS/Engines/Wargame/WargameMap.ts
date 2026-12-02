@@ -21,7 +21,8 @@ const rgba = (c: number[], a: number) => [c[0], c[1], c[2], a];
 
 // Phase 3 (sight): stretches of an En approach an Own sensor sees (amber), stretches of an Own move the En sees
 // (orange, dashed), and the marks the sight findings carry: an Own OP or post (triangle), a site the service proposes
-// for one (hollow circle), an En OP (red triangle), a drone's launch site and orbit (square, hollow square).
+// for one (hollow circle), an En OP (red triangle), a drone's launch site and orbit (square, hollow square; red for
+// the En's drones).
 const SEEN = [240, 180, 40];
 const EXPOSED = [245, 120, 40];
 // Phase 4 (obstacles, reserve, supply): an Own obstacle (brown), the supply route and the way round its weakest link
@@ -58,6 +59,9 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'en-sensor': { style: 'triangle', size: 13, c: EN },
   drone: { style: 'square', size: 11, c: OWN },
   'drone-orbit': { style: 'square', size: 16, c: OWN, hollow: true },
+  // data gap 2: an En drone (where it is drawn) and the orbit given for it
+  'drone-en': { style: 'square', size: 11, c: EN },
+  'drone-en-orbit': { style: 'square', size: 16, c: EN, hollow: true },
   demolish: { style: 'x', size: 16, c: EN, hollow: true },
   bridge: { style: 'square', size: 11, c: GREY, hollow: true },
   // 2 Dec 2026: a bridge of unrecorded class a finding asks about (Bridges to confirm)
