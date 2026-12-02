@@ -1285,8 +1285,15 @@ Data gaps:
    way is asked about in **Bridges to confirm** (finding `asks`, contract additive). No outside source fills the rest:
    OSM 2 weight limits in 32,204 bridges, NHA's inventory not published, the 1967 code's Class AA only in some areas.
 5. **Supply consumption rates** by posture. Look in the logistics books already in the library; cite or ask.
+   **Closed 1 Dec 2026 (Phase 4).** Rations and POL at 1st line are LSF p 23 (`supply.rationsDays`,
+   `supply.polReserveKm`, R, checked by verify.py). No book in the library gives a consumption rate by posture, so
+   every other class runs only on the user's `supply.<class>.stockT` / `rateTPerDay` and `supply.lift.*`, and the
+   finding names what is missing.
 6. **Detection times.** `detect.meanTimeMin.*` has no book figure I know of. Search the books and published
-   models; record the decision.
+   models; record the decision. **Closed 30 Nov 2026 (Phase 3), the owner's ruling: the mean time to detect is a
+   scenario input** (`detect.meanTimeMin` or `detect.meanTimeMin.<kind>`, minutes). No book in the library gives
+   it, and the published search model (NVESD, DTIC ADA442798) refuses automated reads. Without it M7, M9 and M10
+   give the time in view and name the input, with no odds.
 
 Additive changes to existing code, each needing the user's OK (all three given and built 1 Dec 2026):
 
@@ -1319,7 +1326,8 @@ Settled by the user on 2 Dec 2026: `road.snapM` 2 km kept; "Accept all" for the 
 (`ground.ontoNearestOwnM`, `obstacle.breachRange`, `casevac.expertAt`, `msr.narrowShare`) and for the Phase 8 choices
 (the calibration's `minActuals` and `alpha`, no default report delay, Red orders the option only, a `conditions`
 inject re-plays from H, static Own posns reach Red only through White, the truth's En option held by the game). No
-choice in this plan is open now; the data gaps above remain, and each stand-in gives way when a book gives a figure.
+choice in this plan is open now. Of the data gaps above only gap 3 remains (the N figures), and each stand-in gives
+way when a book gives a figure.
 
 Found while building the Analyst view (2 Dec 2026): varying an En option's prior in a batch could not work (every
 combination run, priors that do not add to 1 refused when every option has one, and with only some given the
