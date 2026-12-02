@@ -1267,6 +1267,15 @@ Data gaps:
    types (Shadow, Gray Eagle, Raven's cruise speed in FMI 3-04.155) are not in the library and are not cited. "Targets
    at once" stays the E stand-in `air.salvo.perLauncher` 1, confirmed by the user 1 Dec 2026.
 3. **Hit and kill chances.** The ORBAT has ranges only. Combat models stay off until figures with sources exist.
+   **Searched again 2 Dec 2026, nothing to build.** The models already run on marked stand-ins (the owner's ruling,
+   1 Dec 2026: "use whatever you have now"). A web search of open US doctrine (field manuals, joint publications)
+   found no kill rate, Lanchester coefficient, hit chance against range, night / haze / fog / posture factor or
+   sortie rate: kill rates appear only in DTIC study reports, which are not doctrine, and FM 3-50 / FM 7-92 say only
+   that smoke, fog and dark nights degrade sights. ATP 5-0.2-1 (2020, downloaded with the user's OK, kept in
+   `Material/Literature/2. Online`) was the one lead for `combat.power`: its Fig 2-5 (p 41) is a blank form of
+   strengths and weaknesses, paras 2-123 and 2-134 call the comparison subjective, and its table 2-12 (p 44) repeats
+   the 3 : 1 and 1 : 1 the ratio model already takes from IBB p 248 and AMP p 1.11. Each N figure's `searched` in
+   `WargameDoctrine.json` records it. `combat.power`, `direct`, `indirect`, `factor.*` and `air.sorties` stay N.
 4. **Bridge load classes** are recorded for few bridges. A crossing of unknown class is "not known" for vehicles,
    never passable by default. **Built 2 Dec 2026** (the user: "use whatever you have, users can be asked about when
    certain bridge comes into question"): the map's record, the weak list (`network/weak_bridges.json`, below class 50,
