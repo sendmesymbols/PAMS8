@@ -627,8 +627,11 @@ MS/
   White's clock, injects and rulings with a required reason, the record, per-cell streams), `internal/wargame/analyst`
   (batches, actuals, `GET /calibration` with proposals written for the user, never to a doctrine file). PAMS8: the
   board's **Cells** view (`WargameCells.ts`; the cell is `whoami`'s answer), the after-action table
-  (`WargameFormat.afterAction`), the picture on the map (`pictureState`, unit `note`). `run.mjs` 193 (251 with the
-  service), `doctrine.mjs` 373.
+  (`WargameFormat.afterAction`), the picture on the map (`pictureState`, unit `note`); the **Analyst** view (2 Dec
+  2026, `WargameAnalyst.ts`): Batch (the parts as rows checked before sending, a row per variant with Open, a column
+  per decision, what moves each decision; month varied = sent without D Day, said; no En option prior: the priors
+  cannot add to 1 in every combination), What happened (a box per ranged finding in its unit), Calibration (verdicts,
+  proposals, Copy the report). `run.mjs` 236 (303 with the service), `doctrine.mjs` 373.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

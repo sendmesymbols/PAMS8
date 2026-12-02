@@ -576,3 +576,95 @@ export interface GameRecord {
   firstSeen: Record<string, number | null>;
   overrules: GameOverrule[];
 }
+
+// ── Phase 8, the analyst's side: a batch of variations, what happened, forecasts against results ──
+
+/** A batch runs at most this many combinations (GeoCore contract.MaxBatchVariants). */
+export const MAX_BATCH_VARIANTS = 64;
+
+/**
+ * The parts of a scenario a batch may vary (GeoCore contract.BatchPaths): enOptions.<id>.prior an option's prior,
+ * inputs.<path> one of the user's own figures, seed the run options' seed.
+ */
+export const BATCH_PATHS = ['conditions.ground', 'conditions.visibility', 'conditions.pWet', 'clock.hLocal', 'clock.month',
+  'enOptions.<id>.prior', 'inputs.<path>', 'seed'] as const;
+
+/** One part varied and the values it takes. */
+export interface BatchVary { path: string; values: unknown[] }
+
+/** POST /batches: planned variations of one scenario, every combination run. */
+export interface BatchRequest { name?: string; scenario: Scenario; options?: RunOptions; vary: BatchVary[] }
+
+/** One combination of the values and its run. */
+export interface BatchVariant { label: string; values: Record<string, unknown>; run: string; status: RunStatusWord | 'not started' | 'deleted' | string }
+
+/** One decision finding in one variant (empty where the variant has no such finding or no findings yet). */
+export interface BatchCell { decideByH?: number; odds?: Odds; text?: string }
+
+/** One decision finding across the variants, cells in variant order. */
+export interface BatchRow { finding: string; title: string; cells: BatchCell[] }
+
+/** GET /batches/{id} (a line of GET /batches has no table). */
+export interface Batch {
+  batch: string;
+  name: string;
+  createdAt: string;
+  vary: BatchVary[];
+  variants: BatchVariant[];
+  table?: BatchRow[];
+}
+
+/** One value that happened, in the unit of the finding's 8-in-10 range. */
+export interface ActualIn { finding: string; value: number; note?: string }
+
+/** A value that happened, against the finding's range: below, inside or above. */
+export interface Actual {
+  run: string;
+  finding: string;
+  title: string;
+  /** The forecast kind: the finding's model and kind ("timespace/decision"). */
+  kind: string;
+  unit: string;
+  value: number;
+  range: [number, number];
+  where: 'below' | 'inside' | 'above';
+  note?: string;
+  by?: string;
+  at: string;
+}
+
+/** One forecast kind's record. */
+export interface CalibrationKind {
+  kind: string;
+  unit: string;
+  n: number;
+  inside: number;
+  below: number;
+  above: number;
+  /** inside / n. */
+  share: number;
+  /** 0.8: the range is the middle 8 runs in 10. */
+  expected: number;
+  /** The two-sided binomial chance of a share this far from 0.8, were the ranges right. */
+  p: number;
+  verdict: 'too few' | 'as forecast' | 'too narrow' | 'too wide' | string;
+  text: string;
+}
+
+/** A change to a spread the record suggests: for the user to decide, never applied by the service. */
+export interface Proposal {
+  kind: string;
+  change: 'widen' | 'narrow' | 'shift later' | 'shift earlier' | string;
+  text: string;
+  restsOn: string[];
+  status: string;
+  at: string;
+}
+
+/** GET /calibration: over every run this key may read. */
+export interface Calibration {
+  kinds: CalibrationKind[];
+  proposals: Proposal[];
+  minActuals: number;
+  notes: string[];
+}

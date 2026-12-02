@@ -14,6 +14,7 @@ import { WargameClient, type WgResult } from './WargameClient';
 import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, Report, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
 import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
+import { WargameAnalyst } from './WargameAnalyst';
 import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
 import { buildScenario, planCentre, type Built } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
@@ -241,6 +242,8 @@ export default class Wargame {
   private _draft: ReportDraft = Wargame._emptyDraft(500);
   /** Phase 8: the Cells view (two-sided play). */
   private _cells: WargameCells;
+  /** Phase 8: the Analyst view (batches, what happened, the calibration report). */
+  private _analyst: WargameAnalyst;
   private _alarmed = new Set<string>();
 
   private static _emptyDraft(errorM: number): ReportDraft {
@@ -260,6 +263,17 @@ export default class Wargame {
       render: () => this._render(),
       draw: () => this._draw(),
       pick: (cb) => this._map.pick(cb),
+    });
+    this._analyst = new WargameAnalyst({
+      client: () => this._client,
+      scenario: () => this._built?.scenario ?? this._lastScenario,
+      runOptions: () => ({ runs: this._runs, seed: this._opts.seed, ...(this._runs === 'auto' ? { maxRuns: this._opts.maxRuns } : {}) }),
+      current: () => (this._run ? { run: this._run.run, done: this._run.status === 'done' } : null),
+      hLocal: () => this._built?.scenario?.clock.hLocal ?? this._lastScenario?.clock.hLocal ?? this._opts.hLocal,
+      window: () => this._window(),
+      render: () => this._render(),
+      openRun: (id) => void this.openRun(id),
+      copy: (t) => this._copy(t),
     });
     this._board = new WargameBoard({
       gather: () => void this.gather(),
@@ -291,6 +305,8 @@ export default class Wargame {
       tryLever: (fid, xid) => void this.tryLever(fid, xid),
       cells: (a, v) => this._cells.act(a, v),
       cellsSet: (f, v) => this._cells.set(f, v),
+      analyst: (a, v) => this._analyst.act(a, v),
+      analystSet: (f, v) => this._analyst.set(f, v),
     });
   }
 
@@ -508,14 +524,11 @@ export default class Wargame {
     void this.compare();
   }
 
-  /** Phase 5: the findings and the comparison as plain text for the Aprc, put on the clipboard; returns the text. */
-  async copyForAprc(): Promise<string> {
-    const text = aprcText(this._set, this._run, this._compare.data, this._built?.scenario?.clock.hLocal ?? this._opts.hLocal);
-    if (!text) return '';
-    let ok = false;
+  /** Text onto the clipboard; false when the browser refused it (no focus, no permission). */
+  private async _copy(text: string): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(text);
-      ok = true;
+      return true;
     } catch {
       // the clipboard is refused (no focus, no permission): fall back to a hidden text box
       try {
@@ -525,10 +538,38 @@ export default class Wargame {
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        ok = document.execCommand('copy');
+        const ok = document.execCommand('copy');
         ta.remove();
-      } catch { /* nothing more to try */ }
+        return ok;
+      } catch {
+        return false;
+      }
     }
+  }
+
+  /**
+   * Phase 8: show a run on the Board (a batch's variant, from the Analyst view): its status and findings again from
+   * the service, the clock at H. It joins the runs the plan file keeps.
+   */
+  async openRun(id: string): Promise<void> {
+    if (!this._enabled || !/^r-\d{4,9}$/.test(id)) return;
+    this._startFollowing(null, false);
+    this._clockH = 0;
+    this._map.clear();
+    this._draft = Wargame._emptyDraft(this._opts.reportErrorM);
+    await this._resume(id);
+    if (this._run && !this._history.some((h) => h.run === id)) {
+      this._history.push({ run: id, name: this._run.name ?? id, createdAt: new Date().toISOString() });
+      if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
+    }
+    this._board.setView('board');
+  }
+
+  /** Phase 5: the findings and the comparison as plain text for the Aprc, put on the clipboard; returns the text. */
+  async copyForAprc(): Promise<string> {
+    const text = aprcText(this._set, this._run, this._compare.data, this._built?.scenario?.clock.hLocal ?? this._opts.hLocal);
+    if (!text) return '';
+    const ok = await this._copy(text);
     // the clipboard refused it (no permission, the page not focused): the board shows the text to copy by hand
     this._aprcFallback = ok ? null : text;
     this._showNotice(ok ? `Copied for the Aprc (${text.split('\n').length} lines): paste it into the paragraph and make it your own.` : 'The clipboard refused the text: select it in the box below and copy it.');
@@ -643,6 +684,7 @@ export default class Wargame {
     this._unwatch?.();
     this._unwatch = null;
     this._cells.close();
+    this._analyst.close();
     this._board.close();
     this._notice?.hide();
     if (this._stateTimer) clearTimeout(this._stateTimer);
@@ -653,6 +695,7 @@ export default class Wargame {
   destroy(): void {
     this.disable();
     this._cells.destroy();
+    this._analyst.destroy();
     this._board.destroy();
     this._map.destroy();
     this._notice?.destroy();
@@ -674,8 +717,10 @@ export default class Wargame {
       if (this._board.view === 'start') void this.listExamples();
       if (!this._built && this._board.view === 'start') void this.gather();
       if (this._board.view === 'cells') void this._cells.open();
+      if (this._board.view === 'analyst') void this._analyst.open();
     } else {
       this._cells.close();
+      this._analyst.close();
       this._board.close();
       this._draw();
     }
@@ -696,6 +741,9 @@ export default class Wargame {
     // phase 8: the Cells view follows its game only while it is open
     if (v === 'cells') void this._cells.open();
     else this._cells.close();
+    // phase 8: the Analyst view follows a batch only while it is open
+    if (v === 'analyst') void this._analyst.open();
+    else this._analyst.close();
     this._draw();
     // phase 5: compare again when the runs behind the last comparison have changed
     if (v === 'compare' && this._run && this._compareKey !== `${this._run.run}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}`) void this.compare();
@@ -1274,6 +1322,7 @@ export default class Wargame {
       report: this._reportView(),
       alarm: this._alarmState(),
       cells: this._board.view === 'cells' ? this._cells.view() : null,
+      analyst: this._board.view === 'analyst' ? this._analyst.view() : null,
     });
   }
 

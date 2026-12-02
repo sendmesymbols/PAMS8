@@ -3,7 +3,8 @@
 Status: **Phases 1 to 5 built and committed (30 Nov - 1 Dec 2026); Phase 6 built and committed 1 Dec 2026;
 Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled and changes A, B, C built 1 Dec 2026
 (section 15); Phase 8 built 1 Dec 2026 and committed 2 Dec 2026 (GeoCore 94aff768, PAMS8 450e44e); every open
-choice settled by the user 2 Dec 2026 (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+choice settled by the user 2 Dec 2026 (section 15); the board's Analyst view (batch, what happened, calibration) built 2 Dec
+2026.** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1171,6 +1172,17 @@ the user and never applied to a doctrine file by the service.
 - Confirmed by the user on 2 Dec 2026 ("Accept all"): `calibration.minActuals` 10 and `alpha` 0.05 (M); no default
   report delay (0 unless White sets one); Red orders the option only, up to H; a `conditions` inject re-plays from H;
   static Own posns reach Red only by White's report or ruling; the truth's En option is the game's, not the tracker's.
+- **The Analyst view (2 Dec 2026, the user: "Yes, build it")**: the board's eighth view (`WargameAnalyst.ts`; client
+  `startBatch`, `batches`, `batch`, `actuals`, `recordActuals`, `calibration`; pure helpers in `WargameFormat.ts`).
+  Batch: the parts as rows, parsed and checked before sending (values it cannot read, a part twice, more than 64,
+  ground "odds" without its odds), runs each, followed until every variant ends; a row per variant in words with
+  Open (the run on the Board), a column per decision (earliest / latest, minutes apart), what moves each decision
+  (mean deadline per value of each part). What happened: the runs that ended, each ranged finding with a box in its
+  own unit (H+2:30, a local time, h:mm), nothing sent while a value is wrong. Calibration: the kinds with their
+  verdicts, the proposals for the user, Copy the report. **Changes from this plan**: when the month is varied on a
+  scenario with a D Day, the board sends the batch without the D Day and with D Day's month (the service refuses a
+  month that disagrees with the D Day, and needs a month without one), and says so; an En option's prior is not
+  offered (section 15). `run.mjs` 236, with the service 303; no service change.
 
 ---
 
@@ -1271,6 +1283,14 @@ Settled by the user on 2 Dec 2026: `road.snapM` 2 km kept; "Accept all" for the 
 (the calibration's `minActuals` and `alpha`, no default report delay, Red orders the option only, a `conditions`
 inject re-plays from H, static Own posns reach Red only through White, the truth's En option held by the game). No
 choice in this plan is open now; the data gaps above remain, and each stand-in gives way when a book gives a figure.
+
+Found while building the Analyst view (2 Dec 2026), for the user: **varying an En option's prior in a batch cannot
+work as the service stands.** The batch runs every combination; the service refuses priors that do not add to 1
+when every option has one, and with only some given the tracker and the game count the options alike (the look
+model weighs those given and gives the others none). A fix would be in GeoCore `analyst.apply`: after the varied
+priors are set, the options not varied share what is left (in proportion to their own priors, alike when none),
+and a variant whose varied priors pass 1 is refused. Not built (a change to the service's behaviour); the board
+does not offer the prior meanwhile.
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 

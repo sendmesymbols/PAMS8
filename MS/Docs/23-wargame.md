@@ -412,9 +412,42 @@ and nothing more.
 - What it rests on is said in the picture's notes: the report delay, the sensors (no `detect.meanTimeMin` in the
   scenario's inputs means Blue's sensors report nothing), only the En's lead moved.
 
-The analyst's **batch** (`POST /batches`), **actuals** (`POST /runs/{id}/actuals`) and **calibration** (`GET
-/calibration`) are the service's; the board has no view of them yet. The calibration's method settings are
-`WargameDoctrine.json calibration.minActuals` (10) and `calibration.alpha` (0.05), confirmed by the user on 2 Dec 2026.
+The **Analyst** view (the board's eighth view, after Cells; `WargameAnalyst.ts`, built 2 Dec 2026) is the analyst's
+side of the service: the batch (`POST /batches`), what happened (`POST /runs/{id}/actuals`) and the calibration report
+(`GET /calibration`). What a key may do is the service's answer: a batch needs a planner, analyst or admin; what
+happened and the report a planner, analyst, White or admin. Three sections:
+
+- **Batch** varies the scenario gathered (Start). Each part is a row: Ground (dry, wet, odds), Visibility (odds,
+  clear, haze, fog), Odds of wet ground (shares or per cent), H (local times), Month (1 to 12 or Jan, Feb ...; a run
+  as 1..12), Seed (whole numbers or a run 1..10) and your own figures (`inputs.<path>`: the scenario's own are listed,
+  "Another of your figures…" takes any path). Every combination of the values is a run, at most 64, run one after
+  another with **Runs each** (auto or a number; the Start view's setting when empty) and the board's seed. The form
+  says what it would send before anything goes: the combinations, a value it cannot read, a part varied twice, more
+  than 64, ground "odds" without the odds of wet ground. When the month is varied on a scenario with a D Day, the
+  batch goes without the D Day (a month must agree with it) and with D Day's month for the scenario as sent; the
+  service then works first and last light out for the middle of each month; the form says so. An En option's prior
+  is not offered: a batch runs every combination, so the priors cannot add to 1 in each (the service refuses that
+  when every option has one), and with only some given the tracker counts the options alike. The batch is followed
+  until every variant ends: a row per variant in words ("Ground wet · Month Jul") with its run, status and **Open**
+  (the run on the Board), a column per decision with its decide-by time and odds, the earliest marked red and the
+  latest green, how far apart they are; local times only where the variant sets H itself (the batch does not carry
+  its scenario's H). **What moves each decision**: for each part varied, the mean deadline over the variants with
+  each of its values, biggest move first (in a full batch every other part takes each of its values alike; a part
+  that moves it less than a minute is left out). The table lists decisions only, as the service gives it.
+- **What happened** lists the runs this key may read that have ended (the Board's own run chosen first) and, for the
+  chosen run, each finding with an 8-in-10 range: the range, a box for what happened, a note, and what was recorded
+  (inside, below or above the range). Times from H as H+2:30, H-0:45 or 2.5, or the local time (H's local time;
+  the time inside the scenario's window nearest H; "+1d" for the next day); durations in minutes or h:mm. Nothing is
+  sent while a value cannot be read (the row says why); a new value for a finding replaces the one recorded.
+- **Calibration** reads the report over every run this key may read: per forecast kind the values recorded, inside /
+  below / above, the share inside against the 80 % expected and the verdict (too few, as forecast, too narrow, too
+  wide), with the method settings; and the **proposals** (widen, narrow, shift later, shift earlier) with what the
+  findings rest on, for you to decide. **Copy the report** gives it as text (a box to copy by hand when the clipboard
+  is refused). The service writes the proposals to its calibration folder and changes no doctrine file; neither does
+  the board.
+
+The calibration's method settings are `WargameDoctrine.json calibration.minActuals` (10) and `calibration.alpha`
+(0.05), confirmed by the user on 2 Dec 2026.
 
 ## The plan file
 
@@ -431,7 +464,9 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/Wargame/WargameScenario.ts` | The scenario from the map, with what is missing (pure) |
 | `MS/Engines/Wargame/WargameFormat.ts` | Odds, clock times, what the findings rest on, the data-match light (pure) |
 | `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel, compare, branch; the stream with polling as the fallback |
-| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare, Report, Air) |
+| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare, Report, Air, Cells, Analyst) |
+| `MS/Engines/Wargame/WargameCells.ts` | Phase 8: the Cells view's state and actions (two-sided play) |
+| `MS/Engines/Wargame/WargameAnalyst.ts` | Phase 8: the Analyst view's state and actions (batch, what happened, calibration) |
 | `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes and the clock-time slider (pure HTML) |
 | `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding; Phase 7 the Own units to drag, a report's place and error, orders not yet sent, one click to pick a place |
 | `MS/Data/WargameDoctrine.json` | The figures the service's models add (section 14 of the plan) |
@@ -461,3 +496,15 @@ two approaches and the reserve's move branched six ways: a replay (the same find
 confirmed report on an option (every run on it, the move timed against it only), an order setting the move off
 (released, gate / light / weather carried over), a report no run agrees with (the reach from the sighting), a likely
 report (toward its option, not all the way), a bad request and a missing run.
+
+Phase 8, the Analyst view, in `run.mjs` (236 checks; 303 with the service): the values a batch takes read part by
+part (a word it does not take said, a value twice kept once, runs of months and seeds), a part varied twice, a part
+a batch may not vary, more than 64 combinations and ground "odds" without its odds said before sending, no prior
+offered, a variant in words, the batch table (earliest and latest, minutes apart, a decision only some variants have
+yet, local times only where H is varied), what moves each decision (a part that moves it under a minute left out),
+what happened in each unit (H+2:30, a local time nearest H, +1d, h:mm), the rows a run offers, the calibration rows
+and the report as text; the controller against a fake service (a Blue key asks for neither side, a batch not sent
+while a value is wrong, sent as parsed with the runs each, D Day left out only when the month is varied, a variant
+opened on the Board, nothing recorded while a value is wrong, the clipboard refused). With the service: a batch from
+the board's form played to its end, the table and what moves each decision, ground "odds" refused as the board says,
+a value typed as the board takes it recorded inside its range, the report counting it.

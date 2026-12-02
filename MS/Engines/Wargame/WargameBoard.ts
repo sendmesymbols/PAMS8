@@ -3,7 +3,9 @@
 // scenario gathered from the map, what is missing, the runs to play, Run), Finding (one finding opened: answer,
 // why, fails when, levers, proof, the sample runs), Compare (phase 5: the courses side by side, your weights), Report
 // (phase 7: a new report, orders and moves set off, sent as a branch of the run) and Air (phase 6: the air defence's
-// cover of each air avenue, close air support and what gets through the AD). A branch's Board says what changed.
+// cover of each air avenue, close air support and what gets through the AD), Cells (phase 8: two-sided play) and Analyst
+// (phase 8: a batch of variations, what happened against the forecasts, the calibration report). A branch's Board says
+// what changed.
 // It renders what the engine hands it; every text from the map, the user or the service goes through esc().
 
 import { ensureTokensCss, TONE } from '../GroundGuide/GroundGuideTokens';
@@ -11,11 +13,12 @@ import { CLOCK_CSS, clockHtml, type ClockView } from './WargameClock';
 import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Picture, Problem, Proof, RunStatus, StreamSettings } from './WargameContract';
 import type { Built } from './WargameScenario';
 import type { CellsView } from './WargameCells';
-import { branchHead, cellWord, changeTone, esc, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
+import type { AnalystView } from './WargameAnalyst';
+import { branchHead, cellWord, changeTone, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
 
-export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air', 'cells'];
-export const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', report: 'Report', air: 'Air', cells: 'Cells' };
+export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells' | 'analyst';
+export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air', 'cells', 'analyst'];
+export const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', report: 'Report', air: 'Air', cells: 'Cells', analyst: 'Analyst' };
 
 /**
  * Phase 7: the Report view's state: the report being written, the orders not yet sent (drag a unit or pick its new
@@ -113,6 +116,8 @@ export interface BoardState {
   report?: ReportView | null;
   /** Phase 8: the Cells view (two-sided play). */
   cells?: CellsView | null;
+  /** Phase 8: the Analyst view (batches, what happened, the calibration report). */
+  analyst?: AnalystView | null;
   /** Phase 7: the decision alarm at the clock time: decisions due within the set time, and the ids of those passed. */
   alarm?: { due: Array<{ id: string; title: string; minutes: number; text: string }>; passed: string[]; alarmMin: number } | null;
 }
@@ -163,6 +168,10 @@ export interface BoardActions {
   cells(act: string, value: string): void;
   /** Phase 8: a field of the Cells view's forms. */
   cellsSet(field: string, value: string): void;
+  /** Phase 8: an action of the Analyst view (section, refresh, add-vary, del-vary, start, open-run, record, calibrate, copy-cal). */
+  analyst(act: string, value: string): void;
+  /** Phase 8: a field of the Analyst view's forms. */
+  analystSet(field: string, value: string): void;
   /** Phase 7: try a finding's lever as a branch at the clock time. */
   tryLever(fid: string, xid: string): void;
 }
@@ -427,6 +436,7 @@ export class WargameBoard {
         if (t.dataset.c === 'side') this._act.cellsSet('side', t.dataset.v ?? '');
         else this._act.cells(t.dataset.c ?? '', t.dataset.v ?? '');
         break;
+      case 'an': this._act.analyst(t.dataset.c ?? '', t.dataset.v ?? ''); break;
     }
   }
 
@@ -454,6 +464,8 @@ export class WargameBoard {
       this._act.setOff(t.dataset.setoff, t.checked);
     } else if (t?.dataset?.cellf !== undefined) {
       this._act.cellsSet(t.dataset.cellf, t.type === 'checkbox' ? String(t.checked) : t.value);
+    } else if (t?.dataset?.anf !== undefined) {
+      this._act.analystSet(t.dataset.anf, t.value);
     }
   }
 
@@ -480,7 +492,7 @@ export class WargameBoard {
       }
     }
     const body = this._view === 'board' ? this._board(s) : this._view === 'start' ? this._start(s) : this._view === 'compare' ? this._compareView(s)
-      : this._view === 'air' ? this._airView(s) : this._view === 'report' ? this._reportView(s) : this._view === 'cells' ? this._cellsView(s) : this._findingView(s);
+      : this._view === 'air' ? this._airView(s) : this._view === 'report' ? this._reportView(s) : this._view === 'cells' ? this._cellsView(s) : this._view === 'analyst' ? this._analystView(s) : this._findingView(s);
     el.innerHTML = this._head(s) + `<div class="ms-wg-b">${body}</div>` + this._foot();
     if (keepFocus) (el.querySelector(`[data-act="${keepFocus}"],[name="${keepFocus}"]`) as HTMLElement | null)?.focus?.();
   }
@@ -917,6 +929,135 @@ export class WargameBoard {
     } else if (c.entries.length) {
       parts.push(`<div class="ms-wg-box"><h4>${esc(cellWord(cell))}'s log</h4><ul class="ms-wg-ul">${[...c.entries].reverse().slice(0, 40).map((e) => `<li><b>${esc(e.clock)}</b> ${esc(e.text)}</li>`).join('')}</ul></div>`);
     }
+    return parts.join('');
+  }
+
+  /**
+   * Phase 8: the Analyst view. Batch: planned variations of the scenario gathered, every combination a run, their
+   * decisions side by side and what moves each. What happened: values set against a run's 8-in-10 ranges. Calibration:
+   * how often what happened fell inside, per forecast kind, and the proposals for the user (never applied).
+   */
+  private _analystView(s: BoardState): string {
+    const a = s.analyst;
+    const parts: string[] = [];
+    if (s.service.state === 'unavailable') parts.push(this._down(s));
+    if (!a) return parts.join('') + `<div class="ms-wg-msg">Asking the service who this key is…</div>`;
+    const opt = (v: string, label: string, cur: string) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const field = 'padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit';
+    const sec = (id: string, label: string) => `<button class="ms-wg-crs" data-act="an" data-c="section" data-v="${id}" aria-pressed="${a.section === id}">${label}</button>`;
+    const who = a.who ? `This key: ${esc(a.who.role || 'planner')}${a.who.restricted ? '' : ' (no keys on this service: every caller is admin)'}` : '';
+    parts.push(`<div class="ms-wg-runs">${sec('batch', 'Batch')}${sec('actuals', 'What happened')}${sec('calibration', 'Calibration')}`
+      + `<span class="ms-wg-sp"></span><span class="ms-wg-meta">${who}</span><button class="ms-wg-btn" data-act="an" data-c="refresh">Refresh</button></div>`);
+    if (a.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(a.error)}</div>`);
+    else if (a.note) parts.push(`<div class="ms-wg-msg">${esc(a.note)}</div>`);
+    const may = a.section === 'batch' ? a.may.batch : a.may.actuals;
+    if (!may) {
+      return parts.join('') + `<div class="ms-wg-msg ms-warn">This key's role (${esc(a.who?.role ?? '')}) may not ${a.section === 'batch' ? 'run batches: a planner, analyst or admin may' : 'record what happened or read the calibration: a planner, analyst, White or admin may'}.</div>`;
+    }
+
+    if (a.section === 'batch') {
+      const d = a.draft;
+      const rows = d.vary.map((r, i) => {
+        const known = a.offered.some((o) => o.path === r.path);
+        const sel = `<select data-anf="vary:${i}:path" aria-label="Part to vary">${known ? '' : opt(r.path, r.path, r.path)}${a.offered.map((o) => opt(o.path, o.label, r.path)).join('')}</select>`;
+        const inp = r.path === 'inputs.<path>' ? ` <input type="text" data-anf="vary:${i}:input" value="${esc(r.input ?? '')}" placeholder="detect.meanTimeMin" aria-label="The figure's path" style="${field};width:170px">` : '';
+        return `<tr><td>${sel}${inp}</td><td><input type="text" data-anf="vary:${i}:values" value="${esc(r.values)}" placeholder="${esc(a.hints[i] ?? '')}" aria-label="Values" style="${field};width:220px"></td>`
+          + `<td class="ms-wg-meta">${esc(a.hints[i] ?? '')}</td><td><button class="ms-wg-x" data-act="an" data-c="del-vary" data-v="${i}" aria-label="Take this part out">✕</button></td></tr>`;
+      }).join('');
+      const plan = a.plan;
+      const ready = a.hasScenario && !plan.problems.length && plan.combos > 0 && !a.busy;
+      const summary = plan.problems.length
+        ? `<div class="ms-wg-msg ms-warn"><b>Not ready</b><ul class="ms-wg-ul">${plan.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>`
+        : `<div class="ms-wg-meta"><b style="color:#fff">${esc(plan.combos)} combination${plan.combos === 1 ? '' : 's'}</b>, each a run of ${esc(plan.runsEach)}; queued one after another. Every variant is checked by the service before any is queued.</div>`
+          + plan.notes.map((n) => `<div class="ms-wg-meta">${esc(n)}</div>`).join('');
+      parts.push(`<details class="ms-wg-box"${a.formOpen ? ' open' : ''}><summary data-act="an" data-c="form" style="cursor:pointer"><b>New batch</b> <span class="ms-wg-meta">varies the scenario gathered (Start); every combination of the values is a run</span></summary>`
+        + (a.hasScenario ? '' : `<div class="ms-wg-msg ms-warn">Gather the plan first (Start view): a batch varies that scenario.</div>`)
+        + `<table class="ms-wg-tbl"><thead><tr><th>Part</th><th>Values</th><th>Takes</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+        + `<div><button class="ms-wg-btn" data-act="an" data-c="add-vary">Add a part</button></div>`
+        + `<div class="ms-wg-form"><label>Name</label><div><input type="text" data-anf="name" value="${esc(d.name)}" maxlength="120" placeholder="Ground and month" style="${field};width:220px"></div>`
+        + `<label>Runs each</label><div><input type="text" data-anf="runs" value="${esc(d.runs)}" placeholder="as Start: ${esc(plan.runsEach || 'auto')}" style="${field};width:120px"> <span class="ms-wg-meta">auto, or a whole number (fewer runs, a quicker batch)</span></div></div>`
+        + summary
+        + `<div class="ms-wg-meta">An En option's prior is not offered: a batch runs every combination, so the priors could not add to 1 in each.</div>`
+        + `<div><button class="ms-wg-btn ms-pri" data-act="an" data-c="start"${ready ? '' : ' disabled'}>${a.busy === 'batch' ? 'Starting…' : 'Run the batch'}</button></div></details>`);
+      if (a.batches.length) {
+        parts.push(`<div class="ms-wg-runs"><b>Batch</b><select data-anf="batch" aria-label="Batch">${a.batches.map((b) => opt(b.batch, `${b.batch}: ${b.name} (${b.variants.length} variants)`, a.batch?.batch ?? '')).join('')}</select>`
+          + (a.batch ? `<span class="ms-wg-meta">${esc(a.batch.variants.length - a.pending)} of ${esc(a.batch.variants.length)} ended${a.pending ? ' · following…' : ''} · made ${esc(a.batch.createdAt.replace('T', ' ').replace(/Z$/, ' UTC'))}</span>` : '')
+          + `</div>`);
+      }
+      const b = a.batch;
+      if (b) {
+        const decisions = a.table;
+        const head = `<tr><th>#</th><th>Variant</th><th>Status</th>${decisions.map((r) => `<th title="${esc(r.title)}">${esc(r.title.length > 34 ? `${r.title.slice(0, 33)}…` : r.title)}</th>`).join('')}<th></th></tr>`;
+        const body = b.variants.map((v, i) => {
+          const cells = decisions.map((r) => {
+            const c = r.cells[i];
+            if (!c || c.h === null) return `<td class="ms-wg-meta">${esc(c?.text ? 'no deadline' : '–')}</td>`;
+            const color = c.mark === 'earliest' ? TONE.nogo.text : c.mark === 'latest' ? TONE.go.text : '#f1f3f6';
+            return `<td style="color:${color}" title="${esc(c.text)}">${esc(hClock(c.h))}${c.local ? ` <span class="ms-wg-meta">${esc(c.local)}</span>` : ''}${c.odds ? `<br><span class="ms-wg-meta">${esc(c.odds)}</span>` : ''}</td>`;
+          }).join('');
+          const open = v.status === 'done' && v.run ? `<button class="ms-wg-btn" data-act="an" data-c="open-run" data-v="${esc(v.run)}" title="Show this variant's run on the Board">Open</button>` : '';
+          return `<tr><td>${i + 1}</td><td>${esc(a.variantLabels[i] ?? v.label)}</td><td class="ms-wg-meta">${esc(v.status)}${v.run ? ` · ${esc(v.run)}` : ''}</td>${cells}<td>${open}</td></tr>`;
+        }).join('');
+        const foot = decisions.length ? `<tr><td></td><td class="ms-wg-meta">Across the variants</td><td></td>${decisions.map((r) => `<td class="ms-wg-meta">${r.spreadMin ? `${esc(r.spreadMin)} min apart` : '–'}</td>`).join('')}<td></td></tr>` : '';
+        parts.push(`<div class="ms-wg-box"><h4>${esc(b.name)}</h4><div style="overflow-x:auto"><table class="ms-wg-tbl"><thead>${head}</thead><tbody>${body}${foot}</tbody></table></div>`
+          + (decisions.length ? `<div class="ms-wg-meta">Decide-by times per variant; <span style="color:${TONE.nogo.text}">earliest</span> and <span style="color:${TONE.go.text}">latest</span> marked. Hover a cell for the finding's words.</div>`
+            : `<div class="ms-wg-meta">${a.pending ? 'The decisions come in as each variant ends.' : 'No decision findings in the variants: the table lists decisions (a time to act by), as the service gives it. Open a variant to read its other findings on the Board.'}</div>`)
+          + `</div>`);
+        if (a.effects.length) {
+          const by = new Map<string, typeof a.effects>();
+          for (const e of a.effects) by.set(e.title, [...(by.get(e.title) ?? []), e]);
+          parts.push(`<div class="ms-wg-box"><h4>What moves each decision</h4>`
+            + [...by.entries()].slice(0, 8).map(([title, list]) => `<div><b style="font-size:12.5px">${esc(title)}</b><ul class="ms-wg-ul">${list.slice(0, 4).map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul></div>`).join('')
+            + `<div class="ms-wg-meta">Means over the variants that share each value; in a full batch every other part takes each of its values alike. A forecast, not a result: record what happened to test it.</div></div>`);
+        }
+      }
+      return parts.join('');
+    }
+
+    if (a.section === 'actuals') {
+      if (!a.runs.length) return parts.join('') + `<div class="ms-wg-msg">No run that has ended: play the plan (Start), then record here what happened in the exercise.</div>`;
+      parts.push(`<div class="ms-wg-runs"><b>Run</b><select data-anf="run" aria-label="Run what happened is set against">${a.runs.map((r) => opt(r.run, `${r.run}: ${r.name}${r.current ? ' (on the board)' : ''}`, a.draft.run)).join('')}</select>`
+        + `<span class="ms-wg-meta">set against the run's latest findings, each against its 8-in-10 range</span></div>`);
+      if (!a.rows.length) return parts.join('') + `<div class="ms-wg-msg">No finding of this run carries an 8-in-10 range (too few runs, or none that gives one): play more runs, then record.</div>`;
+      const ph = (u: string) => (u === 'h from H' ? `H+2:30 or ${s.hLocal ? '07:45' : '2.5'}` : u === 'min' ? '95 or 1:35' : u === 'h' ? '1.5 or 1:30' : 'a number');
+      const body = a.rows.map((r) => {
+        const err = a.rowErrors[r.finding];
+        const rec = r.actual ? `<span style="color:${r.actual.where === 'inside' ? TONE.go.text : TONE.slow.text}">${esc(r.actualText)}</span>${r.actual.note ? `<br><span class="ms-wg-meta">${esc(r.actual.note)}</span>` : ''}` : '<span class="ms-wg-meta">–</span>';
+        return `<tr><td><b>${esc(r.title)}</b><br><span class="ms-wg-meta">${esc(forecastKindWord(r.kind))}${r.course ? ` · Course ${esc(r.course)}` : ''}</span></td>`
+          + `<td>${esc(r.rangeText)}</td>`
+          + `<td><input type="text" data-anf="val:${esc(r.finding)}" value="${esc(a.draft.values[r.finding] ?? '')}" placeholder="${esc(ph(r.unit))}" aria-label="What happened, ${esc(r.unit)}" style="${field};width:120px${err ? `;border-color:${TONE.nogo.dot}` : ''}">${err ? `<br><span style="color:${TONE.nogo.text};font-size:12px">${esc(err)}</span>` : ''}</td>`
+          + `<td><input type="text" data-anf="note:${esc(r.finding)}" value="${esc(a.draft.notes[r.finding] ?? '')}" maxlength="500" placeholder="Ex, serial, source" aria-label="Note" style="${field};width:150px"></td>`
+          + `<td>${rec}</td></tr>`;
+      }).join('');
+      parts.push(`<div class="ms-wg-box"><div style="overflow-x:auto"><table class="ms-wg-tbl"><thead><tr><th>Finding</th><th>Forecast (8 in 10)</th><th>What happened</th><th>Note</th><th>Recorded</th></tr></thead><tbody>${body}</tbody></table></div>`
+        + `<div class="ms-wg-meta">Times from H as H+2:30, H-0:45 or 2.5, or the local time (H at ${esc(s.hLocal)}; add +1d for the next day); durations in minutes, or h:mm. A new value for a finding replaces the one recorded.</div>`
+        + `<div><button class="ms-wg-btn ms-pri" data-act="an" data-c="record"${a.busy ? ' disabled' : ''}>${a.busy === 'record' ? 'Recording…' : 'Record'}</button></div></div>`);
+      return parts.join('');
+    }
+
+    // calibration
+    const c = a.calibration;
+    parts.push(`<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="an" data-c="calibrate"${a.busy ? ' disabled' : ''}>${a.busy === 'calibration' ? 'Reading…' : 'Read the report again'}</button>`
+      + `<button class="ms-wg-btn" data-act="an" data-c="copy-cal"${c ? '' : ' disabled'}>Copy the report</button>`
+      + `<span class="ms-wg-meta">Over every run this key may read that has values recorded.</span></div>`);
+    if (!c) return parts.join('');
+    if (!a.calRows.length) parts.push(`<div class="ms-wg-msg">Nothing recorded yet: record what happened against a run's findings (What happened), then read the report.</div>`);
+    else {
+      const body = a.calRows.map((r) => `<tr><td><b>${esc(r.word)}</b>${r.unit ? ` <span class="ms-wg-meta">${esc(r.unit)}</span>` : ''}</td><td>${esc(r.n)}</td><td>${esc(r.inside)}</td><td>${esc(r.below)}</td><td>${esc(r.above)}</td>`
+        + `<td>${esc(r.share)} <span class="ms-wg-meta">(80 % expected)</span></td><td><span class="ms-wg-chip" style="background:${TONE[r.tone].fill};color:${TONE[r.tone].fg}">${esc(r.verdict)}</span></td></tr>`
+        + `<tr><td colspan="7" class="ms-wg-meta" style="padding-top:0">${esc(r.text)}</td></tr>`).join('');
+      parts.push(`<div class="ms-wg-box"><h4>Forecasts against what happened</h4><div style="overflow-x:auto"><table class="ms-wg-tbl"><thead><tr><th>Forecast kind</th><th>Recorded</th><th>Inside</th><th>Below</th><th>Above</th><th>Share inside</th><th>Verdict</th></tr></thead><tbody>${body}</tbody></table></div>`
+        + (c.notes.length ? `<div class="ms-wg-meta">${c.notes.map((n) => esc(n)).join(' ')}</div>` : '') + `</div>`);
+    }
+    if (c.proposals.length) {
+      parts.push(`<div class="ms-wg-box"><h4>Proposals, for you to decide</h4>`
+        + c.proposals.map((p) => `<div class="ms-wg-msg ms-warn"><b>${esc(p.kind)}: ${esc(p.change)}</b><div>${esc(p.text)}</div>`
+          + (p.restsOn.length ? `<div class="ms-wg-meta">Rests on:</div><ul class="ms-wg-ul">${p.restsOn.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + `</div>`).join('')
+        + `<div class="ms-wg-meta">The service writes these to its calibration folder and changes no doctrine file; neither does the board. A figure changes only when you edit it, with its book and page or your decision.</div></div>`);
+    } else if (a.calRows.length) {
+      parts.push(`<div class="ms-wg-meta">No proposal: no forecast kind has yet been shown too narrow or too wide.</div>`);
+    }
+    if (a.copied) parts.push(`<textarea class="ms-wg-ta" readonly aria-label="The calibration report" rows="10">${esc(a.copied)}</textarea>`);
     return parts.join('');
   }
 

@@ -1,7 +1,7 @@
 // WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
 // on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
 
-import type { CompareResult, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, StreamSettings, Trust } from './WargameContract';
+import type { Actual, Batch, Calibration, CompareResult, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, StreamSettings, Trust } from './WargameContract';
 
 /** HTML-escape text that came from the user, the map or the service. */
 export function esc(s: unknown): string {
@@ -369,4 +369,321 @@ export function afterActionSummary(rec: GameRecord | null, options: Array<{ id: 
   const inj = rec.entries.filter((e) => e.kind === 'inject').length, ov = rec.entries.filter((e) => e.kind === 'overrule').length;
   out.push(`White gave ${inj} inject${inj === 1 ? '' : 's'} and ${ov} ruling${ov === 1 ? '' : 's'}, each with its reason.`);
   return out;
+}
+
+// ── Phase 8, the analyst's side: the parts a batch varies in words, the values typed, the batch's table and what moves
+// each decision, what happened against a run's ranges, the calibration report ──
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * The parts the board offers to vary. An En option's prior is left out: a batch runs every combination, so the priors
+ * cannot add to 1 in each (the service refuses that when every option has one), and with only some given the tracker
+ * counts the options alike.
+ */
+export const VARY_OFFERED = ['conditions.ground', 'conditions.visibility', 'conditions.pWet', 'clock.hLocal', 'clock.month', 'inputs.<path>', 'seed'] as const;
+
+/** A part to vary as the analyst writes it: the path, the values as text ("dry, wet"), and a figure's path for inputs. */
+export interface VaryDraft { path: string; values: string; input?: string }
+
+/** A varied part in words: "Ground", "Month", "Your figure detect.meanTimeMin". */
+export function varyPathWord(path: string, options: Array<{ id: string; label: string }> = []): string {
+  switch (path) {
+    case 'conditions.ground': return 'Ground';
+    case 'conditions.visibility': return 'Visibility';
+    case 'conditions.pWet': return 'Odds of wet ground';
+    case 'clock.hLocal': return 'H (local)';
+    case 'clock.month': return 'Month';
+    case 'seed': return 'Seed';
+    case 'inputs.<path>': return 'One of your figures';
+  }
+  const m = /^enOptions\.(.+)\.prior$/.exec(path);
+  if (m) return `Prior: ${options.find((o) => o.id === m[1])?.label ?? m[1]}`;
+  if (path.startsWith('inputs.')) return `Your figure ${path.slice(7)}`;
+  return path;
+}
+
+/** A varied value in words: "wet", "Mar", "30 %". */
+export function varyValueWord(path: string, v: unknown): string {
+  if (path === 'clock.month' && typeof v === 'number' && v >= 1 && v <= 12) return MONTHS[v - 1];
+  if ((path === 'conditions.pWet' || /\.prior$/.test(path)) && typeof v === 'number') return `${Math.round(v * 1000) / 10} %`;
+  return typeof v === 'string' ? v : JSON.stringify(v);
+}
+
+/** What a part takes, for the form. */
+export function varyHint(path: string): string {
+  if (path === 'conditions.ground') return 'dry, wet, odds (odds needs the odds of wet ground)';
+  if (path === 'conditions.visibility') return 'odds, clear, haze, fog';
+  if (path === 'conditions.pWet') return 'shares 0 to 1 or per cent: 0.2, 0.5 or 20 %, 50 %';
+  if (path === 'clock.hLocal') return 'local times: 04:30, 05:30, 18:00';
+  if (path === 'clock.month') return '1 to 12 or Jan, Feb ...; a run of them as 1..12';
+  if (path === 'seed') return 'whole numbers: 1, 2, 3 or 1..10';
+  if (path.startsWith('inputs.')) return 'numbers in the figure’s own unit';
+  return '';
+}
+
+const pathOk = (p: string): boolean => ['conditions.ground', 'conditions.visibility', 'conditions.pWet', 'clock.hLocal', 'clock.month', 'seed'].includes(p)
+  || /^inputs\.[A-Za-z][\w.-]*$/.test(p) || /^enOptions\..+\.prior$/.test(p);
+
+function share(s: string): number | null {
+  const pc = /^(\d+(?:\.\d+)?)\s*%$/.exec(s);
+  const n = pc ? Number(pc[1]) / 100 : /^\d*\.?\d+$/.test(s) ? Number(s) : NaN;
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : null;
+}
+
+function intRun(s: string, lo: number, hi: number): number[] | null {
+  const m = /^(\d+)\s*\.\.\s*(\d+)$/.exec(s);
+  if (!m) return null;
+  const a = Number(m[1]), b = Number(m[2]);
+  if (b < a || a < lo || b > hi || b - a >= 64) return null;
+  return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+}
+
+/** One part's values as typed: each parsed in the part's own terms; what cannot be read is said. */
+export function parseVaryValues(path: string, text: string): { values: unknown[]; problems: string[] } {
+  const word = varyPathWord(path);
+  const values: unknown[] = [];
+  const problems: string[] = [];
+  const toks = String(text ?? '').split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+  if (!toks.length) return { values, problems: [`${word}: no values`] };
+  const bad = (t: string) => problems.push(`${word}: "${t}" is not ${varyHint(path) || 'a value it takes'}`);
+  for (const t of toks) {
+    const l = t.toLowerCase();
+    if (path === 'conditions.ground') { if (['dry', 'wet', 'odds'].includes(l)) values.push(l); else bad(t); }
+    else if (path === 'conditions.visibility') { if (['odds', 'clear', 'haze', 'fog'].includes(l)) values.push(l); else bad(t); }
+    else if (path === 'conditions.pWet' || /\.prior$/.test(path)) { const n = share(t); if (n === null) bad(t); else values.push(n); }
+    else if (path === 'clock.hLocal') {
+      const m = /^(\d{1,2}):?(\d{2})$/.exec(t);
+      if (m && Number(m[1]) <= 23 && Number(m[2]) <= 59) values.push(`${m[1].padStart(2, '0')}:${m[2]}`); else bad(t);
+    } else if (path === 'clock.month') {
+      const run = intRun(t, 1, 12);
+      const i = MONTHS.findIndex((x) => x.toLowerCase() === l.slice(0, 3));
+      if (run) values.push(...run);
+      else if (/^\d{1,2}$/.test(t) && Number(t) >= 1 && Number(t) <= 12) values.push(Number(t));
+      else if (i >= 0 && l.length >= 3) values.push(i + 1);
+      else bad(t);
+    } else if (path === 'seed') {
+      const run = intRun(t, 0, Number.MAX_SAFE_INTEGER);
+      if (run) values.push(...run); else if (/^\d+$/.test(t) && Number.isSafeInteger(Number(t))) values.push(Number(t)); else bad(t);
+    } else if (path.startsWith('inputs.')) {
+      const n = Number(t);
+      if (Number.isFinite(n)) values.push(n); else bad(t);
+    } else bad(t);
+  }
+  // the same value twice is one value
+  const seen = new Set<string>();
+  return { values: values.filter((v) => { const k = JSON.stringify(v); if (seen.has(k)) return false; seen.add(k); return true; }), problems };
+}
+
+/**
+ * The batch's parts from the form: each path checked and its values parsed, the combinations counted (at most
+ * MAX_BATCH_VARIANTS), and what the service would refuse said before anything is sent.
+ */
+export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: number }): { vary: Array<{ path: string; values: unknown[] }>; combos: number; problems: string[] } {
+  const vary: Array<{ path: string; values: unknown[] }> = [];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  let combos = 1;
+  for (const r of rows) {
+    const path = r.path === 'inputs.<path>' ? `inputs.${String(r.input ?? '').trim()}` : r.path;
+    if (r.path === 'inputs.<path>' && !/^inputs\.[A-Za-z][\w.-]*$/.test(path)) { problems.push('One of your figures: name its path (detect.meanTimeMin, drone.enduranceH ...)'); continue; }
+    if (!pathOk(path)) { problems.push(`${path || '(no part)'}: not a part a batch may vary`); continue; }
+    if (seen.has(path)) { problems.push(`${varyPathWord(path)}: varied twice`); continue; }
+    seen.add(path);
+    const p = parseVaryValues(path, r.values);
+    problems.push(...p.problems);
+    if (!p.values.length) continue;
+    vary.push({ path, values: p.values });
+    combos *= p.values.length;
+  }
+  if (!rows.length) problems.push('Add a part to vary.');
+  const max = ctx.max ?? 64;
+  if (combos > max) problems.push(`${combos} combinations: at most ${max} (fewer values, or fewer parts)`);
+  const ground = vary.find((v) => v.path === 'conditions.ground');
+  if (ground?.values.includes('odds') && !vary.some((v) => v.path === 'conditions.pWet') && ctx.pWet == null) {
+    problems.push('Ground "odds" needs the odds of wet ground: vary them too, or set wargame.pWet (the bundle holds no rain-day odds).');
+  }
+  return { vary, combos: vary.length ? combos : 0, problems };
+}
+
+/** A variant in words from its values: "Ground wet · Seed 3". */
+export function variantWords(values: Record<string, unknown> | null | undefined, vary: Array<{ path: string }>, options: Array<{ id: string; label: string }> = []): string {
+  if (!values) return '';
+  return vary.filter((v) => v.path in values).map((v) => `${varyPathWord(v.path, options)} ${varyValueWord(v.path, values[v.path])}`).join(' · ');
+}
+
+/** One cell of the batch's table. */
+export interface BatchTableCell { text: string; h: number | null; local: string | null; odds: string | null; mark: '' | 'earliest' | 'latest' }
+/** One decision across the variants. */
+export interface BatchTableRow { finding: string; title: string; cells: BatchTableCell[]; spreadMin: number | null; text: string }
+
+/**
+ * The batch's decisions: each variant's deadline and odds, the earliest and latest marked, how far apart they are. A
+ * local time only where the variant sets H itself (clock.hLocal varied): the batch does not carry its scenario's H.
+ */
+export function batchTable(b: Batch | null): BatchTableRow[] {
+  if (!b?.table) return [];
+  return b.table.map((row) => {
+    const hs = b.variants.map((_, i) => { const h = row.cells[i]?.decideByH; return typeof h === 'number' && Number.isFinite(h) ? h : null; });
+    const got = hs.filter((h): h is number => h !== null);
+    const lo = got.length ? Math.min(...got) : null, hi = got.length ? Math.max(...got) : null;
+    const spread = lo !== null && hi !== null && got.length > 1 ? Math.round((hi - lo) * 60) : null;
+    const cells: BatchTableCell[] = b.variants.map((_, i) => {
+      const c = row.cells[i] ?? {};
+      const h = hs[i];
+      const mark: BatchTableCell['mark'] = spread && h !== null ? (h === lo ? 'earliest' : h === hi ? 'latest' : '') : '';
+      const hl = b.variants[i]?.values?.['clock.hLocal'];
+      return { text: c.text ?? '', h, local: typeof hl === 'string' ? localClock(h, hl) : null, odds: oddsText(c.odds), mark };
+    });
+    const text = !got.length ? 'No deadline in any variant.'
+      : spread ? `Due ${hClock(lo)} to ${hClock(hi)} across the variants, ${spread} min apart.`
+        : `Due ${hClock(lo)} in ${got.length === b.variants.length ? 'every variant' : `the ${got.length} variants with findings`}.`;
+    return { finding: row.finding, title: row.title, cells, spreadMin: spread, text };
+  });
+}
+
+/** What one varied part does to one decision: the mean deadline at each of its values, and how far apart they are. */
+export interface BatchEffect { finding: string; title: string; path: string; byValue: Array<{ value: unknown; word: string; meanH: number; n: number }>; spreadMin: number; text: string }
+
+/**
+ * What moves each decision: for each part varied, the mean deadline over the variants with each of its values (every
+ * other part taking each of its values alike in a full batch), biggest move first. Parts that move it less than a
+ * minute are left out.
+ */
+export function batchEffects(b: Batch | null, options: Array<{ id: string; label: string }> = []): BatchEffect[] {
+  if (!b?.table || !b.vary?.length) return [];
+  const out: BatchEffect[] = [];
+  for (const row of b.table) {
+    for (const v of b.vary) {
+      if (v.values.length < 2) continue;
+      const byValue = v.values.map((val) => {
+        const key = JSON.stringify(val);
+        const hs = b.variants.map((x, i) => (JSON.stringify(x.values?.[v.path]) === key ? row.cells[i]?.decideByH : undefined))
+          .filter((h): h is number => typeof h === 'number' && Number.isFinite(h));
+        return { value: val, word: varyValueWord(v.path, val), meanH: hs.length ? hs.reduce((a, c) => a + c, 0) / hs.length : NaN, n: hs.length };
+      }).filter((x) => x.n > 0);
+      if (byValue.length < 2) continue;
+      const sorted = [...byValue].sort((a, c) => a.meanH - c.meanH);
+      const spreadMin = Math.round((sorted[sorted.length - 1].meanH - sorted[0].meanH) * 60);
+      if (spreadMin < 1) continue;
+      const ns = [...new Set(byValue.map((x) => x.n))];
+      out.push({ finding: row.finding, title: row.title, path: v.path, byValue, spreadMin,
+        text: `${varyPathWord(v.path, options)} moves it ${spreadMin} min: ${sorted.map((x) => `${x.word} ${hClock(x.meanH)}`).join(', ')} (mean over ${ns.length === 1 ? `${ns[0]} variant${ns[0] === 1 ? '' : 's'} each` : `${byValue.map((x) => x.n).join(' / ')} variants: not a full batch yet`}).` });
+    }
+  }
+  return out.sort((a, c) => c.spreadMin - a.spreadMin || a.title.localeCompare(c.title));
+}
+
+/** A value in a finding's unit, in words: "H+2:30 (08:00)", "95 min", "1.5 h". */
+export function unitValue(v: number | null | undefined, unit: string, hLocal = ''): string {
+  if (v == null || !Number.isFinite(v)) return '–';
+  if (unit === 'h from H') { const l = localClock(v, hLocal); return `${hClock(v)}${l ? ` (${l})` : ''}`; }
+  if (unit === 'min') return `${Math.round(v * 10) / 10} min`;
+  if (unit === 'h') return `${Math.round(v * 100) / 100} h`;
+  return `${Math.round(v * 1000) / 1000}${unit ? ` ${unit}` : ''}`;
+}
+
+/**
+ * What happened as typed, in the finding's unit. "h from H": H+2:30, H-0:45, 2.5, or a local time 07:45 (needs H;
+ * the time inside the scenario's window nearest H, or "07:45 +1d" for the next day). "min": 95 or 1:35 (h:mm). "h":
+ * 1.5 or 1:30. Anything else: a number.
+ */
+export function parseActual(text: string, unit: string, o: { hLocal: string; fromH: number; toH: number }): { ok: true; value: number } | { ok: false; why: string } {
+  const t = String(text ?? '').trim();
+  if (!t) return { ok: false, why: 'nothing typed' };
+  const num = /^-?\d*\.?\d+$/.test(t) ? Number(t) : NaN;
+  const hm = /^(\d+):(\d{2})$/.exec(t);
+  if (unit === 'h from H') {
+    if (/^h$/i.test(t)) return { ok: true, value: 0 };
+    const rel = /^H\s*([+-])\s*(\d+)(?::(\d{2}))?$/i.exec(t);
+    if (rel) {
+      if (rel[3] && Number(rel[3]) > 59) return { ok: false, why: `"${t}": minutes run to 59` };
+      return { ok: true, value: (rel[1] === '-' ? -1 : 1) * (Number(rel[2]) + Number(rel[3] ?? 0) / 60) };
+    }
+    if (Number.isFinite(num)) return { ok: true, value: num };
+    const loc = /^(\d{1,2}):(\d{2})(?:\s*([+-]\d+)\s*d)?$/i.exec(t);
+    if (loc) {
+      if (!/^\d{2}:\d{2}$/.test(o.hLocal)) return { ok: false, why: `"${t}": a local time needs H as a local time; give it as H+h:mm` };
+      if (Number(loc[1]) > 23 || Number(loc[2]) > 59) return { ok: false, why: `"${t}" is not a time of day` };
+      const base = Number(o.hLocal.slice(0, 2)) * 60 + Number(o.hLocal.slice(3, 5));
+      const h0 = (Number(loc[1]) * 60 + Number(loc[2]) - base) / 60;
+      if (loc[3]) return { ok: true, value: h0 + 24 * Number(loc[3]) };
+      const cands = [-1, 0, 1, 2].map((k) => h0 + 24 * k);
+      const inside = cands.filter((h) => h >= o.fromH && h <= o.toH);
+      const pick = (inside.length ? inside : cands).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+      return { ok: true, value: pick };
+    }
+    return { ok: false, why: `"${t}" is not a time: H+2:30, H-0:45, 2.5 or 07:45` };
+  }
+  if (unit === 'min') {
+    if (Number.isFinite(num)) return { ok: true, value: num };
+    if (hm && Number(hm[2]) <= 59) return { ok: true, value: Number(hm[1]) * 60 + Number(hm[2]) };
+    return { ok: false, why: `"${t}" is not minutes: 95 or 1:35` };
+  }
+  if (unit === 'h') {
+    if (Number.isFinite(num)) return { ok: true, value: num };
+    if (hm && Number(hm[2]) <= 59) return { ok: true, value: Number(hm[1]) + Number(hm[2]) / 60 };
+    return { ok: false, why: `"${t}" is not hours: 1.5 or 1:30` };
+  }
+  if (Number.isFinite(num)) return { ok: true, value: num };
+  return { ok: false, why: `"${t}" is not a number` };
+}
+
+/** A forecast kind in words: "timespace/decision" → "Time and space: decide by". */
+export function forecastKindWord(kind: string): string {
+  const MODEL: Record<string, string> = { timespace: 'Time and space', detect: 'Detection', reserve: 'Reserve', obstacle: 'Obstacles', casevac: 'Casevac', fires: 'Fires',
+    release: 'Release', supply: 'Supply', exposure: 'Exposure', capacity: 'Capacity', queue: 'Queues', aim: 'The aim' };
+  const KIND: Record<string, string> = { decision: 'decide by', watch: 'watch', measure: 'measure', failsWhen: 'fails when', gate: 'gate' };
+  const [m, k] = String(kind ?? '').split('/');
+  return `${MODEL[m] ?? m}${k ? `: ${KIND[k] ?? k}` : ''}`;
+}
+
+/** One finding of a run that what happened can be set against (it has an 8-in-10 range), with what was recorded. */
+export interface ActualRow { finding: string; title: string; kind: string; course: string | null; unit: string; range: [number, number]; rangeText: string; actual: Actual | null; actualText: string | null }
+
+/** The findings of a run with an 8-in-10 range, in the set's order, each with what has been recorded against it. */
+export function actualRows(set: Pick<FindingSet, 'findings'> | null, actuals: Actual[], hLocal: string): ActualRow[] {
+  if (!set) return [];
+  const by = new Map((actuals ?? []).map((a) => [a.finding, a]));
+  return set.findings.filter((f) => Array.isArray(f.answer.range) && f.answer.range.every((x) => Number.isFinite(x))).map((f) => {
+    const r = f.answer.range as [number, number];
+    const a = by.get(f.id) ?? null;
+    const where = a ? (a.where === 'inside' ? 'inside' : a.where === 'below' ? 'below the range' : 'above the range') : '';
+    return { finding: f.id, title: f.title, kind: `${f.model}/${f.kind}`, course: f.course, unit: f.answer.unit, range: r,
+      rangeText: `${unitValue(r[0], f.answer.unit, hLocal)} to ${unitValue(r[1], f.answer.unit, hLocal)}`,
+      actual: a, actualText: a ? `${unitValue(a.value, a.unit || f.answer.unit, hLocal)}, ${where}` : null };
+  });
+}
+
+/** One forecast kind of the calibration report, for the board. */
+export interface CalibrationRow { kind: string; word: string; unit: string; n: number; inside: number; below: number; above: number; share: string; verdict: string; tone: 'go' | 'slow' | 'nogo' | 'chk'; text: string }
+
+/** The calibration report's kinds: inside / below / above, the share against 8 in 10, the verdict and its tone. */
+export function calibrationRows(c: Calibration | null): CalibrationRow[] {
+  if (!c) return [];
+  return c.kinds.map((k) => ({
+    kind: k.kind, word: forecastKindWord(k.kind), unit: k.unit, n: k.n, inside: k.inside, below: k.below, above: k.above,
+    share: k.n ? `${Math.round(k.share * 100)} %` : '–', verdict: k.verdict,
+    tone: (k.verdict === 'as forecast' ? 'go' : k.verdict === 'too narrow' ? 'nogo' : k.verdict === 'too wide' ? 'slow' : 'chk') as CalibrationRow['tone'],
+    text: k.text,
+  }));
+}
+
+/** The calibration report as plain text, to keep or pass on: the kinds, then the proposals for the user to decide. */
+export function calibrationText(c: Calibration | null, at = ''): string {
+  if (!c) return '';
+  const lines = [`Wargame: forecasts against what happened${at ? ` (${at})` : ''}`, ''];
+  if (!c.kinds.length) lines.push('Nothing recorded yet: record what happened against the findings of a run first.');
+  for (const r of calibrationRows(c)) {
+    lines.push(`- ${r.word}${r.unit ? ` (${r.unit})` : ''}: ${r.inside} of ${r.n} inside the 8-in-10 range${r.n ? ` (${r.share})` : ''}, ${r.below} below, ${r.above} above: ${r.verdict}.`);
+  }
+  if (c.proposals.length) {
+    lines.push('', 'Proposals, for the user to decide (the service changes no doctrine file):');
+    c.proposals.forEach((p, i) => {
+      lines.push(`${i + 1}. ${p.kind}: ${p.change}. ${p.text}`);
+      if (p.restsOn.length) lines.push(`   Rests on: ${p.restsOn.join('; ')}`);
+    });
+  }
+  if (c.notes.length) lines.push('', ...c.notes);
+  return lines.join('\n');
 }

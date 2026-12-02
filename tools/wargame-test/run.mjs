@@ -500,6 +500,158 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 8: a key that plays no cell reads no picture', planner.view().sides.length === 0 && !pc.some((c) => c.startsWith('picture')) && planner.view().picture === null, pc.join(','));
 }
 
+// ── Phase 8: the Analyst view: the batch's parts, its table and what moves each decision, what happened, calibration ──
+{
+  const A = await import('../../MS/Engines/Wargame/WargameAnalyst.ts');
+  const g = F.parseVaryValues('conditions.ground', 'Dry, wet, mud, wet');
+  check('Analyst: ground values read, the same one twice is one, a word it does not take is said', JSON.stringify(g.values) === '["dry","wet"]' && g.problems.length === 1 && g.problems[0].includes('"mud"'), JSON.stringify(g));
+  check('Analyst: months by number, name and a run of them', JSON.stringify(F.parseVaryValues('clock.month', 'Jan, 3, 6..8').values) === '[1,3,6,7,8]');
+  check('Analyst: local times with or without the colon', JSON.stringify(F.parseVaryValues('clock.hLocal', '530, 18:00, 24:00').values) === '["05:30","18:00"]' && F.parseVaryValues('clock.hLocal', '24:00').problems.length === 1);
+  const pw = F.parseVaryValues('conditions.pWet', '20 %, 0.5, 1.2');
+  check('Analyst: odds of wet ground as shares or per cent, never above 1', JSON.stringify(pw.values) === '[0.2,0.5]' && pw.problems.length === 1, JSON.stringify(pw));
+  check('Analyst: seeds as whole numbers and runs', JSON.stringify(F.parseVaryValues('seed', '1..3, 3, 2.5').values) === '[1,2,3]' && F.parseVaryValues('seed', '2.5').problems.length === 1);
+  check('Analyst: one of your figures takes numbers', JSON.stringify(F.parseVaryValues('inputs.detect.meanTimeMin', '5, 10, x').values) === '[5,10]');
+  const bv = F.batchVary([{ path: 'conditions.ground', values: 'dry, wet' }, { path: 'seed', values: '1..3' }, { path: 'inputs.<path>', values: '5, 10', input: 'detect.meanTimeMin' }], { pWet: null });
+  check('Analyst: the batch: 2 x 3 x 2 = 12 combinations, a figure named by its path', bv.combos === 12 && bv.problems.length === 0 && bv.vary[2].path === 'inputs.detect.meanTimeMin', JSON.stringify(bv));
+  const bv2 = F.batchVary([{ path: 'seed', values: '1' }, { path: 'seed', values: '2' }, { path: 'units.0.at', values: '1' }, { path: 'inputs.<path>', values: '1', input: '' }], { pWet: null });
+  check('Analyst: a part varied twice, a part a batch may not vary and a figure with no path are each said', bv2.problems.length === 3 && bv2.problems.some((p) => p.includes('twice')) && bv2.problems.some((p) => p.includes('units.0.at')) && bv2.problems.some((p) => p.includes('name its path')), bv2.problems.join(' | '));
+  const big = F.batchVary([{ path: 'seed', values: '1..10' }, { path: 'clock.month', values: '1..12' }], { pWet: null });
+  check('Analyst: more than 64 combinations is said before anything is sent', big.combos === 120 && big.problems.some((p) => p.startsWith('120 combinations')));
+  check('Analyst: ground "odds" needs the odds of wet ground', F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: null }).problems.some((p) => p.includes('odds of wet ground'))
+    && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: 0.3 }).problems.length === 0
+    && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }, { path: 'conditions.pWet', values: '0.3' }], { pWet: null }).problems.length === 0);
+  check('Analyst: an En option prior is not offered (the priors could not add to 1 in each combination)', !F.VARY_OFFERED.some((p) => p.includes('prior')));
+  const vary = [{ path: 'conditions.ground', values: ['dry', 'wet'] }, { path: 'seed', values: [1, 2] }];
+  check('Analyst: a variant in words', F.variantWords({ 'conditions.ground': 'wet', seed: 2 }, vary) === 'Ground wet · Seed 2' && F.variantWords({ 'clock.month': 3, 'conditions.pWet': 0.25 }, [{ path: 'clock.month' }, { path: 'conditions.pWet' }]) === 'Month Mar · Odds of wet ground 25 %');
+  const v = (g2, s2, run, status = 'done') => ({ label: `conditions.ground="${g2}", seed=${s2}`, values: { 'conditions.ground': g2, seed: s2 }, run, status });
+  const batch = { batch: 'b-0001', name: 'Ground', createdAt: '2026-12-02T10:00:00Z', vary,
+    variants: [v('dry', 1, 'r-0011'), v('dry', 2, 'r-0012'), v('wet', 1, 'r-0013'), v('wet', 2, 'r-0014', 'running')],
+    table: [
+      { finding: 'f-dec-res', title: 'Commit the reserve', cells: [{ decideByH: 2, odds: { n: 8, of: 10 }, text: 'Commit by H+2:00' }, { decideByH: 2.1, text: 'x' }, { decideByH: 1.5, text: 'y' }, { decideByH: 1.4, text: 'z' }] },
+      { finding: 'f-dec-dml', title: 'Blow the bridge', cells: [{ decideByH: 3 }, {}, { decideByH: 3 }, {}] },
+    ] };
+  const tb = F.batchTable(batch);
+  check('Analyst: the batch table: each variant\'s deadline, the earliest and latest marked, how far apart',
+    tb.length === 2 && tb[0].spreadMin === 42 && tb[0].cells[3].mark === 'earliest' && tb[0].cells[1].mark === 'latest' && tb[0].cells[0].mark === '' && tb[0].cells[0].odds === '8 in 10' && tb[0].cells[0].local === null
+      && tb[0].text === 'Due H+1:24 to H+2:06 across the variants, 42 min apart.', JSON.stringify(tb[0]));
+  check('Analyst: a decision only some variants have yet', tb[1].spreadMin === 0 && tb[1].cells[1].h === null && tb[1].text === 'Due H+3:00 in the 2 variants with findings.', JSON.stringify(tb[1]));
+  const ef = F.batchEffects(batch);
+  check('Analyst: what moves the decision: ground by 36 min, the seed not at all (left out)', ef.length === 1 && ef[0].path === 'conditions.ground' && ef[0].spreadMin === 36
+    && ef[0].text === 'Ground moves it 36 min: wet H+1:27, dry H+2:03 (mean over 2 variants each).', JSON.stringify(ef));
+  const hb = { ...batch, vary: [{ path: 'clock.hLocal', values: ['05:30', '18:00'] }], variants: [{ label: '', values: { 'clock.hLocal': '05:30' }, run: 'r-1', status: 'done' }, { label: '', values: { 'clock.hLocal': '18:00' }, run: 'r-2', status: 'done' }],
+    table: [{ finding: 'f', title: 'T', cells: [{ decideByH: 2 }, { decideByH: 2 }] }] };
+  const htb = F.batchTable(hb);
+  check('Analyst: a local time only where the variant sets H itself', htb[0].cells[0].local === '07:30' && htb[0].cells[1].local === '20:00', JSON.stringify(htb[0].cells));
+  check('Analyst: no table, no effects', F.batchTable(null).length === 0 && F.batchEffects({ ...batch, table: undefined }).length === 0);
+  const W = { hLocal: '05:30', fromH: -6, toH: 24 };
+  const pa = (t, u = 'h from H', o = W) => { const r = F.parseActual(t, u, o); return r.ok ? r.value : `x:${r.why}`; };
+  check('Analyst: what happened in hours from H: H+2:30, H-0:45, 2.5, H', pa('H+2:30') === 2.5 && pa('h-0:45') === -0.75 && pa('2.5') === 2.5 && pa('H') === 0);
+  check('Analyst: a local time inside the window, nearest H', pa('07:45') === 2.25 && pa('05:00') === -0.5 && pa('05:00 +1d') === 23.5 && pa('03:00') === -2.5, `${pa('07:45')} ${pa('05:00')} ${pa('05:00 +1d')}`);
+  check('Analyst: a local time with no H, and words, are refused with why', String(pa('07:45', 'h from H', { ...W, hLocal: '' })).startsWith('x:') && String(pa('soon')).startsWith('x:') && String(pa('H+1:75')).startsWith('x:'));
+  check('Analyst: durations in minutes or h:mm, hours in hours', pa('95', 'min') === 95 && pa('1:35', 'min') === 95 && pa('1:30', 'h') === 1.5 && pa('1.5', 'h') === 1.5 && String(pa('', 'min')).startsWith('x:'));
+  check('Analyst: values in words', F.unitValue(2.5, 'h from H', '05:30') === 'H+2:30 (08:00)' && F.unitValue(95, 'min') === '95 min' && F.unitValue(null, 'min') === '–');
+  check('Analyst: forecast kinds in words', F.forecastKindWord('timespace/decision') === 'Time and space: decide by' && F.forecastKindWord('newmodel/watch') === 'newmodel: watch');
+  const fnd = (id, model, kind, range, unit) => ({ id, model, kind, course: 'A', title: id, trust: 'book', answer: { text: '', odds: null, range, unit }, decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 37, seed: 7, sample: [] } });
+  const set = { findings: [fnd('f1', 'timespace', 'decision', [1.5, 2.5], 'h from H'), fnd('f2', 'reserve', 'measure', null, 'min'), fnd('f3', 'reserve', 'measure', [40, 70], 'min')] };
+  const acts = [{ run: 'r-0001', finding: 'f1', title: 'f1', kind: 'timespace/decision', unit: 'h from H', value: 2.75, range: [1.5, 2.5], where: 'above', note: 'Ex 1', at: '' }];
+  const ar = F.actualRows(set, acts, '05:30');
+  check('Analyst: only findings with a range can take what happened; what was recorded is shown with where it fell',
+    ar.length === 2 && ar[0].finding === 'f1' && ar[1].finding === 'f3' && ar[0].rangeText === 'H+1:30 (07:00) to H+2:30 (08:00)' && ar[0].actualText === 'H+2:45 (08:15), above the range' && ar[1].actual === null && ar[0].kind === 'timespace/decision', JSON.stringify(ar));
+  const cal = { minActuals: 10, notes: ['A kind is judged once it has 10 actuals.'], kinds: [
+    { kind: 'timespace/decision', unit: 'h from H', n: 12, inside: 6, below: 1, above: 5, share: 0.5, expected: 0.8, p: 0.02, verdict: 'too narrow', text: 'only 6 of 12' },
+    { kind: 'reserve/measure', unit: 'min', n: 3, inside: 3, below: 0, above: 0, share: 1, expected: 0.8, p: 1, verdict: 'too few', text: '7 more needed' }],
+    proposals: [{ kind: 'Time and space (h from H)', change: 'widen', text: 'Widen the spreads.', restsOn: ['IBB p 248'], status: 'proposed', at: '' }] };
+  const cr = F.calibrationRows(cal);
+  check('Analyst: calibration rows with their tones', cr.length === 2 && cr[0].tone === 'nogo' && cr[0].share === '50 %' && cr[0].word === 'Time and space: decide by' && cr[1].tone === 'chk');
+  const ct = F.calibrationText(cal, '2026-12-02');
+  check('Analyst: the report as text: every kind, the proposals for the user, never applied', ct.includes('6 of 12 inside the 8-in-10 range (50 %), 1 below, 5 above: too narrow.') && ct.includes('changes no doctrine file') && ct.includes('Rests on: IBB p 248') && F.calibrationText(null) === '', ct);
+
+  // the controller against a fake client: what a key may do is the service's answer; nothing is sent while the form is wrong
+  const scen = { contract: 1, name: 'Bn Def', kind: 'defence', data: { bundle: 'pk' }, area: { ring: [] }, clock: { hLocal: '05:30', utcOffsetH: 5, fromH: -6, toH: 24 },
+    conditions: { ground: 'dry', pWet: null, visibility: 'odds' }, units: [], courses: [], enOptions: [], success: [], inputs: [{ path: 'detect.meanTimeMin', value: 6, reason: 'mine' }] };
+  const fakeA = (role, calls, o = {}) => ({
+    whoami: async () => ({ ok: true, data: { role, cell: '', by: `key:${role}`, restricted: true } }),
+    batches: async () => { calls.push('batches'); return { ok: true, data: { batches: [] } }; },
+    batch: async (id) => { calls.push(`batch:${id}`); return { ok: true, data: { ...batch, batch: id } }; },
+    startBatch: async (req) => { calls.push(`start:${JSON.stringify({ vary: req.vary, options: req.options, name: req.name ?? null })}`); return { ok: true, data: { ...batch, batch: 'b-0002' } }; },
+    list: async () => { calls.push('list'); return { ok: true, data: { runs: [{ run: 'r-0001', name: 'A', status: 'done', createdAt: '2026-12-02T09:00:00Z', basedOn: 37, parent: null, kind: 'defence' }, { run: 'r-0002', name: 'B', status: 'running', createdAt: '2026-12-02T10:00:00Z', basedOn: 3, parent: null, kind: 'defence' }] } }; },
+    findings: async () => ({ ok: true, data: set }),
+    actuals: async () => ({ ok: true, data: { run: 'r-0001', actuals: [] } }),
+    recordActuals: async (run, list) => { calls.push(`record:${run}:${JSON.stringify(list)}`); return { ok: true, data: { run, actuals: list.map((x) => ({ ...x, run, title: x.finding, kind: 'k', unit: 'min', range: [0, 1], where: 'inside', at: '' })) } }; },
+    calibration: async () => { calls.push('calibration'); return { ok: true, data: cal }; },
+    ...o,
+  });
+  const hostA = (client, sc = scen) => ({ client: () => client, scenario: () => sc, runOptions: () => ({ runs: 'auto', seed: 7, maxRuns: 5000 }), current: () => ({ run: 'r-0001', done: true }),
+    hLocal: () => '05:30', window: () => ({ fromH: -6, toH: 24 }), render() {}, openRun(id) { client.opened = id; }, copy: async () => false });
+  const blueC = [];
+  const blueA = new A.WargameAnalyst(hostA(fakeA('blue', blueC)));
+  await blueA.open();
+  check('Analyst: a Blue key may neither run batches nor record, and asks for neither', !blueA.view().may.batch && !blueA.view().may.actuals && !blueC.includes('batches'), blueC.join(','));
+  const ac = [];
+  const anC = fakeA('analyst', ac);
+  const an = new A.WargameAnalyst(hostA(anC));
+  await an.open();
+  check('Analyst: an analyst key lists the batches', an.view().may.batch && ac.includes('batches'));
+  check('Analyst: the parts offered name the scenario\'s own figures, never a prior', an.view().offered.some((o) => o.path === 'inputs.detect.meanTimeMin') && !an.view().offered.some((o) => o.path.includes('prior')));
+  an.set('vary:0:values', 'dry, mud');
+  await an.startBatch();
+  check('Analyst: a batch with a value it cannot read is not sent', !ac.some((c) => c.startsWith('start:')) && /mud/.test(an.view().error ?? ''), an.view().error);
+  an.set('vary:0:values', 'dry, wet');
+  an.act('add-vary');
+  an.set('vary:1:path', 'seed');
+  check('Analyst: a part chosen is filled with an example of what it takes', an.view().draft.vary[1].values === '1..3' && an.view().plan.combos === 6, JSON.stringify(an.view().draft.vary));
+  an.set('runs', '50');
+  an.set('name', 'Ground and seed');
+  await an.startBatch();
+  const sent = ac.find((c) => c.startsWith('start:'));
+  check('Analyst: the batch is sent as parsed, with the runs each and the board\'s seed', sent === `start:${JSON.stringify({ vary: [{ path: 'conditions.ground', values: ['dry', 'wet'] }, { path: 'seed', values: [1, 2, 3] }], options: { runs: 50, seed: 7 }, name: 'Ground and seed' })}`, sent);
+  const av = an.view();
+  check('Analyst: the batch shown: variants in words, the table, what moves it, and followed while a variant runs', av.batch?.batch === 'b-0002' && av.variantLabels[2] === 'Ground wet · Seed 1' && av.table.length === 2 && av.effects.length === 1 && av.pending === 1 && ac.includes('batch:b-0002'), JSON.stringify(av.variantLabels));
+  an.act('open-run', 'r-0013');
+  check('Analyst: a variant opens on the Board', anC.opened === 'r-0013');
+  const noSc = new A.WargameAnalyst(hostA(fakeA('analyst', []), null));
+  await noSc.startBatch();
+  check('Analyst: no scenario gathered, no batch', /Gather the plan first/.test(noSc.view().error ?? ''));
+  an.act('section', 'actuals');
+  await new Promise((r) => setTimeout(r, 10));
+  const av2 = an.view();
+  check('Analyst: What happened lists the runs that ended, the board\'s run chosen, its ranged findings', av2.runs.length === 1 && av2.runs[0].current && av2.draft.run === 'r-0001' && av2.rows.length === 2, JSON.stringify(av2.runs));
+  an.set('val:f1', 'H+2:30');
+  an.set('val:f3', 'soon');
+  await an.record();
+  check('Analyst: nothing is recorded while a value cannot be read; the row says why', !ac.some((c) => c.startsWith('record:')) && /not minutes/.test(an.view().rowErrors.f3 ?? ''), JSON.stringify(an.view().rowErrors));
+  an.set('val:f3', '1:05');
+  an.set('note:f3', 'Ex 2, serial 4');
+  await an.record();
+  const rec2 = ac.find((c) => c.startsWith('record:'));
+  check('Analyst: what happened is sent in each finding\'s unit with its note, and the boxes clear', rec2 === `record:r-0001:${JSON.stringify([{ finding: 'f1', value: 2.5 }, { finding: 'f3', value: 65, note: 'Ex 2, serial 4' }])}` && !an.view().draft.values.f1 && /Recorded 2/.test(an.view().note ?? ''), rec2);
+  an.act('section', 'calibration');
+  await new Promise((r) => setTimeout(r, 10));
+  check('Analyst: the calibration report is read', ac.includes('calibration') && an.view().calRows.length === 2);
+  await an.copyCalibration();
+  check('Analyst: the clipboard refused, the report is shown to copy by hand', (an.view().copied ?? '').includes('too narrow'));
+  an.close();
+  // a month must agree with D Day: varied, the batch goes without D Day, and says so
+  const dc = [];
+  const ddSc0 = { ...scen, clock: { ...scen.clock, dDay: '2026-12-04' } };
+  const dd = new A.WargameAnalyst(hostA(fakeA('analyst', dc, { startBatch: async (req) => { dc.push(req.scenario.clock); return { ok: true, data: { ...batch, batch: 'b-0003' } }; } }), ddSc0));
+  await dd.open();
+  dd.set('vary:0:path', 'clock.month');
+  dd.set('vary:0:values', 'Jan, Jul');
+  check('Analyst: varying the month says D Day is left out', dd.view().plan.notes.some((n) => n.startsWith('D Day (2026-12-04) is left out')), JSON.stringify(dd.view().plan));
+  await dd.startBatch();
+  dd.set('vary:0:path', 'conditions.ground');
+  await dd.startBatch();
+  const clocks = dc.filter((x) => typeof x === 'object');
+  check('Analyst: the batch varying the month goes without D Day; one that does not keeps it', clocks.length === 2 && !('dDay' in clocks[0]) && clocks[0].month === 12 && clocks[0].hLocal === '05:30' && clocks[1].dDay === '2026-12-04' && dd.view().plan.notes.length === 0, JSON.stringify(clocks));
+  dd.close();
+  const refused = new A.WargameAnalyst(hostA(fakeA('planner', [], { startBatch: async () => ({ ok: false, reason: 'bad-request', error: 'invalid request', details: ['variant conditions.ground="wet": conditions.pWet: want a share'] }) })));
+  await refused.open();
+  await refused.startBatch();
+  check('Analyst: the service\'s refusal is shown with its paths', /variant conditions\.ground="wet"/.test(refused.view().error ?? ''), refused.view().error);
+  refused.close();
+}
+
 if (url) {
   const base = url.replace(/\/+$/, '');
   const post = async (path, body) => { const r = await fetch(`${base}/v1${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
@@ -750,6 +902,50 @@ if (url) {
     check('service: the record has every inject with who and why, and the game ended', rc.game?.status === 'ended' && rc.entries.some((e) => e.kind === 'inject' && e.why === 'run.mjs' && e.by), JSON.stringify(rc.entries?.map((e) => e.kind)));
     check('service: no file path in the game answers', !/[A-Za-z]:\\|\/Projects\//.test(JSON.stringify([cg.body, pb, pt, rc])));
     if (!quiet) console.log(`INFO  phase 8 (a game made, truth worked out, clock, inject, end): ${((Date.now() - t8) / 1000).toFixed(1)} s`);
+  }
+  // Phase 8, the analyst's side: a batch built by the board's own parser, what happened against a ranged finding, the report
+  {
+    const ta = Date.now();
+    // an approach and a move of the reserve, so the runs give decisions and 8-in-10 ranges
+    const who = live.units.find((u) => u.side === 'own' && live.courses[0].units.includes(u.id)).label;
+    const frame = { anchor: merc(centre[0], centre[1]), bearing: 0, k: 1 / Math.cos((centre[1] * Math.PI) / 180), pivot: { x: 0, y: 0 } };
+    const whatIf = { triggers: [{ id: 'cpen-main', trigger: 'Penetration on 1 (main)', who, from: who, to: 'C Pen posn', route: { pts: [{ x: 0, y: 0 }, { x: 0, y: 1000 }, { x: 500, y: 2000 }], lengthM: 2100, min: 30, slowPct: 0, coveredPct: null, detour: false, blocked: false }, min: 30, enemyMin: 60, st: 'pass', reason: '', coveredBy: '' }] };
+    const scA = S.buildScenario({ records: plan, check: { ...check1, whatIf, frame }, apchs: { aas: [aa] }, options: { ...OPTS, hLocal: '10:00', movers, maxAreaKm2: inf.body.limits?.maxAreaKm2 } }).scenario;
+    const bv = F.batchVary([{ path: 'conditions.ground', values: 'dry, wet' }], { pWet: null });
+    const bs = await post('/batches', { name: 'run.mjs batch', scenario: scA, options: { runs: 60, seed: 7 }, vary: bv.vary });
+    check('service: a batch from the board\'s form starts, one run per combination', bs.status === 202 && /^b-\d+$/.test(bs.body.batch) && bs.body.variants.length === 2 && bs.body.variants.every((x) => /^r-\d+$/.test(x.run)), JSON.stringify(bs.body).slice(0, 300));
+    let bt = bs.body;
+    for (let i = 0; i < 2400 && bt.variants.some((x) => x.status === 'queued' || x.status === 'running'); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      bt = (await get(`/batches/${bs.body.batch}`)).body;
+    }
+    check('service: every variant ends', bt.variants.every((x) => x.status === 'done'), bt.variants.map((x) => x.status).join(','));
+    const words = bt.variants.map((x) => F.variantWords(x.values, bt.vary));
+    check('service: the variants in the board\'s words', words.join(' | ') === 'Ground dry | Ground wet', words.join(' | '));
+    const tb = F.batchTable(bt);
+    check('service: the batch table reads as the board draws it: a decision in each variant', Array.isArray(bt.table) && bt.table.length > 0 && tb.length === bt.table.length && tb.every((r) => r.cells.length === 2) && tb.some((r) => r.cells.every((c) => c.h !== null)), `${bt.table?.length} decisions: ${tb.map((r) => r.text).join(' | ')}`);
+    const fx = F.batchEffects(bt);
+    if (!quiet) console.log(`INFO  what moves each decision: ${fx.length ? fx.map((e) => `${e.title}: ${e.text}`).join(' | ') : 'nothing moves by a minute or more'}`);
+    const refused = await post('/batches', { scenario: live, vary: [{ path: 'conditions.ground', values: ['odds'] }] });
+    check('service: ground "odds" with no odds of wet ground is refused, as the board says before sending', refused.status === 400 && JSON.stringify(refused.body).includes('pWet')
+      && F.batchVary([{ path: 'conditions.ground', values: 'odds' }], { pWet: live.conditions.pWet }).problems.length === 1, JSON.stringify(refused.body).slice(0, 200));
+    const runA = bt.variants[0].run;
+    const fsA = (await get(`/runs/${runA}/findings`)).body;
+    const ranged = fsA.findings.find((f) => Array.isArray(f.answer.range));
+    if (ranged) {
+      const mid = (ranged.answer.range[0] + ranged.answer.range[1]) / 2;
+      const typed = F.unitValue(mid, ranged.answer.unit, '').split(' (')[0];
+      const p = F.parseActual(ranged.answer.unit === 'h from H' ? typed : String(mid), ranged.answer.unit, { hLocal: scA.clock.hLocal, fromH: scA.clock.fromH, toH: scA.clock.toH });
+      const ra = await post(`/runs/${runA}/actuals`, { actuals: [{ finding: ranged.id, value: p.ok ? p.value : mid, note: 'run.mjs' }] });
+      check('service: what happened, typed as the board takes it, falls inside the range', ra.status === 200 && ra.body.actuals.some((x) => x.finding === ranged.id && x.where === 'inside'), JSON.stringify(ra.body).slice(0, 300));
+      const rows = F.actualRows(fsA, ra.body.actuals, scA.clock.hLocal);
+      check('service: the board\'s row shows it recorded', rows.some((r) => r.finding === ranged.id && r.actualText?.endsWith('inside')));
+      const cb = (await get('/calibration')).body;
+      const kind = `${ranged.model}/${ranged.kind}`;
+      check('service: the calibration report counts it, too few to judge yet', cb.kinds?.some((k) => k.kind === kind && k.n >= 1 && (k.n >= cb.minActuals || k.verdict === 'too few')) && F.calibrationRows(cb).length === cb.kinds.length, JSON.stringify(cb.kinds).slice(0, 300));
+      check('service: no file path in the analyst\'s answers', !/[A-Za-z]:\\|\/Projects\//.test(JSON.stringify([bs.body, bt, ra.body, cb])));
+    } else check('service: a variant of 60 runs gives a finding with an 8-in-10 range', false, fsA.findings.map((f) => `${f.model}/${f.kind}`).join(','));
+    if (!quiet) console.log(`INFO  phase 8 analyst (batch of 2, actuals, calibration): ${((Date.now() - ta) / 1000).toFixed(1)} s`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

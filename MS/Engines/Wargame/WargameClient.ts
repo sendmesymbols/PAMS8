@@ -4,7 +4,7 @@
 // `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
 // falls back to polling by itself when no event arrives within streamWaitMs.
 
-import type { BranchRequest, CompareResult, EndEvent, FindingDetail, FindingSet, GameEntry, GameInject, GameOrders, GameOverrule, GameRecord, GameRequest, GameStatus, Info, Picture, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult, WhoAmI } from './WargameContract';
+import type { Actual, ActualIn, Batch, BatchRequest, BranchRequest, Calibration, CompareResult, EndEvent, FindingDetail, FindingSet, GameEntry, GameInject, GameOrders, GameOverrule, GameRecord, GameRequest, GameStatus, Info, Picture, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult, WhoAmI } from './WargameContract';
 
 export const WARGAME_STATUS_EVENT = 'wargame:status';
 
@@ -230,6 +230,37 @@ export class WargameClient {
 
   gameEnd(id: string, why = ''): Promise<WgResult<GameStatus>> {
     return this._req<GameStatus>('POST', `/games/${encodeURIComponent(id)}/end`, { why });
+  }
+
+  // ── Phase 8, the analyst's side: batches, what happened, the calibration report ──
+
+  /** Every combination of the values varied, each a run (planner, analyst, admin). Every variant is validated first. */
+  startBatch(req: BatchRequest): Promise<WgResult<Batch>> {
+    return this._req<Batch>('POST', '/batches', req);
+  }
+
+  batches(): Promise<WgResult<{ batches: Batch[] }>> {
+    return this._req('GET', '/batches');
+  }
+
+  /** A batch with each variant's status and its decisions side by side. */
+  batch(id: string): Promise<WgResult<Batch>> {
+    return this._req<Batch>('GET', `/batches/${encodeURIComponent(id)}`);
+  }
+
+  /** What has been recorded as happening against a run's findings. */
+  actuals(run: string): Promise<WgResult<{ run: string; actuals: Actual[] }>> {
+    return this._req('GET', `/runs/${encodeURIComponent(run)}/actuals`);
+  }
+
+  /** Record what happened (one per finding; a later one replaces it). */
+  recordActuals(run: string, actuals: ActualIn[]): Promise<WgResult<{ run: string; actuals: Actual[] }>> {
+    return this._req('POST', `/runs/${encodeURIComponent(run)}/actuals`, { actuals });
+  }
+
+  /** Forecasts against results over every run this key may read; the service writes its proposals, never a doctrine file. */
+  calibration(): Promise<WgResult<Calibration>> {
+    return this._req<Calibration>('GET', '/calibration');
   }
 
   /**
