@@ -977,7 +977,6 @@ export class WargameBoard {
         + `<div class="ms-wg-form"><label>Name</label><div><input type="text" data-anf="name" value="${esc(d.name)}" maxlength="120" placeholder="Ground and month" style="${field};width:220px"></div>`
         + `<label>Runs each</label><div><input type="text" data-anf="runs" value="${esc(d.runs)}" placeholder="as Start: ${esc(plan.runsEach || 'auto')}" style="${field};width:120px"> <span class="ms-wg-meta">auto, or a whole number (fewer runs, a quicker batch)</span></div></div>`
         + summary
-        + `<div class="ms-wg-meta">An En option's prior is not offered: a batch runs every combination, so the priors could not add to 1 in each.</div>`
         + `<div><button class="ms-wg-btn ms-pri" data-act="an" data-c="start"${ready ? '' : ' disabled'}>${a.busy === 'batch' ? 'Starting…' : 'Run the batch'}</button></div></details>`);
       if (a.batches.length) {
         parts.push(`<div class="ms-wg-runs"><b>Batch</b><select data-anf="batch" aria-label="Batch">${a.batches.map((b) => opt(b.batch, `${b.batch}: ${b.name} (${b.variants.length} variants)`, a.batch?.batch ?? '')).join('')}</select>`

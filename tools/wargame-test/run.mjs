@@ -520,9 +520,24 @@ const url = process.env.WARGAME_TEST_URL;
   check('Analyst: ground "odds" needs the odds of wet ground', F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: null }).problems.some((p) => p.includes('odds of wet ground'))
     && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: 0.3 }).problems.length === 0
     && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }, { path: 'conditions.pWet', values: '0.3' }], { pWet: null }).problems.length === 0);
-  check('Analyst: an En option prior is not offered (the priors could not add to 1 in each combination)', !F.VARY_OFFERED.some((p) => p.includes('prior')));
+  const opts3 = [{ id: 'o1', label: 'Apch 1', prior: 0.5 }, { id: 'o2', label: 'Apch 2', prior: 0.3 }, { id: 'o3', label: 'Apch 3', prior: 0.2 }];
+  const sp = F.sharePriors({ o1: 0.8 }, opts3);
+  check('Analyst: a prior varied, the others share what is left as the scenario\'s priors give them (3 : 2)', !sp.problem && Math.abs(sp.priors.o2 - 0.12) < 1e-9 && Math.abs(sp.priors.o3 - 0.08) < 1e-9, JSON.stringify(sp));
+  const spA = F.sharePriors({ o1: 0.4 }, [{ id: 'o1' }, { id: 'o2', prior: 0.5 }, { id: 'o3' }]);
+  check('Analyst: the others share alike when any of them has no prior', !spA.problem && Math.abs(spA.priors.o2 - 0.3) < 1e-9 && Math.abs(spA.priors.o3 - 0.3) < 1e-9, JSON.stringify(spA));
+  check('Analyst: varied priors over 100 %, every option varied off 100 %, an option left at 0 are each said',
+    !!F.sharePriors({ o1: 0.7, o2: 0.6 }, opts3).problem?.includes('add to 130 %: more than 100 %')
+    && !!F.sharePriors({ o1: 0.6, o2: 0.6 }, opts3.slice(0, 2)).problem?.includes('add to 120 %, not 100 %')
+    && !!F.sharePriors({ o1: 1 }, opts3).problem?.startsWith('Apch 2, Apch 3 would be left at 0 %')
+    && !!F.sharePriors({ o1: 0 }, opts3).problem?.startsWith('Apch 1 would be left at 0 %'), F.sharePriors({ o1: 1 }, opts3).problem);
+  const bp = F.batchVary([{ path: 'enOptions.o1.prior', values: '20 %, 50 %, 100 %' }, { path: 'seed', values: '1, 2' }], { pWet: null, options: opts3 });
+  check('Analyst: each combination of the priors checked before sending, the same problem said once', bp.combos === 6 && bp.problems.length === 1 && bp.problems[0].startsWith('Apch 2, Apch 3 would be left at 0 %'), JSON.stringify(bp.problems));
+  check('Analyst: a prior of an option the scenario does not have is said', F.batchVary([{ path: 'enOptions.o9.prior', values: '0.5' }], { pWet: null, options: opts3 }).problems.some((p) => p.includes('o9 is not an En option')));
+  check('Analyst: priors that work are parsed as shares, nothing said', (() => { const r = F.batchVary([{ path: 'enOptions.o1.prior', values: '20 %, 0.5' }], { pWet: null, options: opts3 }); return JSON.stringify(r.vary) === '[{"path":"enOptions.o1.prior","values":[0.2,0.5]}]' && r.problems.length === 0; })());
   const vary = [{ path: 'conditions.ground', values: ['dry', 'wet'] }, { path: 'seed', values: [1, 2] }];
   check('Analyst: a variant in words', F.variantWords({ 'conditions.ground': 'wet', seed: 2 }, vary) === 'Ground wet · Seed 2' && F.variantWords({ 'clock.month': 3, 'conditions.pWet': 0.25 }, [{ path: 'clock.month' }, { path: 'conditions.pWet' }]) === 'Month Mar · Odds of wet ground 25 %');
+  check('Analyst: a variant that varies a prior says what the others ran on', F.variantWords({ 'enOptions.o1.prior': 0.2 }, [{ path: 'enOptions.o1.prior' }], opts3, { o1: 0.2, o2: 0.48, o3: 0.32 }) === 'Prior: Apch 1 20 % · others Apch 2 48 %, Apch 3 32 %', F.variantWords({ 'enOptions.o1.prior': 0.2 }, [{ path: 'enOptions.o1.prior' }], opts3, { o1: 0.2, o2: 0.48, o3: 0.32 }));
+  check('Analyst: an option the batch ran on that the scenario on the board lacks is named by its id', F.variantWords({ 'enOptions.o1.prior': 0.2 }, [{ path: 'enOptions.o1.prior' }], opts3.slice(0, 1), { o1: 0.2, x9: 0.8 }) === 'Prior: Apch 1 20 % · others x9 80 %');
   const v = (g2, s2, run, status = 'done') => ({ label: `conditions.ground="${g2}", seed=${s2}`, values: { 'conditions.ground': g2, seed: s2 }, run, status });
   const batch = { batch: 'b-0001', name: 'Ground', createdAt: '2026-12-02T10:00:00Z', vary,
     variants: [v('dry', 1, 'r-0011'), v('dry', 2, 'r-0012'), v('wet', 1, 'r-0013'), v('wet', 2, 'r-0014', 'running')],
@@ -592,7 +607,7 @@ const url = process.env.WARGAME_TEST_URL;
   const an = new A.WargameAnalyst(hostA(anC));
   await an.open();
   check('Analyst: an analyst key lists the batches', an.view().may.batch && ac.includes('batches'));
-  check('Analyst: the parts offered name the scenario\'s own figures, never a prior', an.view().offered.some((o) => o.path === 'inputs.detect.meanTimeMin') && !an.view().offered.some((o) => o.path.includes('prior')));
+  check('Analyst: the parts offered name the scenario\'s own figures; no prior when the scenario has no En options', an.view().offered.some((o) => o.path === 'inputs.detect.meanTimeMin') && !an.view().offered.some((o) => o.path.includes('prior')));
   an.set('vary:0:values', 'dry, mud');
   await an.startBatch();
   check('Analyst: a batch with a value it cannot read is not sent', !ac.some((c) => c.startsWith('start:')) && /mud/.test(an.view().error ?? ''), an.view().error);
@@ -631,6 +646,22 @@ const url = process.env.WARGAME_TEST_URL;
   await an.copyCalibration();
   check('Analyst: the clipboard refused, the report is shown to copy by hand', (an.view().copied ?? '').includes('too narrow'));
   an.close();
+  // a batch that varies a prior: offered per option, checked before sending, the note says who shares what is left
+  const pcalls = [];
+  const scenP = { ...scen, enOptions: [{ id: 'o1', label: 'Apch 1', prior: 0.6, force: [] }, { id: 'o2', label: 'Apch 2', prior: 0.4, force: [] }] };
+  const anP = new A.WargameAnalyst(hostA(fakeA('analyst', pcalls), scenP));
+  await anP.open();
+  check('Analyst: each En option\'s prior is offered', anP.view().offered.filter((o) => o.path.endsWith('.prior')).map((o) => o.label).join('|') === 'Prior: Apch 1|Prior: Apch 2', JSON.stringify(anP.view().offered));
+  anP.set('vary:0:path', 'enOptions.o1.prior');
+  check('Analyst: a prior chosen is filled with shares; the note says the other option takes what is left', anP.view().draft.vary[0].values === '20 %, 50 %, 80 %' && anP.view().plan.problems.length === 0
+    && anP.view().plan.notes.some((n) => n.includes('Apch 2 shares what the varied prior leaves, in proportion')), JSON.stringify(anP.view().plan));
+  anP.set('vary:0:values', '50 %, 100 %');
+  await anP.startBatch();
+  check('Analyst: a prior that leaves an option at 0 is not sent', !pcalls.some((c) => c.startsWith('start:')) && /Apch 2 would be left at 0 %/.test(anP.view().error ?? ''), anP.view().error);
+  anP.set('vary:0:values', '20 %, 80 %');
+  await anP.startBatch();
+  check('Analyst: priors that work are sent', pcalls.some((c) => c.startsWith('start:') && c.includes('{"path":"enOptions.o1.prior","values":[0.2,0.8]}')), pcalls.join(' | '));
+  anP.close();
   // a month must agree with D Day: varied, the batch goes without D Day, and says so
   const dc = [];
   const ddSc0 = { ...scen, clock: { ...scen.clock, dDay: '2026-12-04' } };
@@ -929,6 +960,24 @@ if (url) {
     const refused = await post('/batches', { scenario: live, vary: [{ path: 'conditions.ground', values: ['odds'] }] });
     check('service: ground "odds" with no odds of wet ground is refused, as the board says before sending', refused.status === 400 && JSON.stringify(refused.body).includes('pWet')
       && F.batchVary([{ path: 'conditions.ground', values: 'odds' }], { pWet: live.conditions.pWet }).problems.length === 1, JSON.stringify(refused.body).slice(0, 200));
+    // a prior varied: the service gives the options not varied what is left, as the board's check works it out
+    {
+      const scP = structuredClone(scA);
+      if (scP.enOptions.length < 2) scP.enOptions.push({ ...structuredClone(scP.enOptions[0]), id: 'o-run-mjs', label: 'Second (run.mjs)' });
+      scP.enOptions.forEach((o) => { delete o.prior; });
+      const popts = scP.enOptions.map((o) => ({ id: o.id, label: o.label, prior: null }));
+      const first = scP.enOptions[0].id;
+      const pv = F.batchVary([{ path: `enOptions.${first}.prior`, values: '20 %, 70 %' }], { pWet: null, options: popts });
+      const pb = await post('/batches', { name: 'run.mjs priors', scenario: scP, options: { runs: 1, seed: 7 }, vary: pv.vary });
+      const want = pv.vary[0].values.map((v) => F.sharePriors({ [first]: v }, popts).priors);
+      const same = pb.status === 202 && pb.body.variants.length === 2 && pb.body.variants.every((x, i) => Object.keys(want[i]).every((id) => Math.abs((x.priors?.[id] ?? -1) - want[i][id]) < 1e-9));
+      check('service: a prior varied, the others share what is left, as the board works it out', pv.problems.length === 0 && same, JSON.stringify(pb.body.variants ?? pb.body).slice(0, 300));
+      const pw = pb.body.variants?.map((x) => F.variantWords(x.values, pb.body.vary, popts, x.priors)).join(' | ');
+      if (!quiet) console.log(`INFO  priors varied: ${pw}`);
+      const pz = await post('/batches', { scenario: scP, options: { runs: 1 }, vary: [{ path: `enOptions.${first}.prior`, values: [1] }] });
+      check('service: a prior that leaves an option at 0 is refused, as the board says before sending', pz.status === 400 && JSON.stringify(pz.body).includes('would have a prior of 0')
+        && F.batchVary([{ path: `enOptions.${first}.prior`, values: '100 %' }], { pWet: null, options: popts }).problems.some((p) => p.includes('would be left at 0 %')), JSON.stringify(pz.body).slice(0, 300));
+    }
     const runA = bt.variants[0].run;
     const fsA = (await get(`/runs/${runA}/findings`)).body;
     const ranged = fsA.findings.find((f) => Array.isArray(f.answer.range));

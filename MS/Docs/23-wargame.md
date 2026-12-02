@@ -425,9 +425,13 @@ happened and the report a planner, analyst, White or admin. Three sections:
   says what it would send before anything goes: the combinations, a value it cannot read, a part varied twice, more
   than 64, ground "odds" without the odds of wet ground. When the month is varied on a scenario with a D Day, the
   batch goes without the D Day (a month must agree with it) and with D Day's month for the scenario as sent; the
-  service then works first and last light out for the middle of each month; the form says so. An En option's prior
-  is not offered: a batch runs every combination, so the priors cannot add to 1 in each (the service refuses that
-  when every option has one), and with only some given the tracker counts the options alike. The batch is followed
+  service then works first and last light out for the middle of each month; the form says so. Each En option's
+  **prior** is offered when the scenario has two options or more (shares or per cent; 20 %, 50 %, 80 % filled in): in
+  each variant the options not varied share what the varied priors leave, in proportion to the priors the scenario
+  gives them (alike when any of them has none), so the priors always add to 1; the form says who shares and checks
+  every combination before sending (varied priors over 100 %, every option varied and not adding to 100 %, an option
+  left at 0 %: the service reads a 0 as no priors given). A variant's row then says what the others ran on ("Prior:
+  Apch 1 20 % · others Apch 2 80 %", from the variant's `priors`). The batch is followed
   until every variant ends: a row per variant in words ("Ground wet · Month Jul") with its run, status and **Open**
   (the run on the Board), a column per decision with its decide-by time and odds, the earliest marked red and the
   latest green, how far apart they are; local times only where the variant sets H itself (the batch does not carry
@@ -497,10 +501,12 @@ confirmed report on an option (every run on it, the move timed against it only),
 (released, gate / light / weather carried over), a report no run agrees with (the reach from the sighting), a likely
 report (toward its option, not all the way), a bad request and a missing run.
 
-Phase 8, the Analyst view, in `run.mjs` (236 checks; 303 with the service): the values a batch takes read part by
+Phase 8, the Analyst view, in `run.mjs` (247 checks; 316 with the service): the values a batch takes read part by
 part (a word it does not take said, a value twice kept once, runs of months and seeds), a part varied twice, a part
-a batch may not vary, more than 64 combinations and ground "odds" without its odds said before sending, no prior
-offered, a variant in words, the batch table (earliest and latest, minutes apart, a decision only some variants have
+a batch may not vary, more than 64 combinations and ground "odds" without its odds said before sending, a prior
+offered per option with the others sharing what is left (in proportion, alike, over 100 %, every option varied, an
+option left at 0, each combination checked, sent only when every one works), a variant in words (with the priors the
+others ran on), the batch table (earliest and latest, minutes apart, a decision only some variants have
 yet, local times only where H is varied), what moves each decision (a part that moves it under a minute left out),
 what happened in each unit (H+2:30, a local time nearest H, +1d, h:mm), the rows a run offers, the calibration rows
 and the report as text; the controller against a fake service (a Blue key asks for neither side, a batch not sent

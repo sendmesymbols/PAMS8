@@ -377,9 +377,9 @@ export function afterActionSummary(rec: GameRecord | null, options: Array<{ id: 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
- * The parts the board offers to vary. An En option's prior is left out: a batch runs every combination, so the priors
- * cannot add to 1 in each (the service refuses that when every option has one), and with only some given the tracker
- * counts the options alike.
+ * The parts the board offers to vary, whatever the scenario. Each En option's prior (`enOptions.<id>.prior`) is added
+ * by the view for the scenario's own options: in each variant the options not varied share what is left (GeoCore
+ * analyst.sharePriors; `sharePriors` below says the same before anything is sent).
  */
 export const VARY_OFFERED = ['conditions.ground', 'conditions.visibility', 'conditions.pWet', 'clock.hLocal', 'clock.month', 'inputs.<path>', 'seed'] as const;
 
@@ -419,7 +419,71 @@ export function varyHint(path: string): string {
   if (path === 'clock.month') return '1 to 12 or Jan, Feb ...; a run of them as 1..12';
   if (path === 'seed') return 'whole numbers: 1, 2, 3 or 1..10';
   if (path.startsWith('inputs.')) return 'numbers in the figure’s own unit';
+  if (/^enOptions\..+\.prior$/.test(path)) return 'shares 0 to 1 or per cent: 20 %, 50 %, 80 %; the options not varied share what is left';
   return '';
+}
+
+/** An En option as the prior checks need it. */
+export interface PriorOption { id: string; label?: string; prior?: number | null }
+
+const pc = (v: number): string => `${Math.round(v * 1000) / 10} %`;
+
+/**
+ * Every En option's prior in one variant, as the service sets it (GeoCore analyst.sharePriors): the varied options
+ * keep their values, the others share what is left in proportion to the scenario's priors (alike when any of them
+ * has none). A problem instead when the varied priors add to more than 1, when every option is varied and they do
+ * not add to 1 (within 0.01), or when an option is left at 0 (the tracker and the game read a 0 as no priors given
+ * and count every option alike).
+ */
+export function sharePriors(varied: Record<string, number>, options: PriorOption[]): { priors: Record<string, number> | null; problem: string | null } {
+  const word = (id: string) => options.find((o) => o.id === id)?.label || id;
+  const ids = Object.keys(varied);
+  if (!ids.length) return { priors: null, problem: null };
+  const sumV = ids.reduce((s, id) => s + varied[id], 0);
+  const sumWords = ids.map((id) => `${word(id)} ${pc(varied[id])}`).join(' + ');
+  const others = options.filter((o) => !(o.id in varied));
+  const priors: Record<string, number> = {};
+  for (const o of options) if (o.id in varied) priors[o.id] = varied[o.id];
+  if (!others.length) {
+    if (Math.abs(sumV - 1) > 0.01) return { priors: null, problem: `Every option's prior is varied: ${sumWords} add to ${pc(sumV)}, not 100 %` };
+  } else {
+    if (sumV > 1 + 1e-9) return { priors: null, problem: `Priors ${sumWords} add to ${pc(sumV)}: more than 100 %` };
+    const own = others.every((o) => typeof o.prior === 'number' && o.prior >= 0);
+    const w = others.map((o) => (own ? (o.prior as number) : 1));
+    let sumW = w.reduce((s, x) => s + x, 0);
+    if (sumW <= 0) { w.fill(1); sumW = w.length; }
+    others.forEach((o, i) => { priors[o.id] = (1 - sumV) * w[i] / sumW; });
+  }
+  const zero = options.filter((o) => !(priors[o.id] > 0));
+  if (zero.length) {
+    return { priors: null, problem: `${zero.map((o) => word(o.id)).join(', ')} would be left at 0 % (${sumWords}): the service reads a 0 as no priors given and counts every option alike; give ${zero.length === 1 ? 'it' : 'each'} a small share, 1 %` };
+  }
+  return { priors, problem: null };
+}
+
+/** Each combination of the varied priors checked as the service will; distinct problems, at most three named. */
+function priorProblems(vary: Array<{ path: string; values: unknown[] }>, options: PriorOption[]): string[] {
+  const rows = vary.map((v) => ({ id: /^enOptions\.(.+)\.prior$/.exec(v.path)?.[1] ?? null, values: v.values })).filter((r): r is { id: string; values: unknown[] } => r.id !== null);
+  if (!rows.length) return [];
+  const out: string[] = [];
+  const missing = rows.filter((r) => !options.some((o) => o.id === r.id));
+  for (const r of missing) out.push(`Prior: ${r.id} is not an En option of the scenario`);
+  if (missing.length) return out;
+  const idx = rows.map(() => 0);
+  const seen = new Set<string>();
+  for (let k = 0; k < 4096; k++) {
+    const varied: Record<string, number> = {};
+    rows.forEach((r, i) => { varied[r.id] = Number(r.values[idx[i]]); });
+    const p = sharePriors(varied, options).problem;
+    if (p) seen.add(p);
+    let i = rows.length - 1;
+    for (; i >= 0; i--) { if (++idx[i] < rows[i].values.length) break; idx[i] = 0; }
+    if (i < 0) break;
+  }
+  const list = [...seen];
+  out.push(...list.slice(0, 3));
+  if (list.length > 3) out.push(`and ${list.length - 3} more combination${list.length - 3 === 1 ? '' : 's'} of the priors like these`);
+  return out;
 }
 
 const pathOk = (p: string): boolean => ['conditions.ground', 'conditions.visibility', 'conditions.pWet', 'clock.hLocal', 'clock.month', 'seed'].includes(p)
@@ -479,7 +543,7 @@ export function parseVaryValues(path: string, text: string): { values: unknown[]
  * The batch's parts from the form: each path checked and its values parsed, the combinations counted (at most
  * MAX_BATCH_VARIANTS), and what the service would refuse said before anything is sent.
  */
-export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: number }): { vary: Array<{ path: string; values: unknown[] }>; combos: number; problems: string[] } {
+export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: number; options?: PriorOption[] }): { vary: Array<{ path: string; values: unknown[] }>; combos: number; problems: string[] } {
   const vary: Array<{ path: string; values: unknown[] }> = [];
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -503,13 +567,26 @@ export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: n
   if (ground?.values.includes('odds') && !vary.some((v) => v.path === 'conditions.pWet') && ctx.pWet == null) {
     problems.push('Ground "odds" needs the odds of wet ground: vary them too, or set wargame.pWet (the bundle holds no rain-day odds).');
   }
+  if (ctx.options && combos <= max) problems.push(...priorProblems(vary, ctx.options));
   return { vary, combos: vary.length ? combos : 0, problems };
 }
 
-/** A variant in words from its values: "Ground wet · Seed 3". */
-export function variantWords(values: Record<string, unknown> | null | undefined, vary: Array<{ path: string }>, options: Array<{ id: string; label: string }> = []): string {
+/**
+ * A variant in words from its values: "Ground wet · Seed 3". With the priors it ran on (a batch that varies a prior),
+ * what the options not varied were given: "Prior: Apch 1 20 % · others Apch 2 80 %".
+ */
+export function variantWords(values: Record<string, unknown> | null | undefined, vary: Array<{ path: string }>, options: Array<{ id: string; label: string }> = [],
+  priors?: Record<string, number> | null): string {
   if (!values) return '';
-  return vary.filter((v) => v.path in values).map((v) => `${varyPathWord(v.path, options)} ${varyValueWord(v.path, values[v.path])}`).join(' · ');
+  const words = vary.filter((v) => v.path in values).map((v) => `${varyPathWord(v.path, options)} ${varyValueWord(v.path, values[v.path])}`);
+  if (priors) {
+    // the scenario's options in its order, then any the batch ran on that the scenario on the board does not have
+    const known = options.map((o) => o.id).filter((id) => id in priors);
+    const ids = [...known, ...Object.keys(priors).filter((id) => !known.includes(id))];
+    const rest = ids.filter((id) => !(`enOptions.${id}.prior` in values)).map((id) => `${options.find((o) => o.id === id)?.label ?? id} ${pc(priors[id])}`);
+    if (rest.length) words.push(`others ${rest.join(', ')}`);
+  }
+  return words.join(' · ');
 }
 
 /** One cell of the batch's table. */

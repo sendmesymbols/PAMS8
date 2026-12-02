@@ -4,7 +4,7 @@ Status: **Phases 1 to 5 built and committed (30 Nov - 1 Dec 2026); Phase 6 built
 Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled and changes A, B, C built 1 Dec 2026
 (section 15); Phase 8 built 1 Dec 2026 and committed 2 Dec 2026 (GeoCore 94aff768, PAMS8 450e44e); every open
 choice settled by the user 2 Dec 2026 (section 15); the board's Analyst view (batch, what happened, calibration) built 2 Dec
-2026.** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+2026; a batch may vary an En option's prior since 2 Dec 2026 (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1284,13 +1284,15 @@ Settled by the user on 2 Dec 2026: `road.snapM` 2 km kept; "Accept all" for the 
 inject re-plays from H, static Own posns reach Red only through White, the truth's En option held by the game). No
 choice in this plan is open now; the data gaps above remain, and each stand-in gives way when a book gives a figure.
 
-Found while building the Analyst view (2 Dec 2026), for the user: **varying an En option's prior in a batch cannot
-work as the service stands.** The batch runs every combination; the service refuses priors that do not add to 1
-when every option has one, and with only some given the tracker and the game count the options alike (the look
-model weighs those given and gives the others none). A fix would be in GeoCore `analyst.apply`: after the varied
-priors are set, the options not varied share what is left (in proportion to their own priors, alike when none),
-and a variant whose varied priors pass 1 is refused. Not built (a change to the service's behaviour); the board
-does not offer the prior meanwhile.
+Found while building the Analyst view (2 Dec 2026): varying an En option's prior in a batch could not work (every
+combination run, priors that do not add to 1 refused when every option has one, and with only some given the
+tracker and the game count the options alike). **Fixed 2 Dec 2026 at the user's word ("Yes, fix it"):** GeoCore
+`analyst.sharePriors`, after each combination's varied priors are set, gives the options not varied what is left, in
+proportion to the priors the scenario gives them (alike when any of them has none); refused with the variant named:
+varied priors over 1, every option varied and not adding to 1 (within 0.01), an option left at 0 (the tracker and the
+game read a 0 as no priors given). Each variant carries `priors` (contract additive). The board offers each option's
+prior when the scenario has two or more, checks every combination the same way before sending (`WargameFormat.
+sharePriors`), says who shares, and names what the others ran on in the variant's row.
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 

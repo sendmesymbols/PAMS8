@@ -86,6 +86,8 @@ const ACTUAL_ROLES = new Set(['planner', 'analyst', 'white', 'admin']);
 
 /** What a part is filled with when chosen (the form shows what it takes beside it). */
 const EXAMPLE: Record<string, string> = { 'conditions.ground': 'dry, wet', 'conditions.visibility': 'clear, haze, fog', 'conditions.pWet': '20 %, 50 %', seed: '1..3' };
+/** The example for a part: an En option's prior takes shares (the others share what is left). */
+const example = (path: string): string => EXAMPLE[path] ?? (/^enOptions\..+\.prior$/.test(path) ? '20 %, 50 %, 80 %' : '');
 
 const emptyDraft = (): AnalystDraft => ({ name: '', runs: '', vary: [{ path: 'conditions.ground', values: 'dry, wet' }], run: '', values: {}, notes: {}, formOpen: null });
 
@@ -201,13 +203,20 @@ export class WargameAnalyst {
 
   private _plan(): { vary: ReturnType<typeof batchVary>['vary']; combos: number; problems: string[]; runsEach: string; opts: RunOptions | null; notes: string[]; scenario: Scenario | null } {
     const sc = this._host.scenario();
-    const p = batchVary(this._draft.vary, { pWet: sc?.conditions.pWet ?? null, max: MAX_BATCH_VARIANTS });
+    const options = (sc?.enOptions ?? []).map((o) => ({ id: o.id, label: o.label || o.id, prior: o.prior ?? null }));
+    const p = batchVary(this._draft.vary, { pWet: sc?.conditions.pWet ?? null, max: MAX_BATCH_VARIANTS, ...(sc ? { options } : {}) });
     const ro = this._runOptions();
     const problems = [...p.problems];
     if ('error' in ro) problems.push(ro.error);
     // a month must agree with D Day: when the month is varied the batch goes without D Day (the service then works
     // first and last light out for the middle of each month)
     const notes: string[] = [];
+    const varied = p.vary.filter((v) => /^enOptions\..+\.prior$/.test(v.path));
+    if (varied.length && varied.length < options.length) {
+      const own = options.filter((o) => !varied.some((v) => v.path === `enOptions.${o.id}.prior`));
+      notes.push(`Priors: in each variant ${own.map((o) => o.label).join(', ')} share${own.length === 1 ? 's' : ''} what the varied ${varied.length === 1 ? 'prior leaves' : 'priors leave'}, `
+        + (own.every((o) => typeof o.prior === 'number') ? 'in proportion to the priors the scenario gives them.' : 'alike (the scenario gives them no priors).'));
+    }
     let scenario = sc;
     if (sc?.clock.dDay && p.vary.some((v) => v.path === 'clock.month')) {
       const { dDay, ...clock } = sc.clock;
@@ -344,7 +353,7 @@ export class WargameAnalyst {
     if (m) {
       const row = this._draft.vary[Number(m[1])];
       if (!row) return;
-      if (m[2] === 'path' && row.path !== v) { row.path = v; row.values = EXAMPLE[v] ?? ''; row.input = ''; }
+      if (m[2] === 'path' && row.path !== v) { row.path = v; row.values = example(v); row.input = ''; }
       else (row as unknown as Record<string, string>)[m[2]] = v;
     } else if (field === 'name' || field === 'runs') this._draft[field] = v;
     else if (field === 'batch') { if (v) void this.selectBatch(v); return; }
@@ -371,7 +380,7 @@ export class WargameAnalyst {
         // the next part not yet varied
         const used = new Set(this._draft.vary.map((r) => r.path));
         const path = ['seed', 'conditions.visibility', 'clock.month', 'clock.hLocal', 'conditions.ground', 'conditions.pWet'].find((x) => !used.has(x)) ?? 'inputs.<path>';
-        this._draft.vary.push({ path, values: EXAMPLE[path] ?? '' });
+        this._draft.vary.push({ path, values: example(path) });
         this._host.render();
         break;
       }
@@ -394,6 +403,8 @@ export class WargameAnalyst {
     const own = (sc?.inputs ?? []).map((i) => i.path).filter((p) => /^[A-Za-z][\w.-]*$/.test(p));
     const offered = [
       ...VARY_OFFERED.filter((p) => p !== 'inputs.<path>').map((p) => ({ path: p as string, label: varyPathWord(p) })),
+      // each En option's prior: the options not varied share what is left in each variant
+      ...(options.length > 1 ? options.map((o) => ({ path: `enOptions.${o.id}.prior`, label: varyPathWord(`enOptions.${o.id}.prior`, options) })) : []),
       ...own.map((p) => ({ path: `inputs.${p}`, label: varyPathWord(`inputs.${p}`) })),
       { path: 'inputs.<path>', label: 'Another of your figures…' },
     ];
@@ -413,7 +424,7 @@ export class WargameAnalyst {
       hasScenario: !!sc,
       batches: this._batches,
       batch: b,
-      variantLabels: (b?.variants ?? []).map((v) => variantWords(v.values, b?.vary ?? [], options) || v.label),
+      variantLabels: (b?.variants ?? []).map((v) => variantWords(v.values, b?.vary ?? [], options, v.priors) || v.label),
       table: batchTable(b),
       effects: batchEffects(b, options),
       pending: this._pending(),

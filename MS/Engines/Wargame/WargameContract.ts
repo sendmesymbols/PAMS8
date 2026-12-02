@@ -595,8 +595,11 @@ export interface BatchVary { path: string; values: unknown[] }
 /** POST /batches: planned variations of one scenario, every combination run. */
 export interface BatchRequest { name?: string; scenario: Scenario; options?: RunOptions; vary: BatchVary[] }
 
-/** One combination of the values and its run. */
-export interface BatchVariant { label: string; values: Record<string, unknown>; run: string; status: RunStatusWord | 'not started' | 'deleted' | string }
+/**
+ * One combination of the values and its run. priors: every En option's prior as the variant runs, when the batch
+ * varies a prior (the varied keep their values, the others share what is left).
+ */
+export interface BatchVariant { label: string; values: Record<string, unknown>; priors?: Record<string, number>; run: string; status: RunStatusWord | 'not started' | 'deleted' | string }
 
 /** One decision finding in one variant (empty where the variant has no such finding or no findings yet). */
 export interface BatchCell { decideByH?: number; odds?: Odds; text?: string }
