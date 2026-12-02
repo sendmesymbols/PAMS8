@@ -18,6 +18,8 @@ export interface AnalystHost {
   scenario(): Scenario | null;
   /** The board's runs and seed, as Start sends them. */
   runOptions(): RunOptions;
+  /** The service's bundle carries the rain grid (ground "odds" may leave pWet out); null when not known. Optional. */
+  rainOdds?(): boolean | null;
   /** The run on the board, if any. */
   current(): { run: string; done: boolean } | null;
   hLocal(): string;
@@ -204,7 +206,7 @@ export class WargameAnalyst {
   private _plan(): { vary: ReturnType<typeof batchVary>['vary']; combos: number; problems: string[]; runsEach: string; opts: RunOptions | null; notes: string[]; scenario: Scenario | null } {
     const sc = this._host.scenario();
     const options = (sc?.enOptions ?? []).map((o) => ({ id: o.id, label: o.label || o.id, prior: o.prior ?? null }));
-    const p = batchVary(this._draft.vary, { pWet: sc?.conditions.pWet ?? null, max: MAX_BATCH_VARIANTS, ...(sc ? { options } : {}) });
+    const p = batchVary(this._draft.vary, { pWet: sc?.conditions.pWet ?? null, max: MAX_BATCH_VARIANTS, rainOdds: this._host.rainOdds?.() ?? null, ...(sc ? { options } : {}) });
     const ro = this._runOptions();
     const problems = [...p.problems];
     if ('error' in ro) problems.push(ro.error);

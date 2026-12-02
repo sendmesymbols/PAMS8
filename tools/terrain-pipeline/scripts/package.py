@@ -38,6 +38,7 @@ PRODUCT_SOURCES = {
     "admin": ["ncgdb"], "boundaries": ["ncgdb"], "sheets": ["ncgdb"], "routes": ["ncgdb"],
     "climate": ["worldclim"],
     "visibility": ["gsod"],
+    "rain": ["gsod"],
     "wind": ["era5_wind"],
     "population": ["worldpop", "worldpop_agesex", "worldpop_density", "worldpop_pwd"],
     "network": ["osm_network", "ncgdb", "heigit_planet_roads"],
@@ -90,10 +91,10 @@ def sources_block(lock: dict, checks: dict, ncgdb: dict | None = None) -> list[d
 SHARING_NOTE = [
     "Sharing limits by source (these apply on top of the restriction above):",
     "  - NCGDB and the formation overlays: only with the data owner's permission.",
-    "  - NOAA GSOD, layer visibility/: for non-U.S. stations the data or any derived product shall not be provided to",
-    "    other users or used for the re-export of commercial services (NCEI GSOD readme). Leave visibility/ out of a",
-    "    bundle that goes to another party (package.py --visibility <a folder that does not exist>) and out of any",
-    "    commercial service.",
+    "  - NOAA GSOD, layers visibility/ and rain/: for non-U.S. stations the data or any derived product shall not be",
+    "    provided to other users or used for the re-export of commercial services (NCEI GSOD readme). Leave visibility/",
+    "    and rain/ out of a bundle that goes to another party (package.py --visibility / --rain <a folder that does not",
+    "    exist>) and out of any commercial service.",
     "  - WorldClim, layer climate/: research and related use; check its terms before passing it on.",
     "  - ERA5 (Copernicus) via WeatherBench 2, layer wind/: CC BY 4.0, may be passed on with the attribution.",
     "  - OpenStreetMap-derived pixels and features: ODbL, attribution and share-alike.",
@@ -167,7 +168,7 @@ AUX_LAYERS = {
 
 def grotbc_block(bundle: Path, vector: Path, climate: Path | None = None, network: Path | None = None,
                  settlements: Path | None = None, population: Path | None = None,
-                 visibility: Path | None = None, wind: Path | None = None) -> dict | None:
+                 visibility: Path | None = None, wind: Path | None = None, rain: Path | None = None) -> dict | None:
     """Copy the v2 vector files into the bundle and describe the v2 layers; None for a v1 bundle. Every layer and
     file names its `sources` (ids in manifest.sources)."""
     layers = {k: dict(v, path=k) for k, v in AUX_LAYERS.items() if (bundle / k).is_dir()}
@@ -192,6 +193,11 @@ def grotbc_block(bundle: Path, vector: Path, climate: Path | None = None, networ
                 shutil.copyfile(visibility / name, bundle / "visibility" / name)
             out["visibility"] = {"index": "visibility/visibility.json", "data": "visibility/visibility.bin",
                                  "sources": PRODUCT_SOURCES["visibility"]}
+        if rain is not None and (rain / "rain.json").exists():
+            (bundle / "rain").mkdir(exist_ok=True)
+            for name in ("rain.json", "rain.bin"):
+                shutil.copyfile(rain / name, bundle / "rain" / name)
+            out["rain"] = {"index": "rain/rain.json", "data": "rain/rain.bin", "sources": PRODUCT_SOURCES["rain"]}
         if wind is not None and (wind / "wind.json").exists():
             (bundle / "wind").mkdir(exist_ok=True)
             for name in ("wind.json", "wind.bin"):
@@ -269,6 +275,8 @@ def main() -> int:
     ap.add_argument("--climate", type=Path, default=Path("work/climate"), help="climate.json / climate.bin (climate.py)")
     ap.add_argument("--visibility", type=Path, default=Path("work/visibility"),
                     help="visibility.json / visibility.bin (visibility.py; the OCOKA view by month)")
+    ap.add_argument("--rain", type=Path, default=Path("work/rain"),
+                    help="rain.json / rain.bin (rain.py; rain days and wet ground by month)")
     ap.add_argument("--wind", type=Path, default=Path("work/wind"),
                     help="wind.json / wind.bin (wind.py; ERA5 wind climatology by month and hour)")
     ap.add_argument("--population", type=Path, default=Path("work/population"),
@@ -307,7 +315,7 @@ def main() -> int:
         "restricted": bool(ncgdb),
     }
     v2 = grotbc_block(args.bundle, args.grotbc_vector, args.climate, args.network, args.settlements, args.population,
-                      args.visibility, args.wind)
+                      args.visibility, args.wind, args.rain)
     if v2:
         manifest["dataVersion"] = 2
         manifest["layers"].update({k: k for k in v2["layers"]})

@@ -203,13 +203,13 @@ sources:
   # 2016-2025 (the latest ten years; NCEI's 2025 record stops on 2025-08-24). Owner's rule: latest data, every source
   # named with its location and date. GSOD 2026 does not exist yet (HTTP 404, 2026-11-10).
   - id: gsod
-    name: NOAA NCEI Global Summary of the Day (GSOD), daily station records (visibility, fog and weather flags)
+    name: NOAA NCEI Global Summary of the Day (GSOD), daily station records (visibility, fog, precipitation and weather flags)
     version: "GSOD 'access' CSVs (derived from the Integrated Surface Database); readme dated 2020-10-28"
     dataDate: "2016-2025 (2025 to 2025-08-24: the end of NCEI's published record; daily means per station-day, GMT days)"
     released: "continuously updated by NCEI; read 2026-11-10 (2024 files last modified 2025-01-21; station list isd-history.csv)"
     licence: "NCEI GSOD readme: 'free and unrestricted use in research, education, and other non-commercial activities. However, for non-U.S. locations' data, the data or any derived product shall not be provided to other users or be used for the re-export of commercial services.' Data exchanged under WMO Resolution 40 (Cg-XII); a country may restrict its re-export."
     attribution: "NOAA National Centers for Environmental Information, Global Surface Summary of the Day (GSOD), from the Integrated Surface Database"
-    restriction: "Non-commercial use only. The visibility layer (visibility/) is derived from non-U.S. stations: do not provide it to other users and do not use it in a commercial service. Leave it out of a bundle that goes to another party."
+    restriction: "Non-commercial use only. The visibility and rain layers (visibility/, rain/) are derived from non-U.S. stations: do not provide them to other users and do not use them in a commercial service. Leave them out of a bundle that goes to another party."
     landing: https://www.ncei.noaa.gov/data/global-summary-of-the-day/        # the web accessible folder named in the readme; readme at doc/readme.txt
     files:
       - name: isd-history.csv

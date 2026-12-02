@@ -22,6 +22,11 @@ export interface ScenarioOptions {
   visibility: 'odds' | 'clear' | 'haze' | 'fog';
   /** The bundle's movers, from the service's info; when given, every mover is checked against it. */
   movers?: string[] | null;
+  /**
+   * The service's bundle carries the rain grid (info `grids` lists `rain`): ground "odds" with no pWet takes the month's
+   * share of wet-ground days at the area's middle from it. False: pWet is needed; null / undefined: not known yet.
+   */
+  rainOdds?: boolean | null;
   /** The service's largest area (info limits), km2. */
   maxAreaKm2?: number | null;
   /** Ground round the units and approaches taken into the area, metres (default 3000). */
@@ -793,8 +798,13 @@ export function buildScenario(input: BuildInput): Built {
   };
   if (airAvenues.length) scenario.air = { avenues: airAvenues };
   if (o.ground === 'odds' && (scenario.conditions.pWet == null)) {
-    missing.push({ id: 'pWet', text: 'Ground "odds" needs the chance of wet ground.', fix: 'Set wargame.pWet (0 to 1).', blocking: true });
-    return { scenario: null, missing, notes, counts };
+    if (o.rainOdds) {
+      notes.push("Ground odds: the chance of wet ground is the month's share of wet-ground days at the area's middle, from the bundle's rain grid (set wargame.pWet to give your own).");
+    } else {
+      const why = o.rainOdds === false ? " The service's bundle carries no rain grid." : '';
+      missing.push({ id: 'pWet', text: `Ground "odds" needs the chance of wet ground.${why}`, fix: 'Set wargame.pWet (0 to 1).', blocking: true });
+      return { scenario: null, missing, notes, counts };
+    }
   }
   return { scenario, missing, notes, counts };
 }

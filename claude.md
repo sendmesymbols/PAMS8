@@ -633,6 +633,12 @@ MS/
   options not varied share what is left: GeoCore `analyst.sharePriors`, the board's `WargameFormat.sharePriors`
   checks each combination first, variant `priors`), What happened (a box per ranged finding in its unit), Calibration
   (verdicts, proposals, Copy the report). `run.mjs` 247 (316 with the service), `doctrine.mjs` 373.
+  **Rain odds** (2 Dec 2026, data gap 1 closed): the bundle's rain grid (`rain/`, `grotbc.rain`; pipeline `rain.py` from
+  the NOAA GSOD daily records, `add_rain_to_bundle.py`; monthly `r10_MM` days of 10 mm or more, `wet_MM` wet ground = a
+  rain day and the 2 after; `WargameDoctrine weather.rainDayMm` / `wetDaysAfter`, E on FM 5-33 p B-5 and ETCCDI R10mm).
+  Ground "odds" with no `pWet` takes the month's `wet_MM` at the area's middle when the service's `info` bundle lists
+  `grids: rain` (GeoCore validation, weather model; board Gather `rainOdds`, Analyst batch). `run.mjs` 251 (320 with the
+  service), `doctrine.mjs` 383.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

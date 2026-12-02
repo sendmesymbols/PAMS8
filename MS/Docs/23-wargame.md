@@ -123,6 +123,10 @@ Check my plan reads an En posn drawn inside the Obj as that Obj (one objective, 
   than the service's `maxAreaKm2`.
 - **Clock**: H, D Day and the zone from the Aprc when it is on, else `wargame.hLocal`, `dDay`, `utcOffsetH`; with no
   D Day the month is today's, said so.
+- **Ground**: `wargame.ground` dry, after rain or by the month's odds. By the odds with `wargame.pWet` set, the runs
+  are wet with that chance; with it empty the service takes the month's share of wet-ground days at the area's
+  middle from the bundle's rain grid when its `info` lists the grid (`grids` has `rain`; said in the notes), and
+  Gather blocks only when the service's bundle carries no rain grid. See "Rain odds" below.
 - ORBAT **ids** only, never ORBAT content; dropped when no ORBAT dataset is set.
 
 ## Phase 2: deadlines, the battle clock, the Finding view, the map
@@ -423,7 +427,8 @@ happened and the report a planner, analyst, White or admin. Three sections:
   "Another of your figures…" takes any path). Every combination of the values is a run, at most 64, run one after
   another with **Runs each** (auto or a number; the Start view's setting when empty) and the board's seed. The form
   says what it would send before anything goes: the combinations, a value it cannot read, a part varied twice, more
-  than 64, ground "odds" without the odds of wet ground. When the month is varied on a scenario with a D Day, the
+  than 64, ground "odds" without the odds of wet ground (only when the service's bundle carries no rain grid). When
+  the month is varied on a scenario with a D Day, the
   batch goes without the D Day (a month must agree with it) and with D Day's month for the scenario as sent; the
   service then works first and last light out for the middle of each month; the form says so. Each En option's
   **prior** is offered when the scenario has two options or more (shares or per cent; 20 %, 50 %, 80 % filled in): in
@@ -452,6 +457,27 @@ happened and the report a planner, analyst, White or admin. Three sections:
 
 The calibration's method settings are `WargameDoctrine.json calibration.minActuals` (10) and `calibration.alpha`
 (0.05), confirmed by the user on 2 Dec 2026.
+
+## Rain odds (2 Dec 2026)
+
+Data gap 1 of the plan (daily rain odds) closed: the bundle carries a **rain grid** (`rain/rain.json` + `rain.bin`,
+`grotbc.rain`), built by `tools/terrain-pipeline/scripts/rain.py` from the same NOAA GSOD daily station records as the
+visibility grid (2016-2025) and patched into the live bundle by `add_rain_to_bundle.py`, no rebuild. Per month it
+holds `r10_MM`, the share of days with 10 mm of rain or more, and `wet_MM`, the share of days with wet ground: a rain
+day and the 2 days after it. A station that flags rain but seldom gives its amount (Lahore and Sialkot airports,
+Larkana, Layyah, Mithi ...) is left out, so it does not read as dry; 135 stations are used, inverse-distance from the
+nearest 4 within 300 km, no height correction.
+
+- The rule: FM 5-33 p B-5, "Light showers seldom affect trafficability ... moderate or greater rain will degrade it",
+  with no amount and no drying time; `WargameDoctrine.json weather.rainDayMm` (10, ETCCDI R10mm taken as moderate
+  rain) and `weather.wetDaysAfter` (2) are decisions (E) with where they were searched. The grid's header states the
+  rule it was built by; the service says so when the doctrine file differs.
+- GeoCore: `info` lists each bundle's `grids`; validation takes ground "odds" with no `pWet` only for a bundle with
+  the rain grid; the weather model reads `wet_MM` at the area's middle and cites the grid (stations, years, nearest
+  station) and the two figures. A scenario `pWet` still wins.
+- The board: Gather (`rainOdds`) and the Analyst batch check follow the service's `grids`.
+- Checks on the data (stations.json): July wet ground on 50 % of Lahore's days (10 mm or more on 21 %), 67 % at
+  Islamabad (Chaklala), 17-20 % at Karachi; December 7 % or less on the plains.
 
 ## The plan file
 
@@ -512,5 +538,6 @@ what happened in each unit (H+2:30, a local time nearest H, +1d, h:mm), the rows
 and the report as text; the controller against a fake service (a Blue key asks for neither side, a batch not sent
 while a value is wrong, sent as parsed with the runs each, D Day left out only when the month is varied, a variant
 opened on the Board, nothing recorded while a value is wrong, the clipboard refused). With the service: a batch from
-the board's form played to its end, the table and what moves each decision, ground "odds" refused as the board says,
+the board's form played to its end, the table and what moves each decision, ground "odds" with no odds taken on a
+bundle with the rain grid (refused without it) as the board says,
 a value typed as the board takes it recorded inside its range, the report counting it.

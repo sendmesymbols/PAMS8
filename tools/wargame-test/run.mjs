@@ -194,6 +194,16 @@ check('nothing on the map: no scenario, Own units needed', none.scenario === nul
 check('a bad H blocks', S.buildScenario({ records: bnDef, options: { ...OPTS, hLocal: '25:00' } }).missing.some((m) => m.id === 'clock' && m.blocking));
 check('an area larger than the service takes blocks', S.buildScenario({ records: bnDef, options: { ...OPTS, maxAreaKm2: 1 } }).missing.some((m) => m.id === 'area' && m.blocking));
 check('ground by the odds without pWet blocks', S.buildScenario({ records: bnDef, options: { ...OPTS, ground: 'odds' } }).scenario === null);
+{
+  // 2 Dec 2026: a service bundle with the rain grid gives the odds itself
+  const rain = S.buildScenario({ records: bnDef, options: { ...OPTS, ground: 'odds', rainOdds: true } });
+  check('ground by the odds, no pWet, a bundle with the rain grid: sent with pWet null and said so', rain.scenario?.conditions.ground === 'odds' && rain.scenario.conditions.pWet === null
+    && rain.notes.some((x) => x.includes('rain grid')) && !rain.missing.some((m) => m.id === 'pWet'));
+  const none = S.buildScenario({ records: bnDef, options: { ...OPTS, ground: 'odds', rainOdds: false } });
+  check('ground by the odds, no pWet, a bundle without the rain grid: blocks and says why', none.scenario === null && none.missing.some((m) => m.id === 'pWet' && m.blocking && m.text.includes('no rain grid')));
+  const mine = S.buildScenario({ records: bnDef, options: { ...OPTS, ground: 'odds', pWet: 0.3, rainOdds: true } });
+  check('ground by the odds with pWet: your chance is sent, the grid not named', mine.scenario?.conditions.pWet === 0.3 && !mine.notes.some((x) => x.includes('rain grid')));
+}
 const noDay = S.buildScenario({ records: bnDef, options: { ...OPTS, dDay: '', todayMonth: 3 } });
 check('no D Day: the month is today\'s, and said so', noDay.scenario.clock.month === 3 && !noDay.scenario.clock.dDay && noDay.notes.some((x) => x.includes('month')));
 check('ORBAT ids dropped without an ORBAT dataset', !JSON.stringify(S.buildScenario({ records: bnDef, options: { ...OPTS, dataset: { bundle: 'pk' } } }).scenario).includes('orbatUnit'));
@@ -520,6 +530,8 @@ const url = process.env.WARGAME_TEST_URL;
   check('Analyst: ground "odds" needs the odds of wet ground', F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: null }).problems.some((p) => p.includes('odds of wet ground'))
     && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: 0.3 }).problems.length === 0
     && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }, { path: 'conditions.pWet', values: '0.3' }], { pWet: null }).problems.length === 0);
+  check('Analyst: ground "odds" with no odds is fine when the service bundle carries the rain grid', F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: null, rainOdds: true }).problems.length === 0
+    && F.batchVary([{ path: 'conditions.ground', values: 'dry, odds' }], { pWet: null, rainOdds: false }).problems.some((p) => p.includes('no rain grid')));
   const opts3 = [{ id: 'o1', label: 'Apch 1', prior: 0.5 }, { id: 'o2', label: 'Apch 2', prior: 0.3 }, { id: 'o3', label: 'Apch 3', prior: 0.2 }];
   const sp = F.sharePriors({ o1: 0.8 }, opts3);
   check('Analyst: a prior varied, the others share what is left as the scenario\'s priors give them (3 : 2)', !sp.problem && Math.abs(sp.priors.o2 - 0.12) < 1e-9 && Math.abs(sp.priors.o3 - 0.08) < 1e-9, JSON.stringify(sp));
@@ -957,9 +969,15 @@ if (url) {
     check('service: the batch table reads as the board draws it: a decision in each variant', Array.isArray(bt.table) && bt.table.length > 0 && tb.length === bt.table.length && tb.every((r) => r.cells.length === 2) && tb.some((r) => r.cells.every((c) => c.h !== null)), `${bt.table?.length} decisions: ${tb.map((r) => r.text).join(' | ')}`);
     const fx = F.batchEffects(bt);
     if (!quiet) console.log(`INFO  what moves each decision: ${fx.length ? fx.map((e) => `${e.title}: ${e.text}`).join(' | ') : 'nothing moves by a minute or more'}`);
-    const refused = await post('/batches', { scenario: live, vary: [{ path: 'conditions.ground', values: ['odds'] }] });
-    check('service: ground "odds" with no odds of wet ground is refused, as the board says before sending', refused.status === 400 && JSON.stringify(refused.body).includes('pWet')
-      && F.batchVary([{ path: 'conditions.ground', values: 'odds' }], { pWet: live.conditions.pWet }).problems.length === 1, JSON.stringify(refused.body).slice(0, 200));
+    // ground "odds" with no pWet: refused unless the service's bundle carries the rain grid (2 Dec 2026), as the board says before sending
+    const rainGrid = (inf.body.data?.bundles?.pk?.grids ?? []).includes('rain');
+    const refused = await post('/batches', { scenario: { ...live, conditions: { ...live.conditions, pWet: null } }, options: { runs: 1, seed: 7 }, vary: [{ path: 'conditions.ground', values: ['odds'] }] });
+    const boardSays = F.batchVary([{ path: 'conditions.ground', values: 'odds' }], { pWet: null, rainOdds: rainGrid }).problems.length;
+    if (rainGrid) {
+      check('service: ground "odds" with no pWet on a bundle with the rain grid is taken, as the board says before sending', refused.status === 202 && boardSays === 0, JSON.stringify(refused.body).slice(0, 200));
+    } else {
+      check('service: ground "odds" with no odds of wet ground is refused, as the board says before sending', refused.status === 400 && JSON.stringify(refused.body).includes('pWet') && boardSays === 1, JSON.stringify(refused.body).slice(0, 200));
+    }
     // a prior varied: the service gives the options not varied what is left, as the board's check works it out
     {
       const scP = structuredClone(scA);

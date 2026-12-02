@@ -268,6 +268,10 @@ export default class Wargame {
       client: () => this._client,
       scenario: () => this._built?.scenario ?? this._lastScenario,
       runOptions: () => ({ runs: this._runs, seed: this._opts.seed, ...(this._runs === 'auto' ? { maxRuns: this._opts.maxRuns } : {}) }),
+      rainOdds: () => {
+        const b = this._info?.data?.bundles?.[this._opts.dataset.bundle];
+        return b ? (b.grids ?? []).includes('rain') : null;
+      },
       current: () => (this._run ? { run: this._run.run, done: this._run.status === 'done' } : null),
       hLocal: () => this._built?.scenario?.clock.hLocal ?? this._lastScenario?.clock.hLocal ?? this._opts.hLocal,
       window: () => this._window(),
@@ -1035,6 +1039,7 @@ export default class Wargame {
         options: {
           dataset: ds, hLocal, dDay, utcOffsetH: utc, fromH: o.fromH, toH: o.toH, ground: o.ground, pWet: o.pWet,
           visibility: o.visibility, movers: bundle?.profiles ?? null, maxAreaKm2: this._info?.limits?.maxAreaKm2 ?? null,
+          rainOdds: bundle ? (bundle.grids ?? []).includes('rain') : null,
           areaMarginM: o.areaMarginM, inputs: o.inputs,
         },
       });

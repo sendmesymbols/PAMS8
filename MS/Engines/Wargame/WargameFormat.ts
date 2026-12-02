@@ -543,7 +543,7 @@ export function parseVaryValues(path: string, text: string): { values: unknown[]
  * The batch's parts from the form: each path checked and its values parsed, the combinations counted (at most
  * MAX_BATCH_VARIANTS), and what the service would refuse said before anything is sent.
  */
-export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: number; options?: PriorOption[] }): { vary: Array<{ path: string; values: unknown[] }>; combos: number; problems: string[] } {
+export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: number; options?: PriorOption[]; rainOdds?: boolean | null }): { vary: Array<{ path: string; values: unknown[] }>; combos: number; problems: string[] } {
   const vary: Array<{ path: string; values: unknown[] }> = [];
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -564,8 +564,8 @@ export function batchVary(rows: VaryDraft[], ctx: { pWet: number | null; max?: n
   const max = ctx.max ?? 64;
   if (combos > max) problems.push(`${combos} combinations: at most ${max} (fewer values, or fewer parts)`);
   const ground = vary.find((v) => v.path === 'conditions.ground');
-  if (ground?.values.includes('odds') && !vary.some((v) => v.path === 'conditions.pWet') && ctx.pWet == null) {
-    problems.push('Ground "odds" needs the odds of wet ground: vary them too, or set wargame.pWet (the bundle holds no rain-day odds).');
+  if (ground?.values.includes('odds') && !vary.some((v) => v.path === 'conditions.pWet') && ctx.pWet == null && !ctx.rainOdds) {
+    problems.push('Ground "odds" needs the odds of wet ground: vary them too, or set wargame.pWet (the service bundle carries no rain grid).');
   }
   if (ctx.options && combos <= max) problems.push(...priorProblems(vary, ctx.options));
   return { vary, combos: vary.length ? combos : 0, problems };

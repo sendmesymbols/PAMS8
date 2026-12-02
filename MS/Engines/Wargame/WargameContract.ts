@@ -352,7 +352,7 @@ export interface StreamSettings {
   source: string;
 }
 
-export interface BundleVersion { name: string; built: string; dataVersion: number; network?: string; profiles: string[] }
+export interface BundleVersion { name: string; built: string; dataVersion: number; network?: string; profiles: string[]; /** The grids it carries (2 Dec 2026, additive): `rain` lets ground "odds" leave pWet out. */ grids?: string[] }
 export interface OrbatVersion { version: number; stamp: string }
 export interface DoctrineVersion { files: Record<string, { version: string; stamp: string }> }
 

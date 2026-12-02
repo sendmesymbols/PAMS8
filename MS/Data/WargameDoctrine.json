@@ -60,6 +60,21 @@
       "dataDate": "in Material/Literature",
       "short": "IBB",
       "file": "Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
+    },
+    {
+      "id": "fm533",
+      "name": "FM 5-33 Terrain Analysis (1990), Appendix B Weather: precipitation and trafficability (p B-5)",
+      "dataDate": "1990",
+      "short": "FM 5-33",
+      "file": "Material/fm5-33(90).pdf"
+    },
+    {
+      "id": "etccdi",
+      "name": "ETCCDI (WMO CCl / WCRP CLIVAR / JCOMM Expert Team on Climate Change Detection and Indices): Definitions of the 27 core indices, R10mm",
+      "dataDate": "last updated 2009-09-15; fetched 2026-12-02",
+      "short": "ETCCDI core indices",
+      "url": "https://etccdi.pacificclimate.org/list_27_indices.shtml",
+      "file": "Material/Literature/2. Online/ETCCDI - Definitions of the 27 core indices (2009).txt"
     }
   ],
   "stream": {
@@ -150,6 +165,31 @@
       "src": "First light is the start of morning civil twilight and last light the end of evening civil twilight: the sun's centre 6 degrees below the horizon (zenith 96). The same convention the Aprc already uses for its first and last light (AprcWrite.ts).",
       "decided": "The user, 30 Nov 2026: civil twilight, as the Aprc, chosen over sunrise and sunset (the old Mov Plan code and the Move Planner's default, MoveDoctrine light, sun 0.833 degrees below the horizon)",
       "searched": "IC s66 p 300 and OoW Vol II p 30 (day, night, dawn and dusk attacks by first and last light), IBB p 372, MW p 191, AMP, SD Vol II p 14.1418 (mark first and last light on the movement graph): the books use first and last light without defining them"
+    }
+  },
+  "weather": {
+    "note": "Ground \"odds\" with no pWet (Wargame_Plan.md section 15, gap 1): the weather model takes the month's share of days with wet ground at the area's middle from the bundle's rain grid (tools/terrain-pipeline/scripts/rain.py, NOAA GSOD daily station records). The grid is built by the two figures below and states them in its header; the service says so when the grid and this file differ.",
+    "rainDayMm": {
+      "value": 10,
+      "basis": "E",
+      "src": "A rain day, the day that wets the ground, has 10 mm of rain or more. FM 5-33 p B-5 gives the rule: light showers seldom affect trafficability, moderate or greater rain degrades it, and the choice of dry or wet ground is the analyst's judgement. It gives no amount. ETCCDI's core index R10mm counts the days with 10 mm or more; the wargame takes it as moderate or greater rain. ATP 2-01.3 Table B-13 grades rain by its hourly rate (moderate 0.11-0.30 inch an hour), which a station's daily total cannot give.",
+      "refs": [
+        { "book": "fm533", "page": "B-5", "quote": "Light showers seldom affect trafficability.", "role": "rule", "checked": { "status": "ok", "pdfPage": 170, "on": "2026-12-02", "how": "pdftotext of Material/fm5-33(90).pdf" } },
+        { "book": "fm533", "page": "B-5", "quote": "However, moderate or greater rain will degrade it.", "role": "rule", "checked": { "status": "ok", "pdfPage": 170, "on": "2026-12-02", "how": "pdftotext of Material/fm5-33(90).pdf" } },
+        { "book": "etccdi", "page": "", "quote": "R10mm Annual count of days when PRCP≥ 10mm", "role": "context", "checked": { "status": "ok", "pdfPage": 1, "on": "2026-12-02", "how": "saved text of Material/Literature/2. Online/ETCCDI - Definitions of the 27 core indices (2009).txt" } }
+      ],
+      "decided": "2026-12-02, for the wargame's odds of wet ground (the user: \"Yes, build it\", the rain-day layer)",
+      "searched": "The Pakistani books (IBB, IC, OoW Vol I-III, MW, DW, MIB, GSP 1947, SZB, IPB, LSF, SD Vol I-III, AMP, Glossary, KYE 2019) for rain, after rain, wet season, boggy (2 Dec 2026): MIB p 16 says heavy rains may make the ground boggy, none gives an amount; FM 5-33 p B-5; ATP 2-01.3 p 4-23 and Table B-13 (rain by the hour, not daily totals); the India Meteorological Department's 24-hour bands (moderate rain 15.6-64.4 mm) could not be read (moes.gov.in refused the fetch; IMD press releases carry no legend): used as a check only, 10 mm is the lower, wetter figure."
+    },
+    "wetDaysAfter": {
+      "value": 2,
+      "basis": "E",
+      "src": "The ground stays wet on a rain day and on the 2 days after it. FM 5-33 p B-5 leaves the choice of wet values to the analyst; no book or manual in the library gives how long the ground stays wet. Two days lies in the 2-3 days one soil study reports for soil moisture to return after more than 10 mm of rain (Acta Agriculturae Scandinavica B, 2016, read only in a search summary: the publisher refused the fetch), and keeps a wet spell short where the sun dries the ground fast.",
+      "refs": [
+        { "book": "fm533", "page": "B-5", "quote": "Precipitation is very important to trafficability.", "role": "context", "checked": { "status": "ok", "pdfPage": 170, "on": "2026-12-02", "how": "pdftotext of Material/fm5-33(90).pdf" } }
+      ],
+      "decided": "2026-12-02, for the wargame's odds of wet ground (the user: \"Yes, build it\", the rain-day layer)",
+      "searched": "The Pakistani books as weather.rainDayMm (2 Dec 2026: days after rain, dries, dry out, boggy); FM 5-33 Appendix B; ATP 2-01.3; FM 63-20 (rain over 0.1 inch an hour or 2 inches in 12 hours critical for an FSB, not for the going); a web search for trafficability days after rain (US WES / NRMM wet-season cone index, soil workability studies): no military figure; the Acta Agric Scand B 2016 study (10.1080/09064710.2016.1210210) could not be read."
     }
   },
   "road": {

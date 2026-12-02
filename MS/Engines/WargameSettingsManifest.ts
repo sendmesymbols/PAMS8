@@ -95,9 +95,9 @@ export const wargameSettingsManifest: SettingDescriptor[] = [
     options: [
       { value: 'dry', label: 'Dry' },
       { value: 'wet', label: 'After rain' },
-      { value: 'odds', label: 'By the odds (needs the chance of wet ground)' },
+      { value: 'odds', label: "By the month's odds" },
     ],
-    help: 'The going the runs assume. "By the odds" needs pWet: the bundle holds monthly normals, not the days it rains.',
+    help: "The going the runs assume. \"By the month's odds\" draws wet ground per run: with the chance in wargame.pWet, else the month's share of wet-ground days at the area's middle from the bundle's rain grid (10 mm of rain or more in a day, wet on it and the 2 days after; NOAA station records).",
   },
   {
     path: ['wargame', 'visibility'],
