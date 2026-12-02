@@ -6,7 +6,9 @@ Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled an
 choice settled by the user 2 Dec 2026 (section 15); the board's Analyst view (batch, what happened, calibration) built 2 Dec
 2026; a batch may vary an En option's prior since 2 Dec 2026 (section 15); data gap 1 (daily rain odds) closed 2 Dec 2026 by
 the bundle's rain grid, and data gap 4 (bridge classes) the same day by every source on hand and asks; data gap 2 (drone
-figures) built 2 Dec 2026 from KYE-2019 and ATP 3-90.5, with the En's drones on the map (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+figures) built 2 Dec 2026 from KYE-2019 and ATP 3-90.5, with the En's drones on the map (section 15).** Phases 1 to 8
+are built. **Phase 9 (the Own attack timed, the En counter-attack) planned 2 Dec 2026 after Example 7 was played
+through, its choices settled the same day (section 15), built 3 Dec 2026 (not committed); next part C, then Phase 10.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1188,6 +1190,162 @@ the user and never applied to a doctrine file by the service.
   month that disagrees with the D Day, and needs a month without one), and says so; an En option's prior is not
   offered (section 15). `run.mjs` 236, with the service 303; no service change.
 
+### Phase 9: the Own attack timed, the En counter-attack (planned 2 Dec 2026, built 3 Dec 2026)
+
+**Why.** Example 7 (an own Bn attack as drawn) was played through on the live service on 2 Dec 2026. The run works and
+every view opens, but an attack course carries no Own move (Check my plan's what-if is a defence's: an attack check
+returns axes, FUPs, SLs and Objs in `groups`, no `whatIf`) and no En option (Gather takes them from En attack arrows
+or the Ground Guide's approaches; an En in defence draws neither). So timespace, exposure, the reserve, the tracker,
+the aim and Report / branch say nothing about the attack, and the aim lists "an objective captured by a time" as not
+judged ("needs the Own attack's timing"). The findings were the plan check's gates, the light, the weather and the
+rations. Every example is also built geometry only, so no example carries an Own move, defences included (part C).
+
+**What it answers** (times from H, the clock's H):
+1. When the assault Coys must leave the Assy Area at the latest to cross the SL at H, with the odds (a decision).
+2. When they are on each Obj, when it is fought through (taken) and when the last is reorganised (ranges).
+3. By night: the attack and its reorganisation end before daylight (IC s68 para 13 b p 334, the rule the plan check's
+   H-hour sum and the Aprc's Time Calc already apply), with the odds against the light model's first light.
+4. A later phase: H2 from Obj 1 taken, and the gap the En has to react against `attack.phase2.maxGapMin` (IBB p 176 c).
+5. The En counter-attack: which depth posn or reserve, when it reaches each Obj (the books' reaction times, then the
+   way on the ground), and whether the Obj is reorganised before it arrives.
+6. The aim: the Obj captured by the time the Aprc gives (`capturedBy`).
+
+**Contract** (additive; contract stays 1; each with a schema test; GeoCore `docs/wargame.md` updated):
+- `Course.attack?: { night: boolean | null; phases: AttackPhase[] }` with `AttackPhase { id; label; units: string[];
+  after?: string; assy?: LonLat; fup: LonLat[]; sl: LonLat[]; axis: LonLat[]; obj: LonLat[]; objLabel: string;
+  bunkers?: boolean }` (`fup` and `obj` rings or one point; `axis` tail to head). Validation names the path at fault:
+  an axis under 2 points, a unit not in the course, an `after` naming no phase, a cycle.
+- `EnOption.reaction?: { from: 'H'; echelon: string }`: the option sets off after H by the reaction row for its
+  force's echelon. `avenue` becomes optional for an option with `onto` and a `reaction`: the service finds the way
+  from its lead's place to `onto` for the lead's mover, as it routes an Own move with no route. An option without
+  `reaction` sets off at H, as now.
+- `capturedBy {at, byH}` exists; `at` is matched to the phase whose Obj holds it, else the nearest Obj within 1 km (M).
+- No new finding shape. New model id `assault`; the clock's Own moves lane carries its legs.
+
+**GeoCore**
+- Model `assault` (new; trust strong, book rates and arithmetic on the ground as timespace; needs light, weather,
+  timespace). Prepare, per phase: the way Assy → FUP for the units' mover (on foot unless every unit is mounted) on
+  the class grid; FUP → SL → Obj along the axis as drawn to the Obj's near edge; the SLOW-GO share and, in mountains,
+  the climb of the assault stretch. Figures from `PlanDoctrine.json` with their proof, never copied: `attack.fupMin`
+  (IC s66 para 13 f p 312), `attack.assaultMinPer100m` (Understanding Aprc Sec I p 20), `attack.fightOnObjMin.ph1 /
+  .ph2` (p 21), `attack.reorgMin` (p 24), `attack.phase2.fupMin`, `attack.phase2.maxGapMin`,
+  `terrain.kinds.mountain.uphillCoverMinPer350m` (MW Annex F). The bunkered figures (2 h, 1.5 h) are in
+  `fightOnObjMin`'s `src` only: add `ph1Hard` / `ph2Hard` with the same ref (verify.py) before use. The approach
+  march at the Own rates timespace uses, by the light.
+  Sample: one approach-march quantile per unit per run (as timespace); wet ground and visibility from weather. The
+  assault pace, the fighting and the reorganisation are the books' single figures (no spread: choice 3); SLOW-GO, wet
+  ground and the climb set their time.
+  Evaluate, per run and phase in order: phase 1 crosses the SL at H; a later phase's H2 = the previous Obj taken +
+  the move to its FUP + `phase2.fupMin`; on the Obj = SL crossed + the assault; taken = + the fighting; reorganised =
+  + `reorgMin` (last phase). The latest leave from the Assy Area to be at the SL by H is solved as timespace's
+  `latestRelease` (the light changes the rate). Outcomes `atk.<phase>.leaveH`, `.onObjH`, `.takenH`, `.reorgH`.
+  Findings: (a) decision **Leave the Assy Area by** (decideByH at `decide.inTimeAt`, the march's spread as the why);
+  (b) measure per phase, on / taken / reorganised with 8-in-10 ranges; (c) by night, **Done before first light** n in
+  10 and the hours of dark left; (d) a later phase, H2 and the gap against `maxGapMin`; (e) per counter-attack
+  option, **Reorganised before the En C Attk** n in 10 with its arrival range (an option with no way says so).
+  State: each leg on the Own moves lane and the assault units' places along their way at the clock time.
+- `timespace`: an option with `reaction` sets off at a sampled time from the ladder already in `IpbDoctrine.json
+  decisionPoints.reserveLadder` (IDD p 5: Bn 1 h, Bde 2-4 h, Div 4-6 h of the attack); a Coy or less in depth by GSP
+  p 83 (35-40 min of the attack; choice 2); Corps (12-16 h of the decision) is not used without a decision time and
+  says so. Span draws, the middle in the book run. An option with no avenue is routed from its lead. `Happened` holds
+  the En's draw once the clock passes the option's start, not H.
+- `aim`: `capturedBy` judged as the share of runs whose Obj at `at` is taken by `byH`; dropped from `notJudgedWords`
+  when the course has an attack. The counter-attack is a race, not a fight: whether the Obj holds is not judged (said).
+- Tests on the synthetic bundle: hand-worked times on a straight axis (night foot rate, 5 min in the FUP, 3 min a
+  100 m, 90 min, 40 min); SLOW-GO on the assault stretch slows it; the leave-by moves earlier by the march's added
+  time; two phases chain; a Bde reaction of 2-4 h gives arrivals inside 2 h + the way and 4 h + the way at book
+  rates; capturedBy shares; same bytes at 1 and 8 workers; a defence scenario's findings unchanged byte for byte on
+  the same seed (nothing built before changes).
+
+**PAMS8**
+- Gather (`WargameScenario.ts`): a course whose check is an attack (or, with no check, whose symbols hold an FUP and
+  an attack arrow) gets `attack` from the check's `groups` (axis, Obj, FUP, SL, `phase` / `after`). The Assy Area: the
+  built role `assy`, else the 2525D Assembly Area behind the FUP within `attack.assyPreferM`. The assault units: a
+  Coy arrow's or a built role's Coys, else the two Own units nearest the FUP not in the BOF or the reserve and not
+  taken by another phase (two Coys assault: IBB S47 para 17 a p 248), said in Taken as. `night` from the Aprc
+  limitations, else the built plan's meta, else not known (the service reads the light at H); `bunkers` from the Aprc.
+- En counter options (choice 1): each drawn C Attk arrow (with `reaction`), and each En unit or posn not attacked
+  that lies within `attack.counter.fromM` beyond the last Obj from the attack's side, with its echelon and mover;
+  priors equal unless given; "C Attk by <unit> from <compass word>".
+- Success: the Aprc's `limits.by` (an attack's area captured by, a D-time) to `capturedBy`, `at` the last Obj, `byH`
+  from D Day and H; listed as missing when D Day is not set.
+- Board: Start counts Attack phases and C Attk options; the battle clock draws the legs; map styles for the legs and
+  the C Attk ways; Copy for the Aprc and Send to the Aprc carry the attack findings (Wargame Forecast, as now).
+- Examples: re-run `make-examples.mjs`; ex2, ex7 and ex9 carry their attack and counter options (geometry is enough:
+  the service reads the ground).
+- Agreement (`fixtures.mjs`, ruling 6): `PlanAttack.attackTimes` on the invented grid against the service's book run:
+  the leave before H, on the Obj and done, each within 1 min an hour.
+- Docs: `23-wargame.md` "The attack", the CLAUDE.md Wargame line.
+
+**Done when:** Example 7 on the real bundle gives a Leave the Assy Area decision with odds, on / taken / reorganised
+for every phase, the night finding, a race against at least one C Attk option, and capturedBy judged when the Aprc
+gives a time; a C Attk option can be reported and branched; GeoCore passes with no PAMS8 file present; `run.mjs`,
+`doctrine.mjs` and `fixtures.mjs` pass; the harness shows no console error; a defence scenario's findings are the
+same as before on the same seed.
+
+**Phase 9 as built (3 Dec 2026).** Every "done when" item passes: GeoCore `go test ./internal/wargame/...` with no
+PAMS8 file present (the agreement test skips without `WARGAME_PARITY_FIXTURES`); `run.mjs` 297 (370 with the
+service), `doctrine.mjs` 603, `fixtures.mjs` with 12 attack cases (worst 0.7 min an hour); the defence examples'
+scenarios byte for byte the same; no console error but the GeoCore road service's known 500. ex7 on the real bundle
+(H 05:30, by night): on / taken / reorganised per phase, the gap before H2 (1 h 14 min, 0 in 10 within 1 h), done
+before first light 0 in 10 (first light H+0:37), the race against the En depth Coy 0 in 10, "captured by 0900"
+judged; the depth Coy's C Attk reported confirmed at H+0:30 and branched (299 of 299 weighed runs agree). The Leave
+the Assy Area decision (8 in 10) came once a 2525D Assembly Area was drawn behind the FUP; ex7 as drawn has none, so
+its leave is a watch that says so. What changed from the plan:
+- `capturedBy` comes from the Aprc's `limits.by` read as a D-time with H on D Day; at the deepest Obj. With nested
+  Objs (a Pl inside a Coy posn) the Obj whose centre is nearest wins (`capturedPhase`; first built on the outer one).
+- The Assy Area: the built role, else a 2525D Assembly Area behind the FUP within `attack.assyFromObjM`'s top (8 km,
+  IBB s42 para 1 c p 180; the plan named `assyPreferM`, which PlanDoctrine does not have), else the assault units'
+  middle when it lies behind the FUP; else none, said.
+- No check, no attack: the fallback of reading an attack from the symbols alone (FUP + arrow) was not built; Gather
+  says the plan check is missing.
+- The examples' copies add an En reserve behind the Obj where the plan drew none (ex7 a depth Coy, ex9 the Bde
+  reserve as a Bn) so each has a counter-attack to race; ex2's priors stay equal.
+- A later phase follows one phase (`after` names one); two phases side by side are one Coy each (IBB S47 para 17 a).
+- The race: ties (the En arriving the minute the Obj is ready) count as in time; the text says "Reorganised on En A
+  Coy before En Depth Coy arrives".
+- An Obj taken from an En posn is named "En A Coy", "En Pl 3": ex7's Own Coys have the same names.
+- The agreement leaves out two known differences of method: the H-hour sum reads the SLOW-GO share along the whole
+  axis (the service from the SL to the Obj's edge) and leaves out the fighting before phase 2 (only phase 1 is
+  compared); and one of data: the plan check's night foot rate is 3 km/h (IBB p 18), the wargame's the IPB book's
+  3.2 km/h, so the cases set the IPB rates to the plan check's.
+- GeoCore: `setFight` split out of `preparePhase`; ranges read "the same to the minute in 8 runs in 10" when both ends
+  agree; a label that already says En is not doubled ("En Depth Coy", not "the En's En Depth Coy").
+- The board's cite line on a finding row names each book page once.
+
+**Part C (built 3 Dec 2026): the defence examples with their moves.** The examples' checks run geometry only, so no
+Check my plan what-if and no Own move. Rebuild the scenarios in the harness with the terrain on (Gather's
+`checkCourse`), by a dev-only script that writes `exN.json`; the plan files stay as they are.
+
+**Part C as built.** Deviations from the line above, each for a reason:
+- The harness does not write files, so the work is split: the harness script `tools/wargame-test/terrain-checks.browser.ts`
+  runs the checks (`PlanBuildTab.checkRecords` on each course's symbols and the En's, what `checkCourse` does, read again
+  until no tile is pending and two reads agree) and sends each report to a receiver on 127.0.0.1
+  (`terrain-checks.mjs`, a token, localhost origins only, only the defence examples' ids), which keeps it in
+  `tools/wargame-test/terrain-checks/<id>.json` with the plan file's sha256 and the bundle's build stamp;
+  `make-examples.mjs` builds the scenarios from those, so the examples stay written by one script and a plan changed
+  since is said and built geometry only.
+- The tab must be at its defaults (En Auto / Auto, Ground Auto, no threat marker, no En front) or the script refuses;
+  the placement's id is taken off the symbol ids so a second run gives the same bytes (it did).
+- The Div Def plan reads about 370 terrain tiles and the tab keeps 256, so its reads never settled: the script raises
+  the tab's tile cache to 1024 while it runs and puts it back after. The tab itself is unchanged.
+- With the terrain every course that has moves fails a row (Fields of fire, Moves in time, Approaches covered, AT
+  cover, Frontage) and the service stops it, so its moves are never played. Asked, the user chose both ("both 1 and 2,
+  option can be changed or can be used both, if applicable"): each defence example is written twice from the same
+  plan and moves, `exN.json` gated geometry only (the default: every course plays its moves) and `exN.terrain.json`
+  gated by the terrain check; the Start view's Gates chips and `wargame.exampleGates` switch them.
+- ex4 (a delay: a withdrawal check has no what-if), ex8 (its two Sup posns name no unit free to move) and ex11 (both
+  Sup moves blocked on the ground) carry no moves; the other five carry 18. ex2 / ex7 / ex9 (attacks) are not changed.
+- Checks: `run.mjs` 354 (427 with the service), `doctrine.mjs` 603; both variants of ex1 played on the real bundle
+  (geometry only: four move deadlines; with the terrain: both courses stopped with their failed rows).
+
+### Phase 10 (outline): the withdrawal timed
+
+`clearOfLineBy`, deny until and no move before (the Aprc's Wdr limitations) from `PlanWithdrawal`'s programme: thin
+out from last light, rear parties, the intermediate posns, the routes back with their defiles, the passage lanes; the
+En's follow-up at KYE-2019's contested rate; finished before daylight (OoW Vol III p 44). Written in full once Phase 9
+is built.
+
 ---
 
 ## 12. Testing
@@ -1326,7 +1484,7 @@ Settled by the user on 2 Dec 2026: `road.snapM` 2 km kept; "Accept all" for the 
 (`ground.ontoNearestOwnM`, `obstacle.breachRange`, `casevac.expertAt`, `msr.narrowShare`) and for the Phase 8 choices
 (the calibration's `minActuals` and `alpha`, no default report delay, Red orders the option only, a `conditions`
 inject re-plays from H, static Own posns reach Red only through White, the truth's En option held by the game). No
-choice in this plan is open now. Of the data gaps above only gap 3 remains (the N figures), and each stand-in gives
+choice in phases 1 to 8 is open now (Phase 9's, below, were settled on 2 Dec 2026). Of the data gaps above only gap 3 remains (the N figures), and each stand-in gives
 way when a book gives a figure.
 
 Found while building the Analyst view (2 Dec 2026): varying an En option's prior in a batch could not work (every
@@ -1338,6 +1496,17 @@ varied priors over 1, every option varied and not adding to 1 (within 0.01), an 
 game read a 0 as no priors given). Each variant carries `priors` (contract additive). The board offers each option's
 prior when the scenario has two or more, checks every combination the same way before sending (`WargameFormat.
 sharePriors`), says who shares, and names what the others ran on in the variant's row.
+
+Phase 9 choices, **settled by the user on 2 Dec 2026: the proposed one in each of 1 to 4.** Build to them:
+
+1. **Who counter-attacks.** Proposed: each C Attk arrow drawn, and each En unit or posn not attacked within
+   `attack.counter.fromM` (4 km, E) beyond the last Obj. Else: the drawn arrows only.
+2. **When the En sets off.** Proposed: from H by the reserve ladder (IDD p 5: Bn 1 h, Bde 2-4 h, Div 4-6 h of the
+   attack), a Coy or less in depth by GSP p 83 (35-40 min of the attack). Else: from the moment Own is first seen
+   (earlier, needs a sensor), or the `gsp` ladder throughout.
+3. **Spread on the assault, the fighting and the reorganisation.** Proposed: the books' single figures, no spread
+   (the march, the ground, wet ground and the light still spread the times). Else: a band (an E figure).
+4. **Order of work.** Proposed: Phase 9, then part C (the defence examples' moves), then Phase 10 (the withdrawal).
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 

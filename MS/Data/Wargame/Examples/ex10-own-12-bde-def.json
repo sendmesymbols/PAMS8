@@ -360,7 +360,66 @@
      "reason": "needs terrain data"
     }
    ],
-   "moves": [],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u4",
+     "to": [
+      73.900485,
+      30.8860296
+     ],
+     "label": "Res to Sup 1",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.900485,
+        30.8860296
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8711768,
+       30.8925536
+      ],
+      [
+       73.900485,
+       30.8860296
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u4",
+     "to": [
+      73.8958383,
+      30.9465354
+     ],
+     "label": "Res to Sup 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.8958383,
+        30.9465354
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8711768,
+       30.8925536
+      ],
+      [
+       73.8958383,
+       30.9465354
+      ]
+     ],
+     "mounted": false
+    }
+   ],
    "obstacles": [
     {
      "id": "ob1",

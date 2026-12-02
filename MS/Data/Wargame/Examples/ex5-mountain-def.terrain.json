@@ -1,0 +1,1174 @@
+{
+ "contract": 1,
+ "name": "Example 5: Mountain Bn defence, ridge or valley (north of Kotli) (gates with the terrain)",
+ "kind": "def",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    73.833948,
+    33.518591
+   ],
+   [
+    73.973943,
+    33.518591
+   ],
+   [
+    73.973943,
+    33.611142
+   ],
+   [
+    73.833948,
+    33.611142
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "05:00",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 24,
+  "dDay": "2027-01-20"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    73.898716,
+    33.566782
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.895837,
+     33.563384
+    ],
+    [
+     73.898475,
+     33.559742
+    ],
+    [
+     73.90359,
+     33.561371
+    ],
+    [
+     73.902377,
+     33.567548
+    ],
+    [
+     73.899991,
+     33.57348
+    ],
+    [
+     73.894563,
+     33.572904
+    ],
+    [
+     73.894272,
+     33.568649
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    73.886164,
+    33.564157
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.883285,
+     33.560759
+    ],
+    [
+     73.885923,
+     33.557116
+    ],
+    [
+     73.891038,
+     33.558745
+    ],
+    [
+     73.889825,
+     33.564923
+    ],
+    [
+     73.887439,
+     33.570855
+    ],
+    [
+     73.882011,
+     33.570279
+    ],
+    [
+     73.88172,
+     33.566024
+    ]
+   ],
+   "role": "depthUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "D Coy less 12 Pl (Res)",
+   "mover": "dismounted",
+   "at": [
+    73.873612,
+    33.561532
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.870733,
+     33.558133
+    ],
+    [
+     73.873371,
+     33.554491
+    ],
+    [
+     73.878487,
+     33.55612
+    ],
+    [
+     73.877273,
+     33.562297
+    ],
+    [
+     73.874888,
+     33.56823
+    ],
+    [
+     73.869459,
+     33.567653
+    ],
+    [
+     73.869169,
+     33.563398
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    73.86629,
+    33.56
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "81 mm Mor",
+   "mover": "dismounted",
+   "at": [
+    73.869428,
+    33.560656
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "A Coy, L spur",
+   "mover": "dismounted",
+   "at": [
+    73.895586,
+    33.577313
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.892707,
+     33.573914
+    ],
+    [
+     73.895345,
+     33.570272
+    ],
+    [
+     73.900461,
+     33.571901
+    ],
+    [
+     73.899247,
+     33.578078
+    ],
+    [
+     73.896862,
+     33.584011
+    ],
+    [
+     73.891434,
+     33.583434
+    ],
+    [
+     73.891143,
+     33.579179
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "B Coy, R spur",
+   "mover": "dismounted",
+   "at": [
+    73.901845,
+    33.556252
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.898967,
+     33.552854
+    ],
+    [
+     73.901604,
+     33.549212
+    ],
+    [
+     73.90672,
+     33.550841
+    ],
+    [
+     73.905506,
+     33.557018
+    ],
+    [
+     73.903121,
+     33.56295
+    ],
+    [
+     73.897693,
+     33.562374
+    ],
+    [
+     73.897402,
+     33.558119
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "C Coy, L spur (2nd line)",
+   "mover": "dismounted",
+   "at": [
+    73.883034,
+    33.574687
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.880156,
+     33.571289
+    ],
+    [
+     73.882794,
+     33.567646
+    ],
+    [
+     73.887909,
+     33.569275
+    ],
+    [
+     73.886695,
+     33.575453
+    ],
+    [
+     73.88431,
+     33.581385
+    ],
+    [
+     73.878882,
+     33.580809
+    ],
+    [
+     73.878591,
+     33.576554
+    ]
+   ],
+   "role": "depthUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "D Coy less 12 Pl (Res) (2)",
+   "mover": "dismounted",
+   "at": [
+    73.873612,
+    33.561532
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     73.870733,
+     33.558133
+    ],
+    [
+     73.873371,
+     33.554491
+    ],
+    [
+     73.878487,
+     33.55612
+    ],
+    [
+     73.877273,
+     33.562297
+    ],
+    [
+     73.874888,
+     33.56823
+    ],
+    [
+     73.869459,
+     33.567653
+    ],
+    [
+     73.869169,
+     33.563398
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mtn-rifle"
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "Bn HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    73.86629,
+    33.56
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u11",
+   "side": "own",
+   "label": "81 mm Mor (2)",
+   "mover": "dismounted",
+   "at": [
+    73.869428,
+    33.560656
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Inf Bn",
+   "mover": "dismounted",
+   "at": [
+    73.941601,
+    33.575753
+   ],
+   "sidc": "10061010161211000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-inf-bn",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "Ghatak Pl",
+   "mover": "dismounted",
+   "at": [
+    73.925376,
+    33.555582
+   ],
+   "sidc": "10061000141211000000",
+   "echelon": "14",
+   "role": "en",
+   "orbatUnit": "en-inf-ghatak-pl",
+   "confidence": "likely"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "On the ridge",
+   "planId": "ex5-mountain-def-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "gates": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bn (Inf), read from the enemy symbols: about 0 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Mountains, read from the terrain: the ground within 5.0 km rises 826 m"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.0 km held by 4 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion, three companies up: IBB Annex U App 6, p481 allows 6.5 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
+    },
+    {
+     "name": "Depth",
+     "st": "pass",
+     "reason": "3.2 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "warn",
+     "reason": "7 Pl (C Coy), L nullah - A Coy 120 m, A Coy - 9 Pl (C Coy), R nullah 280 m, 9 Pl (C Coy), R nullah - 12 Pl (D Coy), R nullah 0 m; 7 Pl (C Coy), L nullah - A Coy, A Coy - 9 Pl (C Coy), R nullah with no minefield or obstacle drawn across it: close it with mines, fire and patrols (gaps between localities are accepted, OOW1 s22 p68)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "B Coy, D Coy less 12 Pl (Res), 8 Pl (C Coy), L nullah"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 47 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "pass",
+     "reason": "A1 (main) under fire from A Coy, takes an en Bn, 70 % GO, narrowest 0 m; A2 under fire from A Coy, 9 Pl (C Coy), R nullah, takes an en Bn, 55 % GO, narrowest 0 m; A3 under fire from 9 Pl (C Coy), R nullah, 12 Pl (D Coy), R nullah, takes an en Bn, 51 % GO, narrowest 0 m (foot going; an en Bn attacks on 500 m corridors, IPB p 7)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on A Coy's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 1.1 km out (infantry FUP 1000-1200 m, IBB p201), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "all round: no flanks"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "fail",
+     "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "warn",
+     "reason": "9 Pl (C Coy), R nullah overlooked from the front"
+    },
+    {
+     "name": "Dominates the approach",
+     "st": "pass",
+     "reason": "A Coy 76 m, 7 Pl (C Coy), L nullah 235 m, 9 Pl (C Coy), R nullah 95 m above A1 where it passes in front (MW s12 para 2 p 147)"
+    },
+    {
+     "name": "Weapon angles",
+     "st": "warn",
+     "reason": "A Coy 13.0° down onto A1 (101 m in 440 m): beyond the MG's 8.5° and the RR's 5° depression; 7 Pl (C Coy), L nullah 9.7° down onto A1 (220 m in 1.3 km): beyond the MG's 8.5° and the RR's 5° depression; 9 Pl (C Coy), R nullah 2.8° down onto A1 (90 m in 1.8 km) within the limits: a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221)",
+     "detail": {
+      "head": "2 posns fire beyond the weapons' angles onto A1",
+      "why": "Sited on heights the RR has a very pronounced dead arc firing downhill, its depression being 5° only (MW p 224); a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221). Uphill and downhill the rounds strike high, and beyond 200 m on slopes steeper than 25° the range must be corrected (pp 215, 225).",
+      "fix": [
+       "Site the RRs in the foothills on the lower spurs and ridges of the approach (MW p 225)",
+       "Fire the RR or RL from the shoulder for the steep shots, not beyond 400 m (MW p 223)",
+       "Lower the MG mount's front leg, sandbags on the rear legs (MW p 224), or use the AA mount uphill (p 222)",
+       "Range cards with the angle and the range for each target (MW p 225)"
+      ]
+     }
+    },
+    {
+     "name": "Moves in time",
+     "st": "fail",
+     "reason": "1 of 3 moves in time; D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min against En 142 min; D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min against En 175 min; En times from the threat marker; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
+     "detail": {
+      "head": "1 of 3 in time",
+      "items": [
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot, En leading infantry 179 min (in time)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot, En leading infantry 142 min (too late)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot, En leading infantry 175 min (too late)"
+      ],
+      "why": "En leading infantry come from the threat marker; En infantry pay the climb as Own troops do (MW p 81) at 3 km/h on foot (MW p 81) as far as the En FUP (1.0 km in front of the FDL), then at the En assault pace, 100 m in 2 min (IC s114 para 35 k p 684, Foxland: the fastest, in a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min, the FDL in 195 min instead of 175), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "fix": [
+       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "J moves the reserve nearer the main approach"
+      ]
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "3 enemy axes read as the En approaches (Valley, Spur, Infiltration)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "pass",
+     "reason": "protective minefield along 3.0 km of front, about 2,973 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 30 h; the 12 rifle Pls alone, at half that, about 15 h; posns ready in 36 h at the least (a Bn, OOW1 p 39); mountains: a Pioneer Pl trained to MW's standard lays 65 mixed clusters an hour by day, 44 by moonlight, 33 on a dark night (MW p 195): these 2,973 in about 46 / 68 / 90 h of laying; in snow and rock the mines' effect is much reduced and minefields on slopes are washed away by heavy rain and slides (p 149), so they are thickest in the valleys and foothills (p 150) and wire goes on the rocky or steep slopes where mines cannot be laid (p 171)"
+    },
+    {
+     "name": "Nullahs",
+     "st": "pass",
+     "reason": "4 of 12 Pls (33 %) guard the nullahs, 8 hold the ridge line: a ridge sandwiched in nullahs needs part of the force against infiltration through them, MW's suggested proportion 1/3 on the nullahs and 2/3 on the ridge (MW s12 para 11 p 154)"
+    },
+    {
+     "name": "Strong points",
+     "st": "warn",
+     "reason": "A Coy: its top 1202 m (370 m right of its centre) overlooked by 1310 m 600 m away from the En; B Coy: Pl SP on its top 1362 m (300 m forward of its centre), 330 m above its lowest part, nothing higher within 600 m; D Coy less 12 Pl: its top 1081 m (430 m forward of its centre) overlooked by 1172 m 300 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
+     "detail": {
+      "head": "A Coy, D Coy less 12 Pl: the SP is not on the most dominating feature",
+      "why": "The strong point \"should be selected at most dominating feature difficult to reduce\" (MW s12 para 9 p 152): ground above it within small-arms reach lets the En look and fire down into it, and the other tiers cannot gain strength from it.",
+      "fix": [
+       "Move or stretch the Coy posn onto the higher ground, or put its Pl SP there",
+       "Hold the higher ground with another posn (an own posn there is not counted as overlooking)",
+       "If it cannot be held, deny it by fire, mines and wire, and accept the SP below it"
+      ]
+     }
+    },
+    {
+     "name": "Rear area",
+     "st": "unchecked",
+     "reason": "on the plan: the Bn HQ: in the mountains the En's infiltrating parties reach the rear area easily, and its logistic and command elements cluster on the few roads and choke points (MW s21 para 2 p 232); the rear area holds the formation's Tac HQ, the admin installations, the gun areas and wagon lines, the C Pen posns, the bridges, defiles, landing grounds, helicopter sites and transformers (para 3 pp 232-233); the En infiltrates behind the FDLs to raid the admin installations, destroy the guns and the important bridges, set off slides to block the roads, and seize the defiles or occupy the C Pen posns (para 4 a, c p 233): a guard or patrol plan for each, diversions built beforehand for the important bridges, convoys with AA weapons mounted (p 237): plan and confirm them"
+    }
+   ],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u3",
+     "to": [
+      73.8817016,
+      33.561078
+     ],
+     "label": "D Coy less 12 Pl (Res) to Sup 1",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.8817016,
+        33.561078
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8739305,
+       33.5613722
+      ],
+      [
+       73.8817016,
+       33.561078
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u3",
+     "to": [
+      73.8807739,
+      33.5498579
+     ],
+     "label": "D Coy less 12 Pl (Res) to Sup 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.8807739,
+        33.5498579
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8739305,
+       33.5613722
+      ],
+      [
+       73.8807739,
+       33.5498579
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m3",
+     "unit": "u3",
+     "to": [
+      73.897835,
+      33.5679648
+     ],
+     "label": "D Coy less 12 Pl (Res) to C Pen posn",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.897835,
+        33.5679648
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8739305,
+       33.5613722
+      ],
+      [
+       73.897835,
+       33.5679648
+      ]
+     ],
+     "mounted": false
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
+  },
+  {
+   "id": "B",
+   "label": "Astride the valley",
+   "planId": "ex5-mountain-def-B",
+   "units": [
+    "u6",
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11"
+   ],
+   "gates": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bn (Inf), read from the enemy symbols: about 0.1 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Mountains, read from the terrain: the ground within 5.0 km rises 920 m"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.7 km held by 3 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion, three companies up: IBB Annex U App 6, p481 allows 6.5 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "3.8 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "warn",
+     "reason": "A Coy, L spur - 12 Pl (D Coy), valley bed 340 m, 12 Pl (D Coy), valley bed - B Coy, R spur 0 m; A Coy, L spur - 12 Pl (D Coy), valley bed with no minefield or obstacle drawn across it: close it with mines, fire and patrols (gaps between localities are accepted, OOW1 s22 p68)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "C Coy, L spur (2nd line), D Coy less 12 Pl (Res)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 50 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "pass",
+     "reason": "A1 (main) under fire from A Coy, L spur, B Coy, R spur, takes an en Bn, 70 % GO, narrowest 0 m; A2 under fire from B Coy, R spur, takes an en Bn, 55 % GO, narrowest 0 m; A3 under fire from B Coy, R spur, takes an en Bn, 51 % GO, narrowest 0 m (foot going; an en Bn attacks on 500 m corridors, IPB p 7)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on A Coy, L spur's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 1.1 km out (infantry FUP 1000-1200 m, IBB p201), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "all round: no flanks"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "fail",
+     "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "pass",
+     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+    },
+    {
+     "name": "Dominates the approach",
+     "st": "warn",
+     "reason": "B Coy, R spur 15 m above A1 where it passes in front (wants 30 m or more, E): hold the dominating features astride and on the flanks of the axis (MW s12 para 2 p 147)"
+    },
+    {
+     "name": "Weapon angles",
+     "st": "warn",
+     "reason": "12 Pl (D Coy), valley bed 11.5° down onto A1 (254 m in 1.2 km): beyond the MG's 8.5° and the RR's 5° depression; A Coy, L spur 1.9° down onto A1 (34 m in 1.0 km), B Coy, R spur 6.0° up onto A1 (146 m in 1.4 km) within the limits: a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221)",
+     "detail": {
+      "head": "1 posn fires beyond the weapons' angles onto A1",
+      "why": "Sited on heights the RR has a very pronounced dead arc firing downhill, its depression being 5° only (MW p 224); a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221). Uphill and downhill the rounds strike high, and beyond 200 m on slopes steeper than 25° the range must be corrected (pp 215, 225).",
+      "fix": [
+       "Site the RRs in the foothills on the lower spurs and ridges of the approach (MW p 225)",
+       "Fire the RR or RL from the shoulder for the steep shots, not beyond 400 m (MW p 223)",
+       "Lower the MG mount's front leg, sandbags on the rear legs (MW p 224), or use the AA mount uphill (p 222)",
+       "Range cards with the angle and the range for each target (MW p 225)"
+      ]
+     }
+    },
+    {
+     "name": "Moves in time",
+     "st": "unchecked",
+     "reason": "2 of 3 moves in time; En times from the threat marker; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
+     "detail": {
+      "head": "2 of 3 in time",
+      "items": [
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot, En leading infantry 179 min (in time)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot, En leading infantry 254 min (in time)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed, En leading infantry - min (not timed)"
+      ]
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "3 enemy axes read as the En approaches (Valley, Spur, Infiltration)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "warn",
+     "reason": "protective minefield along 3.7 km of front, about 3,712 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 38 h; the 12 rifle Pls alone, at half that, about 19 h; posns ready in 36 h at the least (a Bn, OOW1 p 39): ask for more engineers or the MML (a Fd Coy with 6 MMLs lays 9000 m of ATMs in 24 h, p 439); mountains: a Pioneer Pl trained to MW's standard lays 65 mixed clusters an hour by day, 44 by moonlight, 33 on a dark night (MW p 195): these 3,712 in about 57 / 84 / 112 h of laying; in snow and rock the mines' effect is much reduced and minefields on slopes are washed away by heavy rain and slides (p 149), so they are thickest in the valleys and foothills (p 150) and wire goes on the rocky or steep slopes where mines cannot be laid (p 171)"
+    },
+    {
+     "name": "Heights both sides",
+     "st": "pass",
+     "reason": "posns on both sides of the valley: a narrow valley is held on the side spurs and hill features both sides, which dominate it (MW s12 para 16 b p 162)"
+    },
+    {
+     "name": "Successive posns",
+     "st": "pass",
+     "reason": "3 lines of posns along the valley: successive defensive posns on the hill features make an advance along it difficult (MW p 162 para 16 b)"
+    },
+    {
+     "name": "Valley bed",
+     "st": "pass",
+     "reason": "12 Pl (D Coy), valley bed on the valley bed: in a broad valley the posns are also on the bed, strong at the mouth and where it narrows (MW p 162 para 16 c)"
+    },
+    {
+     "name": "Strong points",
+     "st": "warn",
+     "reason": "A Coy, L spur: its top 1184 m (280 m rear of its centre) overlooked by 1280 m 600 m away from the En; B Coy, R spur: its top 1098 m (760 m rear left of its centre) overlooked by 1238 m 600 m away from the En; C Coy, L spur: its top 1268 m (650 m forward right of its centre) overlooked by 1345 m 600 m toward the En; D Coy less 12 Pl: its top 1092 m (390 m forward of its centre) overlooked by 1208 m 600 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
+     "detail": {
+      "head": "A Coy, L spur, B Coy, R spur, C Coy, L spur, D Coy less 12 Pl: the SP is not on the most dominating feature",
+      "why": "The strong point \"should be selected at most dominating feature difficult to reduce\" (MW s12 para 9 p 152): ground above it within small-arms reach lets the En look and fire down into it, and the other tiers cannot gain strength from it.",
+      "fix": [
+       "Move or stretch the Coy posn onto the higher ground, or put its Pl SP there",
+       "Hold the higher ground with another posn (an own posn there is not counted as overlooking)",
+       "If it cannot be held, deny it by fire, mines and wire, and accept the SP below it"
+      ]
+     }
+    },
+    {
+     "name": "Rear area",
+     "st": "unchecked",
+     "reason": "on the plan: the Bn HQ: in the mountains the En's infiltrating parties reach the rear area easily, and its logistic and command elements cluster on the few roads and choke points (MW s21 para 2 p 232); the rear area holds the formation's Tac HQ, the admin installations, the gun areas and wagon lines, the C Pen posns, the bridges, defiles, landing grounds, helicopter sites and transformers (para 3 pp 232-233); the En infiltrates behind the FDLs to raid the admin installations, destroy the guns and the important bridges, set off slides to block the roads, and seize the defiles or occupy the C Pen posns (para 4 a, c p 233): a guard or patrol plan for each, diversions built beforehand for the important bridges, convoys with AA weapons mounted (p 237): plan and confirm them"
+    }
+   ],
+   "moves": [
+    {
+     "id": "m4",
+     "unit": "u9",
+     "to": [
+      73.865346,
+      33.5670502
+     ],
+     "label": "D Coy less 12 Pl (Res) to Sup 1",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.865346,
+        33.5670502
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8738576,
+       33.5614061
+      ],
+      [
+       73.865346,
+       33.5670502
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m5",
+     "unit": "u9",
+     "to": [
+      73.862389,
+      33.5547344
+     ],
+     "label": "D Coy less 12 Pl (Res) to Sup 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        73.862389,
+        33.5547344
+       ]
+      }
+     },
+     "route": [
+      [
+       73.8738576,
+       33.5614061
+      ],
+      [
+       73.8735294,
+       33.5610656
+      ],
+      [
+       73.8731861,
+       33.5607795
+      ],
+      [
+       73.8728428,
+       33.5607795
+      ],
+      [
+       73.8724995,
+       33.5604934
+      ],
+      [
+       73.8721561,
+       33.5602073
+      ],
+      [
+       73.8718128,
+       33.5599212
+      ],
+      [
+       73.8716412,
+       33.5596351
+      ],
+      [
+       73.8712978,
+       33.559349
+      ],
+      [
+       73.8709545,
+       33.5590629
+      ],
+      [
+       73.8706112,
+       33.5587768
+      ],
+      [
+       73.8702679,
+       33.5584907
+      ],
+      [
+       73.8699245,
+       33.5582046
+      ],
+      [
+       73.8695812,
+       33.5579185
+      ],
+      [
+       73.8692379,
+       33.5576324
+      ],
+      [
+       73.8688946,
+       33.5573463
+      ],
+      [
+       73.8685513,
+       33.5570602
+      ],
+      [
+       73.8682079,
+       33.5567741
+      ],
+      [
+       73.8678646,
+       33.5566311
+      ],
+      [
+       73.8675213,
+       33.556345
+      ],
+      [
+       73.867178,
+       33.5560589
+      ],
+      [
+       73.8668346,
+       33.5557728
+      ],
+      [
+       73.8664913,
+       33.5554867
+      ],
+      [
+       73.866148,
+       33.5552005
+      ],
+      [
+       73.8658047,
+       33.5552005
+      ],
+      [
+       73.8654613,
+       33.5552005
+      ],
+      [
+       73.865118,
+       33.5552005
+      ],
+      [
+       73.8647747,
+       33.5552005
+      ],
+      [
+       73.8644314,
+       33.5554867
+      ],
+      [
+       73.8640881,
+       33.5557728
+      ],
+      [
+       73.8640881,
+       33.5560589
+      ],
+      [
+       73.8640881,
+       33.556345
+      ],
+      [
+       73.8639164,
+       33.5566311
+      ],
+      [
+       73.8637447,
+       33.5569172
+      ],
+      [
+       73.8634014,
+       33.5569172
+      ],
+      [
+       73.8630581,
+       33.5569172
+      ],
+      [
+       73.8627148,
+       33.5567741
+      ],
+      [
+       73.8623714,
+       33.556488
+      ],
+      [
+       73.8621998,
+       33.5562019
+      ],
+      [
+       73.8620281,
+       33.5559158
+      ],
+      [
+       73.8616848,
+       33.5556297
+      ],
+      [
+       73.8613415,
+       33.5553436
+      ],
+      [
+       73.8613415,
+       33.5550575
+      ],
+      [
+       73.8616848,
+       33.5549144
+      ],
+      [
+       73.8620281,
+       33.5547714
+      ],
+      [
+       73.862389,
+       33.5547344
+      ]
+     ],
+     "mounted": false
+    }
+   ],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Valley (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.937417,
+      33.574878
+     ],
+     [
+      73.919899,
+      33.574009
+     ],
+     [
+      73.905516,
+      33.570069
+     ]
+    ]
+   },
+   "prior": 0.5
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Spur (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.939764,
+      33.56698
+     ],
+     [
+      73.926685,
+      33.558652
+     ],
+     [
+      73.909952,
+      33.55888
+     ]
+    ]
+   },
+   "prior": 0.3
+  },
+  {
+   "id": "o3",
+   "label": "Sp Attk Infiltration (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      73.922238,
+      33.554925
+     ],
+     [
+      73.904975,
+      33.545722
+     ],
+     [
+      73.881969,
+      33.548367
+     ]
+    ]
+   },
+   "prior": 0.2
+  }
+ ],
+ "success": [],
+ "inputs": []
+}

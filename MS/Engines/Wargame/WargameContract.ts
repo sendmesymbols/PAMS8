@@ -257,6 +257,38 @@ export interface Course {
   sensors: Sensor[];
   fires: Fire[];
   supply: Supply | null;
+  /** Phase 9 (additive): the course's attack, phase by phase, from its Check my plan. */
+  attack?: Attack;
+}
+
+/**
+ * Phase 9: an Own attack. `night` true / false as the plan or the Aprc says, null when not known (the service reads the
+ * light at H). Phases with no `after` cross their SL at H; a later phase goes in once the Obj of the phase it follows
+ * is taken.
+ */
+export interface Attack {
+  night: boolean | null;
+  phases: AttackPhase[];
+}
+
+export interface AttackPhase {
+  id: string;
+  label: string;
+  /** The assault units (ids of the course's units). */
+  units: string[];
+  after?: string;
+  /** Where the march to the FUP starts (the Assy Area); none: the phase is timed from H at the SL. */
+  assy?: LonLat;
+  /** A ring or one point. */
+  fup: LonLat[];
+  sl?: LonLat[];
+  /** Tail to head. */
+  axis: LonLat[];
+  /** A ring or one point. */
+  obj: LonLat[];
+  objLabel?: string;
+  /** A tough area with bunkers: the books' longer fighting on the Obj. */
+  bunkers?: boolean;
 }
 
 export interface EnOption {
@@ -266,6 +298,12 @@ export interface EnOption {
   force: string[];
   avenue?: { line: LonLat[]; widthM?: number[] };
   onto?: LonLat;
+  /**
+   * Phase 9 (additive): the option counter-attacks: it sets off after H by the books' reaction time for its force's
+   * echelon (`echelon` given, else the largest in its force). With `onto` and no avenue the service routes it from its
+   * lead's place.
+   */
+  reaction?: { from: 'H'; echelon?: string };
 }
 
 export interface Success {

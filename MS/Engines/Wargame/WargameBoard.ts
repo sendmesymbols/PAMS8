@@ -14,7 +14,7 @@ import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Picture
 import type { Built } from './WargameScenario';
 import type { CellsView } from './WargameCells';
 import type { AnalystView } from './WargameAnalyst';
-import { branchHead, cellWord, changeTone, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
+import { branchHead, cellWord, changeTone, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
 
 export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells' | 'analyst';
 export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air', 'cells', 'analyst'];
@@ -80,8 +80,10 @@ export interface BoardState {
   match: DataMatch | null;
   built: Built | null;
   /** The example scenarios on offer (null until read) and the one in play. */
-  examples: Array<{ id: string; name: string; about: string }> | null;
+  examples: Array<{ id: string; name: string; about: string; terrainFile?: string | null }> | null;
   exampleId: string | null;
+  /** Part C: the gates the example in play was loaded with, where it has both; null: it has only one. */
+  exampleGates?: 'geometry' | 'terrain' | null;
   /** The example's courses on the map (its plan placed as ordinary symbols), each shown or hidden; null when none. */
   exampleCourses: Array<{ id: string; label: string; shown: boolean; count: number }> | null;
   problems: Problem[] | null;
@@ -137,6 +139,8 @@ export interface BoardActions {
   guideOn(): void;
   /** Play an example scenario (its id), or go back to the plan on the map (null). */
   example(id: string | null): void;
+  /** Part C: play the example's courses with the geometry-only gates or the terrain check's. */
+  exampleGates(g: 'geometry' | 'terrain'): void;
   /** Show or hide one of the example's courses on the map. */
   showCourse(planId: string, on: boolean): void;
   /** Open a finding in the Finding view. */
@@ -424,6 +428,7 @@ export class WargameBoard {
       case 'service': this._act.checkService(); break;
       case 'guide': this._act.guideOn(); break;
       case 'course': this._act.showCourse(t.dataset.plan ?? '', t.getAttribute('aria-pressed') !== 'true'); break;
+      case 'ex-gates': this._act.exampleGates(t.dataset.gates === 'terrain' ? 'terrain' : 'geometry'); break;
       case 'finding': if (t.dataset.fid) this._act.openFinding(t.dataset.fid); break;
       case 'map': this._act.toggleMap(); break;
       case 'compare': this._act.compare(); break;
@@ -589,8 +594,9 @@ export class WargameBoard {
     const side = [by ? `Decide by ${by}${local ? ` (${local})` : ''}` : '', due ? (due.minutes === 0 ? 'Due now' : `Due in ${due.minutes} min`) : passed ? 'Deadline passed at the clock' : '',
       odds ? `${odds}` : '', f.course ? `Course ${f.course}` : ''].filter(Boolean).map(esc).join('<br>');
     const fix = f.fix.length ? ` Fix: ${f.fix.map((x) => esc(x.text)).join('; ')}.` : '';
-    const proof = f.proof.map((p) => p.kind === 'rule' && p.book ? `${p.book}${p.page ? ` p ${p.page}` : ''}` : '').filter(Boolean);
-    const sub = `${esc(trustWord(f.trust))}${proof.length ? ` · ${esc(proof.join(', '))}` : ''}${fix}`;
+    // each book page once (several figures may stand on one page)
+    const proof = [...new Set(f.proof.map((p) => p.kind === 'rule' && p.book ? `${p.book}${p.page ? ` p ${p.page}` : ''}` : '').filter(Boolean))];
+    const sub =`${esc(trustWord(f.trust))}${proof.length ? ` · ${esc(proof.join(', '))}` : ''}${fix}`;
     return `<div class="ms-wg-row${this._changed.has(f.id) ? ' ms-chg' : ''}" role="listitem" data-act="finding" data-fid="${esc(f.id)}" title="Open this finding">`
       + `<span class="ms-wg-chip" style="background:${tone.fill};color:${tone.fg}">${esc(chip)}</span>`
       + `<div><div class="ms-wg-t">${esc(f.title)}</div><div class="ms-wg-a">${esc(f.answer.text)}</div></div>`
@@ -680,7 +686,8 @@ export class WargameBoard {
       parts.push(`<div class="ms-wg-msg ms-bad"><b>Not ranked</b> (a failed gate): ${failed.map((k) => `${name(k.id)}${k.why ? ` (${esc(k.why)})` : ''}`).join('; ')}.</div>`);
     }
     if (ranked.length < 2) parts.push(`<div class="ms-wg-msg">Only ${ranked.length} course in play: nothing to compare it with. Build or draw another course and run again.</div>`);
-    parts.push(`<div class="ms-wg-big">${esc(c.text)}</div>`);
+    // 2 Dec 2026: the service's verdict ("No course is better than the others ...") only when two or more are ranked
+    else parts.push(`<div class="ms-wg-big">${esc(c.text)}</div>`);
     // the measures, each apart, with a weight the user may set
     if (c.measures.length) {
       const wsel = (id: string) => {
@@ -741,7 +748,7 @@ export class WargameBoard {
       : null;
     const nums = [
       by ? `<div class="ms-wg-num"><b>${esc(by)}</b>Decide by${local ? ` (${esc(local)})` : ''}</div>` : '',
-      odds ? `<div class="ms-wg-num"><b>${esc(odds)}</b>In time</div>` : '',
+      odds ? `<div class="ms-wg-num"><b>${esc(odds)}</b>${esc(oddsLabel(f.model))}</div>` : '',
       rg ? `<div class="ms-wg-num"><b>${esc(rg)}</b>8 runs in 10</div>` : '',
       `<div class="ms-wg-num"><b>${esc(f.runs.n)}</b>Runs it rests on</div>`,
       `<div class="ms-wg-num"><b>${esc(trustWord(f.trust))}</b>Trust (${esc(f.model)})</div>`,
@@ -752,7 +759,8 @@ export class WargameBoard {
       parts.push(`<div><b>Why it spreads</b><div class="ms-wg-why">`
         + f.why.map((w) => `<span>${esc(w.text)}</span><div><div class="ms-wg-whyb" style="width:${Math.round(w.share * 100)}%"></div></div><span>${Math.round(w.share * 100)} %</span>`).join('')
         + `<span>Everything else</span><div><div class="ms-wg-whyb" style="width:${Math.round(rest * 100)}%;background:#5b6470"></div></div><span>${Math.round(rest * 100)} %</span></div></div>`);
-    } else if (f.kind !== 'gate') {
+    } else if (f.kind !== 'gate' && f.runs.n < (s.stream?.oddsFromRuns ?? 100)) {
+      // 2 Dec 2026: only while the runs are short of the mark; past it a model with no why simply has none
       parts.push(`<div class="ms-wg-meta">Why it spreads is shown once enough runs exist (odds and shares from ${esc(s.stream?.oddsFromRuns ?? 100)} runs).</div>`);
     }
     // phase 5: when it fails (the smallest set of conditions holding most failing runs), and the levers that beat the spread
@@ -1148,6 +1156,14 @@ export class WargameBoard {
         + `<option value=""${s.exampleId ? '' : ' selected'}>The plan on the map</option>`
         + s.examples.map((x) => `<option value="${esc(x.id)}"${x.id === s.exampleId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')
         + `</select>${cur ? `<span class="ms-wg-meta">${esc(cur.about)}</span>` : ''}</div>`);
+      // part C: an example checked with the terrain is played with either check's gates (its moves are the terrain's)
+      if (cur?.terrainFile && s.exampleGates) {
+        const chip = (g: 'geometry' | 'terrain', label: string, tip: string) => `<button class="ms-wg-crs" data-act="ex-gates" data-gates="${g}" aria-pressed="${s.exampleGates === g}"${s.busy ? ' disabled' : ''} title="${esc(tip)}">${label}</button>`;
+        parts.push(`<div class="ms-wg-runs"><b>Gates</b>`
+          + chip('geometry', 'Geometry only', 'Check my plan without the ground: ground rows not checked, so every course plays its moves')
+          + chip('terrain', 'With the terrain', 'Check my plan with the terrain: a course with a failed row is stopped and not played')
+          + `<span class="ms-wg-meta">The Own moves are the terrain check's what-if either way. Run one, then the other, to see both.</span></div>`);
+      }
     }
     if (s.exampleCourses?.length) {
       parts.push(`<div class="ms-wg-runs"><b>On the map</b>${s.exampleCourses.map((c) => `<button class="ms-wg-crs" data-act="course" data-plan="${esc(c.id)}" aria-pressed="${c.shown}" title="${c.shown ? 'Hide' : 'Show'} this course's ${esc(c.count)} symbols">${esc(c.label)}</button>`).join('')}`
@@ -1173,13 +1189,19 @@ export class WargameBoard {
         + `<div class="ms-wg-num" title="Gun areas of a built plan (the unit and gun it was built with)"><b>${c.guns ?? 0}</b>Gun areas</div>`
         + `<div class="ms-wg-num" title="AD fire units of a built plan"><b>${c.ad ?? 0}</b>AD fire units</div>`
         + `<div class="ms-wg-num" title="Killing grounds, killing zones and engagement areas drawn by Own"><b>${c.killing ?? 0}</b>Killing areas</div>`
-        + `<div class="ms-wg-num" title="Air avenues from the Ground Guide's IPB air reading"><b>${c.air ?? 0}</b>Air avenues</div></div>`);
+        + `<div class="ms-wg-num" title="Air avenues from the Ground Guide's IPB air reading"><b>${c.air ?? 0}</b>Air avenues</div>`
+        // Phase 9: an Own attack's phases and the En counter-attacks against it (shown only when an attack is read)
+        + (c.phases != null ? `<div class="ms-wg-num" title="Own attack phases read from Check my plan: axis, Obj, FUP, SL and Assy Area"><b>${c.phases}</b>Attack phases</div>`
+          + `<div class="ms-wg-num" title="En counter-attacks: C Attk arrows drawn and En units in depth beyond the last Obj"><b>${c.catk ?? 0}</b>C Attk options</div>` : '')
+        + `</div>`);
       const block = b.missing.filter((m) => m.blocking), soft = b.missing.filter((m) => !m.blocking);
       if (block.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>Needed before a run</b><ul class="ms-wg-ul">${block.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}</li>`).join('')}</ul></div>`);
-      const offer = (id: string) => (id === 'enOptions' && !s.guide
-        ? ` <button class="ms-wg-btn" data-act="guide">Turn on the Ground Guide</button> or draw an En approach as a line, then Gather again.`
-        : '');
-      if (soft.length) parts.push(`<div class="ms-wg-msg ms-warn"><b>Missing, the run goes without it</b><ul class="ms-wg-ul">${soft.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}${offer(m.id)}</li>`).join('')}</ul></div>`);
+      // 2 Dec 2026: with the guide's button the item says what to do once (it repeated "or draw an approach")
+      const offered = (m: { id: string }) => m.id === 'enOptions' && !s.guide;
+      const item = (m: { id: string; text: string; fix?: string }) => (offered(m)
+        ? `${esc(m.text.split(':')[0])}: <button class="ms-wg-btn" data-act="guide">Turn on the Ground Guide</button> or draw an En approach as a line, then Gather again.`
+        : `${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}`);
+      if (soft.length) parts.push(`<div class="ms-wg-msg ms-warn"><b>Missing, the run goes without it</b><ul class="ms-wg-ul">${soft.map((m) => `<li>${item(m)}</li>`).join('')}</ul></div>`);
       if (b.notes.length) parts.push(`<div class="ms-wg-msg"><b>Taken as</b><ul class="ms-wg-ul">${b.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`);
     }
     if (s.problems?.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>The service refused the scenario</b><ul class="ms-wg-ul">${s.problems.map((p) => `<li><code>${esc(p.path || '(scenario)')}</code>: ${esc(p.message)}</li>`).join('')}</ul></div>`);

@@ -1,0 +1,640 @@
+{
+ "contract": 1,
+ "name": "Example 4: Bn delay in the desert, successive or alternate positions (Cholistan) (gates with the terrain)",
+ "kind": "delay",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    72.723238,
+    29.04053
+   ],
+   [
+    72.942566,
+    29.04053
+   ],
+   [
+    72.942566,
+    29.151641
+   ],
+   [
+    72.723238,
+    29.151641
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "06:00",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 30,
+  "dDay": "2026-12-01"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    72.757674,
+    29.117637
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.761106,
+     29.120512
+    ],
+    [
+     72.759426,
+     29.12451
+    ],
+    [
+     72.754284,
+     29.123729
+    ],
+    [
+     72.75408,
+     29.117471
+    ],
+    [
+     72.755027,
+     29.111266
+    ],
+    [
+     72.760233,
+     29.110963
+    ],
+    [
+     72.761429,
+     29.115093
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    72.75875,
+    29.099574
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.762182,
+     29.102449
+    ],
+    [
+     72.760502,
+     29.106447
+    ],
+    [
+     72.75536,
+     29.105666
+    ],
+    [
+     72.755157,
+     29.099408
+    ],
+    [
+     72.756103,
+     29.093203
+    ],
+    [
+     72.761309,
+     29.0929
+    ],
+    [
+     72.762505,
+     29.09703
+    ]
+   ],
+   "role": "fwdCUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    72.759826,
+    29.081511
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.763258,
+     29.084386
+    ],
+    [
+     72.761579,
+     29.088384
+    ],
+    [
+     72.756436,
+     29.087604
+    ],
+    [
+     72.756233,
+     29.081346
+    ],
+    [
+     72.757179,
+     29.075141
+    ],
+    [
+     72.762386,
+     29.074837
+    ],
+    [
+     72.763581,
+     29.078968
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "D Coy (Res)",
+   "mover": "dismounted",
+   "at": [
+    72.77415,
+    29.100284
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.777582,
+     29.103159
+    ],
+    [
+     72.775903,
+     29.107157
+    ],
+    [
+     72.77076,
+     29.106376
+    ],
+    [
+     72.770557,
+     29.100118
+    ],
+    [
+     72.771503,
+     29.093913
+    ],
+    [
+     72.77671,
+     29.09361
+    ],
+    [
+     72.777905,
+     29.09774
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    72.76799,
+    29.1
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "A Coy (Gp 1)",
+   "mover": "dismounted",
+   "at": [
+    72.758212,
+    29.108605
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.761644,
+     29.11148
+    ],
+    [
+     72.759964,
+     29.115478
+    ],
+    [
+     72.754822,
+     29.114698
+    ],
+    [
+     72.754619,
+     29.10844
+    ],
+    [
+     72.755565,
+     29.102235
+    ],
+    [
+     72.760771,
+     29.101931
+    ],
+    [
+     72.761967,
+     29.106062
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "B Coy (Gp 1)",
+   "mover": "dismounted",
+   "at": [
+    72.759288,
+    29.090543
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.76272,
+     29.093418
+    ],
+    [
+     72.76104,
+     29.097416
+    ],
+    [
+     72.755898,
+     29.096635
+    ],
+    [
+     72.755695,
+     29.090377
+    ],
+    [
+     72.756641,
+     29.084172
+    ],
+    [
+     72.761848,
+     29.083869
+    ],
+    [
+     72.763043,
+     29.087999
+    ]
+   ],
+   "role": "fwdCUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "Bn HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    72.76799,
+    29.1
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Recce Sqn",
+   "mover": "tracked",
+   "at": [
+    72.860391,
+    29.10426
+   ],
+   "sidc": "10061010151213000000",
+   "echelon": "15",
+   "role": "en",
+   "orbatUnit": "en-indep-recce-sqn",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "IAB lead",
+   "mover": "tracked",
+   "at": [
+    72.911724,
+    29.106626
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-iab",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Successive DPs",
+   "planId": "ex4-desert-delay-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "gates": [
+    {
+     "name": "Routes hidden",
+     "st": "warn",
+     "reason": "39 % of the routes back in En view from 1.5 km in front (wants 30 % or less)",
+     "detail": {
+      "head": "39 % of the routes seen",
+      "why": "A clean break needs covered routes back (IC s92 para 3 p 484; IBB p 367: good covered lines of withdrawal); open ground the En sees invites fire on the thinning-out.",
+      "fix": [
+       "Bend the routes into dead ground (a nullah, the far side of a bund)",
+       "Smoke and fire support over the open stretches (OOW3 p 43 para 8)",
+       "Covered and concealed routes of withdrawal are a test of the posn itself (MIB p 237 b (2))"
+      ]
+     }
+    },
+    {
+     "name": "Routes",
+     "st": "pass",
+     "reason": "Route A 4.9 km, 73 min by day; Route B 4.9 km, 73 min by day; Route C 4.9 km, 73 min by day (4 km/h, IPB p 18 by day)"
+    },
+    {
+     "name": "Defiles on routes",
+     "st": "pass",
+     "reason": "no water crossed on the 3 routes back; AD and a security detachment still at the defiles and bottlenecks on the way (OOW3 pp 12, 28)"
+    },
+    {
+     "name": "Delay posns",
+     "st": "pass",
+     "reason": "DP 1 (the Coys) to DP 2 5.4 km; DP 2 to DP 3 5.0 km: each hop forces the En to regroup and redeploy his close support weapons (4.2 km: the En 81 mm Mor, ORBAT weapons.json en-81-mm-mor; MIB pp 237-238; more in open ground)"
+    },
+    {
+     "name": "Technique",
+     "st": "pass",
+     "reason": "successive posns: the major portion disengages and occupies the next posn, elements left in contact, which then join it; the Bn's normal method on the wide frontages of a delay (MIB s28 para 5 a pp 232-233); beside it SZ Battle (C&SC) pp 14-15 para 27 a: lack of depth on each line, wider gaps, fatigue, a smaller reserve, more own cas, less delay, the danger of being outflanked; alternate posns (the Technique chip) when the sector is narrow or the Bn is reinforced (MIB para 6 a p 233; SZB p 15)"
+    },
+    {
+     "name": "Coys forward",
+     "st": "pass",
+     "reason": "3 Coys forward on 5.5 km, 1 in reserve: on the wide frontage of a delay the Bn deploys all Coys forward with a small reserve, a shallow posn (MIB s28 para 13 a-b pp 238-239)"
+    },
+    {
+     "name": "Gaps covered",
+     "st": "pass",
+     "reason": "2 OP / patrol points for 2 gaps between the Coys: the gaps are covered by patrols, OPs, LPs and fire (MIB p 239)"
+    },
+    {
+     "name": "Reserve",
+     "st": "pass",
+     "reason": "D Coy (Res): placed to check penetrations and to cover the rearward move of the forward elements; in an assembly area or a C Pen posn by its mobility, the width of the posn, the going and the flanks (MIB p 239 c)"
+    },
+    {
+     "name": "Echelons",
+     "st": "pass",
+     "reason": "1000 m behind DP 2: vehicles not needed on the delaying posn, the echelons among them, stay to the rear of the next delaying posn (MIB p 239 d)"
+    },
+    {
+     "name": "Delay time",
+     "st": "unchecked",
+     "reason": "how long the En is to be delayed forward of a line or posn is the higher Comd's to specify (OOW3 s6 para 6 a p 29); phase lines with a stated time express it (MIB p 238 d): set the time each DP holds"
+    },
+    {
+     "name": "Long range obsn",
+     "st": "pass",
+     "reason": "DP 1 94 %, DP 2 76 %, DP 3 76 % of the ground 0.5-3.0 km in front seen (wants 50 %, E): a delaying posn wants long range observation and fire so the En is engaged and made to deploy from the maximum ranges (MIB p 237 b (1); OOW3 p 29 para 4)"
+    },
+    {
+     "name": "Obstacles in front",
+     "st": "warn",
+     "reason": "DP 1: none within 3.0 km; DP 2: none within 3.0 km; DP 3: none within 3.0 km: a delaying posn wants obstacles to its front and flanks (MIB p 237 b (3)); natural and artificial obstacles add to the delaying power (OOW3 p 29 para 4); mines and demolitions where the ground gives none"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [
+    {
+     "id": "s1",
+     "kind": "op",
+     "at": [
+      72.754105,
+      29.108416
+     ],
+     "label": "OP 1"
+    },
+    {
+     "id": "s2",
+     "kind": "op",
+     "at": [
+      72.755181,
+      29.090353
+     ],
+     "label": "OP 2"
+    }
+   ],
+   "fires": [],
+   "supply": {
+    "source": {
+     "at": [
+      72.8388308,
+      29.1032658
+     ],
+     "label": "Ech"
+    }
+   }
+  },
+  {
+   "id": "B",
+   "label": "Alternate DPs",
+   "planId": "ex4-desert-delay-B",
+   "units": [
+    "u6",
+    "u7",
+    "u8"
+   ],
+   "gates": [
+    {
+     "name": "Routes hidden",
+     "st": "pass",
+     "reason": "18 % of the routes back in En view from 1.5 km in front (wants 30 % or less)"
+    },
+    {
+     "name": "Routes",
+     "st": "pass",
+     "reason": "Route A 4.9 km, 73 min by day; Route B 4.9 km, 73 min by day (4 km/h, IPB p 18 by day)"
+    },
+    {
+     "name": "Defiles on routes",
+     "st": "pass",
+     "reason": "no water crossed on the 2 routes back; AD and a security detachment still at the defiles and bottlenecks on the way (OOW3 pp 12, 28)"
+    },
+    {
+     "name": "Delay posns",
+     "st": "pass",
+     "reason": "DP 1 (the Coys) to DP 2: Gp 2 (C, D Coys) 5.4 km; DP 2: Gp 2 (C, D Coys) to DP 3: Gp 1 (planned) 5.0 km: each hop forces the En to regroup and redeploy his close support weapons (4.2 km: the En 81 mm Mor, ORBAT weapons.json en-81-mm-mor; MIB pp 237-238; more in open ground)"
+    },
+    {
+     "name": "Technique",
+     "st": "pass",
+     "reason": "alternate posns: Gp 1 (A Coy (Gp 1), B Coy (Gp 1)) on DP 1 on 3.5 km, Gp 2 (C, D Coys) occupying and improving DP 2; Gp 1 fights back through DP 2, hands over the fight and occupies DP 3 (MIB s28 para 5 b p 233; SZ Battle (C&SC) pp 15-16 para 27 b, Fig 3): more troops on each line, more delay, shorter gaps between teams, less fatigue, less danger of being outflanked (SZB p 16); it needs forces enough for two posns at once, else successive posns (MIB para 6 a p 233)"
+    },
+    {
+     "name": "Handover",
+     "st": "unchecked",
+     "reason": "confirm on the map: Gp 1 passes through Gp 2 on DP 2 by passage lanes and contact points, Gp 2 taking over the fight as Gp 1 passes (SZ Battle p 15 para 27 b (3)); continuous delay, at least a portion of the force in contact throughout (MIB para 7 p 234)"
+    },
+    {
+     "name": "Gaps covered",
+     "st": "pass",
+     "reason": "2 OP / patrol points for 1 gap between the Coys: the gaps are covered by patrols, OPs, LPs and fire (MIB p 239)"
+    },
+    {
+     "name": "Echelons",
+     "st": "pass",
+     "reason": "1000 m behind DP 2: Gp 2 (C, D Coys): vehicles not needed on the delaying posn, the echelons among them, stay to the rear of the next delaying posn (MIB p 239 d)"
+    },
+    {
+     "name": "Delay time",
+     "st": "unchecked",
+     "reason": "how long the En is to be delayed forward of a line or posn is the higher Comd's to specify (OOW3 s6 para 6 a p 29); phase lines with a stated time express it (MIB p 238 d): set the time each DP holds"
+    },
+    {
+     "name": "Long range obsn",
+     "st": "pass",
+     "reason": "DP 1 94 %, DP 2: Gp 2 (C, D Coys) 76 %, DP 3: Gp 1 (planned) 76 % of the ground 0.5-3.0 km in front seen (wants 50 %, E): a delaying posn wants long range observation and fire so the En is engaged and made to deploy from the maximum ranges (MIB p 237 b (1); OOW3 p 29 para 4)"
+    },
+    {
+     "name": "Obstacles in front",
+     "st": "warn",
+     "reason": "DP 1: none within 3.0 km; DP 2: Gp 2 (C, D Coys): none within 3.0 km; DP 3: Gp 1 (planned): none within 3.0 km: a delaying posn wants obstacles to its front and flanks (MIB p 237 b (3)); natural and artificial obstacles add to the delaying power (OOW3 p 29 para 4); mines and demolitions where the ground gives none"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [
+    {
+     "id": "s3",
+     "kind": "op",
+     "at": [
+      72.754105,
+      29.108416
+     ],
+     "label": "OP 1"
+    },
+    {
+     "id": "s4",
+     "kind": "op",
+     "at": [
+      72.755181,
+      29.090353
+     ],
+     "label": "OP 2"
+    }
+   ],
+   "fires": [],
+   "supply": {
+    "source": {
+     "at": [
+      72.8388308,
+      29.1032658
+     ],
+     "label": "Ech"
+    }
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Main axis (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      72.901458,
+      29.106153
+     ],
+     [
+      72.860552,
+      29.10155
+     ],
+     [
+      72.819324,
+      29.102367
+     ]
+    ]
+   },
+   "prior": 0.7
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Flank (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      72.893074,
+      29.07407
+     ],
+     [
+      72.852276,
+      29.067661
+     ],
+     [
+      72.815536,
+      29.079552
+     ]
+    ]
+   },
+   "prior": 0.3
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "delayFor",
+   "forH": 12
+  }
+ ],
+ "inputs": []
+}

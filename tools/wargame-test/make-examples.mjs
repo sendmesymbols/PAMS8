@@ -10,9 +10,16 @@
 // The scenario is WargameScenario.buildScenario on the plan's records, each course gated by its own Check my plan
 // (PlanCheck.checkPlan on that course's symbols and the En's: geometry only, no terrain, so ground rows are not
 // checked). What only the example knows rides on top: the En options' priors, the clock, the tests of the aim.
+// Part C (Wargame_Plan.md Phase 9): a defence example whose courses were checked WITH the terrain in the harness
+// (tools/wargame-test/terrain-checks.mjs + terrain-checks.browser.ts, kept in terrain-checks/<id>.json) takes those
+// reports for its courses' Own moves (the what-if: Sup / C Pen moves on the routes found on the ground), while its plan
+// file is the one they were checked on (planSha). It is written twice (the user, 3 Dec 2026: "both ... can be used"):
+// exN.json gated by the geometry-only check as before, so every course plays its moves, and exN.terrain.json gated by
+// the terrain check, where a course with a failed row is stopped. The board's Gates switch (wargame.exampleGates) picks.
 
 import { register } from 'node:module';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -144,8 +151,11 @@ const EX = [
       enUnit('AFV Sqn (C attk)', 'armd', '15', P(1800, 5200), 'templated', 'en-armd-regt-afv-sqn'),
       enArrow('C attk', 'catk', [P(1800, 4900), P(1500, 3600), P(300, 1900)], 600),
     ],
-    priors: [1],
+    // the two counter-attacks (the AFV Sqn on its arrow, the depth Coy) taken as alike: a judgement of the example
+    priors: [0.5, 0.5],
     clock: { hLocal: '02:00', dDay: '2027-02-10' },
+    // the Aprc's limitations of the example: by night, the area captured by 0600 hrs D Day (phase 9)
+    limits: { night: true, by: '0600' },
   },
   {
     id: 'ex3-canal-def', kind: 'def', at: [74.43625, 31.52], brg: 92,
@@ -208,9 +218,9 @@ const EX = [
 // the user's own plans, as drawn (one course each)
 const OWN_PLANS = [
   { id: 'ex6-own-bn-def', file: 'MS/Data/Deployments/Plans/Own/Bn Def.json', kind: 'def', name: 'Plan 6: Bn Def, as drawn (Sialkot sector)', about: 'Your Bn Def template: four Battle Posns facing an En Bn attack drawn with its FUP, SL, phase lines and Sp Attk arrows.' },
-  { id: 'ex7-own-bn-attk', file: 'MS/Data/Deployments/Plans/Own/Bn Attk.json', kind: 'attk', name: 'Plan 7: Bn Attk, as drawn (Sialkot sector)', about: 'Your Bn Attk template: FUP, SL, phase lines, Sp Attk arrows and BOF onto four En Battle Posns.' },
+  { id: 'ex7-own-bn-attk', file: 'MS/Data/Deployments/Plans/Own/Bn Attk.json', kind: 'attk', name: 'Plan 7: Bn Attk, as drawn (Sialkot sector)', about: 'Your Bn Attk template: FUP, SL, phase lines, Sp Attk arrows and BOF onto four En Battle Posns, with the depth Coy of the En Bn added for the wargame (the En counter-attack, IDD pp 3, 5). Your template file is not changed.', en: enBnDepth },
   { id: 'ex8-own-bde-def', file: 'MS/Data/Deployments/Plans/Own/Bde Def.json', kind: 'def', name: 'Plan 8: Bde Def, as drawn, En Div added', about: 'Your Bde Def template (eight Battle Posns, C Pen posns, reserve, guns, boundaries) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind. Your template file is not changed.', en: enDiv, priors: [0.5, 0.3, 0.2] },
-  { id: 'ex9-own-bde-attk', file: 'MS/Data/Deployments/Plans/Own/Bde Attk.json', kind: 'attk', name: 'Plan 9: Bde Attk, as drawn (Sialkot sector)', about: 'Your Bde Attk template: two Bns on Sp Attk arrows with FUP, SL, phase lines and BOFs onto five En Battle Posns.' },
+  { id: 'ex9-own-bde-attk', file: 'MS/Data/Deployments/Plans/Own/Bde Attk.json', kind: 'attk', name: 'Plan 9: Bde Attk, as drawn (Sialkot sector)', about: 'Your Bde Attk template: two Bns on Sp Attk arrows with FUP, SL, phase lines and BOFs onto five En Battle Posns, with the reserve of the En Bde added for the wargame (the En counter-attack, IDD pp 3, 5). Your template file is not changed.', en: enBdeRes },
   { id: 'ex10-own-12-bde-def', file: 'tools/planbuilder-test/fixtures/Bde Def 12 Bde.json', kind: 'def', name: 'Plan 10: 12 Bde Def on the DCB, as drawn, En Div added', about: '12 Bde on the ditch cum bund (posns, minefields, arcs of fire, guns, reserve) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind.', en: enDiv, priors: [0.5, 0.3, 0.2] },
   { id: 'ex11-own-div-def', file: 'MS/Data/Deployments/Plans/Own/Div Def.json', kind: 'def', name: 'Plan 11: Div Def, as drawn, En Corps added', about: 'Your Div Def template (Bdes on the DCB, strong points, minefields, arcs of fire, reserves, guns, Div Adm Area, lines of denial) facing an En Corps added for the wargame: two Inf Divs up, an IAB and an Armd Div behind. Needs the service\'s max_area_km2 at 10000 or more (the area is about 6,000 km2).', en: enCorps, priors: [0.5, 0.3, 0.2] },
 ];
@@ -331,14 +341,52 @@ function frontOf(recs) {
   return { at, brg, yF, x0, x1, planEch: rep.planEch, fwd: fwd.map((q) => q.label) };
 }
 
+/**
+ * Where a drawn attack goes (phase 9): its axes read by Check my plan, the way from their tails to their heads (the
+ * arrowhead is the last point) and the Obj that lies deepest that way. In lon / lat and degrees.
+ */
+function attackFront(recs) {
+  const rep = K.checkPlan(recs, doc, {});
+  const gs = rep.groups.filter((g) => g.obj && g.axis.pts.length >= 2 && !/^tks?/i.test(g.axis.label ?? ''));
+  if (!gs.length) throw new Error('no attack axis read');
+  const lat0 = W.toLonLat(gs[0].axis.pts[0])[1];
+  const kx = 111320 * Math.cos((lat0 * Math.PI) / 180), ky = 110574;
+  const m = (p) => { const q = W.toLonLat(p); return { x: q[0] * kx, y: q[1] * ky }; };
+  let dx = 0, dy = 0;
+  for (const g of gs) { const a = m(g.axis.pts[0]), b = m(g.axis.pts[g.axis.pts.length - 1]); const L = Math.hypot(b.x - a.x, b.y - a.y) || 1; dx += (b.x - a.x) / L; dy += (b.y - a.y) / L; }
+  const brg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+  const u = { x: dx / (Math.hypot(dx, dy) || 1), y: dy / (Math.hypot(dx, dy) || 1) };
+  const cen = (pts) => ({ x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length });
+  const deepest = gs.map((g) => ({ g, c: cen(g.obj.pts.map(m)) })).sort((a, b) => (b.c.x * u.x + b.c.y * u.y) - (a.c.x * u.x + a.c.y * u.y))[0];
+  // the Obj's far edge that way, metres from its centre
+  const yFar = Math.max(...deepest.g.obj.pts.map(m).map((p) => (p.x - deepest.c.x) * u.x + (p.y - deepest.c.y) * u.y));
+  return { at: [r6(deepest.c.x / kx), r6(deepest.c.y / ky)], brg, yFar, obj: deepest.g.obj.label, planEch: rep.planEch };
+}
+
+/**
+ * The depth Coy of the En Bn behind the Coy attacked (a committed Coy from the depth localities, IDD p 5): in the last of
+ * the Bn's depth, 900 m less a Coy's 300 m (IDD p 3), so 600 m beyond the far edge of the posn attacked.
+ */
+function enBnDepth(f) {
+  return [enUnit('En Depth Coy', 'inf', '15', P(0, f.yFar + 600), 'templated', 'en-inf-coy')];
+}
+/**
+ * The reserve of the En Bde behind the Bn attacked (a Sqn and about two Coys, IDD p 5): in the last of the Bde's depth,
+ * 1500 m less a Bn's 900 m (IDD p 3), so 600 m beyond the far edge of the posn attacked.
+ */
+function enBdeRes(f) {
+  return [enUnit('En Bde Res (Sqn + 2 Coys)', 'armd', '16', P(0, f.yFar + 600), 'templated')];
+}
+
 function buildOwnPlan(p) {
   const planDoc = json(p.file);
   // the plan's own symbols (hostile ones included: what the user drew stays as drawn)
   const recs = K.recordsFromPlanDoc(planDoc).map((r) => ({ course: 'own', record: { id: r.id, drawEss: r.drawEss, attrs: {} } }));
   if (!p.en) return { planDoc, recs, courseNames: {} };
   // a template drawn without the En: he is added in the example's copy only, in front of the plan's forward posns
-  const f = frontOf(recs.map((x) => x.record));
-  console.log(`  ${p.id}: front faces ${f.brg.toFixed(0)}°, forward edge ${Math.round(f.yF)} m, frontage ${Math.round(f.x1 - f.x0)} m (${f.fwd.join(', ')})`);
+  const f = p.kind === 'attk' ? attackFront(recs.map((x) => x.record)) : frontOf(recs.map((x) => x.record));
+  if (p.kind === 'attk') console.log(`  ${p.id}: attack goes ${f.brg.toFixed(0)}°, deepest Obj ${f.obj}`);
+  else console.log(`  ${p.id}: front faces ${f.brg.toFixed(0)}°, forward edge ${Math.round(f.yF)} m, frontage ${Math.round(f.x1 - f.x0)} m (${f.fwd.join(', ')})`);
   const en = drawEn(p.en(f), placer(f.at, f.brg, P(0, 0)), `${p.id}-en`);
   const whole = { ...planDoc, poObj: { ...planDoc.poObj, plnOrdrOverlay: [...overlaysOf(planDoc), ...overlaysOf(en.doc)] } };
   return { planDoc: whole, recs: [...recs, ...en.recs], courseNames: {} };
@@ -376,41 +424,91 @@ function enCorps(f) {
   ];
 }
 
-function scenarioOf(e, built) {
+function scenarioOf(e, built, terrain) {
   const all = built.recs.map((x) => x.record);
   const enRecs = built.recs.filter((x) => !x.course).map((x) => x.record);
-  const b = W.buildScenario({ records: all, check: null, apchs: null, limits: e.success?.find((s) => s.kind === 'delayFor') ? { delayH: e.success.find((s) => s.kind === 'delayFor').forH } : null, options: OPTS(e) });
+  // phase 9: an attack's courses are read from their own Check my plan (the attack, its phases, the En's counter-attacks);
+  // a defence is gathered as before (gates set below), or (part C) from its terrain checks: their what-if gives the moves
+  let checks = null, check = null;
+  if (terrain) {
+    if (terrain.reports.own) check = terrain.reports.own;
+    else checks = terrain.reports;
+  } else if (e.kind === 'attk') {
+    const pids = [...new Set(built.recs.map((x) => x.course).filter((c) => c && c !== 'own'))];
+    const ownOf = (pid) => (pid ? built.recs.filter((x) => x.course === pid).map((x) => x.record) : all.filter((r) => !enRecs.includes(r)));
+    if (pids.length) checks = Object.fromEntries(pids.map((pid) => [pid, K.checkPlan([...ownOf(pid), ...enRecs], doc, {})]));
+    else check = K.checkPlan([...ownOf(null), ...enRecs], doc, {});
+  }
+  const delay = e.success?.find((s) => s.kind === 'delayFor');
+  const limits = delay || e.limits ? { ...(delay ? { delayH: delay.forH } : {}), ...(e.limits ?? {}) } : null;
+  const b = W.buildScenario({ records: all, check, checks, apchs: null, limits, options: { ...OPTS(e), attack: W.attackFiguresFrom(doc.plan) } });
   if (!b.scenario) throw new Error(`${e.id}: ${b.missing.filter((m) => m.blocking).map((m) => m.text).join('; ')}`);
   const sc = b.scenario;
-  // each course gated by its own Check my plan: the course's symbols and the En's
+  // each course gated by its own Check my plan: the course's symbols and the En's (geometry only); part C: and by its
+  // terrain check
+  const terrainGates = new Map();
   for (const c of sc.courses) {
     const own = c.planId ? built.recs.filter((x) => x.course === c.planId).map((x) => x.record) : all.filter((r) => !enRecs.includes(r));
-    const rep = K.checkPlan([...own, ...enRecs], doc, {});
-    c.gates = W.gatesFromCheck(rep);
+    c.gates = W.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {}));
+    if (terrain) {
+      const rep = terrain.reports[c.planId || 'own'];
+      if (!rep) throw new Error(`${e.id}: no terrain check for course ${c.id} (${c.planId || 'own'}): run terrain-checks again`);
+      terrainGates.set(c.id, W.gatesFromCheck(rep));
+    }
     if (c.planId && built.courseNames[c.planId]) c.label = built.courseNames[c.planId];
   }
   // what only the example knows: the En options' priors, the tests of the aim
   if (e.priors) sc.enOptions.forEach((o, i) => { if (e.priors[i] != null) o.prior = e.priors[i]; });
   if (e.success) sc.success = e.success;
-  return { sc, notes: b.notes, missing: b.missing };
+  // part C: the same scenario gated by the terrain check (only the gates and the name differ)
+  let scTerrain = null;
+  if (terrain) {
+    scTerrain = structuredClone(sc);
+    scTerrain.name = `${sc.name} (gates with the terrain)`;
+    for (const c of scTerrain.courses) c.gates = terrainGates.get(c.id);
+  }
+  return { sc, scTerrain, notes: b.notes, missing: b.missing };
+}
+
+/**
+ * Part C: the terrain checks of an example (terrain-checks/<id>.json) while they were made on this plan file; null
+ * (said) when there are none or the plan has changed since.
+ */
+function terrainChecksOf(e, planText) {
+  const f = resolve(here, 'terrain-checks', `${e.id}.json`);
+  if (e.kind === 'attk' || !existsSync(f)) return null;
+  const t = JSON.parse(readFileSync(f, 'utf8'));
+  const sha = createHash('sha256').update(planText).digest('hex');
+  if (t.planSha !== sha) {
+    console.warn(`  ${e.id}: its plan has changed since the terrain checks (${t.checked}): geometry only. Run terrain-checks.mjs again.`);
+    return null;
+  }
+  return t;
 }
 
 const index = [];
 for (const e of [...EX, ...OWN_PLANS]) {
   const built = e.file ? buildOwnPlan(e) : buildInvented(e);
-  const { sc, notes, missing } = scenarioOf(e, built);
-  writeFileSync(resolve(repo, OUT, `${e.id}.plan.json`), JSON.stringify(built.planDoc));
+  const planText = JSON.stringify(built.planDoc);
+  const terrain = terrainChecksOf(e, planText);
+  const { sc, scTerrain, notes, missing } = scenarioOf(e, built, terrain);
+  writeFileSync(resolve(repo, OUT, `${e.id}.plan.json`), planText);
   writeFileSync(resolve(repo, OUT, `${e.id}.json`), JSON.stringify(sc, null, 1) + '\n');
-  const g = sc.courses.flatMap((c) => c.gates);
-  const tally = ['pass', 'warn', 'fail', 'unchecked'].map((st) => `${g.filter((x) => x.st === st).length} ${st}`).join(', ');
-  index.push({ id: e.id, file: `${e.id}.json`, plan: `${e.id}.plan.json`, name: e.name, kind: e.kind, courses: sc.courses.length, about: e.about });
-  console.log(`${e.id}: ${sc.units.filter((u) => u.side === 'own').length} own, ${sc.units.filter((u) => u.side === 'en').length} en, ${sc.courses.length} courses, ${sc.enOptions.length} options; gates ${tally}`);
+  const terrainFile = scTerrain ? `${e.id}.terrain.json` : null;
+  if (scTerrain) writeFileSync(resolve(repo, OUT, terrainFile), JSON.stringify(scTerrain, null, 1) + '\n');
+  const tallyOf = (s) => {
+    const g = s.courses.flatMap((c) => c.gates);
+    return ['pass', 'warn', 'fail', 'unchecked'].map((st) => `${g.filter((x) => x.st === st).length} ${st}`).join(', ');
+  };
+  index.push({ id: e.id, file: `${e.id}.json`, plan: `${e.id}.plan.json`, name: e.name, kind: e.kind, courses: sc.courses.length, about: e.about, ...(terrain ? { terrain: { checked: terrain.checked.slice(0, 10), bundle: terrain.bundleBuilt ?? null }, terrainFile } : {}) });
+  const moves = sc.courses.reduce((n, c) => n + (c.moves?.length ?? 0), 0);
+  console.log(`${e.id}: ${sc.units.filter((u) => u.side === 'own').length} own, ${sc.units.filter((u) => u.side === 'en').length} en, ${sc.courses.length} courses, ${sc.enOptions.length} options; gates ${tallyOf(sc)}${terrain ? `; with the terrain ${tallyOf(scTerrain)} (checked ${terrain.checked.slice(0, 10)}), ${moves} Own move${moves === 1 ? '' : 's'}` : ''}`);
   for (const n of notes) console.log(`    note: ${n}`);
   for (const m of missing) console.log(`    gap: ${m.text}`);
 }
 writeFileSync(resolve(repo, OUT, 'index.json'), JSON.stringify({
   format: 'pams8-wargame-examples', version: 2,
-  note: 'Example scenarios (contract 1) as real plans: each has a plan file placed on the map as ordinary symbols and the scenario built from it by the board\'s own code. Written by tools/wargame-test/make-examples.mjs.',
+  note: 'Example scenarios (contract 1) as real plans: each has a plan file placed on the map as ordinary symbols and the scenario built from it by the board\'s own code. Written by tools/wargame-test/make-examples.mjs; an example with terrain was checked with the terrain bundle in the harness (tools/wargame-test/terrain-checks.mjs): its Own moves are that check\'s what-if, file is gated by the geometry-only check and terrainFile by the terrain check.',
   examples: index,
 }, null, 1) + '\n');
 console.log(`\n${index.length} examples written to ${OUT}`);

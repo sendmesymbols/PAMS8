@@ -174,6 +174,30 @@
       "searched": "IBB, IC, OoW Vol I-III, MW, DW, GSP 1947 Inf Div in Battle, SZB, IPB, AMP (30 Nov 2026: 'notice to move', 'NTM', 'minutes notice', 'hours notice', 'reaction time'): the books speak of reaction time only as the En's or the higher commander's, with no figure for an Own unit from order to moving off"
     }
   },
+  "reaction": {
+    "rowByEchelon": {
+      "value": { "11": "gsp.Bn", "12": "gsp.Bn", "13": "gsp.Bn", "14": "gsp.Bn", "15": "gsp.Bn", "16": "idd.Bde", "17": "idd.Div", "18": "idd.Div", "21": "idd.Corps", "22": "idd.Corps" },
+      "basis": "E",
+      "src": "Phase 9 (Wargame plan): an En option with a reaction (a counter-attack from his depth) sets off after H by the books' reserve reaction time for the echelon of the force that reacts. The force is the reserve of the level above it: a Coy or less in depth is a Bn's committed Coy, timed on GSP 1947 Inf Div in Battle s19 para 4 e p 83 (35-40 min of the attack, IpbDoctrine decisionPoints.reserves.indian.ladderGsp row Bn); a Bn is the Bde's reserve (IDD p 5, 2-4 h after the attack starts); a Regt or Bde is the Div's (IDD p 5, 4-6 h); a Div or Corps is the Corps reserve, which the books count from the decision to employ it (IDD p 5, 12-16 h): with no such decision in the scenario it is not timed. Keys are the 2525D echelon codes (11 team ... 15 company, 16 battalion, 17 regiment, 18 brigade, 21 division, 22 corps); the ladders' figures stay in IpbDoctrine.json.",
+      "decided": "2026-12-02, the user's choice for the wargame's phase 9: the reaction counted from H on the IDD ladder, a Coy or less in depth by GSP p 83",
+      "searched": "IDD p 5 and GSP 1947 Inf Div in Battle s19 para 4 e p 83 (the two ladders, IpbDoctrine decisionPoints.reserves.indian), IC s114 para 14 (close to GSP), KYE 2019 (En reserves and mobilisation, no reaction ladder by echelon), OoW Vol I pp 45-47 (Own counter-attack while depth holds): the books give the reserve of each level, not which row a reacting force of a given size takes; the row of the level above is the reading.",
+      "note": "Confirmed by the user, 2 Dec 2026 (Wargame phase 9 choices: from H, the IDD ladder, a Coy or less by GSP p 83)."
+    },
+    "unknownEchelon": {
+      "value": "15",
+      "basis": "E",
+      "src": "Phase 9: the echelon taken when the scenario gives none for a reacting option and its force names no unit with one: a Coy, the smallest counter-attack the books time (a committed Coy from the depth localities, GSP p 83). It sets off soonest, so the Own attack's race against it is judged on the side of safety.",
+      "decided": "2026-12-02, for the wargame's phase 9: the soonest reaction when the size is not known (safety first)",
+      "searched": "As reaction.rowByEchelon: IDD p 5, GSP p 83, IC s114 para 14: no rule for a counter-attack of unknown size."
+    }
+  },
+  "attack": {
+    "captureMatchM": {
+      "value": 1000,
+      "basis": "M",
+      "src": "Phase 9: how far the place a capturedBy success test names may lie from an Obj of the course's attack and still be taken as that Obj (the Obj whose outline holds the place is always that Obj; else the nearest within this distance). A method setting: the Aprc and the Gather put the place on the Obj itself; the margin lets a place picked by hand beside the outline count. A scenario input attack.captureMatchM replaces it."
+    }
+  },
   "light": {
     "twilightZenithDeg": {
       "value": 96,

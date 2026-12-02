@@ -39,7 +39,11 @@ const GREY = [150, 156, 164];
 // sees (violet, thick), an Own AD site (blue star) and an En AD unit (red star).
 const FIRE = [224, 122, 63];
 const GAP = [176, 110, 230];
+// Phase 9 (the Own attack): the march from the Assy Area to the FUP (blue, dashed), the assault from the SL onto the Obj
+// (blue, thick), the FUP (hollow blue square), the Obj (hollow red diamond); the En counter-attack's way is en-way.
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
+  'atk-march': { c: OWN, width: 3, dash: 'dash' },
+  'atk-assault': { c: OWN, width: 5, dash: 'solid' },
   seen: { c: SEEN, width: 5, dash: 'solid' },
   exposed: { c: EXPOSED, width: 5, dash: 'dash' },
   'en-way-after': { c: EN, width: 3, dash: 'dot' },
@@ -54,6 +58,8 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'air-gap': { c: GAP, width: 6, dash: 'solid' },
 };
 const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hollow?: boolean }> = {
+  'atk-fup': { style: 'square', size: 13, c: OWN, hollow: true },
+  'atk-obj': { style: 'diamond', size: 16, c: EN, hollow: true },
   sensor: { style: 'triangle', size: 13, c: OWN },
   look: { style: 'circle', size: 14, c: OWN, hollow: true },
   'en-sensor': { style: 'triangle', size: 13, c: EN },

@@ -94,6 +94,11 @@ Every course is gated by **its own Check my plan** (`PlanCheck.checkPlan` on tha
 geometry only: no terrain, so the ground rows read "not checked"); the En options' priors and the tests of the aim are
 the example's own. Hosts: `wargame.listExamples()`, `wargame.useExample(id)`, `wargame.clearExample()`,
 `wargame.showCourse(planId, on)`. GeoCore's `scripts/wargame-play.ps1 <file>` plays the same scenario files.
+The eight defence examples were also checked **with the terrain** (part C, below): their Own moves are that check's
+what-if, and each comes in two files, `exN.json` gated geometry only (every course plays) and `exN.terrain.json`
+gated by the terrain check (a course with a failed row is stopped). The Start view's **Gates** chips (Geometry only /
+With the terrain) switch between them for the example in play; `wargame.exampleGates` sets which one an example
+opens with (default `geometry`); `wargame.useExample(id, gates?)` takes either.
 
 **What Gather reads** (`WargameScenario.buildScenario`), refined on the real plans: a Battle Posn with its unit symbol
 inside is one unit (the symbol, with the posn's outline), an Own posn with the planned status (an alternate) holds
@@ -521,6 +526,135 @@ so the wargame uses every source it has and asks for the rest.
   headings, such as "Bridge on Lahore - Wahga (saves A Coy 16 min by road)"; moves that used to cross unrecorded
   bridges across country now have no way until their classes are given.
 
+## Phase 9: the Own attack timed, the En counter-attack (3 Dec 2026)
+
+Example 7 (an Own Bn attack as drawn) played on 2 Dec 2026 gave only the plan check's gates, the light, the weather and
+the rations: an attack course carried no Own move and no En option. Phase 9 times the attack from H, phase by phase,
+and races it against the En's counter-attacks. The user's choices (2 Dec 2026): the C Attk options from the arrows
+drawn plus the En posns in depth within `attack.counter.fromM`; the reaction counted from H on the IDD ladder, a Coy
+or less by GSP p 83; the books' single figures for the assault, the fighting and the reorganisation.
+
+**What it answers** (times from H; H is crossing the first phase's SL):
+- **Leave the Assy Area by** (decision, `f-atk-<course>-<phase>-leave`): the latest leave to be at the SL by H, solved
+  as timespace's latest release (the march on the ground at the Own rates by the light, plus the plan check's spare
+  `attack.spareFactor`, the time in the FUP and the walk to the SL), at `decide.inTimeAt` (8 in 10). With no Assy Area
+  it is a watch that says the march is not timed.
+- **On the Obj, taken, reorganised** (measure per phase, `f-atk-<course>-<phase>`): the assault to the Obj's near edge
+  along the axis at `attack.assaultMinPer100m` (Understanding Aprc p 20; slowed by the SLOW-GO share at the day ratio,
+  by wet ground, and in the mountains by the slant and the climb, MW Annex F), the fighting `attack.fightOnObjMin`
+  (p 21; `ph1Hard` / `ph2Hard` when the Aprc says bunkers, or the walk through the Obj when longer) and on the last Obj
+  `attack.reorgMin` (p 24), with 8-in-10 ranges ("the same to the minute" when both ends agree).
+- **A later phase** (`-gap`): H2 = the Obj before it taken + the march to its FUP + `attack.phase2.fupMin` + the walk to
+  its SL; the gap against `attack.phase2.maxGapMin` (IBB p 176 c).
+- **Done before first light** (`f-atk-<course>-night`), by night: the last Obj reorganised before first light (IC s68
+  para 13 b p 334), n in 10, with the hours of dark left or how far into daylight it runs.
+- **Before the En C Attk** (`f-atk-<course>-catk-<option>`): for each counter-attack option, the Obj it is onto taken
+  (reorganised, on the last) before the En arrives, n in 10, with the En's arrival range. A race, not a fight: whether
+  the Obj holds is not judged, and the finding says so.
+- **The aim**: `capturedBy` judged as the share of runs whose Obj at `at` is taken by `byH`; matched to the phase whose
+  Obj holds the point (nested Objs: the nearest centre), else the nearest Obj within 1 km.
+
+**Gather** (`WargameScenario.ts`, a course whose Check my plan is an attack):
+- The phases from the check's groups: each axis with its Obj (the En posn or the plan's Obj within 2 km of the head),
+  FUP, SL (a built role's, else the SL, or for a later phase the phase line, nearest the axis's start within 1.5 km,
+  never inside the Obj) and `after` (the check's, else the phase lines crossed). An axis is read from its first point
+  to its arrowhead as drawn. An Obj taken from an En posn is named as the En's ("En A Coy", "En Pl 3"): the plan's
+  own Coys carry the same names.
+- The assault units: a built role's or the Coys named in the axis label, else the nearest units of the level below
+  the plan's to each axis's start, two up, one each where phases go in side by side (IBB S47 para 17 a p 248); said in
+  the notes.
+- The Assy Area of a first phase: the built role `assy`, else a 2525D Assembly Area (`25150200`) behind the FUP within
+  `attack.assyFromObjM`'s top (8 km, IBB s42 para 1 c p 180), else the assault units' middle when it lies behind the
+  FUP; else none, said ("Draw a 2525D Assembly Area behind the FUP to time them").
+- `night` from the Aprc's limitations, else the built plan's meta, else not known (the light at H decides); `bunkers`
+  from the Aprc.
+- The En's counter-attacks: each C Attk arrow drawn (`25340600`, its force the En unit at its tail) and each En unit
+  not attacked within `attack.counter.fromM` (4 km) beyond the last Obj from the attack's side ("C Attk by En Depth Coy
+  from E"); each with `reaction: { from: 'H', echelon }`; none found is listed as missing (not blocking).
+- `capturedBy` from the Aprc's `limits.by` (a D-time such as 0900 or 0600 D+1) and H on D Day, at the deepest Obj;
+  listed as missing when it is not a D-time, H is not set, or it is not after H.
+- With no Check my plan the course has no attack (the symbols alone are not read for one).
+
+**The reaction** (`WargameDoctrine.json reaction.rowByEchelon`, E): a Coy or less sets off 35-40 min after H (GSP 1947
+Inf Div in Battle s19 para 4 e p 83, a committed Coy from the depth localities); a Bn 2-4 h (IDD p 5, the Bde reserve);
+a Regt or Bde 4-6 h (IDD p 5, the Div reserve); a Div or Corps (IDD p 5, 12-16 h from the decision to employ it) is not
+timed without such a decision and says so. An echelon not known is taken as a Coy (`reaction.unknownEchelon`: the
+soonest, on the side of safety). The middle of the range in the book run. An option with no avenue is routed on the
+ground from its lead's place to `onto`, as an Own move with no route is.
+
+**Contract** (additive, contract stays 1): `Course.attack { night, phases: AttackPhase[] }`, `AttackPhase { id, label,
+units, after?, assy?, fup, sl?, axis, obj, objLabel?, bunkers? }`, `EnOption.reaction { from: 'H', echelon? }`
+(`avenue` optional for an option with `onto` and a reaction). New model `assault` (trust strong; needs light, weather,
+timespace). Defence scenarios carry no attack and no reaction: their findings are unchanged.
+
+**The board**: Start counts Attack phases and C Attk options; the battle clock's Own moves lane draws each phase's
+legs (the leave decision, the march to the FUP, the assault, the fighting, the reorganisation); the map styles
+`atk-march` (dashed), `atk-assault` (thick), `atk-fup` (hollow square), `atk-obj` (hollow diamond) and the En's way in
+`en-way`; Copy for the Aprc and Send to the Aprc carry THE ATTACK as its own heading after the decisions, a
+paragraph per finding. A C Attk option can be reported and branched like any En option (Report view).
+
+**Examples**: ex2, ex7 and ex9 carry their attack and counter-attacks. Their copies add an En reserve behind the Obj
+where the plan drew none (ex7 a depth Coy, ex9 the Bde reserve as a Bn). ex7 has no Assy Area as drawn, so its leave
+is a watch until one is drawn.
+
+**Agreement** (`fixtures.mjs`, 12 attack cases on invented going): `PlanAttack.attackTimes` against the service's book
+run, the leave before H, on the Obj and done, within 1.5 min or 1 min an hour (worst 0.7 min an hour). Known
+differences of method, not compared: the H-hour sum reads the assault's SLOW-GO share along the whole axis, the
+service from the SL to the Obj's edge; the H-hour sum leaves out the fighting before phase 2, so only phase 1 is
+compared; the plan check's night foot rate is 3 km/h (IBB p 18), the wargame's the IPB book's.
+
+**ex7 on the real bundle** (H 05:30, by night, 300 runs): A and B Coy on En A Coy at H+1:03 and H+1:02, taken at
+H+2:33 / H+2:32, reorganised H+3:12; C Coy's Atk3 after Atk1 crosses its SL at H+3:47, the gap 1 h 14 min against the
+books' 1 h (0 in 10); reorganised on En Pl 3 at H+5:33, first light at H+0:37 (0 in 10 before it); En Depth Coy
+arrives at H+1:00, 2 h 11 min before the Obj is reorganised (0 in 10); "captured by 0900" (H+3:30) judged at En Pl 3.
+
+## Part C: the defence examples with their moves (3 Dec 2026)
+
+Until now every example was gated by Check my plan without the ground (Node has no terrain bundle), so no course had
+a what-if and no example carried an Own move. Part C checks each defence example's courses **with the terrain** in
+the harness, keeps the reports, and builds the examples from them. Two dev-only tools, neither part of the library:
+
+1. `node tools/wargame-test/terrain-checks.mjs [--port 6591]`: a receiver on 127.0.0.1 that prints a token and the
+   line to run in the harness console. It takes a request only with that token, from a page on localhost, only for an
+   example of `index.json` that is not an attack, and writes `tools/wargame-test/terrain-checks/<id>.json`; it stops
+   once all eight are in.
+2. In the harness (`npm run dev`, the terrain bundle served, `planBuilder.useTerrain` on):
+   `await (await import('/tools/wargame-test/terrain-checks.browser.ts')).run({ to, token })`. It opens the
+   Intelligent Deployment tab (refused unless En force, En type and Ground are Auto, with no threat marker and no En
+   front: the examples must not depend on what was set), places each example as the Play list does, checks each
+   course on its own symbols and the En's (`PlanBuildTab.checkRecords`, the same as Gather's `checkCourse`), reads it
+   again until no terrain tile is pending and two reads agree, takes the placement's id off the symbol ids (so a
+   second run gives the same bytes) and sends the report with the plan file's sha256 and the bundle's build stamp.
+   A Div plan reads about 370 terrain tiles, more than the tab keeps (256), so the tab's tile cache holds 1024
+   (`cacheTiles`) while this runs and its own size after.
+3. `node tools/wargame-test/make-examples.mjs`: an example whose report matches its plan file (`planSha`; a changed
+   plan is said and built geometry only) takes its Own moves from the report's what-if (the Sup / C Pen moves on the
+   routes found on the ground, `buildScenario` as Gather does) and is written twice, from the same plan and moves:
+   `exN.json` gated geometry only, as before, and `exN.terrain.json` gated by the terrain check (the name ends
+   "(gates with the terrain)"). Only the gates and the name differ. `index.json` gives `terrain: { checked, bundle }`
+   and `terrainFile`. The plan files are not changed; the attacks are not checked with the terrain (their moves are
+   the attack's own, Phase 9).
+
+**Why two** (the user, 3 Dec 2026: "both ... can be used"): with the terrain, every course that has moves fails a row
+(Fields of fire, Moves in time, Approaches covered, AT cover, Frontage), and the service stops a course with a failed
+gate, so its moves would never be played. Geometry only (the default) plays every course's moves; With the terrain
+shows which courses the ground rules out, and why.
+
+| Example | Own moves | Failed rows with the terrain |
+|---|---|---|
+| ex1 Bn def plains | A 2, B 2 | A: Fields of fire, Moves in time; B: Approaches covered, Fields of fire, Moves in time |
+| ex3 canal def | A 2, B 2 | A: Fields of fire, Moves in time; B: Moves in time |
+| ex4 desert delay | none: a delay's check is a withdrawal, with no what-if (Phase 10 times it) | none |
+| ex5 mountain def | A 3, B 2 | A: Fields of fire, Moves in time; B: Fields of fire |
+| ex6 own Bn Def | 3 | Frontage, Approaches covered, AT cover, Moves in time |
+| ex8 own Bde Def | none: the check plans two Sup posns but names no unit free to move to them | Approaches covered, Fields of fire, AT cover |
+| ex10 own 12 Bde Def | 2 | Frontage, Approaches covered, Fields of fire, AT cover, Moves in time |
+| ex11 own Div Def | none: both Sup moves found no way on the ground (blocked) | as ex10 |
+
+Played on the real bundle (ex1, 300 runs): geometry only, both courses play, with four move deadlines ("D Coy to
+Sup 1: in time 8 in 10 if released by H-0:33"); with the terrain, both are stopped ("Failed gate: Fields of fire,
+Moves in time").
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -544,8 +678,9 @@ from the service. Findings are never stored in the plan.
 | `MS/Data/WargameDoctrine.json` | The figures the service's models add (section 14 of the plan) |
 | `tools/wargame-test/doctrine.mjs`, `fixtures.mjs` | Every wargame figure backed; the agreement check's cases |
 | `MS/Engines/WargameSettingsManifest.ts`, `WargameSettingsWidget.ts` | Settings, Ctrl+K |
-| `MS/Data/Wargame/Examples/` | Example plans (`exN.plan.json`) and their scenarios (`exN.json`), with `index.json`, offered in the Start view's Play list |
-| `tools/wargame-test/make-examples.mjs` | Writes the examples: doctrinal plans at real places and your own plans, gated by Check my plan per course |
+| `MS/Data/Wargame/Examples/` | Example plans (`exN.plan.json`) and their scenarios (`exN.json`; a defence example also `exN.terrain.json`, gated by the terrain check), with `index.json`, offered in the Start view's Play list |
+| `tools/wargame-test/make-examples.mjs` | Writes the examples: doctrinal plans at real places and your own plans, gated by Check my plan per course; a defence example's moves from its terrain check |
+| `tools/wargame-test/terrain-checks.mjs`, `terrain-checks.browser.ts`, `terrain-checks/` | Part C, dev only: the receiver, the harness script, and the defence examples' Check my plan reports with the terrain |
 
 ## Tests
 
@@ -583,3 +718,23 @@ opened on the Board, nothing recorded while a value is wrong, the clipboard refu
 the board's form played to its end, the table and what moves each decision, ground "odds" with no odds taken on a
 bundle with the rain grid (refused without it) as the board says,
 a value typed as the board takes it recorded inside its range, the report counting it.
+
+Phase 9 in `run.mjs` (297 checks; 370 with the service): the attack figures from PlanDoctrine.json, the D-time
+reading the Aprc uses; on ex7 the three phases (Atk3 after Atk1 beyond the phase line, onto the En Pl 3), one Coy each
+where phases go in side by side, an axis read from its arrowhead, night from the Aprc, no Assy Area said, a 2525D
+Assembly Area behind the FUP taken, the depth Coy counter-attacking from H as a Coy, "captured by 0900" at the deepest
+Obj, one not after H said and not sent; ex2's roles, Assy by role, the C Attk arrow drawn and the depth Coy; ex9's
+Bde attack by its Bns; the defence examples with no attack and no reaction; the attack in the Aprc text and in Send to
+the Aprc. `doctrine.mjs` 603. GeoCore: `model/phase9_test.go` (hand-worked times on a straight axis, SLOW-GO slows the
+assault, an Assy Area farther back leaves earlier, two phases chain, the reaction ladder, the race and capturedBy,
+capturedBy with nested Objs), `model/agree_attack_test.go` (the agreement), `run/phase9_test.go` (the same bytes at 1
+and 8 workers), `contract/attack_test.go` (the schema and every path at fault); the earlier phases' tests unchanged
+(a defence's findings as before). A C Attk option reported and branched was played on the live service (ex7, the depth Coy's C Attk
+confirmed at H+0:30: 299 of 299 weighed runs agree; assault and timespace stated again, the light and weather reused).
+
+Part C in `run.mjs` (354 checks; 427 with the service): every defence example checked with the terrain and no attack;
+each one's terrain checks made on its plan file as it is (planSha), at the tab's defaults, with the plan file's ids;
+its two files the same but for the gates and the name; the geometry gates Check my plan without the ground on each
+course (Node), the terrain gates the stored report's rows; its Own moves one per what-if trigger with a route (not
+under shelling, not blocked), ending where the route ends; every course of ex1, ex3, ex5, ex6 and ex10 with moves
+(18 in all); the file picked by the gates (`WargameFormat.exampleFileFor`).

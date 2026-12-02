@@ -39,6 +39,7 @@ check('contract number is 1', C.CONTRACT === 1);
 
 // ── formatting ──
 check('odds as n in 10', F.oddsText({ n: 8, of: 10 }) === '8 in 10' && F.oddsText(null) === null);
+check('odds labelled by what they count (fog is not "In time")', F.oddsLabel('timespace') === 'In time' && F.oddsLabel('weather') === 'Fog' && F.oddsLabel('exposure') === 'Seen on the move' && F.oddsLabel('tracker') === 'Leading option' && F.oddsLabel('newmodel') === 'Odds' && F.oddsLabel(null) === 'Odds');
 check('H+2:10 from 2.17 h', F.hClock(2.17) === 'H+2:10', F.hClock(2.17));
 check('H-1:00 and H', F.hClock(-1) === 'H-1:00' && F.hClock(0) === 'H' && F.hClock(null) === null);
 check('local clock from H 05:30', F.localClock(2.17, '05:30') === '07:40', F.localClock(2.17, '05:30'));
@@ -243,10 +244,125 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('ex6 (your Bn Def): En options are his attack arrows, not his phase lines or start lines', ex6.enOptions.length >= 1 && ex6.enOptions.every((o) => /^(Main Attk|Sp Attk|Avenue of Apchs|Mob Corridor|C Attk)/.test(o.label)), ex6.enOptions.map((o) => o.label).join(' | '));
 }
 
+// ── part C: the defence examples checked with the terrain (terrain-checks.mjs), written with both gates ──
+{
+  const { createHash } = await import('node:crypto');
+  const { existsSync } = await import('node:fs');
+  const idx = json('MS/Data/Wargame/Examples/index.json');
+  const doc = { plan: json('MS/Data/PlanDoctrine.json'), ocoka: json('MS/Data/OcokaDoctrine.json') };
+  const withT = idx.examples.filter((e) => e.terrain);
+  check('part C: every defence example was checked with the terrain, no attack was', idx.examples.every((e) => (e.kind === 'attk') === !e.terrain) && withT.length === 8, withT.map((e) => e.id).join(','));
+  check('part C: an attack example has one file, a defence example a terrain file beside it', idx.examples.every((e) => (e.kind === 'attk' ? !e.terrainFile : e.terrainFile === e.file.replace(/\.json$/, '.terrain.json'))));
+  check('part C: the file by the gates (geometry: file; terrain: terrainFile where there is one)', F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'terrain') === 'a.terrain.json'
+    && F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'geometry') === 'a.json' && F.exampleFileFor({ file: 'b.json', terrainFile: null }, 'terrain') === 'b.json' && F.exampleFileFor({ file: 'b.json' }, 'terrain') === 'b.json');
+  let movesAll = 0;
+  for (const e of withT) {
+    const tc = json(`tools/wargame-test/terrain-checks/${e.id}.json`);
+    const planText = readFileSync(resolve(repo, `MS/Data/Wargame/Examples/${e.plan}`), 'utf8');
+    check(`part C ${e.id}: the terrain checks were made on this plan file (planSha), at the tab's defaults`, tc.planSha === createHash('sha256').update(planText).digest('hex')
+      && tc.tab.enEch === 'auto' && tc.tab.enType === 'auto' && tc.tab.ground === 'auto' && !tc.tab.threat && !tc.tab.front && e.terrain.checked === tc.checked.slice(0, 10) && e.terrain.bundle === tc.bundleBuilt);
+    check(`part C ${e.id}: the reports keep the plan file's ids (no placement id)`, !/-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"/.test(JSON.stringify(tc.reports)));
+    const geo = json(`MS/Data/Wargame/Examples/${e.file}`);
+    const ter = existsSync(resolve(repo, `MS/Data/Wargame/Examples/${e.terrainFile}`)) ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : null;
+    const bare = (s) => { const x = structuredClone(s); x.name = ''; for (const c of x.courses) c.gates = []; return x; };
+    check(`part C ${e.id}: the two files differ only in the gates and the name`, !!ter && JSON.stringify(bare(geo)) === JSON.stringify(bare(ter)) && ter.name === `${geo.name} (gates with the terrain)`);
+    // the records by course as make-examples reads them: a course's own by its plan id, the En by the overlay 'En'
+    const pd = JSON.parse(planText);
+    const enIds = new Set(pd.poObj.plnOrdrOverlay.filter((o) => o.plnOrdrOverlayName === 'En').flatMap((o) => o.plnOrdrSymbolSet.map((s) => String(s.plnOrdrSymbolPK.plnOrdrSymbolId))));
+    const recs = K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
+    const enRecs = recs.filter((r) => enIds.has(String(r.id)));
+    const geoOk = geo.courses.every((c) => {
+      const own = c.planId ? recs.filter((r) => r.attrs.pbPlanId === c.planId) : recs.filter((r) => !enIds.has(String(r.id)));
+      return JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {})));
+    });
+    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course`, geoOk);
+    check(`part C ${e.id}: the terrain gates are its terrain check's rows`, !!ter && ter.courses.every((c) => JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(tc.reports[c.planId || 'own']))));
+    // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends
+    const movesOk = geo.courses.every((c) => {
+      const rep = tc.reports[c.planId || 'own'];
+      const trig = (rep.whatIf?.triggers ?? []).filter((t) => !String(t.id ?? '').startsWith('shell-') && t.route?.pts?.length && !t.route.blocked);
+      const ms = c.moves ?? [];
+      return ms.length === trig.length && ms.every((m, k) => {
+        const end = S.toLonLat(S.planToWorld(rep.frame, trig[k].route.pts[trig[k].route.pts.length - 1]));
+        return Math.abs(m.to[0] - end[0]) < 1e-9 && Math.abs(m.to[1] - end[1]) < 1e-9 && m.route.length === Math.max(2, trig[k].route.pts.length) && m.mounted === !!trig[k].route.mounted && m.trigger?.kind === 'decision';
+      });
+    });
+    check(`part C ${e.id}: the Own moves are the terrain check's what-if (routes on the ground)`, movesOk, geo.courses.map((c) => (c.moves ?? []).length).join(','));
+    movesAll += geo.courses.reduce((n, c) => n + (c.moves ?? []).length, 0);
+    if (/^ex(1|3|5|6|10)-/.test(e.id)) check(`part C ${e.id}: every course has Own moves to time`, geo.courses.every((c) => (c.moves ?? []).length > 0));
+  }
+  check('part C: Own moves in the defence examples (none before part C)', movesAll >= 16, `${movesAll}`);
+}
+
 // ── Gather: attack check groups become gates ──
 {
   const g = S.gatesFromCheck({ rows: [{ name: 'Force ratio', st: 'pass', reason: 'r' }], groups: [{ label: 'A Coy, B Coy', rows: [{ name: 'FUP from the Obj', st: 'warn', reason: 'x', detail: { fix: ['move it'] } }] }] });
   check('gatesFromCheck: plan rows, then each axis\'s rows named after it', g.length === 2 && g[1].name === 'A Coy, B Coy: FUP from the Obj' && g[1].st === 'warn' && g[1].detail?.fix?.[0] === 'move it');
+}
+
+// ── Phase 9: the Own attack and the En counter-attacks from the plan check; the Aprc's "captured by" ──
+{
+  const M = await import('../../MS/Engines/GroundAppreciation/AprcMechs.ts');
+  const dts = ['0600 D+1', '0600 hrs D+1', 'D-1 1000', '06:00 D Day', '0600', '2359 D+2', '0000', '0630 hrs', '', 'abc', '24:00', 'D+1', '1730 D-2'];
+  const bad = dts.filter((t) => S.dTimeMin(t) !== M.parseDTime(t));
+  check('Phase 9: the D-time reading agrees with the Aprc\'s (AprcMechs.parseDTime)', bad.length === 0 && S.dTimeMin('0600 D+1') === 1800, bad.join(' | '));
+  const planDoc = json('MS/Data/PlanDoctrine.json');
+  const fig = S.attackFiguresFrom(planDoc);
+  check('Phase 9: the attack figures from PlanDoctrine (Assy within 5 miles, IBB p 180; C Attk 4 km)', fig.assyFromObjMaxM === planDoc.attack.assyFromObjM.value[1] && fig.counterFromM === planDoc.attack.counter.fromM.value, JSON.stringify(fig));
+  check('Phase 9: no attack figures from an empty document', JSON.stringify(S.attackFiguresFrom(null)) === '{}');
+  const doc = { plan: planDoc, ocoka: json('MS/Data/OcokaDoctrine.json') };
+  const recsOf = (pd) => K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name } : {} }; });
+  const ex7Recs = recsOf(json('MS/Data/Wargame/Examples/ex7-own-bn-attk.plan.json'));
+  const ck7 = K.checkPlan(ex7Recs, doc, {});
+  const AO = { ...OPTS, kind: 'attk', attack: fig };
+  const b7 = S.buildScenario({ records: ex7Recs, check: ck7, limits: { by: '0900', night: true }, options: AO });
+  const a7 = b7.scenario?.courses[0].attack;
+  check('Phase 9 ex7: three phases, Atk3 after Atk1 (beyond the phase line), onto the En Pl 3 (named En: an Own unit has the same name)', a7?.phases.length === 3 && a7.phases[2].label === 'Atk3' && a7.phases[2].after === 'p1' && a7.phases[2].objLabel === 'En Pl 3' && a7.phases[0].objLabel === 'En A Coy' && !a7.phases[0].after && !a7.phases[1].after,
+    a7?.phases.map((p) => `${p.id} ${p.label} after ${p.after ?? '-'} onto ${p.objLabel}`).join(' | '));
+  const u7 = (id) => b7.scenario.units.find((u) => u.id === id)?.label;
+  check('Phase 9 ex7: one Coy each where phases go in side by side, the nearest to each start (A, B, then C Coy)', a7 && a7.phases.map((p) => p.units.map(u7).join('+')).join(',') === 'A Coy,B Coy,C Coy', a7?.phases.map((p) => p.units.map(u7).join('+')).join(','));
+  const atk3 = ex7Recs.map((r) => K.readSymbols([r])[0]).find((s) => s?.label === 'Atk3');
+  check('Phase 9 ex7: an axis runs from its first point to its arrowhead, as drawn (the check read Atk3 the other way)', atk3 && a7 && JSON.stringify(a7.phases[2].axis[0]) === JSON.stringify(S.toLonLat(atk3.pts[0])) && b7.notes.some((n) => n.includes('read from the arrowhead as drawn')));
+  check('Phase 9 ex7: night from the Aprc; a later phase with no FUP starts at its axis', a7?.night === true && a7.phases[2].fup.length === 1 && JSON.stringify(a7.phases[2].fup[0]) === JSON.stringify(a7.phases[2].axis[0]));
+  check('Phase 9 ex7: no Assy Area drawn and the Coys ahead of the FUP: no assy, said', a7 && !a7.phases[0].assy && !a7.phases[1].assy && b7.notes.some((n) => n.includes('Draw a 2525D Assembly Area')));
+  const catk7 = b7.scenario?.enOptions.filter((o) => o.reaction);
+  check('Phase 9 ex7: the depth Coy added behind the Obj counter-attacks from H as a Coy', catk7?.length === 1 && catk7[0].reaction.from === 'H' && catk7[0].reaction.echelon === '15' && /^C Attk by En Depth Coy from [NESW]{1,2}$/.test(catk7[0].label) && catk7[0].onto && !catk7[0].avenue,
+    JSON.stringify(catk7));
+  const cap = b7.scenario?.success.find((s) => s.kind === 'capturedBy');
+  const objC = a7 && [a7.phases[2].obj.reduce((s, p) => s + p[0], 0) / a7.phases[2].obj.length, a7.phases[2].obj.reduce((s, p) => s + p[1], 0) / a7.phases[2].obj.length];
+  check('Phase 9 ex7: "captured by 0900" with H 05:30 is H+3:30 at the deepest Obj (Pl 3)', cap && cap.byH === 3.5 && Math.abs(cap.at[0] - objC[0]) < 1e-6 && Math.abs(cap.at[1] - objC[1]) < 1e-6, JSON.stringify(cap));
+  check('Phase 9 ex7: counts of phases and counter-attacks', b7.counts.phases === 3 && b7.counts.catk === 1, JSON.stringify(b7.counts));
+  const early = S.buildScenario({ records: ex7Recs, check: ck7, limits: { by: '0400' }, options: AO });
+  check('Phase 9: a "captured by" not after H is said, not sent', !early.scenario.success.some((s) => s.kind === 'capturedBy') && early.missing.some((m) => m.id === 'capturedBy' && m.text.includes('not after H')));
+  // an Assembly Area drawn behind the FUP (ex2's, its role taken off, moved 1.7 km behind ex7's FUP)
+  const ex2Doc = json('MS/Data/Wargame/Examples/ex2-bn-attk-flanks.plan.json');
+  const assyRec = ex2Doc.poObj.plnOrdrOverlay.flatMap((o) => o.plnOrdrSymbolSet).find((s) => JSON.parse(s.drawEss).PB?.role === 'assy');
+  const de = JSON.parse(assyRec.drawEss);
+  delete de.PB;
+  const cx = de.CTRL_PTS.reduce((s, p) => s + p.x, 0) / de.CTRL_PTS.length, cy = de.CTRL_PTS.reduce((s, p) => s + p.y, 0) / de.CTRL_PTS.length;
+  for (const p of de.CTRL_PTS) { p.x += 74.085 - cx; p.y += 32.856 - cy; }
+  const withAssy = [...ex7Recs, { id: 'assy-drawn', drawEss: de, attrs: {} }];
+  const b7a = S.buildScenario({ records: withAssy, check: K.checkPlan(withAssy, doc, {}), options: AO });
+  const as = b7a.scenario?.courses[0].attack?.phases;
+  check('Phase 9 ex7: a 2525D Assembly Area drawn behind the FUP is the first phases\' Assy (the later one has none)', as && as[0].assy && as[1].assy && Math.abs(as[0].assy[0] - 74.085) < 1e-3 && Math.abs(as[0].assy[1] - 32.856) < 1e-3 && !as[2].assy, JSON.stringify(as?.map((p) => p.assy)));
+  check('Phase 9 ex7: without the Aprc the light at H decides (night not known)', b7a.scenario?.courses[0].attack.night === null && !b7a.scenario.success.some((s) => s.kind === 'capturedBy'));
+  // built plans: the Coys of the axis by their roles, the Assy by its role
+  const ex2 = json('MS/Data/Wargame/Examples/ex2-bn-attk-flanks.json');
+  const roleOf = (id) => ex2.units.find((u) => u.id === id)?.role;
+  check('Phase 9 ex2: each course one phase, its assault Coys by role (asltL, asltR), Assy by role, by night', ex2.courses.every((c) => c.attack?.phases.length === 1 && c.attack.night === true && c.attack.phases[0].units.map(roleOf).sort().join(',') === 'asltL,asltR' && c.attack.phases[0].assy && c.attack.phases[0].sl?.length >= 2));
+  check('Phase 9 ex2: the C Attk arrow drawn (the AFV Sqn its force) and the depth Coy counter-attack from H', ex2.enOptions.length === 2 && ex2.enOptions.every((o) => o.reaction?.from === 'H' && o.reaction.echelon === '15') && ex2.enOptions[0].avenue && /AFV Sqn/.test(ex2.enOptions[0].label) && ex2.enOptions[1].onto && !ex2.enOptions[1].avenue, ex2.enOptions.map((o) => o.label).join(' | '));
+  check('Phase 9 ex2: "captured by 0600" with H 02:00 at the Obj', ex2.success.length === 1 && ex2.success[0].kind === 'capturedBy' && ex2.success[0].byH === 4);
+  const ex9 = json('MS/Data/Wargame/Examples/ex9-own-bde-attk.json');
+  const p9 = ex9.courses[0].attack?.phases ?? [];
+  check('Phase 9 ex9: a Bde attack by its Bns (one each side by side), Axis 4 after Axis 2, the Bde reserve counter-attacks as a Bn', p9.length === 4 && p9.every((p) => p.units.length === 1 && ex9.units.find((u) => u.id === p.units[0]).echelon === '16') && p9[3].label === 'Axis 4' && p9[3].after === p9[0].id && p9[0].label === 'Axis 2'
+    && ex9.enOptions.length === 1 && ex9.enOptions[0].reaction.echelon === '16', p9.map((p) => `${p.label}/${p.after ?? '-'}`).join(' ') + ' ' + JSON.stringify(ex9.enOptions.map((o) => o.reaction)));
+  check('Phase 9 ex9: no SL inside the Obj (each first phase starts from an SL behind it)', p9.filter((p) => !p.after).every((p) => p.sl && p.sl.length >= 2));
+  // a defence is gathered as before: no attack, a drawn C Attk is a plain option
+  const idx = json('MS/Data/Wargame/Examples/index.json');
+  const defs = idx.examples.filter((e) => e.kind !== 'attk').map((e) => json(`MS/Data/Wargame/Examples/${e.file}`));
+  check('Phase 9: the defence examples carry no attack and no reaction', defs.every((d) => d.courses.every((c) => !c.attack) && d.enOptions.every((o) => !o.reaction) && !d.success.some((s) => s.kind === 'capturedBy')));
+  const b1 = S.buildScenario({ records: bnDef, check: { task: 'defence', rows: [], groups: [] }, limits: { by: '0600', night: true }, options: { ...OPTS, attack: fig } });
+  check('Phase 9: a defence check with the Aprc\'s "by" gives no attack and no capture test', b1.scenario && b1.scenario.courses.every((c) => !c.attack) && !b1.scenario.success.some((s) => s.kind === 'capturedBy') && b1.counts.phases === undefined);
 }
 
 // ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──
@@ -402,6 +518,14 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 5: the Aprc text leads with what it rests on and that it is a forecast', t.startsWith('WARGAME FORECAST (Steady at 300 runs; run r-1, seed 7)') && t.includes('Runs, not battles'));
   check('Phase 5: the Aprc text gives each decision with its local time, fails-when and lever', /DECISIONS[\s\S]*a\. Res Coy to C Pen 1 \(Course A\)/.test(t) && t.includes('Decide by H+2:10 (07:40)') && t.includes('if the ground is wet') && t.includes('Lever: Release 20 min earlier, by H+1:50 (in time 10 in 10); cost: 20 min less to decide.'), t);
   check('Phase 5: the Aprc text lists what to watch and the courses compared', t.includes('TO WATCH') && t.includes('COURSES COMPARED') && t.includes('Not judged by the runs yet: holding a line'), t);
+  check('Phase 9: no attack findings, no attack block', !t.includes('THE ATTACK'));
+  const atkSet = { ...set, findings: [...set.findings,
+    f({ id: 'f-atk-a-p1', kind: 'measure', model: 'assault', title: 'Atk1: on the Obj, taken', decideByH: null, answer: { text: 'A Coy crosses the SL at H, is on Obj 1 at H+0:31, and has taken it at H+2:01.', odds: null, range: [2.01, 2.01], unit: 'h from H' } }),
+    f({ id: 'f-atk-a-catk-o1', kind: 'measure', model: 'assault', title: 'Before the En C Attk: C Attk by Depth Coy', decideByH: null, answer: { text: 'Reorganised on Obj 1 before Depth Coy arrives 2 in 10.', odds: { n: 2, of: 10 }, range: [1, 1.2], unit: 'h from H' } })] };
+  const ta9 = F.aprcText(atkSet, { run: 'r-1', seed: 7 }, null, '05:30');
+  check('Phase 9: the attack goes to the Aprc phase by phase, after the decisions', /DECISIONS[\s\S]*THE ATTACK\s+a\. Atk1: on the Obj, taken \(Course A\): A Coy crosses the SL at H[\s\S]*b\. Before the En C Attk: C Attk by Depth Coy \(Course A\): Reorganised on Obj 1 before Depth Coy arrives 2 in 10\./.test(ta9), ta9);
+  const da9 = F.aprcDrafts(atkSet, { run: 'r-1', seed: 7 }, null, '05:30');
+  check('Phase 9: Send to the Aprc carries the attack as its own heading, a paragraph per finding', da9.items.some((x) => x.head === 'The Attack' && x.children.length === 2 && x.children[0].key === 'f-atk-a-p1'), JSON.stringify(da9.items.map((x) => x.head)));
   check('Phase 5: no findings, no text', F.aprcText(null, null, null, '05:30') === '' && F.aprcText({ ...set, findings: [] }, null, null, '05:30') === '');
 
   // ── Phase 7: the decision alarm, a branch in words, what changed ──

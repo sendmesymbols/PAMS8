@@ -1,0 +1,691 @@
+{
+ "contract": 1,
+ "name": "Plan 8: Bde Def, as drawn, En Div added (gates with the terrain)",
+ "kind": "def",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.497911,
+    31.486446
+   ],
+   [
+    74.666474,
+    31.486446
+   ],
+   [
+    74.666474,
+    31.642788
+   ],
+   [
+    74.497911,
+    31.642788
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "05:30",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 24,
+  "month": 11
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "32 FF",
+   "mover": "dismounted",
+   "at": [
+    74.5330407,
+    31.5256649
+   ],
+   "sidc": "10032500151512010000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.531851,
+     31.5256839
+    ],
+    [
+     74.5320794,
+     31.5270545
+    ],
+    [
+     74.5347444,
+     31.5251128
+    ],
+    [
+     74.533488,
+     31.5248083
+    ]
+   ]
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "222 Fd",
+   "mover": "dismounted",
+   "at": [
+    74.5295286,
+    31.5282347
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "222 Fd (2)",
+   "mover": "dismounted",
+   "at": [
+    74.5353916,
+    31.5197828
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "A coy",
+   "mover": "dismounted",
+   "at": [
+    74.5349871,
+    31.5335456
+   ],
+   "sidc": "10032500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.5342114,
+     31.5336599
+    ],
+    [
+     74.534021,
+     31.5344022
+    ],
+    [
+     74.5362292,
+     31.533184
+    ],
+    [
+     74.5354868,
+     31.5329365
+    ]
+   ]
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "16 PR",
+   "mover": "dismounted",
+   "at": [
+    74.5471366,
+    31.5219339
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     74.5429869,
+     31.5230189
+    ],
+    [
+     74.5427204,
+     31.5248844
+    ],
+    [
+     74.5529235,
+     31.5203539
+    ],
+    [
+     74.5499158,
+     31.5194783
+    ]
+   ]
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "16 PR (2)",
+   "mover": "dismounted",
+   "at": [
+    74.5405122,
+    31.5197067
+   ],
+   "sidc": "10032500151512010000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.5393891,
+     31.5197448
+    ],
+    [
+     74.5395033,
+     31.5210773
+    ],
+    [
+     74.5421302,
+     31.5190976
+    ],
+    [
+     74.5410262,
+     31.5189072
+    ]
+   ]
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "32 FF (2)",
+   "mover": "dismounted",
+   "at": [
+    74.535839,
+    31.5309568
+   ],
+   "sidc": "10032500161512000000",
+   "echelon": "16",
+   "outline": [
+    [
+     74.5333929,
+     31.5330698
+    ],
+    [
+     74.5336974,
+     31.534783
+    ],
+    [
+     74.5399792,
+     31.527854
+    ],
+    [
+     74.5362863,
+     31.5281205
+    ]
+   ]
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "C coy",
+   "mover": "dismounted",
+   "at": [
+    74.538542,
+    31.5289295
+   ],
+   "sidc": "10032500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.5380185,
+     31.5293578
+    ],
+    [
+     74.538285,
+     31.5301954
+    ],
+    [
+     74.5392939,
+     31.5280253
+    ],
+    [
+     74.5385706,
+     31.5281395
+    ]
+   ]
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "B coy",
+   "mover": "dismounted",
+   "at": [
+    74.548294,
+    31.5229618
+   ],
+   "sidc": "10032500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.547346,
+     31.5228286
+    ],
+    [
+     74.546794,
+     31.52359
+    ],
+    [
+     74.5484882,
+     31.5236281
+    ],
+    [
+     74.5498778,
+     31.5224669
+    ],
+    [
+     74.5489641,
+     31.5222956
+    ]
+   ]
+  },
+  {
+   "id": "u10",
+   "side": "own",
+   "label": "B coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.5369906,
+    31.5313803
+   ],
+   "sidc": "10032500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.5362482,
+     31.5316801
+    ],
+    [
+     74.5363815,
+     31.5324035
+    ],
+    [
+     74.5380947,
+     31.5307284
+    ],
+    [
+     74.5372381,
+     31.5307093
+    ]
+   ]
+  },
+  {
+   "id": "u11",
+   "side": "own",
+   "label": "122 Med",
+   "mover": "dismounted",
+   "at": [
+    74.550544,
+    31.5135772
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u12",
+   "side": "own",
+   "label": "A coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.5447477,
+    31.5239897
+   ],
+   "sidc": "10032500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.5438625,
+     31.5236661
+    ],
+    [
+     74.5431201,
+     31.5242943
+    ],
+    [
+     74.5463371,
+     31.5243704
+    ],
+    [
+     74.5456709,
+     31.5236281
+    ]
+   ]
+  },
+  {
+   "id": "u13",
+   "side": "own",
+   "label": "122 Med (2)",
+   "mover": "dismounted",
+   "at": [
+    74.5422825,
+    31.5163183
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u14",
+   "side": "own",
+   "label": "222 Fd (3)",
+   "mover": "dismounted",
+   "at": [
+    74.5303281,
+    31.522524
+   ],
+   "sidc": "10031000151303000000",
+   "echelon": "15"
+  },
+  {
+   "id": "u15",
+   "side": "own",
+   "label": "C coy (2)",
+   "mover": "dismounted",
+   "at": [
+    74.5514115,
+    31.5210963
+   ],
+   "sidc": "10032500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.5506202,
+     31.5212105
+    ],
+    [
+     74.5502585,
+     31.5223146
+    ],
+    [
+     74.5509247,
+     31.5223717
+    ],
+    [
+     74.552143,
+     31.5211915
+    ],
+    [
+     74.5525618,
+     31.5205633
+    ],
+    [
+     74.5519717,
+     31.5198019
+    ],
+    [
+     74.5514006,
+     31.5202207
+    ]
+   ]
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Inf Bde (L)",
+   "mover": "dismounted",
+   "at": [
+    74.58449,
+    31.575451
+   ],
+   "sidc": "10061010181211000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-rapid-inf-bde",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "Inf Bde (R)",
+   "mover": "dismounted",
+   "at": [
+    74.594034,
+    31.568122
+   ],
+   "sidc": "10061010181211000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-rapid-inf-bde",
+   "confidence": "templated"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "Armd Regt",
+   "mover": "tracked",
+   "at": [
+    74.610259,
+    31.59207
+   ],
+   "sidc": "10061010161205000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-armd-regt",
+   "confidence": "templated"
+  },
+  {
+   "id": "e4",
+   "side": "en",
+   "label": "Inf Div",
+   "mover": "dismounted",
+   "at": [
+    74.634856,
+    31.615657
+   ],
+   "sidc": "10061010211211000000",
+   "echelon": "21",
+   "role": "en",
+   "orbatUnit": "en-inf-div",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "As drawn",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11",
+    "u12",
+    "u13",
+    "u14",
+    "u15"
+   ],
+   "gates": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Div (Mech), read from the enemy symbols: about 3 : 1, the attack this plan is laid to hold (the attacker wants 3 : 1, IBB p 248)"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Plains, read from the terrain: no mountain relief (400 m rise within 5.0 km), obstacle in front or desert found round it"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "2.4 km held by 8 forward posns; a Bn in the plains normally holds 3.0 km-5.0 km (IBB S53 para 4 c p 277)"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "450 m from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "widest 550 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
+    },
+    {
+     "name": "Mutual support",
+     "st": "pass",
+     "reason": "widest gap 550 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "warn",
+     "reason": "nothing in depth: the counter-attack needs depth localities still holding (OOW1 s17 p54)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "fail",
+     "reason": "A1 (main) under fire from A coy, 16 PR, 32 FF, C coy, B coy, B coy, A coy, takes an en Div, 88 % GO, narrowest 0 m; A2 under fire from 16 PR, 32 FF, C coy, B coy, A coy, C coy, takes an en Div, 100 % GO, narrowest 0 m; A3 NOT under direct fire within 1.2 km, takes an en Div, 91 % GO, narrowest 0 m (tracked going; an en Div attacks on 3.0 km corridors, IPB p 7)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on 32 FF's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 2.7 km out (tank FUP 2500-3000 m, IBB p214), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "all round: no flanks"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "fail",
+     "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "pass",
+     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+    },
+    {
+     "name": "AT cover",
+     "st": "fail",
+     "reason": "A1 (main): RR of 16 PR, C coy, B coy only (1189 m); A2: RR of 16 PR, C coy only (1189 m); A3: no AT weapon in reach (ATGM 3.0 km, RR 1189 m). The AT weapons should be more than the expected number of En tanks, without denuding the main defences (IBB p 294 para 18): count them against the threat; densest at the most vital area, never spread evenly (IBB p 73 para 12); in the Punjab plains few in the FDLs, in the desert some (p 73 para 13); ATGM 500-600 m behind the RR in the depth localities (p 295); tank-hunting parties at the hull-down sites (p 294 para 19)"
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "3 enemy axes read as the En approaches (Main, Sp, Armr)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "pass",
+     "reason": "protective minefield along 2.4 km of front, about 2,431 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 25 h; the 12 rifle Pls alone, at half that, about 12 h; posns ready in 36 h at the least (a Bn, OOW1 p 39)"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Main (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.580976,
+      31.572082
+     ],
+     [
+      74.563875,
+      31.554874
+     ],
+     [
+      74.544431,
+      31.534611
+     ]
+    ]
+   },
+   "prior": 0.5
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Sp (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.59052,
+      31.564752
+     ],
+     [
+      74.572464,
+      31.548277
+     ],
+     [
+      74.551112,
+      31.52948
+     ]
+    ]
+   },
+   "prior": 0.3
+  },
+  {
+   "id": "o3",
+   "label": "Sp Attk Armr (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.606745,
+      31.588701
+     ],
+     [
+      74.577228,
+      31.562824
+     ],
+     [
+      74.551693,
+      31.539956
+     ]
+    ]
+   },
+   "prior": 0.2
+  }
+ ],
+ "success": [],
+ "inputs": []
+}

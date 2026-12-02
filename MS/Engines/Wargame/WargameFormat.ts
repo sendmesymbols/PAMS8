@@ -19,6 +19,26 @@ export function oddsText(o: Odds | null | undefined): string | null {
   return `${Math.round(o.n)} in ${o.of}`;
 }
 
+/**
+ * What a finding's odds count, by the model that gave them (2 Dec 2026: the Finding view called every one "In time",
+ * a weather finding's fog odds too). The words follow each model's own answer text in GeoCore.
+ */
+const ODDS_LABEL: Record<string, string> = {
+  timespace: 'In time',
+  casevac: 'In time',
+  airsupport: 'In time',
+  aim: 'Meet the aim (worst option)',
+  detect: 'Seen in time',
+  look: 'Chance of seeing',
+  exposure: 'Seen on the move',
+  tracker: 'Leading option',
+  weather: 'Fog',
+  attrition: 'Own losses reach the limit',
+};
+export function oddsLabel(model: string | null | undefined): string {
+  return ODDS_LABEL[String(model ?? '')] ?? 'Odds';
+}
+
 /** Hours from H as a clock: 2.17 → "H+2:10", -1 → "H-1:00", 0 → "H". */
 export function hClock(h: number | null | undefined): string | null {
   if (h == null || !Number.isFinite(h)) return null;
@@ -216,6 +236,10 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   };
   const decisions = set.findings.filter((f) => f.kind === 'decision');
   if (decisions.length) blocks.push({ key: 'decisions', title: 'DECISIONS (soonest first)', head: 'Decisions (Soonest First)', lettered: true, lines: decisions.map(line) });
+  // phase 9: the Own attack, phase by phase (on the Obj, taken, reorganised; H2's gap; before first light; each race
+  // against an En counter-attack)
+  const attack = set.findings.filter((f) => f.model === 'assault' && f.kind === 'measure');
+  if (attack.length) blocks.push({ key: 'attack', title: 'THE ATTACK', head: 'The Attack', lettered: true, lines: attack.map(line) });
   const aims = set.findings.filter((f) => f.model === 'aim');
   if (aims.length) blocks.push({ key: 'aim', title: 'THE AIM AGAINST EACH EN OPTION', head: 'The Aim against Each En Option', lettered: true, lines: aims.map(line) });
   const watch = set.findings.filter((f) => f.kind === 'watch' && f.model !== 'gate' && f.model !== 'aim');
@@ -763,4 +787,12 @@ export function calibrationText(c: Calibration | null, at = ''): string {
   }
   if (c.notes.length) lines.push('', ...c.notes);
   return lines.join('\n');
+}
+
+/**
+ * Part C: the scenario file an example is played from with these gates: a defence example checked with the terrain has
+ * `file` gated by the geometry-only check and `terrainFile` by the terrain check; any other has `file` only.
+ */
+export function exampleFileFor(ex: { file: string; terrainFile?: string | null }, gates: 'geometry' | 'terrain'): string {
+  return gates === 'terrain' && ex.terrainFile ? ex.terrainFile : ex.file;
 }

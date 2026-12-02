@@ -113,6 +113,17 @@ export const wargameSettingsManifest: SettingDescriptor[] = [
     help: 'Fog, haze or clear for every run, or drawn per run from the bundle\'s visibility grid for the month.',
   },
   {
+    path: ['wargame', 'exampleGates'],
+    label: 'Example gates',
+    group: 'Runs',
+    type: 'enum',
+    options: [
+      { value: 'geometry', label: 'Geometry only' },
+      { value: 'terrain', label: 'With the terrain' },
+    ],
+    help: "The gates a defence example checked with the terrain is played with. Geometry only: Check my plan without the ground (ground rows not checked), so every course plays its moves. With the terrain: the check on the 1:50k map's ground, so a course with a failed row is stopped. Its Own moves are the terrain check's what-if either way. The Start view's Gates chips switch it for the example in play.",
+  },
+  {
     path: ['wargame', 'alarmMin'],
     label: 'Decision alarm (minutes before)',
     group: 'Clock',

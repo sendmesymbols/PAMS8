@@ -5,9 +5,11 @@
 //   ways   GroundGuideOcoka.findAvenue: reached or not, and the way's length within one cell per hundred
 //   rates  GroundGuideIpbDecision.decRatesFrom + decide: the time along a way by day and by night within 1 %
 //   sights GroundGuideOcoka.sightTo with sightTables (Phase 3): the chance a target is seen within 0.02
+//   attacks PlanAttack.attackTimes (Phase 9): the leave before H, on the Obj and done within 1 min an hour
+//           (GeoCore's TestAgreementAttack in internal/wargame/model)
 // Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
 //   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
-//   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/ -run Agreement
+//   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/... -run Agreement
 import { register } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +18,7 @@ import { join, resolve } from 'node:path';
 register('../movement-test/hooks.mjs', import.meta.url);
 const O = await import('../../MS/Engines/GroundGuide/GroundGuideOcoka.ts');
 const D = await import('../../MS/Engines/GroundGuide/GroundGuideIpbDecision.ts');
+const A = await import('../../MS/Engines/DeploymentBuilder/PlanAttack.ts');
 
 const out = resolve(process.argv[2] ?? join(tmpdir(), 'pams8-wargame-parity'));
 mkdirSync(out, { recursive: true });
@@ -80,12 +83,14 @@ for (const G of grids) {
 }
 
 // ── invented rates in IpbDoctrine's shape (single figures, so the planning figure is the figure) ──
+// On foot SLOW-GO is half GO by day and by night: the H-hour sum (PlanAttack.attackTimes) times SLOW-GO at night as
+// the night GO rate x the day ratio, so the invented book keeps that ratio for the attack cases below.
 const doc = {
   format: 'parity-ipb', version: 'parity-1',
   basisCodes: { D: 'doctrine, cited', M: 'a method setting' },
   rates: {
     basis: 'D', src: 'Invented Book p 1',
-    footKmh: { go: [4.5, 3.5], slow: [2.5, 1.5], nogo: [1, 0.4] },
+    footKmh: { go: [4, 3], slow: [2, 1.5], nogo: [1, 0.4] },
     vehicleKmh: { go: [22, 18], slow: [14, 7], nogo: [1, 0.3] },
     mountain: { basis: 'D', src: 'Invented Book p 2', dayKmh: 3, nightKmh: 0.6, addMinPer300mAscent: [30, 30], addMinPer600mDescent: [30, 30] },
   },
@@ -156,6 +161,53 @@ for (const [name, withBld, month] of [['hills', false, 9], ['hills-crops-bld', t
   sights.push({ name, w, h, res, month, elev: Array.from(elev, (v) => (Number.isNaN(v) ? null : v)), cls: Array.from(cls), bld: bld ? Array.from(bld) : null, lines });
 }
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights }));
+// ── Phase 9: the attack. PlanAttack.attackTimes (the plan check's H-hour sum) against the assault model's book run,
+// phase 1 only: the H-hour sum starts a later phase without the fighting on the Obj before it. Each case lies on one
+// straight line north in plan metres (the frame is the world's): the Assy Area at 0, the FUP, the SL, the Obj's near
+// edge, the Obj 400 m wide; the going in 100 m stretches along it, GO or SLOW-GO (a march keeps off NO-GO). The axis
+// runs from the SL to the Obj's near edge: the H-hour sum reads the assault's SLOW-GO share along the whole axis as
+// drawn, the service along the stretch from the SL to the edge, so an axis drawn into the Obj adds the Obj's ground to
+// the H-hour sum's share (a difference of method, kept). Invented figures in PlanDoctrine's shape; the day foot rates
+// are the invented IpbDoctrine's above, the night GO rate its night figure. ──
+const planDoc = {
+  format: 'parity-plan', version: 'parity-1',
+  basisCodes: { D: 'doctrine, cited', M: 'a method setting' },
+  terrain: { kinds: { plains: { basis: 'D', src: 'Invented Book p 3', footKmh: { go: 4, slow: 2 } } } },
+  attack: {
+    basis: 'D', src: 'Invented Book p 4',
+    nightFootKmh: { plains: 3 }, spareFactor: 0.2, fupMin: 6, assaultMinPer100m: 2.5, fightOnObjMin: { ph1: 75, ph2: 50 }, reorgMin: 35,
+  },
+};
+writeFileSync(join(out, 'PlanDoctrine.json'), JSON.stringify(planDoc, null, 1));
+const frame = { anchor: { x: 0, y: 0 }, bearing: 0, k: 1, pivot: { x: 0, y: 0 } };
+const footGoing = { nogo: new Set([2]), caution: new Set([1]) };
+const attacks = [];
+for (let k = 0; k < 12; k++) {
+  const night = k % 2 === 1;
+  // the last two Objs are deep enough that the walk through them outlasts the fighting figure
+  const nm = 6 + Math.floor(rnd() * 45), ns = 1 + Math.floor(rnd() * 4), na = 3 + Math.floor(rnd() * 12), no = k >= 10 ? 32 + Math.floor(rnd() * 10) : 2 + Math.floor(rnd() * 14);
+  const going = [];
+  for (let i = 0; i < nm + ns + na + no; i++) going.push(k < 2 ? 'go' : rnd() < 0.35 ? 'slow' : 'go');
+  const F = nm * 100, S = F + ns * 100, E = S + na * 100, top = E + no * 100;
+  const ground = {
+    cls: (x, y) => { const i = Math.floor(y / 100); return going[i] === 'slow' ? 1 : 0; },
+    elev: () => NaN, going: () => footGoing, label: () => '',
+  };
+  const P = (x, y) => ({ x, y });
+  const res = {
+    recipe: {},
+    items: [
+      { role: 'assy', pts: [P(0, 0)] }, { role: 'fup', pts: [P(0, F)] }, { role: 'sl', pts: [P(-150, S), P(150, S)] },
+      { role: 'axis', pts: [P(0, S), P(0, E)] }, { role: 'obj', pts: [P(-200, E), P(200, E), P(200, top), P(-200, top)] },
+    ],
+  };
+  const h = A.attackTimes(res, frame, ground, { plan: planDoc, ocoka: {} }, 'plains', night, null);
+  attacks.push({
+    name: `attack ${k}${night ? ' by night' : ''}`, night, going, marchM: F, toSlM: ns * 100, assaultM: na * 100, objDepthM: no * 100, objWidthM: 400,
+    out: { leaveMin: -h.leaveBeforeH, onObjMin: h.objAt, doneMin: h.doneAt, fightMin: h.fightMin },
+  });
+}
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks }));
 const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
-console.log(`${ways.length} ways, ${rates.length} rate cases and ${nLines} lines of sight written to ${out}`);
+console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight and ${attacks.length} attacks written to ${out}`);

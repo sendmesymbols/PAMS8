@@ -998,6 +998,7 @@
     "ground": "dry",
     "pWet": null,
     "visibility": "odds",
+    "exampleGates": "geometry",
     "areaMarginM": 3000,
     "inputs": [],
     "bridgeClasses": [],

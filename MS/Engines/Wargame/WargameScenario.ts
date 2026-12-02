@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { AirAvenue, BridgeClass, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
+import type { AirAvenue, Attack, AttackPhase, BridgeClass, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -48,6 +48,43 @@ export interface ScenarioOptions {
    * one is said to take the book's figures and only what the book leaves out is asked for. Absent: every figure is asked.
    */
   droneTypes?: DroneTypeInfo[] | null;
+  /** Phase 9: the figures Gather reads an attack with (attackFiguresFrom(PlanDoctrine.json)); absent: the defaults, said. */
+  attack?: AttackFigures | null;
+}
+
+/** Phase 9: the figures Gather reads an Own attack and the En counter-attacks with. */
+export interface AttackFigures {
+  /** The Assy Area at most this far from the Obj (PlanDoctrine attack.assyFromObjM, its top: IBB s42 para 1 c p 180, 1-5 miles). */
+  assyFromObjMaxM?: number | null;
+  /** The En's counter-attack force waits up to this far beyond the last Obj (PlanDoctrine attack.counter.fromM, E). */
+  counterFromM?: number | null;
+}
+
+/** Phase 9: the attack figures of a PlanDoctrine.json document. */
+export function attackFiguresFrom(plan: any): AttackFigures {
+  const a = plan?.attack;
+  const top = Array.isArray(a?.assyFromObjM?.value) ? Number(a.assyFromObjM.value[1]) : Number(a?.assyFromObjM?.value);
+  const from = Number(a?.counter?.fromM?.value);
+  const out: AttackFigures = {};
+  if (Number.isFinite(top) && top > 0) out.assyFromObjMaxM = top;
+  if (Number.isFinite(from) && from > 0) out.counterFromM = from;
+  return out;
+}
+
+/**
+ * Phase 9: a D-time ("0600 D+1", "0600 hrs D+1", "D-1 1000", "06:00 D Day", "0600") in minutes from 0000 hrs D Day, null
+ * when it is none of these. The same reading as AprcMechs.parseDTime (the Aprc's limitations), kept here so the
+ * scenario module stays free of the Aprc's imports; run.mjs checks the two agree.
+ */
+export function dTimeMin(s: string | null | undefined): number | null {
+  const t = String(s ?? '').trim();
+  if (!t) return null;
+  const dm = /\bD\s*([+-])\s*(\d{1,2})\b/i.exec(t);
+  const day = dm ? (dm[1] === '-' ? -1 : 1) * Number(dm[2]) : 0;
+  const rest = dm ? t.replace(dm[0], ' ') : t;
+  const cm = /(?:^|[^\d])([01]?\d|2[0-3]):?([0-5]\d)(?!\d)/.exec(rest);
+  if (!cm) return null;
+  return day * 1440 + Number(cm[1]) * 60 + Number(cm[2]);
 }
 
 /** Data gap 2: a drone type the books describe (WargameDoctrine.json drone.types), as the board reads it. */
@@ -143,7 +180,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number };
 }
 
 const R = 6378137;
@@ -501,6 +538,268 @@ function gatherAir(syms: DrawnSymbol[], air: any, notes: string[], missing: Miss
   return out;
 }
 
+// ── Phase 9: the Own attack, read from each course's Check my plan ──────────────────────────────────────────────────
+
+/** The echelon one below a plan's (2525D codes): the level that assaults for it (a Bn's Coys, a Bde's Bns). */
+const ECH_BELOW: Record<string, string> = { '22': '21', '21': '18', '18': '16', '17': '16', '16': '15', '15': '14', '14': '13' };
+/** A built axis's role (merged Coy arrows carry their phase's: axis, axis2, axis3) to the roles of the units on it. */
+const ASSAULT_ROLES: Record<string, string[]> = {
+  axis: ['asltL', 'asltR'], axisL: ['asltL'], axisR: ['asltR'], axis2: ['fu1', 'fu2'], axis2L: ['fu1'], axis2R: ['fu2'], axis3: ['fu3'], axis3L: ['fu3'],
+};
+/** Built roles that never assault: the reserve, the BOF's Coy, the HQ, the mortars. */
+const NOT_ASSAULT = new Set(['res', 'bofCoy', 'hq', 'mor', 'assy', 'op']);
+const ASSY_KEY = '25150200', FUP_KEY = '25140302', SL_KEY = '25140303', PL_KEY = '25140300', OBJ_KEY = '25151700', CATK_KEY = '25340600';
+/** The word for an echelon, for an Obj whose label is only a number ("3" is Pl 3). */
+const ECH_WORD: Record<string, string> = { '11': 'Det', '12': 'Sec', '13': 'Sec', '14': 'Pl', '15': 'Coy', '16': 'Bn', '17': 'Regt', '18': 'Bde', '21': 'Div' };
+/** The defaults Gather says it used when PlanDoctrine.json was not read: its own values. */
+const ATTACK_DEFAULTS = { assyFromObjMaxM: 8000, counterFromM: 4000 };
+
+type XYm = { x: number; y: number };
+/** A local flat frame in metres round a latitude: distances and sides at the scale of an attack. */
+function flatAt(lat0: number): (p: LonLat) => XYm {
+  const kx = 111320 * Math.cos(lat0 / DEG), ky = 110574;
+  return (p) => ({ x: p[0] * kx, y: p[1] * ky });
+}
+function segDist(p: XYm, a: XYm, b: XYm): number {
+  const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+/** Metres from a point to a ring (0 inside it), or to a line / point when it has fewer than 3 points. */
+function distTo(p: XYm, pts: XYm[]): number {
+  if (!pts.length) return Infinity;
+  if (pts.length >= 3 && inRing(p, pts)) return 0;
+  if (pts.length === 1) return Math.hypot(p.x - pts[0].x, p.y - pts[0].y);
+  let d = Infinity;
+  const n = pts.length >= 3 ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) d = Math.min(d, segDist(p, pts[i], pts[(i + 1) % pts.length]));
+  return d;
+}
+function crossesLine(a: XYm, b: XYm, line: XYm[]): boolean {
+  const side = (p: XYm, q: XYm, r: XYm) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  for (let i = 0; i + 1 < line.length; i++) {
+    const c = line[i], d = line[i + 1];
+    if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true;
+  }
+  return false;
+}
+const midLL = (pts: LonLat[]): LonLat => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+const r7 = (p: LonLat): LonLat => [Math.round(p[0] * 1e7) / 1e7, Math.round(p[1] * 1e7) / 1e7];
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function compassWord(from: XYm, to: XYm): string {
+  const b = (Math.atan2(to.x - from.x, to.y - from.y) * DEG + 360) % 360;
+  return COMPASS[Math.round(b / 45) % 8];
+}
+const baseLabel = (s: string) => s.replace(/\s*\(\d+\)$/, '').trim().toLowerCase();
+
+/** One phase of a course's attack as Gather read it, with what the counter-attacks and the capture test need. */
+interface PhaseRead { phase: AttackPhase; level: number; ring: XYm[]; centre: LonLat; dir: XYm; followed: boolean }
+
+/**
+ * Phase 9: a course's attack from its Check my plan's groups (one an axis: its Obj, FUP, SL, phase and the axis it
+ * follows). The axis runs from its first point to its last (Main and Sp Attk draw the arrowhead at the last point); where
+ * the check read it the other way round (it takes the end nearer an Obj as the head) the Obj, FUP and SL are read again
+ * from the drawn head. With no phase from the check, an axis whose start lies beyond a phase line (PH-I ...) drawn
+ * across the way from the FUP is a later phase, following the axis of the phase before whose Obj is nearest its start.
+ */
+function readAttack(
+  c: Course, ck: any, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, own: ScenarioUnit[], limits: any,
+  fig: { assyMaxM: number }, notes: string[],
+): PhaseRead[] {
+  const groups: any[] = Array.isArray(ck?.groups) ? ck.groups.filter((g: any) => Array.isArray(g?.axis?.pts) && g.axis.pts.length >= 2) : [];
+  if (ck?.task !== 'attack' || !groups.length) return [];
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const mine = syms.filter((s) => s.side === 'own' && s.pts.length && (!planOf(s) || planOf(s) === c.planId));
+  const ll = (pts: { x: number; y: number }[]) => pts.map(toLonLat);
+  const lat0 = toLonLat(groups[0].axis.pts[0])[1];
+  const F = flatAt(lat0);
+  const xy = (pts: LonLat[]) => pts.map(F);
+  // the Objs an axis may go onto: the En posns (one inside an Obj the plan marks is that Obj) and the plan's own Objs
+  const ownObjs = mine.filter((s) => s.key === OBJ_KEY && s.pts.length >= 3).map((s) => ({ ring: ll(s.pts), label: s.label || 'Obj', ech: s.ech }));
+  const cands = [
+    ...syms.filter((s) => s.side === 'enemy' && isPosnKey(s.key) && s.pts.length >= 3).map((s) => ({ ring: ll(s.pts), label: (s.label || s.name || '').trim(), ech: s.ech, en: true }))
+      .filter((e) => !ownObjs.some((o) => inRing(F(midLL(e.ring)), xy(o.ring)))),
+    ...ownObjs,
+  ];
+  const areaOf = (r: LonLat[]) => ringAreaKm2(r);
+  // an En posn by its own name ("A Coy", "3") would read as an Own unit's: said as the En's ("En A Coy", "En Pl 3")
+  const objName = (o: { label: string; ech: string | null; en?: boolean }) => {
+    const name = /^\d+$/.test(o.label) ? `${(o.ech && ECH_WORD[o.ech]) || 'Posn'} ${o.label}` : o.label || 'Obj';
+    return o.en && !/^(en|obj)\b/i.test(name) ? `En ${name}` : name;
+  };
+  const pickObj = (head: LonLat, tail: LonLat) => {
+    const h = F(head), t = F(tail);
+    const free = cands.filter((o) => !inRing(t, xy(o.ring)));
+    const holding = free.filter((o) => inRing(h, xy(o.ring))).sort((a, b) => areaOf(a.ring) - areaOf(b.ring));
+    if (holding.length) return holding[0];
+    const near = free.map((o) => ({ o, d: distTo(h, xy(o.ring)) })).filter((x) => x.d <= 2000).sort((a, b) => a.d - b.d || areaOf(a.o.ring) - areaOf(b.o.ring));
+    return near[0]?.o ?? null;
+  };
+  const tankAxis = (a: any) => a?.pbRole === 'tkAxis' || /^tks?\b/i.test(String(a?.label ?? ''));
+
+  interface G { g: any; id: string; label: string; axis: LonLat[]; tail: LonLat; head: LonLat; flipped: boolean; obj: { ring: LonLat[]; label: string; ech: string | null; en?: boolean } | null; fupSym: any | null; afterG?: string; level: number; units: string[] }
+  const gs: G[] = [];
+  let flippedN = 0;
+  for (const g of groups) {
+    if (tankAxis(g.axis)) continue;
+    const axis = ll(g.axis.pts);
+    const tail = axis[0], head = axis[axis.length - 1];
+    let obj: G['obj'] = g.obj?.pts?.length >= 3 ? { ring: ll(g.obj.pts), label: String(g.obj.label ?? '').trim(), ech: null } : null;
+    let flipped = false;
+    if (obj) {
+      const r = xy(obj.ring);
+      flipped = distTo(F(tail), r) < distTo(F(head), r);
+      if (flipped || inRing(F(tail), r)) obj = pickObj(head, tail);
+      else {
+        const match = cands.find((o) => o.ring.length === obj!.ring.length && o.ring.every((p, i) => p[0] === obj!.ring[i][0] && p[1] === obj!.ring[i][1]));
+        if (match) obj = match;
+      }
+    } else obj = pickObj(head, tail);
+    if (flipped) flippedN++;
+    gs.push({ g, id: String(g.id), label: String(g.label || '').trim(), axis, tail, head, flipped, obj, fupSym: flipped ? null : g.fup ?? null, level: 1, units: [] });
+  }
+  if (flippedN) notes.push(`${flippedN} attack axis${flippedN > 1 ? 'es' : ''} read from the arrowhead as drawn (the plan check took the other end as the head): ${flippedN > 1 ? 'their' : 'its'} Obj, FUP and SL read again from it.`);
+  const noObj = gs.filter((x) => !x.obj);
+  for (const x of noObj) notes.push(`Attack axis ${x.label || x.id} left out: no Obj within 2 km of its head.`);
+  let ph = gs.filter((x) => x.obj);
+  if (!ph.length) return [];
+  // the phases: the check's (a built plan's roles, an axis from beside another's Obj), else the phase lines crossed
+  const ids = new Set(ph.map((x) => x.id));
+  for (const x of ph) if (x.g.after && ids.has(String(x.g.after))) x.afterG = String(x.g.after);
+  const fups = mine.filter((s) => s.key === FUP_KEY);
+  if (!ph.some((x) => x.afterG)) {
+    const lines = mine.filter((s) => s.key === PL_KEY && s.pts.length >= 2).map((s) => xy(ll(s.pts)));
+    if (lines.length) {
+      const starts = ph.map((x) => x.fupSym?.pts?.length ? F(midLL(ll(x.fupSym.pts))) : null).filter((p): p is XYm => !!p);
+      const origin = starts.length ? { x: starts.reduce((a, p) => a + p.x, 0) / starts.length, y: starts.reduce((a, p) => a + p.y, 0) / starts.length } : F(midLL(ph.map((x) => x.tail)));
+      for (const x of ph) x.level = 1 + lines.filter((l) => crossesLine(origin, F(x.tail), l)).length;
+      for (const x of ph) {
+        if (x.level <= 1) continue;
+        const before = ph.filter((y) => y.level === x.level - 1);
+        const t = F(x.tail);
+        const best = before.map((y) => ({ y, d: distTo(t, xy(y.obj!.ring)), h: Math.hypot(F(y.head).x - t.x, F(y.head).y - t.y) })).sort((a, b) => a.d - b.d || a.h - b.h)[0];
+        if (best) x.afterG = best.y.id;
+      }
+      const later = ph.filter((x) => x.afterG);
+      if (later.length) notes.push(`Phases read from the phase lines drawn: ${later.map((x) => `${x.label || x.id} starts beyond ${x.level - 1 > 1 ? `${x.level - 1} phase lines` : 'a phase line'}, so it follows ${ph.find((y) => y.id === x.afterG)!.label || 'the phase before'} (the Obj nearest its start)`).join('; ')}.`);
+    }
+  }
+  // levels from the chain of afters (the check's or the phase lines'), and the order: each phase after the one it follows
+  const byId = new Map(ph.map((x) => [x.id, x]));
+  const levelOf = (x: G, seen = new Set<string>()): number => (x.afterG && byId.has(x.afterG) && !seen.has(x.id) ? 1 + levelOf(byId.get(x.afterG)!, seen.add(x.id)) : 1);
+  for (const x of ph) x.level = levelOf(x);
+  ph = [...ph].sort((a, b) => a.level - b.level || gs.indexOf(a) - gs.indexOf(b));
+  // the FUP: the check's (read from the drawn tail when it was flipped); a later phase does not reuse the one before's
+  const fupOfCache = new Map<string, any>();
+  const fupOf = (x: G): any | null => {
+    const prev = x.afterG ? byId.get(x.afterG) : null;
+    const used = prev ? fupOfCache.get(prev.id) : null;
+    if (x.fupSym && x.fupSym !== used && !(used && x.fupSym.id === used.id)) return x.fupSym;
+    const t = F(x.tail);
+    return fups.filter((f) => f !== used && !(used && f.id === used.id)).map((f) => ({ f, d: distTo(t, xy(ll(f.pts))) })).filter((y) => y.d <= 4000).sort((a, b) => a.d - b.d)[0]?.f ?? null;
+  };
+  for (const x of ph) { const f = fupOf(x); if (f) fupOfCache.set(x.id, f); }
+  // the units: a built role's or the Coys named in the axis label, else the nearest of the level below the plan's
+  const courseUnits = own.filter((u) => c.units.includes(u.id));
+  const below = ECH_BELOW[String(ck.planEch ?? '')] ?? '15';
+  const taken = new Set<string>();
+  for (const x of ph) {
+    const roles = ASSAULT_ROLES[String(x.g.axis?.pbRole ?? '')];
+    let us = roles ? courseUnits.filter((u) => u.role && roles.includes(u.role)) : [];
+    if (!us.length && x.label) {
+      // the units named in the axis label ("A Coy, B Coy"): a name has a letter in it (an arrow numbered "2" names none)
+      const names = x.label.split(/\s*(?:,|&|\/|\band\b)\s*/i).map(baseLabel).filter((n) => /[a-z]/.test(n));
+      us = courseUnits.filter((u) => names.includes(baseLabel(u.label)) && (!u.echelon || u.echelon === below) && !taken.has(u.id));
+    }
+    if (us.length) { x.units = us.map((u) => u.id); us.forEach((u) => taken.add(u.id)); }
+  }
+  const nearestFor: string[] = [];
+  for (const lvl of [...new Set(ph.map((x) => x.level))].sort((a, b) => a - b)) {
+    const need = ph.filter((x) => x.level === lvl && !x.units.length);
+    if (!need.length) continue;
+    const pairs: Array<{ x: G; u: ScenarioUnit; d: number }> = [];
+    for (const x of need) {
+      const t = F(x.tail);
+      for (const u of courseUnits) {
+        if (u.echelon !== below || (u.role && NOT_ASSAULT.has(u.role)) || taken.has(u.id)) continue;
+        const d = Math.hypot(F(u.at).x - t.x, F(u.at).y - t.y);
+        if (d <= fig.assyMaxM) pairs.push({ x, u, d });
+      }
+    }
+    pairs.sort((a, b) => a.d - b.d || need.indexOf(a.x) - need.indexOf(b.x));
+    for (const p of pairs) {
+      // two up when the phase is alone at its level, one each when phases go in side by side (IBB S47 para 17 a p 248)
+      const siblings = ph.filter((y) => y.level === p.x.level && (y.afterG ?? '') === (p.x.afterG ?? '')).length;
+      if (taken.has(p.u.id) || p.x.units.length >= (siblings > 1 ? 1 : 2)) continue;
+      p.x.units.push(p.u.id);
+      taken.add(p.u.id);
+    }
+    for (const x of need) if (x.units.length) nearestFor.push(`${x.label || x.id}: ${x.units.map((id) => own.find((u) => u.id === id)!.label).join(', ')}`);
+  }
+  if (nearestFor.length) {
+    notes.push(`Assault units taken as the nearest ${ECH_WORD[below] ?? 'units'}s to each axis's start (two assault, one each where phases go in side by side: IBB S47 para 17 a p 248): ${nearestFor.join('; ')}.`);
+  }
+  const dropped = new Set(ph.filter((x) => !x.units.length).map((x) => x.id));
+  let grew = true;
+  while (grew) { grew = false; for (const x of ph) if (!dropped.has(x.id) && x.afterG && dropped.has(x.afterG)) { dropped.add(x.id); grew = true; } }
+  for (const x of ph) if (dropped.has(x.id)) notes.push(`Attack axis ${x.label || x.id} left out: ${x.units.length ? 'it follows a phase left out' : `no Own ${ECH_WORD[below] ?? 'unit'} of the course to assault on it`}.`);
+  ph = ph.filter((x) => !dropped.has(x.id));
+  if (!ph.length) return [];
+  // the Assy Area of a first phase: the built role, else a 2525D Assembly Area behind the FUP no farther from the Obj
+  // than IBB s42 para 1 c p 180 allows (5 miles), else the assault units' middle when it lies there
+  const assySyms = mine.filter((s) => s.pbRole === 'assy' || s.key === ASSY_KEY);
+  const night = limits?.night === true ? true : typeof ck?.mapped?.built?.meta?.night === 'boolean' ? ck.mapped.built.meta.night as boolean : null;
+  const bunkers = limits?.bunkers === true;
+  const phaseId = new Map(ph.map((x, i) => [x.id, `p${i + 1}`]));
+  const out: PhaseRead[] = [];
+  const fromUnits: string[] = [], noAssy: string[] = [];
+  for (const x of ph) {
+    const ring = x.obj!.ring;
+    const objC = midLL(ring);
+    const fupSym = fupOfCache.get(x.id) ?? null;
+    const fupPts = fupSym ? ll(fupSym.pts) : [];
+    const fup: LonLat[] = fupPts.length >= 3 ? fupPts : fupPts.length ? [midLL(fupPts)] : [x.tail];
+    if (!fupPts.length) notes.push(`${x.label || x.id}: no FUP drawn for it, taken at the axis's start.`);
+    // the SL: a built plan's (by its role), else the SL (a later phase: or the phase line) nearest the axis's start within
+    // 1.5 km; never one inside the Obj (the check takes the SL nearest the whole axis, which can be a later phase's)
+    const objXY = xy(ring);
+    const okSl = (s: any) => Array.isArray(s?.pts) && s.pts.length >= 2 && !inRing(F(midLL(ll(s.pts))), objXY);
+    let slSym = !x.flipped && x.g.sl?.pbRole && okSl(x.g.sl) ? x.g.sl : null;
+    if (!slSym) {
+      const t = F(x.tail);
+      slSym = mine.filter((s) => (s.key === SL_KEY || (x.afterG && s.key === PL_KEY)) && okSl(s))
+        .map((s) => ({ s, d: distTo(t, xy(ll(s.pts))) })).filter((y) => y.d <= 1500).sort((a, b) => a.d - b.d)[0]?.s ?? null;
+    }
+    const p: AttackPhase = { id: phaseId.get(x.id)!, label: /^\d+$/.test(x.label) ? `Axis ${x.label}` : x.label || `Ph ${x.level}`, units: x.units, fup: fup.map(r7), axis: x.axis.map(r7), obj: ring.map(r7), objLabel: objName(x.obj!) };
+    if (x.afterG) p.after = phaseId.get(x.afterG);
+    if (slSym?.pts?.length >= 2) p.sl = ll(slSym.pts).map(r7);
+    if (bunkers) p.bunkers = true;
+    if (!x.afterG) {
+      const fc = F(midLL(fup)), oc = F(objC);
+      const L = Math.hypot(oc.x - fc.x, oc.y - fc.y) || 1;
+      const fwd = { x: (oc.x - fc.x) / L, y: (oc.y - fc.y) / L };
+      const behind = (q: LonLat) => { const v = F(q); return (v.x - fc.x) * fwd.x + (v.y - fc.y) * fwd.y < 0 && Math.hypot(v.x - oc.x, v.y - oc.y) <= fig.assyMaxM; };
+      const role = assySyms.find((s) => s.pbRole === 'assy');
+      const drawn = assySyms.filter((s) => s.key === ASSY_KEY).map((s) => midLL(ll(s.pts))).filter(behind)
+        .sort((a, b) => Math.hypot(F(a).x - fc.x, F(a).y - fc.y) - Math.hypot(F(b).x - fc.x, F(b).y - fc.y))[0];
+      const unitsMid = midLL(x.units.map((id) => own.find((u) => u.id === id)!.at));
+      if (role) p.assy = r7(midLL(ll(role.pts)));
+      else if (drawn) p.assy = r7(drawn);
+      else if (behind(unitsMid)) { p.assy = r7(unitsMid); fromUnits.push(p.label); }
+      else noAssy.push(p.label);
+    }
+    const a = F(x.tail), h = F(x.head), L = Math.hypot(h.x - a.x, h.y - a.y) || 1;
+    out.push({ phase: p, level: x.level, ring: xy(ring), centre: objC, dir: { x: (h.x - a.x) / L, y: (h.y - a.y) / L }, followed: false });
+  }
+  for (const r of out) r.followed = out.some((y) => y.phase.after === r.phase.id);
+  const who = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
+  if (fromUnits.length) notes.push(`${who(fromUnits)}: no Assy Area drawn, so the march to the FUP is timed from where the assault units stand (behind the FUP).`);
+  if (noAssy.length) notes.push(`${who(noAssy)}: no Assy Area behind the FUP within ${Math.round(fig.assyMaxM / 1000)} km of the Obj (IBB s42 para 1 c p 180) and the assault units stand ahead of the FUP, so the march to the FUP and the latest leave are not timed. Draw a 2525D Assembly Area behind the FUP to time them.`);
+  notes.push(`Course ${c.id} attacks in ${out.length} phase${out.length > 1 ? 's' : ''}: ${out.map((r) => `${r.phase.label} (${r.phase.units.map((id) => own.find((u) => u.id === id)!.label).join(', ')}) onto ${r.phase.objLabel}${r.phase.after ? ` after ${out.find((y) => y.phase.id === r.phase.after)!.phase.label}` : ''}`).join('; ')}; by ${night === true ? 'night' : night === false ? 'day' : 'the light at H (the plan does not say)'}${bunkers ? ', bunkers on the Obj (the Aprc)' : ''}.`);
+  c.attack = { night, phases: out.map((r) => r.phase) } as Attack;
+  return out;
+}
+
 /** Build the scenario. */
 export function buildScenario(input: BuildInput): Built {
   const o = input.options;
@@ -837,6 +1136,17 @@ export function buildScenario(input: BuildInput): Built {
   if (movesN) notes.push(`${movesN} Own move${movesN > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found; each must beat the En on whichever approach reaches the place first.`);
   if (shelled) notes.push(`${shelled} move${shelled > 1 ? 's' : ''} under shelling left out: no En arrival to time them against.`);
 
+  // ── Phase 9: each course's attack, from its own check, else the last check for the course it was made on ──
+  const atkFig = { assyMaxM: o.attack?.assyFromObjMaxM ?? ATTACK_DEFAULTS.assyFromObjMaxM, counterM: o.attack?.counterFromM ?? ATTACK_DEFAULTS.counterFromM };
+  const reads = new Map<Course, PhaseRead[]>();
+  for (const c of courses) {
+    const r = readAttack(c, checkFor(c), syms, attrsOf, own, input.limits, { assyMaxM: atkFig.assyMaxM }, notes);
+    if (r.length) reads.set(c, r);
+  }
+  if (reads.size && (o.attack?.assyFromObjMaxM == null || o.attack?.counterFromM == null)) {
+    notes.push(`The attack figures were not read from PlanDoctrine.json: its values taken (Assy Area within ${ATTACK_DEFAULTS.assyFromObjMaxM / 1000} km of the Obj, IBB s42 para 1 c p 180; the En's counter-attack force within ${ATTACK_DEFAULTS.counterFromM / 1000} km beyond it).`);
+  }
+
   // ── En options: the Ground Guide's approaches, else approaches drawn on the map ──
   const enIds = en.map((u) => u.id);
   const options: EnOption[] = [];
@@ -856,10 +1166,53 @@ export function buildScenario(input: BuildInput): Built {
     for (const s of syms) {
       const kind = EN_WAY_KEYS[s.key];
       if (s.side !== 'enemy' || !kind || s.pts.length < 2) continue;
+      if (reads.size && s.key === CATK_KEY) continue; // against an Own attack: a counter-attack, read below
       const n = options.length + 1;
       options.push({ id: `o${n}`, label: `${kind}${s.label ? ` ${s.label}` : ''} (drawn)`, force: enIds, avenue: { line: s.pts.map(toLonLat) } });
     }
     if (options.length) notes.push('En options are the En attack arrows drawn on the map (Main Attk, Sp Attk, Avenue of Apchs ...).');
+  }
+  // ── Phase 9: the En's counter-attacks against an Own attack: each C Attk arrow drawn, and each En unit not attacked
+  //    that waits within attack.counter.fromM beyond the last Obj from the attack's side; each sets off after H by the
+  //    books' reaction time for its echelon (the service's reaction row) ──
+  let catkN = 0;
+  if (reads.size) {
+    const all = [...reads.values()].flat();
+    const lat0 = all[0].centre[1];
+    const F = flatAt(lat0);
+    const attacked = (u: ScenarioUnit) => all.some((r) => inRing(F(u.at), r.ring) || (u.outline && u.outline.length >= 3 && inRing(F(r.centre), u.outline.map(F))));
+    const free = en.filter((u) => !attacked(u));
+    const forces = new Set<string>();
+    for (const s of syms) {
+      if (s.side !== 'enemy' || s.key !== CATK_KEY || s.pts.length < 2) continue;
+      const line = s.pts.map(toLonLat);
+      const t = F(line[0]);
+      const by = free.map((u) => ({ u, d: Math.hypot(F(u.at).x - t.x, F(u.at).y - t.y) })).sort((a, b) => a.d - b.d)[0]?.u ?? null;
+      if (!by && !enIds.length) continue;
+      const label = (s.label || '').trim();
+      const named = label && !/^c\.?\s*att?a?c?k$|^counter/i.test(label) ? ` ${label}` : '';
+      const opt: EnOption = { id: `o${options.length + 1}`, label: `C Attk${named}${by ? ` by ${by.label}` : ''} (drawn)`, force: by ? [by.id] : enIds, avenue: { line }, reaction: { from: 'H' } };
+      if (by?.echelon) opt.reaction!.echelon = by.echelon;
+      if (by) forces.add(by.id);
+      options.push(opt);
+      catkN++;
+    }
+    const last = all.filter((r) => !r.followed);
+    for (const u of free) {
+      if (forces.has(u.id)) continue;
+      const p = F(u.at);
+      const fits = last.map((r) => {
+        const c = F(r.centre);
+        return { r, beyond: (p.x - c.x) * r.dir.x + (p.y - c.y) * r.dir.y > 0, d: distTo(p, r.ring) };
+      }).filter((x) => x.beyond && x.d <= atkFig.counterM).sort((a, b) => a.d - b.d)[0];
+      if (!fits) continue;
+      const opt: EnOption = { id: `o${options.length + 1}`, label: `C Attk by ${u.label} from ${compassWord(F(fits.r.centre), p)}`, force: [u.id], onto: r7(fits.r.centre), reaction: { from: 'H' } };
+      if (u.echelon) opt.reaction!.echelon = u.echelon;
+      options.push(opt);
+      catkN++;
+    }
+    if (catkN) notes.push(`${catkN} En counter-attack${catkN > 1 ? 's' : ''} read (each C Attk arrow drawn, and each En unit not attacked within ${atkFig.counterM / 1000} km beyond the last Obj): each sets off after H by the books' reaction time for its echelon.`);
+    else missing.push({ id: 'catk', text: `No En counter-attack: no C Attk arrow drawn and no En unit within ${atkFig.counterM / 1000} km beyond the last Obj.`, fix: 'Draw the En reserve you expect behind the Obj (a templated symbol is enough), or his C Attk arrow.', blocking: false });
   }
   if (!options.length) missing.push({ id: 'enOptions', text: 'No En options: turn on the Ground Guide, or draw an approach.', blocking: false });
   if (sensorsN && !(o.inputs ?? []).some((i) => i.path.startsWith('detect.meanTimeMin'))) {
@@ -871,12 +1224,28 @@ export function buildScenario(input: BuildInput): Built {
   const success: Success[] = [];
   const delayH = Number(input.limits?.delayH);
   if (Number.isFinite(delayH) && delayH > 0) success.push({ id: 's1', kind: 'delayFor', forH: delayH });
-  if (!success.length) missing.push({ id: 'success', text: 'No test of the aim yet.', fix: 'Set the Aprc limitations (a delay in hours is read now).', blocking: false });
+  // Phase 9: an attack's area to be captured by (the Aprc's limitation, a D-time) at the deepest Obj, in hours from H
+  // (H is on D Day: the clock's date is H's)
+  if (reads.size && input.limits?.by) {
+    const byMin = dTimeMin(String(input.limits.by));
+    const hm = HHMM.test(o.hLocal ?? '') ? Number(o.hLocal.slice(0, 2)) * 60 + Number(o.hLocal.slice(3, 5)) : null;
+    const deepest = [...reads.values()].flat().filter((r) => !r.followed).sort((a, b) => b.level - a.level)[0];
+    if (byMin == null || hm == null) missing.push({ id: 'capturedBy', text: `The Aprc's "captured by" (${String(input.limits.by)}) is not read: ${byMin == null ? 'not a D-time (0600 D+1)' : 'H is not set'}.`, blocking: false });
+    else if (byMin <= hm) missing.push({ id: 'capturedBy', text: `The Aprc's "captured by" (${String(input.limits.by)}) is not after H (${o.hLocal} on D Day).`, blocking: false });
+    else if (deepest) {
+      const byH = Math.round(((byMin - hm) / 60) * 1e4) / 1e4;
+      success.push({ id: `s${success.length + 1}`, kind: 'capturedBy', at: deepest.centre.map((v) => Math.round(v * 1e7) / 1e7) as LonLat, byH });
+      const hh = Math.floor(byH), mm = Math.round((byH - hh) * 60);
+      notes.push(`The Aprc's "captured by ${String(input.limits.by)}" tested at ${deepest.phase.objLabel}: H+${hh}:${String(mm).padStart(2, '0')} (H ${o.hLocal} on D Day).`);
+    }
+  }
+  if (!success.length) missing.push({ id: 'success', text: 'No test of the aim yet.', fix: reads.size ? 'Set the Aprc limitations (an area to be captured by, a D-time).' : 'Set the Aprc limitations (a delay in hours is read now).', blocking: false });
 
   // ── area: round the units and approaches, with a margin ──
   const pts: LonLat[] = [];
   for (const u of units) { pts.push(u.at); for (const p of u.outline ?? []) pts.push(p); }
   for (const op of options) for (const p of op.avenue?.line ?? []) pts.push(p);
+  for (const c of courses) for (const ph of c.attack?.phases ?? []) { if (ph.assy) pts.push(ph.assy); pts.push(...ph.fup, ...ph.axis, ...ph.obj); }
   let ring: LonLat[] = [];
   if (pts.length) {
     const margin = Math.max(0, o.areaMarginM ?? 3000);
@@ -902,7 +1271,8 @@ export function buildScenario(input: BuildInput): Built {
   if (!o.dataset?.bundle) missing.push({ id: 'dataset', text: 'No terrain bundle named.', fix: 'Set wargame.dataset.bundle to the key the service knows.', blocking: true });
 
   const kind: ScenarioKind = o.kind ?? ((input.check ?? courses.map(checkFor).find(Boolean))?.task === 'attack' ? 'attk' : 'def');
-  const counts = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
+  const counts: Built['counts'] = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
+  if (reads.size) { counts.phases = [...reads.values()].reduce((a, r) => a + r.length, 0); counts.catk = catkN; }
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 
   const clock: Scenario['clock'] = { hLocal: o.hLocal, utcOffsetH: o.utcOffsetH, fromH: o.fromH, toH: o.toH };

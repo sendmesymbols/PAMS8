@@ -1,0 +1,3017 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex8-own-bde-def",
+ "planSha": "f400c2d12c98a4c1a1abf9850d6b77a15228114bccaee633fd03ac8b3a7fd00d",
+ "checked": "2026-12-02T20:06:25.693Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 30,
+ "reports": {
+  "own": {
+   "task": "defence",
+   "title": "Bn defence: 8 forward, 0 in depth, 0 reserve",
+   "planEch": "16",
+   "read": [
+    "19 own, 9 enemy, 2 other symbols (freehand and unknown left out)",
+    "Posns: 32 FF cpen, A coy fwd, 16 PR fwd, 16 PR cpen, 32 FF fwd, C coy fwd, B coy fwd, B coy fwd, A coy fwd, C coy fwd; posns are Coys, so this is a Bn plan",
+    "Front: the 9 enemy symbols drawn",
+    "Enemy: Div Mech (4 enemy symbols, the biggest a Div, 1 armour)",
+    "Ground: Plains (auto: no mountain relief (400 m rise within 5.0 km), obstacle in front or desert found round it)"
+   ],
+   "unclear": [],
+   "posns": [
+    {
+     "id": "1d2176cd-f128-4252-87a8-53813140275b",
+     "label": "32 FF",
+     "kind": "cpen",
+     "kindWhy": "C Pen posn",
+     "ech": "16",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8296847.698448461,
+       "y": 3701209.0452833567
+      },
+      {
+       "x": 8296873.126965664,
+       "y": 3701388.035398243
+      },
+      {
+       "x": 8297169.7929997,
+       "y": 3701134.466843985
+      },
+      {
+       "x": 8297029.936155082,
+       "y": 3701094.691862755
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -553.2023786524327,
+      "y": -547.0562427108015
+     },
+     "w": 332.5937483360649,
+     "h": 135.17481986535205,
+     "faceDeg": -10.215676036260449
+    },
+    {
+     "id": "4fc2ce36-eb83-4433-9624-ac0d6af0893b",
+     "label": "A coy",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8297110.45979289,
+       "y": 3702250.705149385
+      },
+      {
+       "x": 8297089.269361888,
+       "y": 3702347.666082981
+      },
+      {
+       "x": 8297335.07836152,
+       "y": 3702188.551110246
+      },
+      {
+       "x": 8297252.435680609,
+       "y": 3702156.231135078
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -1002.7499642089432,
+      "y": 241.21329836276203
+     },
+     "w": 246.66744558945288,
+     "h": 87.80969344091432,
+     "faceDeg": -26.89084563549406
+    },
+    {
+     "id": "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d",
+     "label": "16 PR",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "16",
+     "echBy": "sidc",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8298087.338662104,
+       "y": 3700861.0164671615
+      },
+      {
+       "x": 8298057.6720587015,
+       "y": 3701104.6355959023
+      },
+      {
+       "x": 8299193.479160437,
+       "y": 3700512.9975797026
+      },
+      {
+       "x": 8298858.670350596,
+       "y": 3700398.650683555
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 724.2722672794266,
+      "y": 69.64318332751678
+     },
+     "w": 1058.3568229634302,
+     "h": 405.72920257313285,
+     "faceDeg": -1.913636784244171
+    },
+    {
+     "id": "c201ab2f-87c8-45d8-a108-1e702b0feab4",
+     "label": "16 PR",
+     "kind": "cpen",
+     "kindWhy": "C Pen posn",
+     "ech": "15",
+     "echBy": "sidc",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8297686.839516162,
+       "y": 3700433.451799362
+      },
+      {
+       "x": 8297699.553774761,
+       "y": 3700607.4588674996
+      },
+      {
+       "x": 8297991.981722597,
+       "y": 3700348.934976032
+      },
+      {
+       "x": 8297869.077222781,
+       "y": 3700324.077198237
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 415.44320735424435,
+      "y": -572.8212784829077
+     },
+     "w": 332.7063126363177,
+     "h": 119.2369944175266,
+     "faceDeg": -17.18771568688867
+    },
+    {
+     "id": "e12deff2-6d67-47fe-99b2-69fae815cf4f",
+     "label": "32 FF",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "16",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8297019.34093958,
+       "y": 3702173.6341879857
+      },
+      {
+       "x": 8297053.245629183,
+       "y": 3702397.3899377123
+      },
+      {
+       "x": 8297752.529852265,
+       "y": 3701492.447511552
+      },
+      {
+       "x": 8297341.435490816,
+       "y": 3701527.2517479383
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -698.1107635979287,
+      "y": 63.03309450699048
+     },
+     "w": 958.1904974177048,
+     "h": 390.37840787463426,
+     "faceDeg": 47.44855399064035
+    },
+    {
+     "id": "42ee6179-2735-47ec-8fd5-9275e3b532c5",
+     "label": "C coy",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8297534.268412939,
+       "y": 3701688.844146431
+      },
+      {
+       "x": 8297563.935016344,
+       "y": 3701798.230985149
+      },
+      {
+       "x": 8297676.244300658,
+       "y": 3701514.821652113
+      },
+      {
+       "x": 8297595.720662849,
+       "y": 3701529.7377686254
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -396.3449205107255,
+      "y": 90.04375259530119
+     },
+     "w": 232.1821291131746,
+     "h": 152.85682515895053,
+     "faceDeg": 10.84597230466656
+    },
+    {
+     "id": "554e9147-59e2-408e-b768-3f22a9a10518",
+     "label": "B coy",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8298572.599532064,
+       "y": 3700836.157645947
+      },
+      {
+       "x": 8298511.147282158,
+       "y": 3700935.593234751
+      },
+      {
+       "x": 8298699.74211808,
+       "y": 3700940.5650354647
+      },
+      {
+       "x": 8298854.432264398,
+       "y": 3700788.9260251964
+      },
+      {
+       "x": 8298752.718195586,
+       "y": 3700766.5532160336
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 730.3815781631201,
+      "y": 195.39046407969
+     },
+     "w": 301.6469495498259,
+     "h": 138.54391483076802,
+     "faceDeg": -28.293527909343968
+    },
+    {
+     "id": "d188e1f2-0b39-4b19-a5d7-aaf12a3ccfdc",
+     "label": "B coy",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8297337.197404617,
+       "y": 3701992.146428564
+      },
+      {
+       "x": 8297352.03070632,
+       "y": 3702086.619171784
+      },
+      {
+       "x": 8297542.744585345,
+       "y": 3701867.841302408
+      },
+      {
+       "x": 8297447.38764583,
+       "y": 3701865.3552128053
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -688.1109758086525,
+      "y": 186.48154320906133
+     },
+     "w": 245.43367471168494,
+     "h": 86.75081074661637,
+     "faceDeg": 12.464974886976277
+    },
+    {
+     "id": "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256",
+     "label": "A coy",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8298184.814644719,
+       "y": 3700945.5368382107
+      },
+      {
+       "x": 8298102.171963808,
+       "y": 3701027.571876018
+      },
+      {
+       "x": 8298460.2902477505,
+       "y": 3701037.5155544532
+      },
+      {
+       "x": 8298386.123739243,
+       "y": 3700940.5650354647
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 382.14106150315683,
+      "y": 83.21556098904152
+     },
+     "w": 230.05510878682793,
+     "h": 214.74416978002105,
+     "faceDeg": -43.688558159236806
+    },
+    {
+     "id": "78d6dd5f-0918-4ff5-bcfd-e1df7794c86e",
+     "label": "C coy",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8298937.074945308,
+       "y": 3700624.8597108177
+      },
+      {
+       "x": 8298896.813126401,
+       "y": 3700769.0390816904
+      },
+      {
+       "x": 8298970.979634913,
+       "y": 3700776.496681708
+      },
+      {
+       "x": 8299106.598393329,
+       "y": 3700622.3738745404
+      },
+      {
+       "x": 8299153.217341533,
+       "y": 3700540.3415614786
+      },
+      {
+       "x": 8299087.527005426,
+       "y": 3700440.9091942385
+      },
+      {
+       "x": 8299023.955712419,
+       "y": 3700495.5968959313
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 1073.1748636441657,
+      "y": 239.67565181480077
+     },
+     "w": 307.4403748716336,
+     "h": 148.73712244662516,
+     "faceDeg": -17.238173806240752
+    }
+   ],
+   "slots": [
+    {
+     "role": "4fc2ce36-eb83-4433-9624-ac0d6af0893b",
+     "label": "A coy",
+     "kind": "fwd",
+     "centre": {
+      "x": -1002.7499642089432,
+      "y": 241.21329836276203
+     },
+     "wM": 246.66744558945288,
+     "hM": 87.80969344091432,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "250 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "47 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d",
+     "label": "16 PR",
+     "kind": "fwd",
+     "centre": {
+      "x": 724.2722672794266,
+      "y": 69.64318332751678
+     },
+     "wM": 1058.3568229634302,
+     "hM": 405.72920257313285,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "1.1 km across; a Bn holds up to 6.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "80 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 500 m or more clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "e12deff2-6d67-47fe-99b2-69fae815cf4f",
+     "label": "32 FF",
+     "kind": "fwd",
+     "centre": {
+      "x": -698.1107635979287,
+      "y": 63.03309450699048
+     },
+     "wM": 958.1904974177048,
+     "hM": 390.37840787463426,
+     "turnDeg": 60,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "960 m across; a Bn holds up to 6.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "42ee6179-2735-47ec-8fd5-9275e3b532c5",
+     "label": "C coy",
+     "kind": "fwd",
+     "centre": {
+      "x": -396.3449205107255,
+      "y": 90.04375259530119
+     },
+     "wM": 232.1821291131746,
+     "hM": 152.85682515895053,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "230 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "554e9147-59e2-408e-b768-3f22a9a10518",
+     "label": "B coy",
+     "kind": "fwd",
+     "centre": {
+      "x": 730.3815781631201,
+      "y": 195.39046407969
+     },
+     "wM": 301.6469495498259,
+     "hM": 138.54391483076802,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "300 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "13 % NO-GO on foot at its edge (Built-up area)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 350 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "d188e1f2-0b39-4b19-a5d7-aaf12a3ccfdc",
+     "label": "B coy",
+     "kind": "fwd",
+     "centre": {
+      "x": -688.1109758086525,
+      "y": 186.48154320906133
+     },
+     "wM": 245.43367471168494,
+     "hM": 86.75081074661637,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "250 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Orchard / garden"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256",
+     "label": "A coy",
+     "kind": "fwd",
+     "centre": {
+      "x": 382.14106150315683,
+      "y": 83.21556098904152
+     },
+     "wM": 230.05510878682793,
+     "hM": 214.74416978002105,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "230 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "87 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "78d6dd5f-0918-4ff5-bcfd-e1df7794c86e",
+     "label": "C coy",
+     "kind": "fwd",
+     "centre": {
+      "x": 1073.1748636441657,
+      "y": 239.67565181480077
+     },
+     "wM": 307.4403748716336,
+     "hM": 148.73712244662516,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "310 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "warn",
+       "reason": "about 200 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "warn"
+    }
+   ],
+   "rows": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Div (Mech), read from the enemy symbols: about 3 : 1, the attack this plan is laid to hold (the attacker wants 3 : 1, IBB p 248)"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Plains, read from the terrain: no mountain relief (400 m rise within 5.0 km), obstacle in front or desert found round it"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "2.4 km held by 8 forward posns; a Bn in the plains normally holds 3.0 km-5.0 km (IBB S53 para 4 c p 277)"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "450 m from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "widest 550 m; the row gives 500 m (IBB Annex U App 6 p481). Close it with mines, fire and patrols"
+    },
+    {
+     "name": "Mutual support",
+     "st": "pass",
+     "reason": "widest gap 550 m; both neighbours' MGs sweep up to 910 m (E)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "warn",
+     "reason": "nothing in depth: the counter-attack needs depth localities still holding (OOW1 s17 p54)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "fail",
+     "reason": "A1 (main) under fire from A coy, 16 PR, 32 FF, C coy, B coy, B coy, A coy, takes an en Div, 88 % GO, narrowest 0 m; A2 under fire from 16 PR, 32 FF, C coy, B coy, A coy, C coy, takes an en Div, 100 % GO, narrowest 0 m; A3 NOT under direct fire within 1.2 km, takes an en Div, 91 % GO, narrowest 0 m (tracked going; an en Div attacks on 3.0 km corridors, IPB p 7)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on 32 FF's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 2.7 km out (tank FUP 2500-3000 m, IBB p214), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "all round: no flanks"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "fail",
+     "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "pass",
+     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+    },
+    {
+     "name": "AT cover",
+     "st": "fail",
+     "reason": "A1 (main): RR of 16 PR, C coy, B coy only (1189 m); A2: RR of 16 PR, C coy only (1189 m); A3: no AT weapon in reach (ATGM 3.0 km, RR 1189 m). The AT weapons should be more than the expected number of En tanks, without denuding the main defences (IBB p 294 para 18): count them against the threat; densest at the most vital area, never spread evenly (IBB p 73 para 12); in the Punjab plains few in the FDLs, in the desert some (p 73 para 13); ATGM 500-600 m behind the RR in the depth localities (p 295); tank-hunting parties at the hull-down sites (p 294 para 19)"
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "3 enemy axes read as the En approaches (Main, Sp, Armr)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "pass",
+     "reason": "protective minefield along 2.4 km of front, about 2,431 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 25 h; the 12 rifle Pls alone, at half that, about 12 h; posns ready in 36 h at the least (a Bn, OOW1 p 39)"
+    }
+   ],
+   "groups": [],
+   "enemy": {
+    "echelon": "21",
+    "type": "mech",
+    "source": "symbols",
+    "note": "4 enemy symbols, the biggest a Div, 1 armour"
+   },
+   "terrain": {
+    "kind": "plains",
+    "source": "auto",
+    "why": "no mountain relief (400 m rise within 5.0 km), obstacle in front or desert found round it"
+   },
+   "threat": {
+    "at": {
+     "x": 8301071.722009999,
+     "y": 3704831.6607220187
+    },
+    "from": "enemy",
+    "why": "the 9 enemy symbols drawn"
+   },
+   "frame": {
+    "anchor": {
+     "x": 8297882.87673417,
+     "y": 3701252.5035664923
+    },
+    "bearing": 0.72779179594261,
+    "k": 1.17315425774067,
+    "pivot": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "fit": {
+    "nudges": {},
+    "slides": [],
+    "killingGr": {
+     "x": -404.0142468675893,
+     "y": 921.4555305332248
+    },
+    "slots": {
+     "4fc2ce36-eb83-4433-9624-ac0d6af0893b": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "47 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "80 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 500 m or more clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "e12deff2-6d67-47fe-99b2-69fae815cf4f": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "42ee6179-2735-47ec-8fd5-9275e3b532c5": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "554e9147-59e2-408e-b768-3f22a9a10518": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "13 % NO-GO on foot at its edge (Built-up area)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 350 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "d188e1f2-0b39-4b19-a5d7-aaf12a3ccfdc": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Orchard / garden"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "87 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "78d6dd5f-0918-4ff5-bcfd-e1df7794c86e": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "warn",
+       "reason": "about 200 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ]
+    },
+    "rows": [
+     {
+      "name": "Approaches covered",
+      "st": "fail",
+      "reason": "A1 (main) under fire from A coy, 16 PR, 32 FF, C coy, B coy, B coy, A coy, takes an en Div, 88 % GO, narrowest 0 m; A2 under fire from 16 PR, 32 FF, C coy, B coy, A coy, C coy, takes an en Div, 100 % GO, narrowest 0 m; A3 NOT under direct fire within 1.2 km, takes an en Div, 91 % GO, narrowest 0 m (tracked going; an en Div attacks on 3.0 km corridors, IPB p 7)"
+     },
+     {
+      "name": "Approach responsibility",
+      "st": "pass",
+      "reason": "A1 (main) comes in on 32 FF's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+     },
+     {
+      "name": "En FUP",
+      "st": "warn",
+      "reason": "The likely en FUP on A1, about 2.7 km out (tank FUP 2500-3000 m, IBB p214), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+     },
+     {
+      "name": "Flanks",
+      "st": "unchecked",
+      "reason": "all round: no flanks"
+     },
+     {
+      "name": "Fields of fire",
+      "st": "fail",
+      "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     },
+     {
+      "name": "Exposure",
+      "st": "pass",
+      "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     }
+    ],
+    "approaches": [
+     {
+      "id": "A1",
+      "main": true,
+      "path": [
+       {
+        "x": 8302316.271185218,
+        "y": 3707269.88604728
+       },
+       {
+        "x": 8302243.052930908,
+        "y": 3707183.417592982
+       },
+       {
+        "x": 8302169.834676598,
+        "y": 3707096.9491386837
+       },
+       {
+        "x": 8302096.616422289,
+        "y": 3707010.4806843856
+       },
+       {
+        "x": 8302023.398167979,
+        "y": 3706924.012230087
+       },
+       {
+        "x": 8301950.179913669,
+        "y": 3706837.543775789
+       },
+       {
+        "x": 8301876.961659359,
+        "y": 3706751.075321491
+       },
+       {
+        "x": 8301803.743405049,
+        "y": 3706664.606867193
+       },
+       {
+        "x": 8301730.52515074,
+        "y": 3706578.1384128947
+       },
+       {
+        "x": 8301657.3068964295,
+        "y": 3706491.6699585966
+       },
+       {
+        "x": 8301584.088642119,
+        "y": 3706405.201504298
+       },
+       {
+        "x": 8301510.870387809,
+        "y": 3706318.73305
+       },
+       {
+        "x": 8301437.652133499,
+        "y": 3706232.264595702
+       },
+       {
+        "x": 8301364.433879189,
+        "y": 3706145.7961414037
+       },
+       {
+        "x": 8301291.21562488,
+        "y": 3706059.3276871056
+       },
+       {
+        "x": 8301217.99737057,
+        "y": 3705972.8592328075
+       },
+       {
+        "x": 8301144.77911626,
+        "y": 3705886.3907785094
+       },
+       {
+        "x": 8301071.56086195,
+        "y": 3705799.922324211
+       },
+       {
+        "x": 8300998.34260764,
+        "y": 3705713.453869913
+       },
+       {
+        "x": 8300925.124353331,
+        "y": 3705626.9854156147
+       },
+       {
+        "x": 8300851.9060990205,
+        "y": 3705540.5169613166
+       },
+       {
+        "x": 8300778.68784471,
+        "y": 3705454.0485070185
+       },
+       {
+        "x": 8300705.4695904,
+        "y": 3705367.5800527204
+       },
+       {
+        "x": 8300632.25133609,
+        "y": 3705281.111598422
+       },
+       {
+        "x": 8300559.033081781,
+        "y": 3705194.6431441237
+       },
+       {
+        "x": 8300485.814827471,
+        "y": 3705108.1746898256
+       },
+       {
+        "x": 8300412.596573161,
+        "y": 3705021.7062355275
+       },
+       {
+        "x": 8300340.446700528,
+        "y": 3704933.480370129
+       },
+       {
+        "x": 8300268.296827896,
+        "y": 3704845.2545047305
+       },
+       {
+        "x": 8300196.146955263,
+        "y": 3704757.0286393315
+       },
+       {
+        "x": 8300123.99708263,
+        "y": 3704668.802773933
+       },
+       {
+        "x": 8300051.8472099975,
+        "y": 3704580.5769085344
+       },
+       {
+        "x": 8299979.697337364,
+        "y": 3704492.351043136
+       },
+       {
+        "x": 8299907.547464731,
+        "y": 3704404.125177737
+       },
+       {
+        "x": 8299835.397592098,
+        "y": 3704315.8993123383
+       },
+       {
+        "x": 8299763.247719466,
+        "y": 3704227.67344694
+       },
+       {
+        "x": 8299691.097846833,
+        "y": 3704139.4475815413
+       },
+       {
+        "x": 8299618.9479742,
+        "y": 3704051.2217161423
+       },
+       {
+        "x": 8299546.798101568,
+        "y": 3703962.9958507437
+       },
+       {
+        "x": 8299474.648228935,
+        "y": 3703874.769985345
+       },
+       {
+        "x": 8299402.498356302,
+        "y": 3703786.5441199467
+       },
+       {
+        "x": 8299330.348483669,
+        "y": 3703698.318254548
+       },
+       {
+        "x": 8299258.198611036,
+        "y": 3703610.092389149
+       },
+       {
+        "x": 8299186.048738403,
+        "y": 3703521.8665237506
+       },
+       {
+        "x": 8299113.898865771,
+        "y": 3703433.640658352
+       },
+       {
+        "x": 8299041.748993138,
+        "y": 3703345.4147929535
+       },
+       {
+        "x": 8298969.599120505,
+        "y": 3703257.1889275545
+       },
+       {
+        "x": 8298897.449247872,
+        "y": 3703168.963062156
+       },
+       {
+        "x": 8298825.29937524,
+        "y": 3703080.7371967575
+       },
+       {
+        "x": 8298753.149502607,
+        "y": 3702992.511331359
+       },
+       {
+        "x": 8298680.999629974,
+        "y": 3702904.28546596
+       },
+       {
+        "x": 8298608.849757342,
+        "y": 3702816.0596005614
+       },
+       {
+        "x": 8298536.699884708,
+        "y": 3702727.833735163
+       },
+       {
+        "x": 8298464.550012075,
+        "y": 3702639.6078697643
+       },
+       {
+        "x": 8298392.400139443,
+        "y": 3702551.3820043653
+       },
+       {
+        "x": 8298320.25026681,
+        "y": 3702463.156138967
+       },
+       {
+        "x": 8298248.100394177,
+        "y": 3702374.9302735683
+       }
+      ],
+      "lengthM": 5425.566223049023,
+      "goPct": 87.71929824561404,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "4fc2ce36-eb83-4433-9624-ac0d6af0893b",
+       "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d",
+       "e12deff2-6d67-47fe-99b2-69fae815cf4f",
+       "42ee6179-2735-47ec-8fd5-9275e3b532c5",
+       "554e9147-59e2-408e-b768-3f22a9a10518",
+       "d188e1f2-0b39-4b19-a5d7-aaf12a3ccfdc",
+       "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256"
+      ],
+      "carries": "21",
+      "full": true
+     },
+     {
+      "id": "A2",
+      "main": false,
+      "path": [
+       {
+        "x": 8303378.704405346,
+        "y": 3706312.190166946
+       },
+       {
+        "x": 8303301.397300509,
+        "y": 3706229.4111432265
+       },
+       {
+        "x": 8303224.090195672,
+        "y": 3706146.632119507
+       },
+       {
+        "x": 8303146.783090835,
+        "y": 3706063.853095788
+       },
+       {
+        "x": 8303069.475985998,
+        "y": 3705981.0740720686
+       },
+       {
+        "x": 8302992.168881161,
+        "y": 3705898.295048349
+       },
+       {
+        "x": 8302914.861776324,
+        "y": 3705815.5160246296
+       },
+       {
+        "x": 8302837.554671488,
+        "y": 3705732.73700091
+       },
+       {
+        "x": 8302760.247566651,
+        "y": 3705649.957977191
+       },
+       {
+        "x": 8302682.9404618135,
+        "y": 3705567.1789534716
+       },
+       {
+        "x": 8302605.633356976,
+        "y": 3705484.399929752
+       },
+       {
+        "x": 8302528.32625214,
+        "y": 3705401.6209060326
+       },
+       {
+        "x": 8302451.019147303,
+        "y": 3705318.841882313
+       },
+       {
+        "x": 8302373.712042466,
+        "y": 3705236.0628585937
+       },
+       {
+        "x": 8302296.404937629,
+        "y": 3705153.2838348746
+       },
+       {
+        "x": 8302219.0978327915,
+        "y": 3705070.504811155
+       },
+       {
+        "x": 8302141.790727955,
+        "y": 3704987.7257874357
+       },
+       {
+        "x": 8302064.483623118,
+        "y": 3704904.946763716
+       },
+       {
+        "x": 8301987.176518281,
+        "y": 3704822.1677399967
+       },
+       {
+        "x": 8301909.869413444,
+        "y": 3704739.3887162777
+       },
+       {
+        "x": 8301832.562308608,
+        "y": 3704656.609692558
+       },
+       {
+        "x": 8301755.2552037705,
+        "y": 3704573.8306688387
+       },
+       {
+        "x": 8301677.948098933,
+        "y": 3704491.051645119
+       },
+       {
+        "x": 8301600.640994096,
+        "y": 3704408.2726213997
+       },
+       {
+        "x": 8301523.33388926,
+        "y": 3704325.4935976807
+       },
+       {
+        "x": 8301446.026784423,
+        "y": 3704242.714573961
+       },
+       {
+        "x": 8301368.719679586,
+        "y": 3704159.9355502417
+       },
+       {
+        "x": 8301289.489887338,
+        "y": 3704078.0978454296
+       },
+       {
+        "x": 8301210.260095091,
+        "y": 3703996.2601406174
+       },
+       {
+        "x": 8301131.030302844,
+        "y": 3703914.422435805
+       },
+       {
+        "x": 8301051.8005105965,
+        "y": 3703832.5847309926
+       },
+       {
+        "x": 8300972.570718349,
+        "y": 3703750.7470261804
+       },
+       {
+        "x": 8300893.340926101,
+        "y": 3703668.909321368
+       },
+       {
+        "x": 8300814.111133854,
+        "y": 3703587.071616556
+       },
+       {
+        "x": 8300734.881341607,
+        "y": 3703505.233911744
+       },
+       {
+        "x": 8300655.65154936,
+        "y": 3703423.396206931
+       },
+       {
+        "x": 8300576.421757112,
+        "y": 3703341.558502119
+       },
+       {
+        "x": 8300497.191964865,
+        "y": 3703259.720797307
+       },
+       {
+        "x": 8300417.962172617,
+        "y": 3703177.8830924947
+       },
+       {
+        "x": 8300338.732380371,
+        "y": 3703096.0453876825
+       },
+       {
+        "x": 8300259.502588123,
+        "y": 3703014.2076828703
+       },
+       {
+        "x": 8300180.272795876,
+        "y": 3702932.369978058
+       },
+       {
+        "x": 8300101.043003628,
+        "y": 3702850.5322732455
+       },
+       {
+        "x": 8300021.8132113805,
+        "y": 3702768.6945684333
+       },
+       {
+        "x": 8299942.583419134,
+        "y": 3702686.856863621
+       },
+       {
+        "x": 8299863.353626886,
+        "y": 3702605.019158809
+       },
+       {
+        "x": 8299784.123834639,
+        "y": 3702523.181453997
+       },
+       {
+        "x": 8299704.894042391,
+        "y": 3702441.343749184
+       },
+       {
+        "x": 8299625.664250144,
+        "y": 3702359.506044372
+       },
+       {
+        "x": 8299546.434457897,
+        "y": 3702277.66833956
+       },
+       {
+        "x": 8299467.20466565,
+        "y": 3702195.8306347476
+       },
+       {
+        "x": 8299387.974873402,
+        "y": 3702113.9929299355
+       },
+       {
+        "x": 8299308.745081155,
+        "y": 3702032.1552251233
+       },
+       {
+        "x": 8299229.515288907,
+        "y": 3701950.317520311
+       },
+       {
+        "x": 8299150.2854966605,
+        "y": 3701868.4798154985
+       },
+       {
+        "x": 8299071.055704413,
+        "y": 3701786.6421106863
+       },
+       {
+        "x": 8298991.825912165,
+        "y": 3701704.804405874
+       }
+      ],
+      "lengthM": 5423.048038499228,
+      "goPct": 100,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d",
+       "e12deff2-6d67-47fe-99b2-69fae815cf4f",
+       "42ee6179-2735-47ec-8fd5-9275e3b532c5",
+       "554e9147-59e2-408e-b768-3f22a9a10518",
+       "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256",
+       "78d6dd5f-0918-4ff5-bcfd-e1df7794c86e"
+      ],
+      "carries": "21",
+      "full": true
+     },
+     {
+      "id": "A3",
+      "main": false,
+      "path": [
+       {
+        "x": 8305184.863143469,
+        "y": 3709441.5084727486
+       },
+       {
+        "x": 8305104.721255426,
+        "y": 3709359.040003089
+       },
+       {
+        "x": 8305024.579367384,
+        "y": 3709276.5715334285
+       },
+       {
+        "x": 8304944.437479341,
+        "y": 3709194.1030637687
+       },
+       {
+        "x": 8304864.295591299,
+        "y": 3709111.6345941084
+       },
+       {
+        "x": 8304784.1537032565,
+        "y": 3709029.1661244486
+       },
+       {
+        "x": 8304704.011815214,
+        "y": 3708946.6976547884
+       },
+       {
+        "x": 8304623.869927172,
+        "y": 3708864.2291851286
+       },
+       {
+        "x": 8304543.728039129,
+        "y": 3708781.7607154683
+       },
+       {
+        "x": 8304463.586151087,
+        "y": 3708699.2922458085
+       },
+       {
+        "x": 8304383.444263044,
+        "y": 3708616.8237761483
+       },
+       {
+        "x": 8304303.302375001,
+        "y": 3708534.3553064885
+       },
+       {
+        "x": 8304223.160486959,
+        "y": 3708451.886836828
+       },
+       {
+        "x": 8304143.018598916,
+        "y": 3708369.4183671684
+       },
+       {
+        "x": 8304062.876710873,
+        "y": 3708286.949897508
+       },
+       {
+        "x": 8303982.734822831,
+        "y": 3708204.4814278483
+       },
+       {
+        "x": 8303902.592934788,
+        "y": 3708122.012958188
+       },
+       {
+        "x": 8303822.451046746,
+        "y": 3708039.5444885283
+       },
+       {
+        "x": 8303742.309158703,
+        "y": 3707957.076018868
+       },
+       {
+        "x": 8303662.16727066,
+        "y": 3707874.607549208
+       },
+       {
+        "x": 8303582.025382618,
+        "y": 3707792.139079548
+       },
+       {
+        "x": 8303501.8834945755,
+        "y": 3707709.670609888
+       },
+       {
+        "x": 8303421.7416065335,
+        "y": 3707627.202140228
+       },
+       {
+        "x": 8303341.599718491,
+        "y": 3707544.733670568
+       },
+       {
+        "x": 8303261.457830448,
+        "y": 3707462.265200908
+       },
+       {
+        "x": 8303181.315942406,
+        "y": 3707379.796731248
+       },
+       {
+        "x": 8303101.174054363,
+        "y": 3707297.328261588
+       },
+       {
+        "x": 8303021.032166321,
+        "y": 3707214.859791928
+       },
+       {
+        "x": 8302940.890278278,
+        "y": 3707132.3913222677
+       },
+       {
+        "x": 8302860.748390235,
+        "y": 3707049.922852608
+       },
+       {
+        "x": 8302780.606502193,
+        "y": 3706967.4543829476
+       },
+       {
+        "x": 8302700.46461415,
+        "y": 3706884.985913288
+       },
+       {
+        "x": 8302620.322726107,
+        "y": 3706802.5174436276
+       },
+       {
+        "x": 8302540.180838065,
+        "y": 3706720.048973968
+       },
+       {
+        "x": 8302460.038950022,
+        "y": 3706637.5805043075
+       },
+       {
+        "x": 8302379.89706198,
+        "y": 3706555.1120346477
+       },
+       {
+        "x": 8302299.755173937,
+        "y": 3706472.6435649875
+       },
+       {
+        "x": 8302219.6132858945,
+        "y": 3706390.1750953277
+       },
+       {
+        "x": 8302139.4713978525,
+        "y": 3706307.7066256674
+       },
+       {
+        "x": 8302059.32950981,
+        "y": 3706225.2381560076
+       },
+       {
+        "x": 8301979.187621768,
+        "y": 3706142.7696863473
+       },
+       {
+        "x": 8301899.045733725,
+        "y": 3706060.3012166875
+       },
+       {
+        "x": 8301820.086200464,
+        "y": 3705977.3218613234
+       },
+       {
+        "x": 8301741.126667202,
+        "y": 3705894.34250596
+       },
+       {
+        "x": 8301662.16713394,
+        "y": 3705811.3631505957
+       },
+       {
+        "x": 8301583.207600679,
+        "y": 3705728.3837952316
+       },
+       {
+        "x": 8301504.248067418,
+        "y": 3705645.404439868
+       },
+       {
+        "x": 8301425.288534157,
+        "y": 3705562.425084504
+       },
+       {
+        "x": 8301346.329000895,
+        "y": 3705479.44572914
+       },
+       {
+        "x": 8301267.369467634,
+        "y": 3705396.466373776
+       },
+       {
+        "x": 8301188.409934373,
+        "y": 3705313.487018412
+       },
+       {
+        "x": 8301109.4504011115,
+        "y": 3705230.5076630483
+       },
+       {
+        "x": 8301030.49086785,
+        "y": 3705147.528307684
+       },
+       {
+        "x": 8300951.531334588,
+        "y": 3705064.54895232
+       },
+       {
+        "x": 8300872.571801327,
+        "y": 3704981.5695969565
+       },
+       {
+        "x": 8300793.612268066,
+        "y": 3704898.5902415924
+       },
+       {
+        "x": 8300714.652734805,
+        "y": 3704815.6108862283
+       },
+       {
+        "x": 8300635.693201543,
+        "y": 3704732.6315308646
+       },
+       {
+        "x": 8300556.733668282,
+        "y": 3704649.6521755005
+       },
+       {
+        "x": 8300477.774135021,
+        "y": 3704566.672820137
+       },
+       {
+        "x": 8300398.814601759,
+        "y": 3704483.693464773
+       },
+       {
+        "x": 8300319.855068498,
+        "y": 3704400.7141094087
+       },
+       {
+        "x": 8300240.895535236,
+        "y": 3704317.734754045
+       },
+       {
+        "x": 8300161.936001975,
+        "y": 3704234.755398681
+       },
+       {
+        "x": 8300082.976468714,
+        "y": 3704151.776043317
+       },
+       {
+        "x": 8300004.016935453,
+        "y": 3704068.796687953
+       },
+       {
+        "x": 8299925.057402191,
+        "y": 3703985.817332589
+       },
+       {
+        "x": 8299846.09786893,
+        "y": 3703902.837977225
+       },
+       {
+        "x": 8299767.1383356685,
+        "y": 3703819.8586218613
+       },
+       {
+        "x": 8299688.178802407,
+        "y": 3703736.879266497
+       },
+       {
+        "x": 8299609.219269146,
+        "y": 3703653.899911133
+       },
+       {
+        "x": 8299530.259735884,
+        "y": 3703570.9205557695
+       },
+       {
+        "x": 8299451.300202623,
+        "y": 3703487.9412004054
+       },
+       {
+        "x": 8299372.340669362,
+        "y": 3703404.9618450417
+       },
+       {
+        "x": 8299293.381136101,
+        "y": 3703321.9824896776
+       },
+       {
+        "x": 8299214.421602839,
+        "y": 3703239.0031343135
+       },
+       {
+        "x": 8299135.462069578,
+        "y": 3703156.02377895
+       },
+       {
+        "x": 8299056.502536316,
+        "y": 3703073.0444235858
+       }
+      ],
+      "lengthM": 7533.8275082734335,
+      "goPct": 91.02564102564102,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [],
+      "carries": "21",
+      "full": true
+     }
+    ],
+    "score": 42,
+    "fails": 4,
+    "warns": 9,
+    "pending": false,
+    "data": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+    "from": {
+     "x": 8301071.722009999,
+     "y": 3704831.6607220187
+    },
+    "fromAssumed": false,
+    "itg": {},
+    "outlines": {},
+    "enFup": {
+     "x": -494.39325509173614,
+     "y": 3056.8277290567194
+    }
+   },
+   "whatIf": {
+    "triggers": [],
+    "sups": [
+     {
+      "apch": "A2",
+      "label": "Sup 1",
+      "centre": {
+       "x": 381.9141559006292,
+       "y": -472.4922153859168
+      },
+      "w": 1050,
+      "h": 489.99999999999994,
+      "turnDeg": 2
+     },
+     {
+      "apch": "A3",
+      "label": "Sup 2",
+      "centre": {
+       "x": -242.5642820034117,
+       "y": -472.4922153859168
+      },
+      "w": 1050,
+      "h": 489.99999999999994,
+      "turnDeg": 1
+     }
+    ],
+    "cpen": null,
+    "enemyToFdlMin": 14,
+    "enemyStartAssumed": false,
+    "enemyStartAssumedM": null,
+    "enemyFromFup": null,
+    "enemyClimbs": false,
+    "mover": "lead vehicles",
+    "enemyInfo": {
+     "type": "mech",
+     "source": "symbols",
+     "go": 24,
+     "slow": 16,
+     "goSrc": "IPB p 18",
+     "tracked": true,
+     "assaultMin": 2,
+     "assaultPreparedMin": 4,
+     "fupM": 2500
+    },
+    "ownGo": 4,
+    "ownMounted": false
+   },
+   "confirm": [
+    "A coy: the ground, fields of fire and dead ground in front",
+    "16 PR: the ground, fields of fire and dead ground in front",
+    "32 FF: the ground, fields of fire and dead ground in front",
+    "C coy: the ground, fields of fire and dead ground in front",
+    "B coy: the ground, fields of fire and dead ground in front",
+    "B coy: the ground, fields of fire and dead ground in front",
+    "A coy: the ground, fields of fire and dead ground in front",
+    "C coy: the ground, fields of fire and dead ground in front",
+    "The enemy approaches, and that each is covered by fire"
+   ],
+   "assumptions": [
+    "Read as drawn: nothing was moved.",
+    "The threat is read from the 9 enemy symbols drawn.",
+    "Frontages from the own rows (IBB Annex U / V, OOW1; the Foxland rows of IC s113-114 are the En's); the en force from the En echelon (about three of the level below each level up, E)."
+   ],
+   "mapped": {
+    "task": "defence",
+    "syms": [
+     {
+      "id": "1d2176cd-f128-4252-87a8-53813140275b",
+      "key": "25151201",
+      "name": "C Pen Posn",
+      "geo": "Area",
+      "sidc": "10032500151512010000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "32 FF",
+      "pts": [
+       {
+        "x": 8296847.698448461,
+        "y": 3701209.0452833567
+       },
+       {
+        "x": 8296873.126965664,
+        "y": 3701388.035398243
+       },
+       {
+        "x": 8297169.7929997,
+        "y": 3701134.466843985
+       },
+       {
+        "x": 8297029.936155082,
+        "y": 3701094.691862755
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "61669732-2ee8-4bba-b5fc-bd13acd3e1ce",
+      "key": "00000003",
+      "name": "Freehand - Line Dotted",
+      "geo": "Line",
+      "sidc": "10070000000000030000",
+      "side": "other",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8297385.008314569,
+        "y": 3702999.220044779
+       },
+       {
+        "x": 8297977.14842089,
+        "y": 3702397.3899377123
+       },
+       {
+        "x": 8299953.288552075,
+        "y": 3700652.3593084533
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "4fc2ce36-eb83-4433-9624-ac0d6af0893b",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A coy",
+      "pts": [
+       {
+        "x": 8297110.45979289,
+        "y": 3702250.705149385
+       },
+       {
+        "x": 8297089.269361888,
+        "y": 3702347.666082981
+       },
+       {
+        "x": 8297335.07836152,
+        "y": 3702188.551110246
+       },
+       {
+        "x": 8297252.435680609,
+        "y": 3702156.231135078
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500161512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "16 PR",
+      "pts": [
+       {
+        "x": 8298087.338662104,
+        "y": 3700861.0164671615
+       },
+       {
+        "x": 8298057.6720587015,
+        "y": 3701104.6355959023
+       },
+       {
+        "x": 8299193.479160437,
+        "y": 3700512.9975797026
+       },
+       {
+        "x": 8298858.670350596,
+        "y": 3700398.650683555
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "c201ab2f-87c8-45d8-a108-1e702b0feab4",
+      "key": "25151201",
+      "name": "C Pen Posn",
+      "geo": "Area",
+      "sidc": "10032500151512010000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "16 PR",
+      "pts": [
+       {
+        "x": 8297686.839516162,
+        "y": 3700433.451799362
+       },
+       {
+        "x": 8297699.553774761,
+        "y": 3700607.4588674996
+       },
+       {
+        "x": 8297991.981722597,
+        "y": 3700348.934976032
+       },
+       {
+        "x": 8297869.077222781,
+        "y": 3700324.077198237
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "e12deff2-6d67-47fe-99b2-69fae815cf4f",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500161512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "32 FF",
+      "pts": [
+       {
+        "x": 8297019.34093958,
+        "y": 3702173.6341879857
+       },
+       {
+        "x": 8297053.245629183,
+        "y": 3702397.3899377123
+       },
+       {
+        "x": 8297752.529852265,
+        "y": 3701492.447511552
+       },
+       {
+        "x": 8297341.435490816,
+        "y": 3701527.2517479383
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "42ee6179-2735-47ec-8fd5-9275e3b532c5",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "C coy",
+      "pts": [
+       {
+        "x": 8297534.268412939,
+        "y": 3701688.844146431
+       },
+       {
+        "x": 8297563.935016344,
+        "y": 3701798.230985149
+       },
+       {
+        "x": 8297676.244300658,
+        "y": 3701514.821652113
+       },
+       {
+        "x": 8297595.720662849,
+        "y": 3701529.7377686254
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "554e9147-59e2-408e-b768-3f22a9a10518",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B coy",
+      "pts": [
+       {
+        "x": 8298572.599532064,
+        "y": 3700836.157645947
+       },
+       {
+        "x": 8298511.147282158,
+        "y": 3700935.593234751
+       },
+       {
+        "x": 8298699.74211808,
+        "y": 3700940.5650354647
+       },
+       {
+        "x": 8298854.432264398,
+        "y": 3700788.9260251964
+       },
+       {
+        "x": 8298752.718195586,
+        "y": 3700766.5532160336
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "d188e1f2-0b39-4b19-a5d7-aaf12a3ccfdc",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B coy",
+      "pts": [
+       {
+        "x": 8297337.197404617,
+        "y": 3701992.146428564
+       },
+       {
+        "x": 8297352.03070632,
+        "y": 3702086.619171784
+       },
+       {
+        "x": 8297542.744585345,
+        "y": 3701867.841302408
+       },
+       {
+        "x": 8297447.38764583,
+        "y": 3701865.3552128053
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "d8753b8e-9116-4a2f-b75d-a84a0351164d",
+      "key": "00000003",
+      "name": "Freehand - Line Dotted",
+      "geo": "Line",
+      "sidc": "10080000000000030000",
+      "side": "other",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8297351.103624965,
+        "y": 3702999.220044779
+       },
+       {
+        "x": 8299923.621948672,
+        "y": 3700642.415943961
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A coy",
+      "pts": [
+       {
+        "x": 8298184.814644719,
+        "y": 3700945.5368382107
+       },
+       {
+        "x": 8298102.171963808,
+        "y": 3701027.571876018
+       },
+       {
+        "x": 8298460.2902477505,
+        "y": 3701037.5155544532
+       },
+       {
+        "x": 8298386.123739243,
+        "y": 3700940.5650354647
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "18bfee97-c881-4c89-9bd1-d8b2e565714f",
+      "key": "25110100",
+      "name": "Boundary / Bdry",
+      "geo": "Line",
+      "sidc": "10032500211101000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "21",
+      "label": "",
+      "pts": [
+       {
+        "x": 8299780.454099212,
+        "y": 3700672.0906963674
+       },
+       {
+        "x": 8298335.2667048415,
+        "y": 3697967.7897766684
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "e83b909f-c1fd-4343-8d7f-3a05c4283c9c",
+      "key": "25140301",
+      "name": "Counter Attk Obj",
+      "geo": "Line",
+      "sidc": "10062500001403010000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8297148.602568695,
+        "y": 3702486.8933871565
+       },
+       {
+        "x": 8297140.1263962975,
+        "y": 3702198.4957352225
+       },
+       {
+        "x": 8297326.602189118,
+        "y": 3702352.638459328
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "8645dfde-67e4-4578-9ac4-2f3e2f42cc25",
+      "key": "25140301",
+      "name": "Counter Attk Obj",
+      "geo": "Line",
+      "sidc": "10062500001403010000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8299170.169686336,
+        "y": 3700811.298875388
+       },
+       {
+        "x": 8299034.55092792,
+        "y": 3700602.4872025414
+       },
+       {
+        "x": 8299318.502703357,
+        "y": 3700622.3738745404
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "feb2b60a-713f-4971-9913-64b9fdd3d2a8",
+      "key": "25110100",
+      "name": "Boundary / Bdry",
+      "geo": "Line",
+      "sidc": "10032500161101000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "",
+      "pts": [
+       {
+        "x": 8298301.362015234,
+        "y": 3702049.327212041
+       },
+       {
+        "x": 8297415.601999329,
+        "y": 3700642.260578956
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "f27c8cb6-5a9d-48ea-9d61-9a0078dc2428",
+      "key": "25110100",
+      "name": "Boundary / Bdry",
+      "geo": "Line",
+      "sidc": "10032500181101000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "",
+      "pts": [
+       {
+        "x": 8297335.07836152,
+        "y": 3702829.996029171
+       },
+       {
+        "x": 8295122.797364857,
+        "y": 3701487.475485888
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "78d6dd5f-0918-4ff5-bcfd-e1df7794c86e",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "C coy",
+      "pts": [
+       {
+        "x": 8298937.074945308,
+        "y": 3700624.8597108177
+       },
+       {
+        "x": 8298896.813126401,
+        "y": 3700769.0390816904
+       },
+       {
+        "x": 8298970.979634913,
+        "y": 3700776.496681708
+       },
+       {
+        "x": 8299106.598393329,
+        "y": 3700622.3738745404
+       },
+       {
+        "x": 8299153.217341533,
+        "y": 3700540.3415614786
+       },
+       {
+        "x": 8299087.527005426,
+        "y": 3700440.9091942385
+       },
+       {
+        "x": 8299023.955712419,
+        "y": 3700495.5968959313
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-ax-main",
+      "key": "25151403",
+      "name": "Main Attk",
+      "geo": "Area",
+      "sidc": "10062500001514030000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Main",
+      "pts": [
+       {
+        "x": 8302316.271185218,
+        "y": 3707269.88604728
+       },
+       {
+        "x": 8300412.596573161,
+        "y": 3705021.7062355275
+       },
+       {
+        "x": 8298248.100394177,
+        "y": 3702374.9302735683
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-ax-sp",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Sp",
+      "pts": [
+       {
+        "x": 8303378.704405346,
+        "y": 3706312.190166946
+       },
+       {
+        "x": 8301368.719679586,
+        "y": 3704159.9355502417
+       },
+       {
+        "x": 8298991.825912165,
+        "y": 3701704.804405874
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-ax-armr",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Armr",
+      "pts": [
+       {
+        "x": 8305184.863143469,
+        "y": 3709441.5084727486
+       },
+       {
+        "x": 8301899.045733725,
+        "y": 3706060.3012166875
+       },
+       {
+        "x": 8299056.502536316,
+        "y": 3703073.0444235858
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "c4fcf251-8459-42db-886d-0d55f8ca7393",
+      "key": "25214804",
+      "name": "Res",
+      "geo": "Point",
+      "sidc": "10032500002148040000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Bde Res",
+      "pts": [
+       {
+        "x": 8297284.221327111,
+        "y": 3700801.3553813514
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "d43702c8-6217-4549-98b8-018a555479e0",
+      "key": "10130300",
+      "name": "Fd Arty",
+      "geo": "FPoint",
+      "sidc": "10031000151303000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "222 Fd",
+      "pts": [
+       {
+        "x": 8296589.17519023,
+        "y": 3701542.167879652
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "afb36a17-8605-4f37-9cfc-4ff5131ce476",
+      "key": "10130300",
+      "name": "Fd Arty",
+      "geo": "FPoint",
+      "sidc": "10031000151303000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "222 Fd",
+      "pts": [
+       {
+        "x": 8297241.840465107,
+        "y": 3700438.423395439
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "40add440-dd13-4cf4-b088-c4a325c408c2",
+      "key": "10130300",
+      "name": "Fd Arty",
+      "geo": "FPoint",
+      "sidc": "10031000151303000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "122 Med",
+      "pts": [
+       {
+        "x": 8298928.598772908,
+        "y": 3699628.0799807566
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "2ad72101-2cd6-4a4e-ba9d-76aa32dc50dd",
+      "key": "10130300",
+      "name": "Fd Arty",
+      "geo": "FPoint",
+      "sidc": "10031000151303000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "122 Med",
+      "pts": [
+       {
+        "x": 8298008.934067397,
+        "y": 3699986.016448244
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "9fe42d1b-07cc-4f44-9de5-21bc4d863efc",
+      "key": "10130300",
+      "name": "Fd Arty",
+      "geo": "FPoint",
+      "sidc": "10031000151303000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "222 Fd",
+      "pts": [
+       {
+        "x": 8296678.175000439,
+        "y": 3700796.383637366
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-inf-bde-l-",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061010181211000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "Inf Bde (L)",
+      "pts": [
+       {
+        "x": 8302707.447875864,
+        "y": 3707710.0855753226
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-rapid-inf-bde"
+      }
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-inf-bde-r-",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061010181211000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "Inf Bde (R)",
+      "pts": [
+       {
+        "x": 8303769.881095993,
+        "y": 3706752.4857449466
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-rapid-inf-bde"
+      }
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-armd-regt",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10061010161205000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "Armd Regt",
+      "pts": [
+       {
+        "x": 8305576.039834116,
+        "y": 3709881.7865036177
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-armd-regt"
+      }
+     },
+     {
+      "id": "ex8-own-bde-def-en-en-inf-div",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061010211211000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "21",
+      "label": "Inf Div",
+      "pts": [
+       {
+        "x": 8308314.16534916,
+        "y": 3712964.7015678375
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-inf-div"
+      }
+     }
+    ],
+    "posns": [
+     {
+      "id": "1d2176cd-f128-4252-87a8-53813140275b",
+      "label": "32 FF",
+      "kind": "cpen",
+      "kindWhy": "C Pen posn",
+      "ech": "16",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8296847.698448461,
+        "y": 3701209.0452833567
+       },
+       {
+        "x": 8296873.126965664,
+        "y": 3701388.035398243
+       },
+       {
+        "x": 8297169.7929997,
+        "y": 3701134.466843985
+       },
+       {
+        "x": 8297029.936155082,
+        "y": 3701094.691862755
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -553.2023786524327,
+       "y": -547.0562427108015
+      },
+      "w": 332.5937483360649,
+      "h": 135.17481986535205,
+      "faceDeg": -10.215676036260449
+     },
+     {
+      "id": "4fc2ce36-eb83-4433-9624-ac0d6af0893b",
+      "label": "A coy",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8297110.45979289,
+        "y": 3702250.705149385
+       },
+       {
+        "x": 8297089.269361888,
+        "y": 3702347.666082981
+       },
+       {
+        "x": 8297335.07836152,
+        "y": 3702188.551110246
+       },
+       {
+        "x": 8297252.435680609,
+        "y": 3702156.231135078
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -1002.7499642089432,
+       "y": 241.21329836276203
+      },
+      "w": 246.66744558945288,
+      "h": 87.80969344091432,
+      "faceDeg": -26.89084563549406
+     },
+     {
+      "id": "6ebf0f4f-9236-430d-bda9-4b4a2ca8d36d",
+      "label": "16 PR",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "16",
+      "echBy": "sidc",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8298087.338662104,
+        "y": 3700861.0164671615
+       },
+       {
+        "x": 8298057.6720587015,
+        "y": 3701104.6355959023
+       },
+       {
+        "x": 8299193.479160437,
+        "y": 3700512.9975797026
+       },
+       {
+        "x": 8298858.670350596,
+        "y": 3700398.650683555
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 724.2722672794266,
+       "y": 69.64318332751678
+      },
+      "w": 1058.3568229634302,
+      "h": 405.72920257313285,
+      "faceDeg": -1.913636784244171
+     },
+     {
+      "id": "c201ab2f-87c8-45d8-a108-1e702b0feab4",
+      "label": "16 PR",
+      "kind": "cpen",
+      "kindWhy": "C Pen posn",
+      "ech": "15",
+      "echBy": "sidc",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8297686.839516162,
+        "y": 3700433.451799362
+       },
+       {
+        "x": 8297699.553774761,
+        "y": 3700607.4588674996
+       },
+       {
+        "x": 8297991.981722597,
+        "y": 3700348.934976032
+       },
+       {
+        "x": 8297869.077222781,
+        "y": 3700324.077198237
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 415.44320735424435,
+       "y": -572.8212784829077
+      },
+      "w": 332.7063126363177,
+      "h": 119.2369944175266,
+      "faceDeg": -17.18771568688867
+     },
+     {
+      "id": "e12deff2-6d67-47fe-99b2-69fae815cf4f",
+      "label": "32 FF",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "16",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8297019.34093958,
+        "y": 3702173.6341879857
+       },
+       {
+        "x": 8297053.245629183,
+        "y": 3702397.3899377123
+       },
+       {
+        "x": 8297752.529852265,
+        "y": 3701492.447511552
+       },
+       {
+        "x": 8297341.435490816,
+        "y": 3701527.2517479383
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -698.1107635979287,
+       "y": 63.03309450699048
+      },
+      "w": 958.1904974177048,
+      "h": 390.37840787463426,
+      "faceDeg": 47.44855399064035
+     },
+     {
+      "id": "42ee6179-2735-47ec-8fd5-9275e3b532c5",
+      "label": "C coy",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8297534.268412939,
+        "y": 3701688.844146431
+       },
+       {
+        "x": 8297563.935016344,
+        "y": 3701798.230985149
+       },
+       {
+        "x": 8297676.244300658,
+        "y": 3701514.821652113
+       },
+       {
+        "x": 8297595.720662849,
+        "y": 3701529.7377686254
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -396.3449205107255,
+       "y": 90.04375259530119
+      },
+      "w": 232.1821291131746,
+      "h": 152.85682515895053,
+      "faceDeg": 10.84597230466656
+     },
+     {
+      "id": "554e9147-59e2-408e-b768-3f22a9a10518",
+      "label": "B coy",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8298572.599532064,
+        "y": 3700836.157645947
+       },
+       {
+        "x": 8298511.147282158,
+        "y": 3700935.593234751
+       },
+       {
+        "x": 8298699.74211808,
+        "y": 3700940.5650354647
+       },
+       {
+        "x": 8298854.432264398,
+        "y": 3700788.9260251964
+       },
+       {
+        "x": 8298752.718195586,
+        "y": 3700766.5532160336
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 730.3815781631201,
+       "y": 195.39046407969
+      },
+      "w": 301.6469495498259,
+      "h": 138.54391483076802,
+      "faceDeg": -28.293527909343968
+     },
+     {
+      "id": "d188e1f2-0b39-4b19-a5d7-aaf12a3ccfdc",
+      "label": "B coy",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8297337.197404617,
+        "y": 3701992.146428564
+       },
+       {
+        "x": 8297352.03070632,
+        "y": 3702086.619171784
+       },
+       {
+        "x": 8297542.744585345,
+        "y": 3701867.841302408
+       },
+       {
+        "x": 8297447.38764583,
+        "y": 3701865.3552128053
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -688.1109758086525,
+       "y": 186.48154320906133
+      },
+      "w": 245.43367471168494,
+      "h": 86.75081074661637,
+      "faceDeg": 12.464974886976277
+     },
+     {
+      "id": "295f20ba-d3b8-4e6f-9a5e-b3f1dd472256",
+      "label": "A coy",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8298184.814644719,
+        "y": 3700945.5368382107
+       },
+       {
+        "x": 8298102.171963808,
+        "y": 3701027.571876018
+       },
+       {
+        "x": 8298460.2902477505,
+        "y": 3701037.5155544532
+       },
+       {
+        "x": 8298386.123739243,
+        "y": 3700940.5650354647
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 382.14106150315683,
+       "y": 83.21556098904152
+      },
+      "w": 230.05510878682793,
+      "h": 214.74416978002105,
+      "faceDeg": -43.688558159236806
+     },
+     {
+      "id": "78d6dd5f-0918-4ff5-bcfd-e1df7794c86e",
+      "label": "C coy",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8298937.074945308,
+        "y": 3700624.8597108177
+       },
+       {
+        "x": 8298896.813126401,
+        "y": 3700769.0390816904
+       },
+       {
+        "x": 8298970.979634913,
+        "y": 3700776.496681708
+       },
+       {
+        "x": 8299106.598393329,
+        "y": 3700622.3738745404
+       },
+       {
+        "x": 8299153.217341533,
+        "y": 3700540.3415614786
+       },
+       {
+        "x": 8299087.527005426,
+        "y": 3700440.9091942385
+       },
+       {
+        "x": 8299023.955712419,
+        "y": 3700495.5968959313
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 1073.1748636441657,
+       "y": 239.67565181480077
+      },
+      "w": 307.4403748716336,
+      "h": 148.73712244662516,
+      "faceDeg": -17.238173806240752
+     }
+    ],
+    "posnEch": "15",
+    "planEch": "16",
+    "threat": {
+     "at": {
+      "x": 8301071.722009999,
+      "y": 3704831.6607220187
+     },
+     "from": "enemy",
+     "why": "the 9 enemy symbols drawn"
+    },
+    "frame": {
+     "anchor": {
+      "x": 8297882.87673417,
+      "y": 3701252.5035664923
+     },
+     "bearing": 0.72779179594261,
+     "k": 1.17315425774067,
+     "pivot": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "unclear": [],
+    "built": null,
+    "front": null
+   }
+  }
+ }
+}

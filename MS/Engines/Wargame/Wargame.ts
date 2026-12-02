@@ -15,8 +15,8 @@ import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, Lon
 import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
 import { WargameAnalyst } from './WargameAnalyst';
-import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
-import { buildScenario, droneTypesFrom, planCentre, type Built, type DroneTypeInfo } from './WargameScenario';
+import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, exampleFileFor, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
+import { attackFiguresFrom, buildScenario, droneTypesFrom, planCentre, type AttackFigures, type Built, type DroneTypeInfo } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
 export interface WargameOptions {
@@ -50,6 +50,12 @@ export interface WargameOptions {
   areaMarginM: number;
   /** Where PAMS8 reads its own copies, for the data-match light, and the example scenarios (index.json there). */
   local: { bundleUrl: string; orbatUrl: string; doctrineUrl: string; examplesUrl: string };
+  /**
+   * Part C: the gates a defence example checked with the terrain is played with. 'geometry': Check my plan without the
+   * ground (ground rows not checked), so every course plays its moves; 'terrain': the check with the terrain, so a
+   * course with a failed row is stopped. Its Own moves are the terrain check's what-if either way.
+   */
+  exampleGates: 'geometry' | 'terrain';
   /**
    * Phase 3: the user's own figures sent with every scenario (shown as "Your input" in every proof that uses one):
    * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>
@@ -87,7 +93,13 @@ interface ReportDraft {
 }
 
 /** One example scenario listed in the examples folder's index.json. */
-export interface WargameExample { id: string; file: string; plan: string | null; name: string; kind: string; courses: number; about: string }
+export interface WargameExample {
+  id: string; file: string; plan: string | null; name: string; kind: string; courses: number; about: string;
+  /** Part C: its courses were checked with the terrain bundle in the harness (the date, the bundle's build stamp). */
+  terrain?: { checked: string; bundle: string | null } | null;
+  /** Part C: the same scenario gated by the terrain check (`file` is gated by the geometry-only check); null: none. */
+  terrainFile?: string | null;
+}
 
 export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   serverUrl: '/wargame',
@@ -110,6 +122,7 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   visibility: 'odds',
   areaMarginM: 3000,
   local: { bundleUrl: '/terrain-bundle', orbatUrl: '/MS/Data/Orbat/PK', doctrineUrl: '/MS/Data', examplesUrl: '/MS/Data/Wargame/Examples' },
+  exampleGates: 'geometry',
   inputs: [],
   alarmMin: 30,
   reportErrorM: 500,
@@ -225,11 +238,15 @@ export default class Wargame {
   private _local: LocalVersions | null = null;
   /** Data gap 2: the drone types the books describe, read once from the local WargameDoctrine.json. */
   private _droneTypes: DroneTypeInfo[] | null = null;
+  /** Phase 9: the attack figures Gather reads an Own attack with (PlanDoctrine.json), once read. */
+  private _attackFig: AttackFigures | null = null;
   private _match: DataMatch | null = null;
   private _built: Built | null = null;
   /** The examples folder's list (null until read; [] when there is none) and the example in play, if any. */
   private _examples: WargameExample[] | null = null;
   private _exampleId: string | null = null;
+  /** Part C: the gates the example in play was loaded with, where it has both (geometry only / with the terrain). */
+  private _exGates: 'geometry' | 'terrain' | null = null;
   private _problems: Problem[] | null = null;
   private _runs: 'auto' | number = 'auto';
   private _run: RunStatus | null = null;
@@ -317,6 +334,7 @@ export default class Wargame {
       viewChanged: (v) => this._onView(v),
       guideOn: () => { this._host.turnOnGuide(); this._error = null; this._render(); },
       example: (id) => { if (id) void this.useExample(id); else { this.clearExample(); void this.gather(); } },
+      exampleGates: (g) => { this._opts = { ...this._opts, exampleGates: g }; if (this._exampleId) void this.useExample(this._exampleId, g); else this._render(); },
       showCourse: (planId, on) => this.showCourse(planId, on),
       openFinding: (id) => void this.openFinding(id),
       clockH: (h) => this.setClock(h),
@@ -685,6 +703,7 @@ export default class Wargame {
     next.reportErrorM = Math.round(num(next.reportErrorM, d.reportErrorM, 1, 50000));
     if (!this._draft.orders.length && !this._draft.at) this._draft.errorM = next.reportErrorM;
     next.bridgeClasses = cleanBridgeClasses(next.bridgeClasses);
+    next.exampleGates = next.exampleGates === 'terrain' ? 'terrain' : 'geometry';
     next.inputs = Array.isArray(next.inputs) ? next.inputs.filter((i) => i && typeof i.path === 'string' && /^[A-Za-z0-9_.]+$/.test(i.path) && typeof i.value === 'number' && Number.isFinite(i.value)) : [];
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
@@ -791,7 +810,11 @@ export default class Wargame {
     const list: unknown[] = Array.isArray(idx?.examples) ? idx.examples : [];
     this._examples = list
       .filter((e: any) => e && typeof e.id === 'string' && typeof e.file === 'string' && /^[\w.-]+\.json$/.test(e.file))
-      .map((e: any) => ({ id: e.id, file: e.file, plan: typeof e.plan === 'string' && /^[\w.-]+\.json$/.test(e.plan) ? e.plan : null, name: String(e.name ?? e.id), kind: String(e.kind ?? ''), courses: Number(e.courses) || 0, about: String(e.about ?? '') }));
+      .map((e: any) => ({
+        id: e.id, file: e.file, plan: typeof e.plan === 'string' && /^[\w.-]+\.json$/.test(e.plan) ? e.plan : null, name: String(e.name ?? e.id), kind: String(e.kind ?? ''), courses: Number(e.courses) || 0, about: String(e.about ?? ''),
+        terrain: e.terrain && typeof e.terrain.checked === 'string' ? { checked: e.terrain.checked, bundle: typeof e.terrain.bundle === 'string' ? e.terrain.bundle : null } : null,
+        terrainFile: typeof e.terrainFile === 'string' && /^[\w.-]+\.json$/.test(e.terrainFile) ? e.terrainFile : null,
+      }));
     this._render();
     return this._examples;
   }
@@ -803,17 +826,19 @@ export default class Wargame {
    * (tools/wargame-test/make-examples.mjs), is what Run sends. Gather again reads the symbols as they are then.
    * "The plan on the map" or another example takes the example's symbols off again.
    */
-  async useExample(id: string): Promise<Built | null> {
+  async useExample(id: string, gates?: 'geometry' | 'terrain'): Promise<Built | null> {
     if (!this._enabled) return null;
     const ex = (await this.listExamples()).find((e) => e.id === id);
     if (!ex) return null;
     const base = this._opts.local.examplesUrl;
+    const g = gates ?? this._opts.exampleGates;
+    const file = exampleFileFor(ex, g);
     const [sc, planDoc] = await Promise.all([
-      fetchBytes(`${base}/${ex.file}`).then(parse) as Promise<Scenario | null>,
+      fetchBytes(`${base}/${file}`).then(parse) as Promise<Scenario | null>,
       ex.plan ? fetchBytes(`${base}/${ex.plan}`).then(parse) : Promise.resolve(null),
     ]);
     if (!sc || !Array.isArray(sc.courses) || !Array.isArray(sc.units)) {
-      this._error = `Could not read the example ${ex.file}.`;
+      this._error = `Could not read the example ${file}.`;
       this._render();
       return null;
     }
@@ -837,6 +862,7 @@ export default class Wargame {
         : "The example's plan could not be placed on the map; the scenario still runs.");
     }
     this._exampleId = id;
+    this._exGates = ex.terrainFile ? (file === ex.terrainFile ? 'terrain' : 'geometry') : null;
     this._problems = null;
     this._error = null;
     const own = sc.units.filter((u) => u.side === 'own').length;
@@ -844,7 +870,11 @@ export default class Wargame {
       scenario: sc,
       missing: [],
       notes: [
-        'An example: its units and the En are real symbols on the map (a doctrinal plan per course, or your own plan as drawn); each course is gated by Check my plan on that course, geometry only (no terrain).',
+        !ex.terrain
+          ? 'An example: its units and the En are real symbols on the map (a doctrinal plan per course, or your own plan as drawn); each course is gated by Check my plan on that course, geometry only (no terrain).'
+          : file === ex.terrainFile
+            ? `An example: its units and the En are real symbols on the map (a doctrinal plan per course, or your own plan as drawn); each course is gated by Check my plan on that course with the terrain (checked ${ex.terrain.checked}${ex.terrain.bundle ? `, terrain data built ${ex.terrain.bundle.slice(0, 10)}` : ''}): a course with a failed row is stopped. Its Own moves are that check's what-if.`
+            : `An example: its units and the En are real symbols on the map (a doctrinal plan per course, or your own plan as drawn); each course is gated by Check my plan on that course, geometry only (ground rows not checked), so every course plays. Its Own moves are the what-if of the same check with the terrain (checked ${ex.terrain.checked}); Gates: With the terrain plays the terrain check's rows.`,
         ...notes,
         'Gather again reads what is on the map then; "The plan on the map" takes the example\'s symbols off.',
       ],
@@ -860,6 +890,7 @@ export default class Wargame {
   clearExample(): void {
     const ids = this._exGraphics.map((g) => g?.attributes?.id).filter((x) => x != null).map(String);
     this._exGraphics = [];
+    this._exGates = null;
     this._exShown.clear();
     this._exNames.clear();
     if (ids.length) {
@@ -1061,6 +1092,10 @@ export default class Wargame {
         const t = droneTypesFrom(parse(await fetchBytes(`${o.local.doctrineUrl.replace(/\/+$/, '')}/WargameDoctrine.json`)));
         if (t.length) this._droneTypes = t;
       }
+      if (!this._attackFig) {
+        const f = attackFiguresFrom(parse(await fetchBytes(`${o.local.doctrineUrl.replace(/\/+$/, '')}/PlanDoctrine.json`)));
+        if (f.assyFromObjMaxM != null && f.counterFromM != null) this._attackFig = f;
+      }
       this._built = buildScenario({
         records,
         check,
@@ -1076,6 +1111,7 @@ export default class Wargame {
           areaMarginM: o.areaMarginM, inputs: o.inputs,
           bridgeClasses: [...o.bridgeClasses, ...this._bridgeAnswers],
           droneTypes: this._droneTypes,
+          attack: this._attackFig,
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);
@@ -1366,6 +1402,7 @@ export default class Wargame {
       built: this._built,
       examples: this._examples,
       exampleId: this._exampleId,
+      exampleGates: this._exGates,
       exampleCourses: this._exGraphics.length
         ? [...this._exShown.entries()].map(([id, shown]) => ({ id, label: this._exNames.get(id) ?? id, shown, count: this._exGraphics.filter((g) => String(g?.attributes?.pbPlanId ?? '') === id).length }))
         : null,

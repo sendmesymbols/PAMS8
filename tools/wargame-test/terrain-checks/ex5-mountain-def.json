@@ -1,0 +1,4658 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex5-mountain-def",
+ "planSha": "4707b6651603d782fecdc7835a381299283063ac5135455bac656661bbf66ed6",
+ "checked": "2026-12-02T20:06:24.841Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 28,
+ "reports": {
+  "ex5-mountain-def-A": {
+   "task": "defence",
+   "title": "Bn defence: 4 forward, 2 in depth, 1 reserve",
+   "planEch": "16",
+   "read": [
+    "12 own, 5 enemy, 0 other symbols (freehand and unknown left out)",
+    "Posns: A Coy fwd, B Coy depth, D Coy less 12 Pl (Res) res, 7 Pl (C Coy), L nullah fwd, 8 Pl (C Coy), L nullah depth, 9 Pl (C Coy), R nullah fwd, 12 Pl (D Coy), R nullah fwd; posns are Coys, so this is a Bn plan",
+    "Front: the 5 enemy symbols drawn",
+    "Built by the Intelligent Deployment tab (bn-def-mtn-ridge): read with its own roles, ground, enemy and threat, as it was built",
+    "Enemy: Bn Inf (2 enemy symbols, the biggest a Bn)",
+    "Ground: Mountains (auto: the ground within 5.0 km rises 826 m)"
+   ],
+   "unclear": [],
+   "posns": [
+    {
+     "id": "ex5-mountain-def-A-pb-fwdL-1",
+     "label": "A Coy",
+     "kind": "fwd",
+     "kindWhy": "built as fwdL",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8226046.946582606,
+       "y": 3970324.758197107
+      },
+      {
+       "x": 8226340.607399319,
+       "y": 3969838.223535788
+      },
+      {
+       "x": 8226910.006594724,
+       "y": 3970055.839056519
+      },
+      {
+       "x": 8226774.976052395,
+       "y": 3970881.051963408
+      },
+      {
+       "x": 8226509.36774736,
+       "y": 3971673.5898021855
+      },
+      {
+       "x": 8225905.125551335,
+       "y": 3971596.631616741
+      },
+      {
+       "x": 8225872.731579516,
+       "y": 3971028.145649758
+      }
+     ],
+     "units": [
+      "A Coy"
+     ],
+     "c": {
+      "x": -363.9456992817305,
+      "y": 1196.8683180384783
+     },
+     "w": 1535.4007030294135,
+     "h": 923.6155933250857,
+     "faceDeg": -14.301721456114215
+    },
+    {
+     "id": "ex5-mountain-def-A-pb-depth-1",
+     "label": "B Coy",
+     "kind": "depth",
+     "kindWhy": "built as depth",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8224649.664334168,
+       "y": 3969974.0824679234
+      },
+      {
+       "x": 8224943.325150881,
+       "y": 3969487.4290108033
+      },
+      {
+       "x": 8225512.7243462885,
+       "y": 3969705.03791526
+      },
+      {
+       "x": 8225377.693803957,
+       "y": 3970530.3593242397
+      },
+      {
+       "x": 8225112.085498923,
+       "y": 3971322.8730671764
+      },
+      {
+       "x": 8224507.843302899,
+       "y": 3971245.91722176
+      },
+      {
+       "x": 8224475.449331077,
+       "y": 3970677.4485388547
+      }
+     ],
+     "units": [
+      "B Coy"
+     ],
+     "c": {
+      "x": 7.676993672457741,
+      "y": 55.40497725434986
+     },
+     "w": 1535.4653695646489,
+     "h": 923.6205624271552,
+     "faceDeg": -14.293054470422272
+    },
+    {
+     "id": "ex5-mountain-def-A-pb-res-1",
+     "label": "D Coy less 12 Pl (Res)",
+     "kind": "res",
+     "kindWhy": "built as res",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8223252.382085731,
+       "y": 3969623.283812395
+      },
+      {
+       "x": 8223546.0429024445,
+       "y": 3969136.778729368
+      },
+      {
+       "x": 8224115.553417342,
+       "y": 3969354.3810209283
+      },
+      {
+       "x": 8223980.411555519,
+       "y": 3970179.543754485
+      },
+      {
+       "x": 8223714.914569977,
+       "y": 3970972.166995811
+      },
+      {
+       "x": 8223110.561054462,
+       "y": 3970895.079890734
+      },
+      {
+       "x": 8223078.27840213,
+       "y": 3970326.62849624
+      }
+     ],
+     "units": [
+      "D Coy less 12 Pl (Res)"
+     ],
+     "c": {
+      "x": 379.2321113553736,
+      "y": -1086.012704156657
+     },
+     "w": 1535.42536832386,
+     "h": 923.7027659450207,
+     "faceDeg": -14.309322706429597
+    },
+    {
+     "id": "ex5-mountain-def-A-pb-nulL1-1",
+     "label": "7 Pl (C Coy), L nullah",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8225771.653481875,
+       "y": 3972310.3850478586
+      },
+      {
+       "x": 8225858.816643166,
+       "y": 3971958.580054474
+      },
+      {
+       "x": 8225567.71617474,
+       "y": 3971885.4946816987
+      },
+      {
+       "x": 8225480.553013448,
+       "y": 3972237.297445571
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -1436.3070752766837,
+      "y": 510.62300619731485
+     },
+     "w": 364.89205532378674,
+     "h": 330.41505248930946,
+     "faceDeg": 72.14259235969126
+    },
+    {
+     "id": "ex5-mountain-def-A-pb-nulL2-1",
+     "label": "8 Pl (C Coy), L nullah",
+     "kind": "depth",
+     "kindWhy": "behind A Coy",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8224607.362927666,
+       "y": 3972018.0374178584
+      },
+      {
+       "x": 8224694.414769465,
+       "y": 3971666.2413421622
+      },
+      {
+       "x": 8224403.314301043,
+       "y": 3971593.2914293515
+      },
+      {
+       "x": 8224316.262459243,
+       "y": 3971944.9516682965
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -1126.6420745412688,
+      "y": -440.5476482489912
+     },
+     "w": 364.77841141806005,
+     "h": 330.3221082768794,
+     "faceDeg": 72.15287780245262
+    },
+    {
+     "id": "ex5-mountain-def-A-pb-nulR1-1",
+     "label": "9 Pl (C Coy), R nullah",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8226468.402174749,
+       "y": 3969496.7798308455
+      },
+      {
+       "x": 8226555.56533604,
+       "y": 3969145.0606322004
+      },
+      {
+       "x": 8226264.464867617,
+       "y": 3969071.993081691
+      },
+      {
+       "x": 8226177.301706324,
+       "y": 3969423.7100531417
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 862.67808221114,
+      "y": 1250.997031725428
+     },
+     "w": 364.8059188684533,
+     "h": 330.4111589407703,
+     "faceDeg": 72.13933001364039
+    },
+    {
+     "id": "ex5-mountain-def-A-pb-nulR2-1",
+     "label": "12 Pl (D Coy), R nullah",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8225304.111620543,
+       "y": 3969204.503496309
+      },
+      {
+       "x": 8225391.163462342,
+       "y": 3968852.7932060715
+      },
+      {
+       "x": 8225100.062993918,
+       "y": 3968779.727506121
+      },
+      {
+       "x": 8225013.0111521175,
+       "y": 3969131.435569408
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 1172.339353650394,
+      "y": 299.82229356999414
+     },
+     "w": 364.80335171078434,
+     "h": 330.3182151536958,
+     "faceDeg": 72.1560778279917
+    }
+   ],
+   "slots": [
+    {
+     "role": "ex5-mountain-def-A-pb-fwdL-1",
+     "label": "A Coy",
+     "kind": "fwd",
+     "centre": {
+      "x": -363.9456992817305,
+      "y": 1196.8683180384783
+     },
+     "wM": 1535.4007030294135,
+     "hM": 923.6155933250857,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Steep slope (>30°)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex5-mountain-def-A-pb-depth-1",
+     "label": "B Coy",
+     "kind": "depth",
+     "centre": {
+      "x": 7.676993672457741,
+      "y": 55.40497725434986
+     },
+     "wM": 1535.4653695646489,
+     "hM": 923.6205624271552,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "ex5-mountain-def-A-pb-res-1",
+     "label": "D Coy less 12 Pl (Res)",
+     "kind": "res",
+     "centre": {
+      "x": 379.2321113553736,
+      "y": -1086.012704156657
+     },
+     "wM": 1535.42536832386,
+     "hM": 923.7027659450207,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      },
+      {
+       "name": "Moves in time",
+       "st": "fail",
+       "word": "Too late",
+       "reason": "Sup 1 86 against 179 min, Sup 2 147 against 142 min, C Pen posn 220 against 175 min: too far back for the En pace: J moves it nearer; where no spot is in time, mount it, pre-position it or occupy the C Pen posn before En commits",
+       "detail": {
+        "head": "D Coy less 12 Pl (Res): 1 of 3 in time",
+        "items": [
+         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot, En leading infantry 179 min (in time)",
+         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot, En leading infantry 142 min (too late)",
+         "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot, En leading infantry 175 min (too late)"
+        ],
+        "why": "En leading infantry come from the threat marker; En infantry pay the climb as Own troops do (MW p 81) at 3 km/h on foot (MW p 81) as far as the En FUP (1.0 km in front of the FDL), then at the En assault pace, 100 m in 2 min (IC s114 para 35 k p 684, Foxland: the fastest, in a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min, the FDL in 195 min instead of 175), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+        "fix": [
+         "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+         "J moves the reserve nearer the main approach"
+        ],
+        "short": [
+         "D Coy less 12 Pl (Res) → Sup 1: 86 vs 179 min",
+         "D Coy less 12 Pl (Res) → Sup 2: 147 vs 142 min",
+         "D Coy less 12 Pl (Res) → C Pen: 220 vs 175 min"
+        ],
+        "whyShort": "En leading infantry (3 km/h on foot to the En FUP, then 100 m in 2 min (4 vs a prepared def)) beat Own Coys on foot at 3 km/h"
+       }
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex5-mountain-def-A-pb-nulL1-1",
+     "label": "7 Pl (C Coy), L nullah",
+     "kind": "fwd",
+     "centre": {
+      "x": -1436.3070752766837,
+      "y": 510.62300619731485
+     },
+     "wM": 364.89205532378674,
+     "hM": 330.41505248930946,
+     "turnDeg": 60,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "360 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex5-mountain-def-A-pb-nulL2-1",
+     "label": "8 Pl (C Coy), L nullah",
+     "kind": "depth",
+     "centre": {
+      "x": -1126.6420745412688,
+      "y": -440.5476482489912
+     },
+     "wM": 364.77841141806005,
+     "hM": 330.3221082768794,
+     "turnDeg": 60,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "360 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      }
+     ],
+     "st": "pass"
+    },
+    {
+     "role": "ex5-mountain-def-A-pb-nulR1-1",
+     "label": "9 Pl (C Coy), R nullah",
+     "kind": "fwd",
+     "centre": {
+      "x": 862.67808221114,
+      "y": 1250.997031725428
+     },
+     "wM": 364.8059188684533,
+     "hM": 330.4111589407703,
+     "turnDeg": 60,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "360 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "67 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      },
+      {
+       "name": "Overlooked",
+       "st": "warn",
+       "reason": "ground in front is 25 m higher"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex5-mountain-def-A-pb-nulR2-1",
+     "label": "12 Pl (D Coy), R nullah",
+     "kind": "fwd",
+     "centre": {
+      "x": 1172.339353650394,
+      "y": 299.82229356999414
+     },
+     "wM": 364.80335171078434,
+     "hM": 330.3182151536958,
+     "turnDeg": 60,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "360 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    }
+   ],
+   "rows": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bn (Inf), read from the enemy symbols: about 0 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Mountains, read from the terrain: the ground within 5.0 km rises 826 m"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.0 km held by 4 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion, three companies up: IBB Annex U App 6, p481 allows 6.5 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
+    },
+    {
+     "name": "Depth",
+     "st": "pass",
+     "reason": "3.2 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "warn",
+     "reason": "7 Pl (C Coy), L nullah - A Coy 120 m, A Coy - 9 Pl (C Coy), R nullah 280 m, 9 Pl (C Coy), R nullah - 12 Pl (D Coy), R nullah 0 m; 7 Pl (C Coy), L nullah - A Coy, A Coy - 9 Pl (C Coy), R nullah with no minefield or obstacle drawn across it: close it with mines, fire and patrols (gaps between localities are accepted, OOW1 s22 p68)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "B Coy, D Coy less 12 Pl (Res), 8 Pl (C Coy), L nullah"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 47 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "pass",
+     "reason": "A1 (main) under fire from A Coy, takes an en Bn, 70 % GO, narrowest 0 m; A2 under fire from A Coy, 9 Pl (C Coy), R nullah, takes an en Bn, 55 % GO, narrowest 0 m; A3 under fire from 9 Pl (C Coy), R nullah, 12 Pl (D Coy), R nullah, takes an en Bn, 51 % GO, narrowest 0 m (foot going; an en Bn attacks on 500 m corridors, IPB p 7)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on A Coy's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 1.1 km out (infantry FUP 1000-1200 m, IBB p201), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "all round: no flanks"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "fail",
+     "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "warn",
+     "reason": "9 Pl (C Coy), R nullah overlooked from the front"
+    },
+    {
+     "name": "Dominates the approach",
+     "st": "pass",
+     "reason": "A Coy 76 m, 7 Pl (C Coy), L nullah 235 m, 9 Pl (C Coy), R nullah 95 m above A1 where it passes in front (MW s12 para 2 p 147)"
+    },
+    {
+     "name": "Weapon angles",
+     "st": "warn",
+     "reason": "A Coy 13.0° down onto A1 (101 m in 440 m): beyond the MG's 8.5° and the RR's 5° depression; 7 Pl (C Coy), L nullah 9.7° down onto A1 (220 m in 1.3 km): beyond the MG's 8.5° and the RR's 5° depression; 9 Pl (C Coy), R nullah 2.8° down onto A1 (90 m in 1.8 km) within the limits: a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221)",
+     "detail": {
+      "head": "2 posns fire beyond the weapons' angles onto A1",
+      "why": "Sited on heights the RR has a very pronounced dead arc firing downhill, its depression being 5° only (MW p 224); a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221). Uphill and downhill the rounds strike high, and beyond 200 m on slopes steeper than 25° the range must be corrected (pp 215, 225).",
+      "fix": [
+       "Site the RRs in the foothills on the lower spurs and ridges of the approach (MW p 225)",
+       "Fire the RR or RL from the shoulder for the steep shots, not beyond 400 m (MW p 223)",
+       "Lower the MG mount's front leg, sandbags on the rear legs (MW p 224), or use the AA mount uphill (p 222)",
+       "Range cards with the angle and the range for each target (MW p 225)"
+      ]
+     }
+    },
+    {
+     "name": "Moves in time",
+     "st": "fail",
+     "word": "Too late",
+     "reason": "1 of 3 moves in time; D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min against En 142 min; D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min against En 175 min; En times from the threat marker; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
+     "detail": {
+      "head": "1 of 3 in time",
+      "items": [
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot, En leading infantry 179 min (in time)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot, En leading infantry 142 min (too late)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot, En leading infantry 175 min (too late)"
+      ],
+      "why": "En leading infantry come from the threat marker; En infantry pay the climb as Own troops do (MW p 81) at 3 km/h on foot (MW p 81) as far as the En FUP (1.0 km in front of the FDL), then at the En assault pace, 100 m in 2 min (IC s114 para 35 k p 684, Foxland: the fastest, in a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min, the FDL in 195 min instead of 175), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "fix": [
+       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "J moves the reserve nearer the main approach"
+      ],
+      "short": [
+       "D Coy less 12 Pl (Res) → Sup 1: 86 vs 179 min",
+       "D Coy less 12 Pl (Res) → Sup 2: 147 vs 142 min",
+       "D Coy less 12 Pl (Res) → C Pen: 220 vs 175 min"
+      ],
+      "whyShort": "En leading infantry (3 km/h on foot to the En FUP, then 100 m in 2 min (4 vs a prepared def)) beat Own Coys on foot at 3 km/h"
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "3 enemy axes read as the En approaches (Valley, Spur, Infiltration)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "pass",
+     "reason": "protective minefield along 3.0 km of front, about 2,973 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 30 h; the 12 rifle Pls alone, at half that, about 15 h; posns ready in 36 h at the least (a Bn, OOW1 p 39); mountains: a Pioneer Pl trained to MW's standard lays 65 mixed clusters an hour by day, 44 by moonlight, 33 on a dark night (MW p 195): these 2,973 in about 46 / 68 / 90 h of laying; in snow and rock the mines' effect is much reduced and minefields on slopes are washed away by heavy rain and slides (p 149), so they are thickest in the valleys and foothills (p 150) and wire goes on the rocky or steep slopes where mines cannot be laid (p 171)"
+    },
+    {
+     "name": "Nullahs",
+     "st": "pass",
+     "reason": "4 of 12 Pls (33 %) guard the nullahs, 8 hold the ridge line: a ridge sandwiched in nullahs needs part of the force against infiltration through them, MW's suggested proportion 1/3 on the nullahs and 2/3 on the ridge (MW s12 para 11 p 154)"
+    },
+    {
+     "name": "Strong points",
+     "st": "warn",
+     "reason": "A Coy: its top 1202 m (370 m right of its centre) overlooked by 1310 m 600 m away from the En; B Coy: Pl SP on its top 1362 m (300 m forward of its centre), 330 m above its lowest part, nothing higher within 600 m; D Coy less 12 Pl: its top 1081 m (430 m forward of its centre) overlooked by 1172 m 300 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
+     "detail": {
+      "head": "A Coy, D Coy less 12 Pl: the SP is not on the most dominating feature",
+      "why": "The strong point \"should be selected at most dominating feature difficult to reduce\" (MW s12 para 9 p 152): ground above it within small-arms reach lets the En look and fire down into it, and the other tiers cannot gain strength from it.",
+      "fix": [
+       "Move or stretch the Coy posn onto the higher ground, or put its Pl SP there",
+       "Hold the higher ground with another posn (an own posn there is not counted as overlooking)",
+       "If it cannot be held, deny it by fire, mines and wire, and accept the SP below it"
+      ]
+     }
+    },
+    {
+     "name": "Rear area",
+     "st": "unchecked",
+     "reason": "on the plan: the Bn HQ: in the mountains the En's infiltrating parties reach the rear area easily, and its logistic and command elements cluster on the few roads and choke points (MW s21 para 2 p 232); the rear area holds the formation's Tac HQ, the admin installations, the gun areas and wagon lines, the C Pen posns, the bridges, defiles, landing grounds, helicopter sites and transformers (para 3 pp 232-233); the En infiltrates behind the FDLs to raid the admin installations, destroy the guns and the important bridges, set off slides to block the roads, and seize the defiles or occupy the C Pen posns (para 4 a, c p 233): a guard or patrol plan for each, diversions built beforehand for the important bridges, convoys with AA weapons mounted (p 237): plan and confirm them"
+    }
+   ],
+   "groups": [],
+   "enemy": {
+    "echelon": "16",
+    "type": "inf",
+    "source": "symbols",
+    "note": "2 enemy symbols, the biggest a Bn"
+   },
+   "terrain": {
+    "kind": "mountain",
+    "source": "auto",
+    "why": "the ground within 5.0 km rises 826 m"
+   },
+   "threat": {
+    "at": {
+     "x": 8228690.126691953,
+     "y": 3970162.0150198718
+    },
+    "from": "enemy",
+    "why": "the 5 enemy symbols drawn"
+   },
+   "frame": {
+    "anchor": {
+     "x": 8224939.842441097,
+     "y": 3970420.440479404
+    },
+    "bearing": 1.6395958024157242,
+    "k": 1.200094353278412,
+    "pivot": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "fit": {
+    "nudges": {},
+    "slides": [],
+    "killingGr": {
+     "x": -1140.9099997933754,
+     "y": 2637.5704901205518
+    },
+    "slots": {
+     "ex5-mountain-def-A-pb-fwdL-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Steep slope (>30°)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex5-mountain-def-A-pb-depth-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+      }
+     ],
+     "ex5-mountain-def-A-pb-res-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      }
+     ],
+     "ex5-mountain-def-A-pb-nulL1-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex5-mountain-def-A-pb-nulL2-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      }
+     ],
+     "ex5-mountain-def-A-pb-nulR1-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "67 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      },
+      {
+       "name": "Overlooked",
+       "st": "warn",
+       "reason": "ground in front is 25 m higher"
+      }
+     ],
+     "ex5-mountain-def-A-pb-nulR2-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ]
+    },
+    "rows": [
+     {
+      "name": "Approaches covered",
+      "st": "pass",
+      "reason": "A1 (main) under fire from A Coy, takes an en Bn, 70 % GO, narrowest 0 m; A2 under fire from A Coy, 9 Pl (C Coy), R nullah, takes an en Bn, 55 % GO, narrowest 0 m; A3 under fire from 9 Pl (C Coy), R nullah, 12 Pl (D Coy), R nullah, takes an en Bn, 51 % GO, narrowest 0 m (foot going; an en Bn attacks on 500 m corridors, IPB p 7)"
+     },
+     {
+      "name": "Approach responsibility",
+      "st": "pass",
+      "reason": "A1 (main) comes in on A Coy's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+     },
+     {
+      "name": "En FUP",
+      "st": "warn",
+      "reason": "The likely en FUP on A1, about 1.1 km out (infantry FUP 1000-1200 m, IBB p201), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+     },
+     {
+      "name": "Flanks",
+      "st": "unchecked",
+      "reason": "all round: no flanks"
+     },
+     {
+      "name": "Fields of fire",
+      "st": "fail",
+      "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     },
+     {
+      "name": "Exposure",
+      "st": "warn",
+      "reason": "9 Pl (C Coy), R nullah overlooked from the front"
+     },
+     {
+      "name": "Dominates the approach",
+      "st": "pass",
+      "reason": "A Coy 76 m, 7 Pl (C Coy), L nullah 235 m, 9 Pl (C Coy), R nullah 95 m above A1 where it passes in front (MW s12 para 2 p 147)"
+     },
+     {
+      "name": "Weapon angles",
+      "st": "warn",
+      "reason": "A Coy 13.0° down onto A1 (101 m in 440 m): beyond the MG's 8.5° and the RR's 5° depression; 7 Pl (C Coy), L nullah 9.7° down onto A1 (220 m in 1.3 km): beyond the MG's 8.5° and the RR's 5° depression; 9 Pl (C Coy), R nullah 2.8° down onto A1 (90 m in 1.8 km) within the limits: a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221)",
+      "detail": {
+       "head": "2 posns fire beyond the weapons' angles onto A1",
+       "why": "Sited on heights the RR has a very pronounced dead arc firing downhill, its depression being 5° only (MW p 224); a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221). Uphill and downhill the rounds strike high, and beyond 200 m on slopes steeper than 25° the range must be corrected (pp 215, 225).",
+       "fix": [
+        "Site the RRs in the foothills on the lower spurs and ridges of the approach (MW p 225)",
+        "Fire the RR or RL from the shoulder for the steep shots, not beyond 400 m (MW p 223)",
+        "Lower the MG mount's front leg, sandbags on the rear legs (MW p 224), or use the AA mount uphill (p 222)",
+        "Range cards with the angle and the range for each target (MW p 225)"
+       ]
+      }
+     }
+    ],
+    "approaches": [
+     {
+      "id": "A1",
+      "main": true,
+      "path": [
+       {
+        "x": 8230675.611009789,
+        "y": 3971860.375867106
+       },
+       {
+        "x": 8230560.899548629,
+        "y": 3971853.546043502
+       },
+       {
+        "x": 8230446.188087469,
+        "y": 3971846.716219898
+       },
+       {
+        "x": 8230331.47662631,
+        "y": 3971839.886396294
+       },
+       {
+        "x": 8230216.76516515,
+        "y": 3971833.0565726897
+       },
+       {
+        "x": 8230102.053703991,
+        "y": 3971826.226749086
+       },
+       {
+        "x": 8229987.34224283,
+        "y": 3971819.396925482
+       },
+       {
+        "x": 8229872.630781671,
+        "y": 3971812.5671018776
+       },
+       {
+        "x": 8229757.919320512,
+        "y": 3971805.737278274
+       },
+       {
+        "x": 8229643.207859351,
+        "y": 3971798.9074546695
+       },
+       {
+        "x": 8229528.496398192,
+        "y": 3971792.0776310656
+       },
+       {
+        "x": 8229413.7849370325,
+        "y": 3971785.2478074613
+       },
+       {
+        "x": 8229299.073475872,
+        "y": 3971778.4179838574
+       },
+       {
+        "x": 8229184.362014713,
+        "y": 3971771.5881602536
+       },
+       {
+        "x": 8229069.650553553,
+        "y": 3971764.7583366493
+       },
+       {
+        "x": 8228954.939092394,
+        "y": 3971757.9285130454
+       },
+       {
+        "x": 8228840.227631234,
+        "y": 3971751.098689441
+       },
+       {
+        "x": 8228725.516170074,
+        "y": 3971744.2688658372
+       },
+       {
+        "x": 8228618.775621003,
+        "y": 3971709.1749768374
+       },
+       {
+        "x": 8228512.03507193,
+        "y": 3971674.081087837
+       },
+       {
+        "x": 8228405.294522858,
+        "y": 3971638.987198837
+       },
+       {
+        "x": 8228298.5539737865,
+        "y": 3971603.893309837
+       },
+       {
+        "x": 8228191.813424714,
+        "y": 3971568.799420837
+       },
+       {
+        "x": 8228085.072875642,
+        "y": 3971533.705531837
+       },
+       {
+        "x": 8227978.3323265705,
+        "y": 3971498.611642837
+       },
+       {
+        "x": 8227871.591777498,
+        "y": 3971463.5177538367
+       },
+       {
+        "x": 8227764.851228426,
+        "y": 3971428.423864837
+       },
+       {
+        "x": 8227658.1106793545,
+        "y": 3971393.329975837
+       },
+       {
+        "x": 8227551.370130282,
+        "y": 3971358.2360868366
+       },
+       {
+        "x": 8227444.62958121,
+        "y": 3971323.1421978367
+       },
+       {
+        "x": 8227337.8890321385,
+        "y": 3971288.0483088368
+       },
+       {
+        "x": 8227231.148483066,
+        "y": 3971252.9544198364
+       },
+       {
+        "x": 8227124.407933994,
+        "y": 3971217.8605308365
+       }
+      ],
+      "lengthM": 3032.238264105733,
+      "goPct": 69.6969696969697,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex5-mountain-def-A-pb-fwdL-1"
+      ],
+      "carries": "16",
+      "full": true
+     },
+     {
+      "id": "A2",
+      "main": false,
+      "path": [
+       {
+        "x": 8230936.8778546825,
+        "y": 3970805.1678522807
+       },
+       {
+        "x": 8230845.881128427,
+        "y": 3970735.6332652844
+       },
+       {
+        "x": 8230754.884402172,
+        "y": 3970666.0986782885
+       },
+       {
+        "x": 8230663.887675917,
+        "y": 3970596.564091292
+       },
+       {
+        "x": 8230572.890949661,
+        "y": 3970527.029504296
+       },
+       {
+        "x": 8230481.894223405,
+        "y": 3970457.4949173
+       },
+       {
+        "x": 8230390.89749715,
+        "y": 3970387.9603303038
+       },
+       {
+        "x": 8230299.900770895,
+        "y": 3970318.4257433075
+       },
+       {
+        "x": 8230208.904044639,
+        "y": 3970248.891156311
+       },
+       {
+        "x": 8230117.907318383,
+        "y": 3970179.3565693153
+       },
+       {
+        "x": 8230026.9105921285,
+        "y": 3970109.821982319
+       },
+       {
+        "x": 8229935.913865874,
+        "y": 3970040.2873953227
+       },
+       {
+        "x": 8229844.917139618,
+        "y": 3969970.752808327
+       },
+       {
+        "x": 8229753.920413362,
+        "y": 3969901.2182213305
+       },
+       {
+        "x": 8229662.923687107,
+        "y": 3969831.6836343342
+       },
+       {
+        "x": 8229571.926960852,
+        "y": 3969762.1490473384
+       },
+       {
+        "x": 8229480.930234596,
+        "y": 3969692.614460342
+       },
+       {
+        "x": 8229364.510919631,
+        "y": 3969694.518055728
+       },
+       {
+        "x": 8229248.091604666,
+        "y": 3969696.4216511147
+       },
+       {
+        "x": 8229131.672289701,
+        "y": 3969698.325246501
+       },
+       {
+        "x": 8229015.252974736,
+        "y": 3969700.228841887
+       },
+       {
+        "x": 8228898.833659771,
+        "y": 3969702.1324372734
+       },
+       {
+        "x": 8228782.414344805,
+        "y": 3969704.0360326595
+       },
+       {
+        "x": 8228665.995029841,
+        "y": 3969705.939628046
+       },
+       {
+        "x": 8228549.575714875,
+        "y": 3969707.843223432
+       },
+       {
+        "x": 8228433.15639991,
+        "y": 3969709.746818818
+       },
+       {
+        "x": 8228316.737084946,
+        "y": 3969711.6504142047
+       },
+       {
+        "x": 8228200.31776998,
+        "y": 3969713.5540095908
+       },
+       {
+        "x": 8228083.898455015,
+        "y": 3969715.4576049773
+       },
+       {
+        "x": 8227967.47914005,
+        "y": 3969717.3612003634
+       },
+       {
+        "x": 8227851.059825085,
+        "y": 3969719.2647957494
+       },
+       {
+        "x": 8227734.6405101195,
+        "y": 3969721.168391136
+       },
+       {
+        "x": 8227618.221195155,
+        "y": 3969723.071986522
+       }
+      ],
+      "lengthM": 3079.1930739223926,
+      "goPct": 54.54545454545455,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex5-mountain-def-A-pb-fwdL-1",
+       "ex5-mountain-def-A-pb-nulR1-1"
+      ],
+      "carries": "16",
+      "full": true
+     },
+     {
+      "id": "A3",
+      "main": false,
+      "path": [
+       {
+        "x": 8228985.892459038,
+        "y": 3969194.7521740086
+       },
+       {
+        "x": 8228889.807040559,
+        "y": 3969133.288748248
+       },
+       {
+        "x": 8228793.7216220815,
+        "y": 3969071.825322488
+       },
+       {
+        "x": 8228697.636203604,
+        "y": 3969010.3618967272
+       },
+       {
+        "x": 8228601.550785125,
+        "y": 3968948.8984709666
+       },
+       {
+        "x": 8228505.465366647,
+        "y": 3968887.435045206
+       },
+       {
+        "x": 8228409.379948169,
+        "y": 3968825.971619446
+       },
+       {
+        "x": 8228313.294529691,
+        "y": 3968764.508193685
+       },
+       {
+        "x": 8228217.209111213,
+        "y": 3968703.0447679246
+       },
+       {
+        "x": 8228121.123692734,
+        "y": 3968641.5813421644
+       },
+       {
+        "x": 8228025.0382742565,
+        "y": 3968580.117916404
+       },
+       {
+        "x": 8227928.952855779,
+        "y": 3968518.654490643
+       },
+       {
+        "x": 8227832.8674373,
+        "y": 3968457.191064883
+       },
+       {
+        "x": 8227736.782018822,
+        "y": 3968395.7276391224
+       },
+       {
+        "x": 8227640.696600344,
+        "y": 3968334.264213362
+       },
+       {
+        "x": 8227544.611181866,
+        "y": 3968272.8007876016
+       },
+       {
+        "x": 8227448.525763388,
+        "y": 3968211.337361841
+       },
+       {
+        "x": 8227352.440344909,
+        "y": 3968149.8739360804
+       },
+       {
+        "x": 8227256.354926432,
+        "y": 3968088.4105103198
+       },
+       {
+        "x": 8227160.269507954,
+        "y": 3968026.9470845596
+       },
+       {
+        "x": 8227064.184089475,
+        "y": 3967965.483658799
+       },
+       {
+        "x": 8226947.774261966,
+        "y": 3967981.542117159
+       },
+       {
+        "x": 8226831.364434458,
+        "y": 3967997.600575519
+       },
+       {
+        "x": 8226714.954606949,
+        "y": 3968013.6590338787
+       },
+       {
+        "x": 8226598.54477944,
+        "y": 3968029.7174922386
+       },
+       {
+        "x": 8226482.134951931,
+        "y": 3968045.7759505985
+       },
+       {
+        "x": 8226365.725124423,
+        "y": 3968061.834408958
+       },
+       {
+        "x": 8226249.315296914,
+        "y": 3968077.892867318
+       },
+       {
+        "x": 8226132.905469405,
+        "y": 3968093.951325678
+       },
+       {
+        "x": 8226016.4956418965,
+        "y": 3968110.0097840377
+       },
+       {
+        "x": 8225900.0858143885,
+        "y": 3968126.0682423976
+       },
+       {
+        "x": 8225783.6759868795,
+        "y": 3968142.1267007575
+       },
+       {
+        "x": 8225667.266159371,
+        "y": 3968158.1851591174
+       },
+       {
+        "x": 8225550.8563318625,
+        "y": 3968174.2436174774
+       },
+       {
+        "x": 8225434.446504354,
+        "y": 3968190.3020758373
+       },
+       {
+        "x": 8225318.036676845,
+        "y": 3968206.360534197
+       },
+       {
+        "x": 8225201.626849336,
+        "y": 3968222.418992557
+       },
+       {
+        "x": 8225085.217021828,
+        "y": 3968238.4774509165
+       },
+       {
+        "x": 8224968.807194319,
+        "y": 3968254.5359092765
+       },
+       {
+        "x": 8224852.39736681,
+        "y": 3968270.5943676364
+       },
+       {
+        "x": 8224735.987539301,
+        "y": 3968286.6528259963
+       },
+       {
+        "x": 8224619.577711793,
+        "y": 3968302.711284356
+       },
+       {
+        "x": 8224503.167884284,
+        "y": 3968318.769742716
+       }
+      ],
+      "lengthM": 4055.1067014183773,
+      "goPct": 51.16279069767442,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex5-mountain-def-A-pb-nulR1-1",
+       "ex5-mountain-def-A-pb-nulR2-1"
+      ],
+      "carries": "16",
+      "full": true
+     }
+    ],
+    "score": 68,
+    "fails": 5,
+    "warns": 8,
+    "pending": false,
+    "data": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+    "from": {
+     "x": 8228690.126691953,
+     "y": 3970162.0150198718
+    },
+    "fromAssumed": false,
+    "itg": {},
+    "outlines": {},
+    "enFup": {
+     "x": -1176.1978646781974,
+     "y": 2724.2932468814242
+    }
+   },
+   "whatIf": {
+    "triggers": [
+     {
+      "id": "sup-A2",
+      "trigger": "Enemy on A2 (secondary)",
+      "who": "D Coy less 12 Pl (Res)",
+      "from": "D Coy less 12 Pl (Res)",
+      "to": "Sup 1",
+      "route": {
+       "pts": [
+        {
+         "x": 379.2321113553736,
+         "y": -1086.012704156657
+        },
+        {
+         "x": 362.349866718769,
+         "y": -364.619853379736
+        }
+       ],
+       "lengthM": 721.5903653292658,
+       "min": 86,
+       "slowPct": 73,
+       "coveredPct": 100,
+       "detour": false,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 86,
+      "enemyMin": 179,
+      "st": "pass",
+      "reason": "86 min against the enemy's 179 min",
+      "coveredBy": "A Coy, 9 Pl (C Coy), R nullah meanwhile"
+     },
+     {
+      "id": "sup-A3",
+      "trigger": "Enemy on A3 (secondary)",
+      "who": "D Coy less 12 Pl (Res)",
+      "from": "D Coy less 12 Pl (Res)",
+      "to": "Sup 2",
+      "route": {
+       "pts": [
+        {
+         "x": 379.2321113553736,
+         "y": -1086.012704156657
+        },
+        {
+         "x": 1614.2052175650667,
+         "y": -364.619853379736
+        }
+       ],
+       "lengthM": 1430.2329244613522,
+       "min": 147,
+       "slowPct": 66,
+       "coveredPct": 100,
+       "detour": false,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 147,
+      "enemyMin": 142,
+      "st": "fail",
+      "reason": "147 min, but the En leading infantry are there in 142 min: the move must start before En does",
+      "coveredBy": "9 Pl (C Coy), R nullah, 12 Pl (D Coy), R nullah meanwhile"
+     },
+     {
+      "id": "cpen-main",
+      "trigger": "Penetration on A1 (main)",
+      "who": "D Coy less 12 Pl (Res)",
+      "from": "D Coy less 12 Pl (Res)",
+      "to": "C Pen posn",
+      "route": {
+       "pts": [
+        {
+         "x": 379.2321113553736,
+         "y": -1086.012704156657
+        },
+        {
+         "x": -505.35844772485746,
+         "y": 1075.6516027330422
+        }
+       ],
+       "lengthM": 2335.656873963896,
+       "min": 220,
+       "slowPct": 66,
+       "coveredPct": 100,
+       "detour": false,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 220,
+      "enemyMin": 175,
+      "st": "fail",
+      "reason": "220 min, but the En leading infantry are there in 175 min: the move must start before En does; over the 30 min a Coy C-attk wants (IBB)",
+      "coveredBy": "A Coy hold the shoulders"
+     }
+    ],
+    "sups": [
+     {
+      "apch": "A2",
+      "label": "Sup 1",
+      "centre": {
+       "x": 362.349866718769,
+       "y": -364.619853379736
+      },
+      "w": 1074.797757826702,
+      "h": 646.5919361615145,
+      "turnDeg": -11
+     },
+     {
+      "apch": "A3",
+      "label": "Sup 2",
+      "centre": {
+       "x": 1614.2052175650667,
+       "y": -364.619853379736
+      },
+      "w": 1074.797757826702,
+      "h": 646.5919361615145,
+      "turnDeg": -12
+     }
+    ],
+    "cpen": {
+     "x": -505.35844772485746,
+     "y": 1075.6516027330422
+    },
+    "enemyToFdlMin": 175,
+    "enemyStartAssumed": false,
+    "enemyStartAssumedM": null,
+    "enemyFromFup": null,
+    "enemyClimbs": true,
+    "mover": "leading infantry",
+    "enemyInfo": {
+     "type": "inf",
+     "source": "symbols",
+     "go": 3,
+     "slow": 1,
+     "goSrc": "MW p 81",
+     "tracked": false,
+     "assaultMin": 2,
+     "assaultPreparedMin": 4,
+     "fupM": 1000
+    },
+    "ownGo": 3,
+    "ownMounted": false,
+    "enemyToFdlPreparedMin": 195
+   },
+   "confirm": [
+    "D Coy less 12 Pl (Res): walk (or drive) the routes to the counter-attack and C Pen posns and time them",
+    "A Coy: the ground, fields of fire and dead ground in front",
+    "D Coy less 12 Pl (Res): the ground, fields of fire and dead ground in front",
+    "7 Pl (C Coy), L nullah: the ground, fields of fire and dead ground in front",
+    "9 Pl (C Coy), R nullah: the ground, fields of fire and dead ground in front",
+    "12 Pl (D Coy), R nullah: the ground, fields of fire and dead ground in front",
+    "The enemy approaches, and that each is covered by fire"
+   ],
+   "assumptions": [
+    "Read as drawn: nothing was moved.",
+    "The threat is read from the 5 enemy symbols drawn.",
+    "Frontages from the own rows (IBB Annex U / V, OOW1; the Foxland rows of IC s113-114 are the En's); the en force from the En echelon (about three of the level below each level up, E)."
+   ],
+   "mapped": {
+    "task": "defence",
+    "syms": [
+     {
+      "id": "ex5-mountain-def-A-pb-fwdL-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A Coy",
+      "pts": [
+       {
+        "x": 8226046.946582606,
+        "y": 3970324.758197107
+       },
+       {
+        "x": 8226340.607399319,
+        "y": 3969838.223535788
+       },
+       {
+        "x": 8226910.006594724,
+        "y": 3970055.839056519
+       },
+       {
+        "x": 8226774.976052395,
+        "y": 3970881.051963408
+       },
+       {
+        "x": 8226509.36774736,
+        "y": 3971673.5898021855
+       },
+       {
+        "x": 8225905.125551335,
+        "y": 3971596.631616741
+       },
+       {
+        "x": 8225872.731579516,
+        "y": 3971028.145649758
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdL",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-depth-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B Coy",
+      "pts": [
+       {
+        "x": 8224649.664334168,
+        "y": 3969974.0824679234
+       },
+       {
+        "x": 8224943.325150881,
+        "y": 3969487.4290108033
+       },
+       {
+        "x": 8225512.7243462885,
+        "y": 3969705.03791526
+       },
+       {
+        "x": 8225377.693803957,
+        "y": 3970530.3593242397
+       },
+       {
+        "x": 8225112.085498923,
+        "y": 3971322.8730671764
+       },
+       {
+        "x": 8224507.843302899,
+        "y": 3971245.91722176
+       },
+       {
+        "x": 8224475.449331077,
+        "y": 3970677.4485388547
+       }
+      ],
+      "base": null,
+      "pbRole": "depth",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-res-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "D Coy less 12 Pl (Res)",
+      "pts": [
+       {
+        "x": 8223252.382085731,
+        "y": 3969623.283812395
+       },
+       {
+        "x": 8223546.0429024445,
+        "y": 3969136.778729368
+       },
+       {
+        "x": 8224115.553417342,
+        "y": 3969354.3810209283
+       },
+       {
+        "x": 8223980.411555519,
+        "y": 3970179.543754485
+       },
+       {
+        "x": 8223714.914569977,
+        "y": 3970972.166995811
+       },
+       {
+        "x": 8223110.561054462,
+        "y": 3970895.079890734
+       },
+       {
+        "x": 8223078.27840213,
+        "y": 3970326.62849624
+       }
+      ],
+      "base": null,
+      "pbRole": "res",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulL1-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500001512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "7 Pl (C Coy), L nullah",
+      "pts": [
+       {
+        "x": 8225771.653481875,
+        "y": 3972310.3850478586
+       },
+       {
+        "x": 8225858.816643166,
+        "y": 3971958.580054474
+       },
+       {
+        "x": 8225567.71617474,
+        "y": 3971885.4946816987
+       },
+       {
+        "x": 8225480.553013448,
+        "y": 3972237.297445571
+       }
+      ],
+      "base": null,
+      "pbRole": "nulL1",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulL2-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500001512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "8 Pl (C Coy), L nullah",
+      "pts": [
+       {
+        "x": 8224607.362927666,
+        "y": 3972018.0374178584
+       },
+       {
+        "x": 8224694.414769465,
+        "y": 3971666.2413421622
+       },
+       {
+        "x": 8224403.314301043,
+        "y": 3971593.2914293515
+       },
+       {
+        "x": 8224316.262459243,
+        "y": 3971944.9516682965
+       }
+      ],
+      "base": null,
+      "pbRole": "nulL2",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulR1-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500001512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "9 Pl (C Coy), R nullah",
+      "pts": [
+       {
+        "x": 8226468.402174749,
+        "y": 3969496.7798308455
+       },
+       {
+        "x": 8226555.56533604,
+        "y": 3969145.0606322004
+       },
+       {
+        "x": 8226264.464867617,
+        "y": 3969071.993081691
+       },
+       {
+        "x": 8226177.301706324,
+        "y": 3969423.7100531417
+       }
+      ],
+      "base": null,
+      "pbRole": "nulR1",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulR2-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500001512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "12 Pl (D Coy), R nullah",
+      "pts": [
+       {
+        "x": 8225304.111620543,
+        "y": 3969204.503496309
+       },
+       {
+        "x": 8225391.163462342,
+        "y": 3968852.7932060715
+       },
+       {
+        "x": 8225100.062993918,
+        "y": 3968779.727506121
+       },
+       {
+        "x": 8225013.0111521175,
+        "y": 3969131.435569408
+       }
+      ],
+      "base": null,
+      "pbRole": "nulR2",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ax-valley",
+      "key": "25151403",
+      "name": "Main Attk",
+      "geo": "Area",
+      "sidc": "10062500001514030000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Valley",
+      "pts": [
+       {
+        "x": 8230675.611009789,
+        "y": 3971860.375867106
+       },
+       {
+        "x": 8228725.516170074,
+        "y": 3971744.2688658372
+       },
+       {
+        "x": 8227124.407933994,
+        "y": 3971217.8605308365
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ax-spur",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Spur",
+      "pts": [
+       {
+        "x": 8230936.8778546825,
+        "y": 3970805.1678522807
+       },
+       {
+        "x": 8229480.930234596,
+        "y": 3969692.614460342
+       },
+       {
+        "x": 8227618.221195155,
+        "y": 3969723.071986522
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ax-infiltration",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Infiltration",
+      "pts": [
+       {
+        "x": 8228985.892459038,
+        "y": 3969194.7521740086
+       },
+       {
+        "x": 8227064.184089475,
+        "y": 3967965.483658799
+       },
+       {
+        "x": 8224503.167884284,
+        "y": 3968318.769742716
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-fwdLUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A Coy",
+      "pts": [
+       {
+        "x": 8226367.435396599,
+        "y": 3970778.715409753
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdLUnit",
+      "pbRecipe": "bn-def-mtn-ridge",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-depthUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B Coy",
+      "pts": [
+       {
+        "x": 8224970.153148161,
+        "y": 3970428.025881568
+       }
+      ],
+      "base": null,
+      "pbRole": "depthUnit",
+      "pbRecipe": "bn-def-mtn-ridge",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-resUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "D Coy less 12 Pl (Res)",
+      "pts": [
+       {
+        "x": 8223572.870899724,
+        "y": 3970077.3470134977
+       }
+      ],
+      "base": null,
+      "pbRole": "resUnit",
+      "pbRecipe": "bn-def-mtn-ridge",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-hq-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031002001211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "2",
+      "ech": null,
+      "label": "Bn HQ",
+      "pts": [
+       {
+        "x": 8222757.789588138,
+        "y": 3969872.6890721438
+       }
+      ],
+      "base": null,
+      "pbRole": "hq",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-mor-1",
+      "key": "15111402",
+      "name": "Mor Med - Land Eqpt",
+      "geo": "FPoint",
+      "sidc": "10031500001114020000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "81 mm Mor",
+      "pts": [
+       {
+        "x": 8223107.110150246,
+        "y": 3969960.3228375837
+       }
+      ],
+      "base": null,
+      "pbRole": "mor",
+      "pbRecipe": "bn-def-mtn-ridge"
+     },
+     {
+      "id": "ex5-mountain-def-en-en-inf-bn",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061010161211000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "Inf Bn",
+      "pts": [
+       {
+        "x": 8231141.371759269,
+        "y": 3971977.2857087813
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-inf-bn"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ghatak-pl",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061000141211000000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "14",
+      "label": "Ghatak Pl",
+      "pts": [
+       {
+        "x": 8229335.213021147,
+        "y": 3969282.5143713625
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-inf-ghatak-pl"
+      }
+     }
+    ],
+    "posns": [
+     {
+      "id": "ex5-mountain-def-A-pb-fwdL-1",
+      "label": "A Coy",
+      "kind": "fwd",
+      "kindWhy": "built as fwdL",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8226046.946582606,
+        "y": 3970324.758197107
+       },
+       {
+        "x": 8226340.607399319,
+        "y": 3969838.223535788
+       },
+       {
+        "x": 8226910.006594724,
+        "y": 3970055.839056519
+       },
+       {
+        "x": 8226774.976052395,
+        "y": 3970881.051963408
+       },
+       {
+        "x": 8226509.36774736,
+        "y": 3971673.5898021855
+       },
+       {
+        "x": 8225905.125551335,
+        "y": 3971596.631616741
+       },
+       {
+        "x": 8225872.731579516,
+        "y": 3971028.145649758
+       }
+      ],
+      "units": [
+       "A Coy"
+      ],
+      "c": {
+       "x": -363.9456992817305,
+       "y": 1196.8683180384783
+      },
+      "w": 1535.4007030294135,
+      "h": 923.6155933250857,
+      "faceDeg": -14.301721456114215
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-depth-1",
+      "label": "B Coy",
+      "kind": "depth",
+      "kindWhy": "built as depth",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8224649.664334168,
+        "y": 3969974.0824679234
+       },
+       {
+        "x": 8224943.325150881,
+        "y": 3969487.4290108033
+       },
+       {
+        "x": 8225512.7243462885,
+        "y": 3969705.03791526
+       },
+       {
+        "x": 8225377.693803957,
+        "y": 3970530.3593242397
+       },
+       {
+        "x": 8225112.085498923,
+        "y": 3971322.8730671764
+       },
+       {
+        "x": 8224507.843302899,
+        "y": 3971245.91722176
+       },
+       {
+        "x": 8224475.449331077,
+        "y": 3970677.4485388547
+       }
+      ],
+      "units": [
+       "B Coy"
+      ],
+      "c": {
+       "x": 7.676993672457741,
+       "y": 55.40497725434986
+      },
+      "w": 1535.4653695646489,
+      "h": 923.6205624271552,
+      "faceDeg": -14.293054470422272
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-res-1",
+      "label": "D Coy less 12 Pl (Res)",
+      "kind": "res",
+      "kindWhy": "built as res",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8223252.382085731,
+        "y": 3969623.283812395
+       },
+       {
+        "x": 8223546.0429024445,
+        "y": 3969136.778729368
+       },
+       {
+        "x": 8224115.553417342,
+        "y": 3969354.3810209283
+       },
+       {
+        "x": 8223980.411555519,
+        "y": 3970179.543754485
+       },
+       {
+        "x": 8223714.914569977,
+        "y": 3970972.166995811
+       },
+       {
+        "x": 8223110.561054462,
+        "y": 3970895.079890734
+       },
+       {
+        "x": 8223078.27840213,
+        "y": 3970326.62849624
+       }
+      ],
+      "units": [
+       "D Coy less 12 Pl (Res)"
+      ],
+      "c": {
+       "x": 379.2321113553736,
+       "y": -1086.012704156657
+      },
+      "w": 1535.42536832386,
+      "h": 923.7027659450207,
+      "faceDeg": -14.309322706429597
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulL1-1",
+      "label": "7 Pl (C Coy), L nullah",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8225771.653481875,
+        "y": 3972310.3850478586
+       },
+       {
+        "x": 8225858.816643166,
+        "y": 3971958.580054474
+       },
+       {
+        "x": 8225567.71617474,
+        "y": 3971885.4946816987
+       },
+       {
+        "x": 8225480.553013448,
+        "y": 3972237.297445571
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -1436.3070752766837,
+       "y": 510.62300619731485
+      },
+      "w": 364.89205532378674,
+      "h": 330.41505248930946,
+      "faceDeg": 72.14259235969126
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulL2-1",
+      "label": "8 Pl (C Coy), L nullah",
+      "kind": "depth",
+      "kindWhy": "behind A Coy",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8224607.362927666,
+        "y": 3972018.0374178584
+       },
+       {
+        "x": 8224694.414769465,
+        "y": 3971666.2413421622
+       },
+       {
+        "x": 8224403.314301043,
+        "y": 3971593.2914293515
+       },
+       {
+        "x": 8224316.262459243,
+        "y": 3971944.9516682965
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -1126.6420745412688,
+       "y": -440.5476482489912
+      },
+      "w": 364.77841141806005,
+      "h": 330.3221082768794,
+      "faceDeg": 72.15287780245262
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulR1-1",
+      "label": "9 Pl (C Coy), R nullah",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8226468.402174749,
+        "y": 3969496.7798308455
+       },
+       {
+        "x": 8226555.56533604,
+        "y": 3969145.0606322004
+       },
+       {
+        "x": 8226264.464867617,
+        "y": 3969071.993081691
+       },
+       {
+        "x": 8226177.301706324,
+        "y": 3969423.7100531417
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 862.67808221114,
+       "y": 1250.997031725428
+      },
+      "w": 364.8059188684533,
+      "h": 330.4111589407703,
+      "faceDeg": 72.13933001364039
+     },
+     {
+      "id": "ex5-mountain-def-A-pb-nulR2-1",
+      "label": "12 Pl (D Coy), R nullah",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8225304.111620543,
+        "y": 3969204.503496309
+       },
+       {
+        "x": 8225391.163462342,
+        "y": 3968852.7932060715
+       },
+       {
+        "x": 8225100.062993918,
+        "y": 3968779.727506121
+       },
+       {
+        "x": 8225013.0111521175,
+        "y": 3969131.435569408
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 1172.339353650394,
+       "y": 299.82229356999414
+      },
+      "w": 364.80335171078434,
+      "h": 330.3182151536958,
+      "faceDeg": 72.1560778279917
+     }
+    ],
+    "posnEch": "15",
+    "planEch": "16",
+    "threat": {
+     "at": {
+      "x": 8228690.126691953,
+      "y": 3970162.0150198718
+     },
+     "from": "enemy",
+     "why": "the 5 enemy symbols drawn"
+    },
+    "frame": {
+     "anchor": {
+      "x": 8224939.842441097,
+      "y": 3970420.440479404
+     },
+     "bearing": 1.6395958024157242,
+     "k": 1.200094353278412,
+     "pivot": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "unclear": [],
+    "built": {
+     "recipe": "bn-def-mtn-ridge",
+     "meta": {
+      "orbatUnit": "inf-coy-mtn-rifle"
+     },
+     "allRound": false
+    },
+    "front": null
+   }
+  },
+  "ex5-mountain-def-B": {
+   "task": "defence",
+   "title": "Bn defence: 3 forward, 1 in depth, 1 reserve",
+   "planEch": "16",
+   "read": [
+    "11 own, 5 enemy, 0 other symbols (freehand and unknown left out)",
+    "Posns: A Coy, L spur fwd, B Coy, R spur fwd, C Coy, L spur (2nd line) depth, D Coy less 12 Pl (Res) res, 12 Pl (D Coy), valley bed fwd; posns are Coys, so this is a Bn plan",
+    "Front: the 5 enemy symbols drawn",
+    "Built by the Intelligent Deployment tab (bn-def-mtn-valley): read with its own roles, ground, enemy and threat, as it was built",
+    "Enemy: Bn Inf (2 enemy symbols, the biggest a Bn)",
+    "Ground: Mountains (auto: the ground within 5.0 km rises 920 m)"
+   ],
+   "unclear": [],
+   "posns": [
+    {
+     "id": "ex5-mountain-def-B-pb-fwdL-1",
+     "label": "A Coy, L spur",
+     "kind": "fwd",
+     "kindWhy": "built as fwdL",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8225698.516576422,
+       "y": 3971731.5759964134
+      },
+      {
+       "x": 8225992.1773931375,
+       "y": 3971244.9819976324
+      },
+      {
+       "x": 8226561.687908037,
+       "y": 3971462.6240576003
+      },
+      {
+       "x": 8226426.546046212,
+       "y": 3972287.9376179804
+      },
+      {
+       "x": 8226161.049060668,
+       "y": 3973080.7057716683
+      },
+      {
+       "x": 8225556.806864642,
+       "y": 3973003.6045716065
+      },
+      {
+       "x": 8225524.412892821,
+       "y": 3972435.0492482292
+      }
+     ],
+     "units": [
+      "A Coy, L spur"
+     ],
+     "c": {
+      "x": -1207.5369085501004,
+      "y": 475.8595842596453
+     },
+     "w": 1527.4717012881156,
+     "h": 1072.9337554281115,
+     "faceDeg": -22.44519656064604
+    },
+    {
+     "id": "ex5-mountain-def-B-pb-fwdR-1",
+     "label": "B Coy, R spur",
+     "kind": "fwd",
+     "kindWhy": "built as fwdR",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8226395.376588788,
+       "y": 3968918.111929113
+      },
+      {
+       "x": 8226688.926086011,
+       "y": 3968431.6365743554
+      },
+      {
+       "x": 8227258.436600909,
+       "y": 3968649.2255696664
+      },
+      {
+       "x": 8227123.294739086,
+       "y": 3969474.337875477
+      },
+      {
+       "x": 8226857.797753544,
+       "y": 3970266.779074411
+      },
+      {
+       "x": 8226253.555557518,
+       "y": 3970189.830273981
+      },
+      {
+       "x": 8226221.161585698,
+       "y": 3969621.41362728
+      }
+     ],
+     "units": [
+      "B Coy, R spur"
+     ],
+     "c": {
+      "x": 977.429997234217,
+      "y": 1505.0669757161859
+     },
+     "w": 1526.9967750681478,
+     "h": 1072.8723223053387,
+     "faceDeg": -22.436130359606878
+    },
+    {
+     "id": "ex5-mountain-def-B-pb-depth-1",
+     "label": "C Coy, L spur (2nd line)",
+     "kind": "depth",
+     "kindWhy": "built as depth",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8224301.345647477,
+       "y": 3971380.8574982104
+      },
+      {
+       "x": 8224595.006464189,
+       "y": 3970894.144695048
+      },
+      {
+       "x": 8225164.405659597,
+       "y": 3971111.7801352944
+      },
+      {
+       "x": 8225029.263797775,
+       "y": 3971937.202200989
+      },
+      {
+       "x": 8224763.766812233,
+       "y": 3972729.8126215707
+      },
+      {
+       "x": 8224159.524616206,
+       "y": 3972652.8473874656
+      },
+      {
+       "x": 8224127.130644385,
+       "y": 3972084.309357167
+      }
+     ],
+     "units": [
+      "C Coy, L spur (2nd line)"
+     ],
+     "c": {
+      "x": -692.4618960437053,
+      "y": -608.436109805631
+     },
+     "w": 1527.4078741804474,
+     "h": 1072.947934399511,
+     "faceDeg": -22.43126115873174
+    },
+    {
+     "id": "ex5-mountain-def-B-pb-res-1",
+     "label": "D Coy less 12 Pl (Res)",
+     "kind": "res",
+     "kindWhy": "built as res",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "15",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8223252.382085731,
+       "y": 3969623.283812395
+      },
+      {
+       "x": 8223546.0429024445,
+       "y": 3969136.778729368
+      },
+      {
+       "x": 8224115.553417342,
+       "y": 3969354.3810209283
+      },
+      {
+       "x": 8223980.411555519,
+       "y": 3970179.543754485
+      },
+      {
+       "x": 8223714.914569977,
+       "y": 3970972.166995811
+      },
+      {
+       "x": 8223110.561054462,
+       "y": 3970895.079890734
+      },
+      {
+       "x": 8223078.27840213,
+       "y": 3970326.62849624
+      }
+     ],
+     "units": [
+      "D Coy less 12 Pl (Res)"
+     ],
+     "c": {
+      "x": 914.9606747964813,
+      "y": -1178.1298154199808
+     },
+     "w": 1527.1975769366786,
+     "h": 1072.9786682983683,
+     "faceDeg": -22.44591997873334
+    },
+    {
+     "id": "ex5-mountain-def-B-pb-bed-1",
+     "label": "12 Pl (D Coy), valley bed",
+     "kind": "fwd",
+     "kindWhy": "nothing of its size in front of it",
+     "ech": "15",
+     "echBy": "label",
+     "echSize": "14",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8225887.203113317,
+       "y": 3970844.9802286183
+      },
+      {
+       "x": 8225974.254955117,
+       "y": 3970493.3535228297
+      },
+      {
+       "x": 8225683.154486692,
+       "y": 3970420.277433322
+      },
+      {
+       "x": 8225596.1026448915,
+       "y": 3970771.9019116536
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 90.35600383734473,
+      "y": 513.5630352833186
+     },
+     "w": 380.3562884077019,
+     "h": 354.5008884596723,
+     "faceDeg": 64.7808060126923
+    }
+   ],
+   "slots": [
+    {
+     "role": "ex5-mountain-def-B-pb-fwdL-1",
+     "label": "A Coy, L spur",
+     "kind": "fwd",
+     "centre": {
+      "x": -1207.5369085501004,
+      "y": 475.8595842596453
+     },
+     "wM": 1527.4717012881156,
+     "hM": 1072.9337554281115,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex5-mountain-def-B-pb-fwdR-1",
+     "label": "B Coy, R spur",
+     "kind": "fwd",
+     "centre": {
+      "x": 977.429997234217,
+      "y": 1505.0669757161859
+     },
+     "wM": 1526.9967750681478,
+     "hM": 1072.8723223053387,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex5-mountain-def-B-pb-depth-1",
+     "label": "C Coy, L spur (2nd line)",
+     "kind": "depth",
+     "centre": {
+      "x": -692.4618960437053,
+      "y": -608.436109805631
+     },
+     "wM": 1527.4078741804474,
+     "hM": 1072.947934399511,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "73 % SLOW-GO on foot (Steep slope (>30°))"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "ex5-mountain-def-B-pb-res-1",
+     "label": "D Coy less 12 Pl (Res)",
+     "kind": "res",
+     "centre": {
+      "x": 914.9606747964813,
+      "y": -1178.1298154199808
+     },
+     "wM": 1527.1975769366786,
+     "hM": 1072.9786682983683,
+     "turnDeg": 330,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "warn",
+       "reason": "1.5 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455)"
+      },
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Moves in time",
+       "st": "unchecked",
+       "reason": "Sup 1 65 against 179 min, Sup 2 91 against 254 min, C Pen posn - against - min",
+       "detail": {
+        "head": "D Coy less 12 Pl (Res): 2 of 3 in time",
+        "items": [
+         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot, En leading infantry 179 min (in time)",
+         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot, En leading infantry 254 min (in time)",
+         "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed, En leading infantry - min (not timed)"
+        ],
+        "short": [
+         "D Coy less 12 Pl (Res) → Sup 1: 65 vs 179 min",
+         "D Coy less 12 Pl (Res) → Sup 2: 91 vs 254 min",
+         "D Coy less 12 Pl (Res) → C Pen: not timed"
+        ]
+       }
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "ex5-mountain-def-B-pb-bed-1",
+     "label": "12 Pl (D Coy), valley bed",
+     "kind": "fwd",
+     "centre": {
+      "x": 90.35600383734473,
+      "y": 513.5630352833186
+     },
+     "wM": 380.3562884077019,
+     "hM": 354.5008884596723,
+     "turnDeg": 60,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "380 m across; a Coy holds up to 1.5 km"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    }
+   ],
+   "rows": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bn (Inf), read from the enemy symbols: about 0.1 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Mountains, read from the terrain: the ground within 5.0 km rises 920 m"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "3.7 km held by 3 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion, three companies up: IBB Annex U App 6, p481 allows 6.5 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "3.8 km from the FDL to the rear of the posns held; Battalion, three companies up wants 2.5 km-3.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "warn",
+     "reason": "A Coy, L spur - 12 Pl (D Coy), valley bed 340 m, 12 Pl (D Coy), valley bed - B Coy, R spur 0 m; A Coy, L spur - 12 Pl (D Coy), valley bed with no minefield or obstacle drawn across it: close it with mines, fire and patrols (gaps between localities are accepted, OOW1 s22 p68)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "C Coy, L spur (2nd line), D Coy less 12 Pl (Res)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 50 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "pass",
+     "reason": "A1 (main) under fire from A Coy, L spur, B Coy, R spur, takes an en Bn, 70 % GO, narrowest 0 m; A2 under fire from B Coy, R spur, takes an en Bn, 55 % GO, narrowest 0 m; A3 under fire from B Coy, R spur, takes an en Bn, 51 % GO, narrowest 0 m (foot going; an en Bn attacks on 500 m corridors, IPB p 7)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on A Coy, L spur's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 1.1 km out (infantry FUP 1000-1200 m, IBB p201), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "unchecked",
+     "reason": "all round: no flanks"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "fail",
+     "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "pass",
+     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+    },
+    {
+     "name": "Dominates the approach",
+     "st": "warn",
+     "reason": "B Coy, R spur 15 m above A1 where it passes in front (wants 30 m or more, E): hold the dominating features astride and on the flanks of the axis (MW s12 para 2 p 147)"
+    },
+    {
+     "name": "Weapon angles",
+     "st": "warn",
+     "reason": "12 Pl (D Coy), valley bed 11.5° down onto A1 (254 m in 1.2 km): beyond the MG's 8.5° and the RR's 5° depression; A Coy, L spur 1.9° down onto A1 (34 m in 1.0 km), B Coy, R spur 6.0° up onto A1 (146 m in 1.4 km) within the limits: a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221)",
+     "detail": {
+      "head": "1 posn fires beyond the weapons' angles onto A1",
+      "why": "Sited on heights the RR has a very pronounced dead arc firing downhill, its depression being 5° only (MW p 224); a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221). Uphill and downhill the rounds strike high, and beyond 200 m on slopes steeper than 25° the range must be corrected (pp 215, 225).",
+      "fix": [
+       "Site the RRs in the foothills on the lower spurs and ridges of the approach (MW p 225)",
+       "Fire the RR or RL from the shoulder for the steep shots, not beyond 400 m (MW p 223)",
+       "Lower the MG mount's front leg, sandbags on the rear legs (MW p 224), or use the AA mount uphill (p 222)",
+       "Range cards with the angle and the range for each target (MW p 225)"
+      ]
+     }
+    },
+    {
+     "name": "Moves in time",
+     "st": "unchecked",
+     "reason": "2 of 3 moves in time; En times from the threat marker; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
+     "detail": {
+      "head": "2 of 3 in time",
+      "items": [
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot, En leading infantry 179 min (in time)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot, En leading infantry 254 min (in time)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed, En leading infantry - min (not timed)"
+      ],
+      "short": [
+       "D Coy less 12 Pl (Res) → Sup 1: 65 vs 179 min",
+       "D Coy less 12 Pl (Res) → Sup 2: 91 vs 254 min",
+       "D Coy less 12 Pl (Res) → C Pen: not timed"
+      ]
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "3 enemy axes read as the En approaches (Valley, Spur, Infiltration)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "warn",
+     "reason": "protective minefield along 3.7 km of front, about 3,712 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 38 h; the 12 rifle Pls alone, at half that, about 19 h; posns ready in 36 h at the least (a Bn, OOW1 p 39): ask for more engineers or the MML (a Fd Coy with 6 MMLs lays 9000 m of ATMs in 24 h, p 439); mountains: a Pioneer Pl trained to MW's standard lays 65 mixed clusters an hour by day, 44 by moonlight, 33 on a dark night (MW p 195): these 3,712 in about 57 / 84 / 112 h of laying; in snow and rock the mines' effect is much reduced and minefields on slopes are washed away by heavy rain and slides (p 149), so they are thickest in the valleys and foothills (p 150) and wire goes on the rocky or steep slopes where mines cannot be laid (p 171)"
+    },
+    {
+     "name": "Heights both sides",
+     "st": "pass",
+     "reason": "posns on both sides of the valley: a narrow valley is held on the side spurs and hill features both sides, which dominate it (MW s12 para 16 b p 162)"
+    },
+    {
+     "name": "Successive posns",
+     "st": "pass",
+     "reason": "3 lines of posns along the valley: successive defensive posns on the hill features make an advance along it difficult (MW p 162 para 16 b)"
+    },
+    {
+     "name": "Valley bed",
+     "st": "pass",
+     "reason": "12 Pl (D Coy), valley bed on the valley bed: in a broad valley the posns are also on the bed, strong at the mouth and where it narrows (MW p 162 para 16 c)"
+    },
+    {
+     "name": "Strong points",
+     "st": "warn",
+     "reason": "A Coy, L spur: its top 1184 m (280 m rear of its centre) overlooked by 1280 m 600 m away from the En; B Coy, R spur: its top 1098 m (760 m rear left of its centre) overlooked by 1238 m 600 m away from the En; C Coy, L spur: its top 1268 m (650 m forward right of its centre) overlooked by 1345 m 600 m toward the En; D Coy less 12 Pl: its top 1092 m (390 m forward of its centre) overlooked by 1208 m 600 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
+     "detail": {
+      "head": "A Coy, L spur, B Coy, R spur, C Coy, L spur, D Coy less 12 Pl: the SP is not on the most dominating feature",
+      "why": "The strong point \"should be selected at most dominating feature difficult to reduce\" (MW s12 para 9 p 152): ground above it within small-arms reach lets the En look and fire down into it, and the other tiers cannot gain strength from it.",
+      "fix": [
+       "Move or stretch the Coy posn onto the higher ground, or put its Pl SP there",
+       "Hold the higher ground with another posn (an own posn there is not counted as overlooking)",
+       "If it cannot be held, deny it by fire, mines and wire, and accept the SP below it"
+      ]
+     }
+    },
+    {
+     "name": "Rear area",
+     "st": "unchecked",
+     "reason": "on the plan: the Bn HQ: in the mountains the En's infiltrating parties reach the rear area easily, and its logistic and command elements cluster on the few roads and choke points (MW s21 para 2 p 232); the rear area holds the formation's Tac HQ, the admin installations, the gun areas and wagon lines, the C Pen posns, the bridges, defiles, landing grounds, helicopter sites and transformers (para 3 pp 232-233); the En infiltrates behind the FDLs to raid the admin installations, destroy the guns and the important bridges, set off slides to block the roads, and seize the defiles or occupy the C Pen posns (para 4 a, c p 233): a guard or patrol plan for each, diversions built beforehand for the important bridges, convoys with AA weapons mounted (p 237): plan and confirm them"
+    }
+   ],
+   "groups": [],
+   "enemy": {
+    "echelon": "16",
+    "type": "inf",
+    "source": "symbols",
+    "note": "2 enemy symbols, the biggest a Bn"
+   },
+   "terrain": {
+    "kind": "mountain",
+    "source": "auto",
+    "why": "the ground within 5.0 km rises 920 m"
+   },
+   "threat": {
+    "at": {
+     "x": 8228690.126691953,
+     "y": 3970162.0150198718
+    },
+    "from": "enemy",
+    "why": "the 5 enemy symbols drawn"
+   },
+   "frame": {
+    "anchor": {
+     "x": 8225202.083331533,
+     "y": 3970859.879670754
+    },
+    "bearing": 1.7682624505570779,
+    "k": 1.2001400694730455,
+    "pivot": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "fit": {
+    "nudges": {},
+    "slides": [],
+    "killingGr": null,
+    "slots": {
+     "ex5-mountain-def-B-pb-fwdL-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex5-mountain-def-B-pb-fwdR-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex5-mountain-def-B-pb-depth-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "73 % SLOW-GO on foot (Steep slope (>30°))"
+      }
+     ],
+     "ex5-mountain-def-B-pb-res-1": [
+      {
+       "name": "Ground",
+       "st": "warn",
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+      }
+     ],
+     "ex5-mountain-def-B-pb-bed-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Moderate slope (15–30°)"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "fail",
+       "reason": "about 100 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ]
+    },
+    "rows": [
+     {
+      "name": "Approaches covered",
+      "st": "pass",
+      "reason": "A1 (main) under fire from A Coy, L spur, B Coy, R spur, takes an en Bn, 70 % GO, narrowest 0 m; A2 under fire from B Coy, R spur, takes an en Bn, 55 % GO, narrowest 0 m; A3 under fire from B Coy, R spur, takes an en Bn, 51 % GO, narrowest 0 m (foot going; an en Bn attacks on 500 m corridors, IPB p 7)"
+     },
+     {
+      "name": "Approach responsibility",
+      "st": "pass",
+      "reason": "A1 (main) comes in on A Coy, L spur's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+     },
+     {
+      "name": "En FUP",
+      "st": "warn",
+      "reason": "The likely en FUP on A1, about 1.1 km out (infantry FUP 1000-1200 m, IBB p201), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+     },
+     {
+      "name": "Flanks",
+      "st": "unchecked",
+      "reason": "all round: no flanks"
+     },
+     {
+      "name": "Fields of fire",
+      "st": "fail",
+      "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     },
+     {
+      "name": "Exposure",
+      "st": "pass",
+      "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     },
+     {
+      "name": "Dominates the approach",
+      "st": "warn",
+      "reason": "B Coy, R spur 15 m above A1 where it passes in front (wants 30 m or more, E): hold the dominating features astride and on the flanks of the axis (MW s12 para 2 p 147)"
+     },
+     {
+      "name": "Weapon angles",
+      "st": "warn",
+      "reason": "12 Pl (D Coy), valley bed 11.5° down onto A1 (254 m in 1.2 km): beyond the MG's 8.5° and the RR's 5° depression; A Coy, L spur 1.9° down onto A1 (34 m in 1.0 km), B Coy, R spur 6.0° up onto A1 (146 m in 1.4 km) within the limits: a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221)",
+      "detail": {
+       "head": "1 posn fires beyond the weapons' angles onto A1",
+       "why": "Sited on heights the RR has a very pronounced dead arc firing downhill, its depression being 5° only (MW p 224); a MG on its mount elevates 6° and depresses 8.5°, the 75 mm RR elevates 30° and depresses 5° (MW s18 p 221). Uphill and downhill the rounds strike high, and beyond 200 m on slopes steeper than 25° the range must be corrected (pp 215, 225).",
+       "fix": [
+        "Site the RRs in the foothills on the lower spurs and ridges of the approach (MW p 225)",
+        "Fire the RR or RL from the shoulder for the steep shots, not beyond 400 m (MW p 223)",
+        "Lower the MG mount's front leg, sandbags on the rear legs (MW p 224), or use the AA mount uphill (p 222)",
+        "Range cards with the angle and the range for each target (MW p 225)"
+       ]
+      }
+     }
+    ],
+    "approaches": [
+     {
+      "id": "A1",
+      "main": true,
+      "path": [
+       {
+        "x": 8230675.611009789,
+        "y": 3971860.375867106
+       },
+       {
+        "x": 8230560.899548629,
+        "y": 3971853.546043502
+       },
+       {
+        "x": 8230446.188087469,
+        "y": 3971846.716219898
+       },
+       {
+        "x": 8230331.47662631,
+        "y": 3971839.886396294
+       },
+       {
+        "x": 8230216.76516515,
+        "y": 3971833.0565726897
+       },
+       {
+        "x": 8230102.053703991,
+        "y": 3971826.226749086
+       },
+       {
+        "x": 8229987.34224283,
+        "y": 3971819.396925482
+       },
+       {
+        "x": 8229872.630781671,
+        "y": 3971812.5671018776
+       },
+       {
+        "x": 8229757.919320512,
+        "y": 3971805.737278274
+       },
+       {
+        "x": 8229643.207859351,
+        "y": 3971798.9074546695
+       },
+       {
+        "x": 8229528.496398192,
+        "y": 3971792.0776310656
+       },
+       {
+        "x": 8229413.7849370325,
+        "y": 3971785.2478074613
+       },
+       {
+        "x": 8229299.073475872,
+        "y": 3971778.4179838574
+       },
+       {
+        "x": 8229184.362014713,
+        "y": 3971771.5881602536
+       },
+       {
+        "x": 8229069.650553553,
+        "y": 3971764.7583366493
+       },
+       {
+        "x": 8228954.939092394,
+        "y": 3971757.9285130454
+       },
+       {
+        "x": 8228840.227631234,
+        "y": 3971751.098689441
+       },
+       {
+        "x": 8228725.516170074,
+        "y": 3971744.2688658372
+       },
+       {
+        "x": 8228618.775621003,
+        "y": 3971709.1749768374
+       },
+       {
+        "x": 8228512.03507193,
+        "y": 3971674.081087837
+       },
+       {
+        "x": 8228405.294522858,
+        "y": 3971638.987198837
+       },
+       {
+        "x": 8228298.5539737865,
+        "y": 3971603.893309837
+       },
+       {
+        "x": 8228191.813424714,
+        "y": 3971568.799420837
+       },
+       {
+        "x": 8228085.072875642,
+        "y": 3971533.705531837
+       },
+       {
+        "x": 8227978.3323265705,
+        "y": 3971498.611642837
+       },
+       {
+        "x": 8227871.591777498,
+        "y": 3971463.5177538367
+       },
+       {
+        "x": 8227764.851228426,
+        "y": 3971428.423864837
+       },
+       {
+        "x": 8227658.1106793545,
+        "y": 3971393.329975837
+       },
+       {
+        "x": 8227551.370130282,
+        "y": 3971358.2360868366
+       },
+       {
+        "x": 8227444.62958121,
+        "y": 3971323.1421978367
+       },
+       {
+        "x": 8227337.8890321385,
+        "y": 3971288.0483088368
+       },
+       {
+        "x": 8227231.148483066,
+        "y": 3971252.9544198364
+       },
+       {
+        "x": 8227124.407933994,
+        "y": 3971217.8605308365
+       }
+      ],
+      "lengthM": 3032.1227589258083,
+      "goPct": 69.6969696969697,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex5-mountain-def-B-pb-fwdL-1",
+       "ex5-mountain-def-B-pb-fwdR-1"
+      ],
+      "carries": "16",
+      "full": true
+     },
+     {
+      "id": "A2",
+      "main": false,
+      "path": [
+       {
+        "x": 8230936.8778546825,
+        "y": 3970805.1678522807
+       },
+       {
+        "x": 8230845.881128427,
+        "y": 3970735.6332652844
+       },
+       {
+        "x": 8230754.884402172,
+        "y": 3970666.0986782885
+       },
+       {
+        "x": 8230663.887675917,
+        "y": 3970596.564091292
+       },
+       {
+        "x": 8230572.890949661,
+        "y": 3970527.029504296
+       },
+       {
+        "x": 8230481.894223405,
+        "y": 3970457.4949173
+       },
+       {
+        "x": 8230390.89749715,
+        "y": 3970387.9603303038
+       },
+       {
+        "x": 8230299.900770895,
+        "y": 3970318.4257433075
+       },
+       {
+        "x": 8230208.904044639,
+        "y": 3970248.891156311
+       },
+       {
+        "x": 8230117.907318383,
+        "y": 3970179.3565693153
+       },
+       {
+        "x": 8230026.9105921285,
+        "y": 3970109.821982319
+       },
+       {
+        "x": 8229935.913865874,
+        "y": 3970040.2873953227
+       },
+       {
+        "x": 8229844.917139618,
+        "y": 3969970.752808327
+       },
+       {
+        "x": 8229753.920413362,
+        "y": 3969901.2182213305
+       },
+       {
+        "x": 8229662.923687107,
+        "y": 3969831.6836343342
+       },
+       {
+        "x": 8229571.926960852,
+        "y": 3969762.1490473384
+       },
+       {
+        "x": 8229480.930234596,
+        "y": 3969692.614460342
+       },
+       {
+        "x": 8229364.510919631,
+        "y": 3969694.518055728
+       },
+       {
+        "x": 8229248.091604666,
+        "y": 3969696.4216511147
+       },
+       {
+        "x": 8229131.672289701,
+        "y": 3969698.325246501
+       },
+       {
+        "x": 8229015.252974736,
+        "y": 3969700.228841887
+       },
+       {
+        "x": 8228898.833659771,
+        "y": 3969702.1324372734
+       },
+       {
+        "x": 8228782.414344805,
+        "y": 3969704.0360326595
+       },
+       {
+        "x": 8228665.995029841,
+        "y": 3969705.939628046
+       },
+       {
+        "x": 8228549.575714875,
+        "y": 3969707.843223432
+       },
+       {
+        "x": 8228433.15639991,
+        "y": 3969709.746818818
+       },
+       {
+        "x": 8228316.737084946,
+        "y": 3969711.6504142047
+       },
+       {
+        "x": 8228200.31776998,
+        "y": 3969713.5540095908
+       },
+       {
+        "x": 8228083.898455015,
+        "y": 3969715.4576049773
+       },
+       {
+        "x": 8227967.47914005,
+        "y": 3969717.3612003634
+       },
+       {
+        "x": 8227851.059825085,
+        "y": 3969719.2647957494
+       },
+       {
+        "x": 8227734.6405101195,
+        "y": 3969721.168391136
+       },
+       {
+        "x": 8227618.221195155,
+        "y": 3969723.071986522
+       }
+      ],
+      "lengthM": 3079.0757801218915,
+      "goPct": 54.54545454545455,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex5-mountain-def-B-pb-fwdR-1"
+      ],
+      "carries": "16",
+      "full": true
+     },
+     {
+      "id": "A3",
+      "main": false,
+      "path": [
+       {
+        "x": 8228985.892459038,
+        "y": 3969194.7521740086
+       },
+       {
+        "x": 8228889.807040559,
+        "y": 3969133.288748248
+       },
+       {
+        "x": 8228793.7216220815,
+        "y": 3969071.825322488
+       },
+       {
+        "x": 8228697.636203604,
+        "y": 3969010.3618967272
+       },
+       {
+        "x": 8228601.550785125,
+        "y": 3968948.8984709666
+       },
+       {
+        "x": 8228505.465366647,
+        "y": 3968887.435045206
+       },
+       {
+        "x": 8228409.379948169,
+        "y": 3968825.971619446
+       },
+       {
+        "x": 8228313.294529691,
+        "y": 3968764.508193685
+       },
+       {
+        "x": 8228217.209111213,
+        "y": 3968703.0447679246
+       },
+       {
+        "x": 8228121.123692734,
+        "y": 3968641.5813421644
+       },
+       {
+        "x": 8228025.0382742565,
+        "y": 3968580.117916404
+       },
+       {
+        "x": 8227928.952855779,
+        "y": 3968518.654490643
+       },
+       {
+        "x": 8227832.8674373,
+        "y": 3968457.191064883
+       },
+       {
+        "x": 8227736.782018822,
+        "y": 3968395.7276391224
+       },
+       {
+        "x": 8227640.696600344,
+        "y": 3968334.264213362
+       },
+       {
+        "x": 8227544.611181866,
+        "y": 3968272.8007876016
+       },
+       {
+        "x": 8227448.525763388,
+        "y": 3968211.337361841
+       },
+       {
+        "x": 8227352.440344909,
+        "y": 3968149.8739360804
+       },
+       {
+        "x": 8227256.354926432,
+        "y": 3968088.4105103198
+       },
+       {
+        "x": 8227160.269507954,
+        "y": 3968026.9470845596
+       },
+       {
+        "x": 8227064.184089475,
+        "y": 3967965.483658799
+       },
+       {
+        "x": 8226947.774261966,
+        "y": 3967981.542117159
+       },
+       {
+        "x": 8226831.364434458,
+        "y": 3967997.600575519
+       },
+       {
+        "x": 8226714.954606949,
+        "y": 3968013.6590338787
+       },
+       {
+        "x": 8226598.54477944,
+        "y": 3968029.7174922386
+       },
+       {
+        "x": 8226482.134951931,
+        "y": 3968045.7759505985
+       },
+       {
+        "x": 8226365.725124423,
+        "y": 3968061.834408958
+       },
+       {
+        "x": 8226249.315296914,
+        "y": 3968077.892867318
+       },
+       {
+        "x": 8226132.905469405,
+        "y": 3968093.951325678
+       },
+       {
+        "x": 8226016.4956418965,
+        "y": 3968110.0097840377
+       },
+       {
+        "x": 8225900.0858143885,
+        "y": 3968126.0682423976
+       },
+       {
+        "x": 8225783.6759868795,
+        "y": 3968142.1267007575
+       },
+       {
+        "x": 8225667.266159371,
+        "y": 3968158.1851591174
+       },
+       {
+        "x": 8225550.8563318625,
+        "y": 3968174.2436174774
+       },
+       {
+        "x": 8225434.446504354,
+        "y": 3968190.3020758373
+       },
+       {
+        "x": 8225318.036676845,
+        "y": 3968206.360534197
+       },
+       {
+        "x": 8225201.626849336,
+        "y": 3968222.418992557
+       },
+       {
+        "x": 8225085.217021828,
+        "y": 3968238.4774509165
+       },
+       {
+        "x": 8224968.807194319,
+        "y": 3968254.5359092765
+       },
+       {
+        "x": 8224852.39736681,
+        "y": 3968270.5943676364
+       },
+       {
+        "x": 8224735.987539301,
+        "y": 3968286.6528259963
+       },
+       {
+        "x": 8224619.577711793,
+        "y": 3968302.711284356
+       },
+       {
+        "x": 8224503.167884284,
+        "y": 3968318.769742716
+       }
+      ],
+      "lengthM": 4054.9522327426484,
+      "goPct": 51.16279069767442,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex5-mountain-def-B-pb-fwdR-1"
+      ],
+      "carries": "16",
+      "full": true
+     }
+    ],
+    "score": 73,
+    "fails": 4,
+    "warns": 6,
+    "pending": false,
+    "data": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+    "from": {
+     "x": 8228690.126691953,
+     "y": 3970162.0150198718
+    },
+    "fromAssumed": false,
+    "itg": {},
+    "outlines": {},
+    "enFup": {
+     "x": -1395.8835313060513,
+     "y": 3104.6597543576804
+    }
+   },
+   "whatIf": {
+    "triggers": [
+     {
+      "id": "sup-A2",
+      "trigger": "Enemy on A2 (secondary)",
+      "who": "D Coy less 12 Pl (Res)",
+      "from": "D Coy less 12 Pl (Res)",
+      "to": "Sup 1",
+      "route": {
+       "pts": [
+        {
+         "x": 914.9606747964813,
+         "y": -1178.1298154199808
+        },
+        {
+         "x": 453.77982077155843,
+         "y": -2075.5425339044286
+        }
+       ],
+       "lengthM": 1008.9783780720002,
+       "min": 65,
+       "slowPct": 29,
+       "coveredPct": 100,
+       "detour": false,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 65,
+      "enemyMin": 179,
+      "st": "pass",
+      "reason": "65 min against the enemy's 179 min",
+      "coveredBy": "B Coy, R spur meanwhile"
+     },
+     {
+      "id": "sup-A3",
+      "trigger": "Enemy on A3 (secondary)",
+      "who": "D Coy less 12 Pl (Res)",
+      "from": "D Coy less 12 Pl (Res)",
+      "to": "Sup 2",
+      "route": {
+       "pts": [
+        {
+         "x": 914.9606747964813,
+         "y": -1178.1298154199808
+        },
+        {
+         "x": 958.0994422561846,
+         "y": -1200.5422785070266
+        },
+        {
+         "x": 995.5731674648805,
+         "y": -1225.5209426239967
+        },
+        {
+         "x": 1001.8206980104394,
+         "y": -1256.7471372892649
+        },
+        {
+         "x": 1039.2944232191353,
+         "y": -1281.725801406235
+        },
+        {
+         "x": 1076.7681484284403,
+         "y": -1306.704465526249
+        },
+        {
+         "x": 1114.2418736371365,
+         "y": -1331.683129643219
+        },
+        {
+         "x": 1148.591833575184,
+         "y": -1341.0486964302943
+        },
+        {
+         "x": 1186.0655587844892,
+         "y": -1366.027360550308
+        },
+        {
+         "x": 1223.539283993185,
+         "y": -1391.006024667278
+        },
+        {
+         "x": 1261.0130092024901,
+         "y": -1415.984688787292
+        },
+        {
+         "x": 1298.4867344111863,
+         "y": -1440.9633529042624
+        },
+        {
+         "x": 1335.9604596204913,
+         "y": -1465.942017024276
+        },
+        {
+         "x": 1373.4341848291874,
+         "y": -1490.920681141246
+        },
+        {
+         "x": 1410.9079100384922,
+         "y": -1515.8993452612601
+        },
+        {
+         "x": 1448.3816352471883,
+         "y": -1540.8780093782302
+        },
+        {
+         "x": 1485.8553604564936,
+         "y": -1565.856673498244
+        },
+        {
+         "x": 1523.3290856651895,
+         "y": -1590.835337615214
+        },
+        {
+         "x": 1545.1897135418603,
+         "y": -1618.9377670080073
+        },
+        {
+         "x": 1582.663438750557,
+         "y": -1643.9164311249774
+        },
+        {
+         "x": 1620.1371639598617,
+         "y": -1668.8950952449914
+        },
+        {
+         "x": 1657.6108891685576,
+         "y": -1693.8737593619614
+        },
+        {
+         "x": 1695.0846143778626,
+         "y": -1718.8524234819752
+        },
+        {
+         "x": 1732.5583395865588,
+         "y": -1743.831087598945
+        },
+        {
+         "x": 1738.8058701321177,
+         "y": -1775.0572822642134
+        },
+        {
+         "x": 1745.0534006770674,
+         "y": -1806.2834769264377
+        },
+        {
+         "x": 1751.3009312226263,
+         "y": -1837.5096715917057
+        },
+        {
+         "x": 1757.548461767576,
+         "y": -1868.7358662539305
+        },
+        {
+         "x": 1732.5697976493884,
+         "y": -1906.2095914644528
+        },
+        {
+         "x": 1707.5911335305918,
+         "y": -1943.6833166719314
+        },
+        {
+         "x": 1676.3649388668457,
+         "y": -1949.9308472171856
+        },
+        {
+         "x": 1645.1387442030996,
+         "y": -1956.17837776244
+        },
+        {
+         "x": 1617.0363148121326,
+         "y": -1978.0390056403287
+        },
+        {
+         "x": 1588.9338854211658,
+         "y": -1999.899633518217
+        },
+        {
+         "x": 1595.1814159661155,
+         "y": -2031.1258281804412
+        },
+        {
+         "x": 1601.4289465116742,
+         "y": -2062.352022845709
+        },
+        {
+         "x": 1623.2895743892582,
+         "y": -2090.4544522351543
+        },
+        {
+         "x": 1660.7632995985632,
+         "y": -2115.4331163551683
+        },
+        {
+         "x": 1695.1132595350887,
+         "y": -2124.798683142548
+        },
+        {
+         "x": 1729.4632194710055,
+         "y": -2134.164249926884
+        },
+        {
+         "x": 1766.9369446803107,
+         "y": -2159.142914046898
+        },
+        {
+         "x": 1804.4106698890066,
+         "y": -2184.121578163868
+        },
+        {
+         "x": 1835.6368645527527,
+         "y": -2177.874047618614
+        },
+        {
+         "x": 1845.0024313389154,
+         "y": -2143.524087683915
+        },
+        {
+         "x": 1854.3679981259907,
+         "y": -2109.174127745867
+        },
+        {
+         "x": 1851.8361361006757,
+         "y": -2075.5425339044286
+        }
+       ],
+       "lengthM": 1802.081940950377,
+       "min": 91,
+       "slowPct": 10,
+       "coveredPct": 100,
+       "detour": true,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 91,
+      "enemyMin": 254,
+      "st": "pass",
+      "reason": "91 min against the enemy's 254 min",
+      "coveredBy": "B Coy, R spur meanwhile"
+     },
+     {
+      "id": "cpen-main",
+      "trigger": "Penetration on A1 (main)",
+      "who": "D Coy less 12 Pl (Res)",
+      "from": "D Coy less 12 Pl (Res)",
+      "to": "C Pen posn",
+      "route": null,
+      "min": null,
+      "enemyMin": null,
+      "st": "unchecked",
+      "reason": "the main approach does not run through the plan's depth here: site the C Pen posn on the ground",
+      "coveredBy": ""
+     }
+    ],
+    "sups": [
+     {
+      "apch": "A2",
+      "label": "Sup 1",
+      "centre": {
+       "x": 453.77982077155843,
+       "y": -2075.5425339044286
+      },
+      "w": 1069.038303855675,
+      "h": 751.0850678088578,
+      "turnDeg": -11
+     },
+     {
+      "apch": "A3",
+      "label": "Sup 2",
+      "centre": {
+       "x": 1851.8361361006757,
+       "y": -2075.5425339044286
+      },
+      "w": 1069.038303855675,
+      "h": 751.0850678088578,
+      "turnDeg": -12
+     }
+    ],
+    "cpen": null,
+    "enemyToFdlMin": 175,
+    "enemyStartAssumed": false,
+    "enemyStartAssumedM": null,
+    "enemyFromFup": null,
+    "enemyClimbs": true,
+    "mover": "leading infantry",
+    "enemyInfo": {
+     "type": "inf",
+     "source": "symbols",
+     "go": 3,
+     "slow": 1,
+     "goSrc": "MW p 81",
+     "tracked": false,
+     "assaultMin": 2,
+     "assaultPreparedMin": 4,
+     "fupM": 1000
+    },
+    "ownGo": 3,
+    "ownMounted": false,
+    "enemyToFdlPreparedMin": 195
+   },
+   "confirm": [
+    "D Coy less 12 Pl (Res): walk (or drive) the routes to the counter-attack and C Pen posns and time them",
+    "A Coy, L spur: the ground, fields of fire and dead ground in front",
+    "B Coy, R spur: the ground, fields of fire and dead ground in front",
+    "D Coy less 12 Pl (Res): the ground, fields of fire and dead ground in front",
+    "12 Pl (D Coy), valley bed: the ground, fields of fire and dead ground in front",
+    "The enemy approaches, and that each is covered by fire"
+   ],
+   "assumptions": [
+    "Read as drawn: nothing was moved.",
+    "The threat is read from the 5 enemy symbols drawn.",
+    "Frontages from the own rows (IBB Annex U / V, OOW1; the Foxland rows of IC s113-114 are the En's); the en force from the En echelon (about three of the level below each level up, E)."
+   ],
+   "mapped": {
+    "task": "defence",
+    "syms": [
+     {
+      "id": "ex5-mountain-def-B-pb-fwdL-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A Coy, L spur",
+      "pts": [
+       {
+        "x": 8225698.516576422,
+        "y": 3971731.5759964134
+       },
+       {
+        "x": 8225992.1773931375,
+        "y": 3971244.9819976324
+       },
+       {
+        "x": 8226561.687908037,
+        "y": 3971462.6240576003
+       },
+       {
+        "x": 8226426.546046212,
+        "y": 3972287.9376179804
+       },
+       {
+        "x": 8226161.049060668,
+        "y": 3973080.7057716683
+       },
+       {
+        "x": 8225556.806864642,
+        "y": 3973003.6045716065
+       },
+       {
+        "x": 8225524.412892821,
+        "y": 3972435.0492482292
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdL",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-fwdR-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B Coy, R spur",
+      "pts": [
+       {
+        "x": 8226395.376588788,
+        "y": 3968918.111929113
+       },
+       {
+        "x": 8226688.926086011,
+        "y": 3968431.6365743554
+       },
+       {
+        "x": 8227258.436600909,
+        "y": 3968649.2255696664
+       },
+       {
+        "x": 8227123.294739086,
+        "y": 3969474.337875477
+       },
+       {
+        "x": 8226857.797753544,
+        "y": 3970266.779074411
+       },
+       {
+        "x": 8226253.555557518,
+        "y": 3970189.830273981
+       },
+       {
+        "x": 8226221.161585698,
+        "y": 3969621.41362728
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdR",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-depth-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "C Coy, L spur (2nd line)",
+      "pts": [
+       {
+        "x": 8224301.345647477,
+        "y": 3971380.8574982104
+       },
+       {
+        "x": 8224595.006464189,
+        "y": 3970894.144695048
+       },
+       {
+        "x": 8225164.405659597,
+        "y": 3971111.7801352944
+       },
+       {
+        "x": 8225029.263797775,
+        "y": 3971937.202200989
+       },
+       {
+        "x": 8224763.766812233,
+        "y": 3972729.8126215707
+       },
+       {
+        "x": 8224159.524616206,
+        "y": 3972652.8473874656
+       },
+       {
+        "x": 8224127.130644385,
+        "y": 3972084.309357167
+       }
+      ],
+      "base": null,
+      "pbRole": "depth",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-res-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "D Coy less 12 Pl (Res)",
+      "pts": [
+       {
+        "x": 8223252.382085731,
+        "y": 3969623.283812395
+       },
+       {
+        "x": 8223546.0429024445,
+        "y": 3969136.778729368
+       },
+       {
+        "x": 8224115.553417342,
+        "y": 3969354.3810209283
+       },
+       {
+        "x": 8223980.411555519,
+        "y": 3970179.543754485
+       },
+       {
+        "x": 8223714.914569977,
+        "y": 3970972.166995811
+       },
+       {
+        "x": 8223110.561054462,
+        "y": 3970895.079890734
+       },
+       {
+        "x": 8223078.27840213,
+        "y": 3970326.62849624
+       }
+      ],
+      "base": null,
+      "pbRole": "res",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-bed-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500001512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "12 Pl (D Coy), valley bed",
+      "pts": [
+       {
+        "x": 8225887.203113317,
+        "y": 3970844.9802286183
+       },
+       {
+        "x": 8225974.254955117,
+        "y": 3970493.3535228297
+       },
+       {
+        "x": 8225683.154486692,
+        "y": 3970420.277433322
+       },
+       {
+        "x": 8225596.1026448915,
+        "y": 3970771.9019116536
+       }
+      ],
+      "base": null,
+      "pbRole": "bed",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ax-valley",
+      "key": "25151403",
+      "name": "Main Attk",
+      "geo": "Area",
+      "sidc": "10062500001514030000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Valley",
+      "pts": [
+       {
+        "x": 8230675.611009789,
+        "y": 3971860.375867106
+       },
+       {
+        "x": 8228725.516170074,
+        "y": 3971744.2688658372
+       },
+       {
+        "x": 8227124.407933994,
+        "y": 3971217.8605308365
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ax-spur",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Spur",
+      "pts": [
+       {
+        "x": 8230936.8778546825,
+        "y": 3970805.1678522807
+       },
+       {
+        "x": 8229480.930234596,
+        "y": 3969692.614460342
+       },
+       {
+        "x": 8227618.221195155,
+        "y": 3969723.071986522
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ax-infiltration",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Infiltration",
+      "pts": [
+       {
+        "x": 8228985.892459038,
+        "y": 3969194.7521740086
+       },
+       {
+        "x": 8227064.184089475,
+        "y": 3967965.483658799
+       },
+       {
+        "x": 8224503.167884284,
+        "y": 3968318.769742716
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-fwdLUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A Coy, L spur",
+      "pts": [
+       {
+        "x": 8226019.005390418,
+        "y": 3972185.722195113
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdLUnit",
+      "pbRecipe": "bn-def-mtn-valley",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-fwdRUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B Coy, R spur",
+      "pts": [
+       {
+        "x": 8226715.754083291,
+        "y": 3969372.0137988725
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdRUnit",
+      "pbRecipe": "bn-def-mtn-valley",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-depthUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "C Coy, L spur (2nd line)",
+      "pts": [
+       {
+        "x": 8224621.7231419785,
+        "y": 3971834.856276385
+       }
+      ],
+      "base": null,
+      "pbRole": "depthUnit",
+      "pbRecipe": "bn-def-mtn-valley",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-resUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "D Coy less 12 Pl (Res)",
+      "pts": [
+       {
+        "x": 8223572.870899724,
+        "y": 3970077.3470134977
+       }
+      ],
+      "base": null,
+      "pbRole": "resUnit",
+      "pbRecipe": "bn-def-mtn-valley",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mtn-rifle"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-hq-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031002001211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "2",
+      "ech": null,
+      "label": "Bn HQ",
+      "pts": [
+       {
+        "x": 8222757.789588138,
+        "y": 3969872.6890721438
+       }
+      ],
+      "base": null,
+      "pbRole": "hq",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-mor-1",
+      "key": "15111402",
+      "name": "Mor Med - Land Eqpt",
+      "geo": "FPoint",
+      "sidc": "10031500001114020000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "81 mm Mor",
+      "pts": [
+       {
+        "x": 8223107.110150246,
+        "y": 3969960.3228375837
+       }
+      ],
+      "base": null,
+      "pbRole": "mor",
+      "pbRecipe": "bn-def-mtn-valley"
+     },
+     {
+      "id": "ex5-mountain-def-en-en-inf-bn",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061010161211000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "Inf Bn",
+      "pts": [
+       {
+        "x": 8231141.371759269,
+        "y": 3971977.2857087813
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-inf-bn"
+      }
+     },
+     {
+      "id": "ex5-mountain-def-en-en-ghatak-pl",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061000141211000000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "14",
+      "label": "Ghatak Pl",
+      "pts": [
+       {
+        "x": 8229335.213021147,
+        "y": 3969282.5143713625
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-inf-ghatak-pl"
+      }
+     }
+    ],
+    "posns": [
+     {
+      "id": "ex5-mountain-def-B-pb-fwdL-1",
+      "label": "A Coy, L spur",
+      "kind": "fwd",
+      "kindWhy": "built as fwdL",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8225698.516576422,
+        "y": 3971731.5759964134
+       },
+       {
+        "x": 8225992.1773931375,
+        "y": 3971244.9819976324
+       },
+       {
+        "x": 8226561.687908037,
+        "y": 3971462.6240576003
+       },
+       {
+        "x": 8226426.546046212,
+        "y": 3972287.9376179804
+       },
+       {
+        "x": 8226161.049060668,
+        "y": 3973080.7057716683
+       },
+       {
+        "x": 8225556.806864642,
+        "y": 3973003.6045716065
+       },
+       {
+        "x": 8225524.412892821,
+        "y": 3972435.0492482292
+       }
+      ],
+      "units": [
+       "A Coy, L spur"
+      ],
+      "c": {
+       "x": -1207.5369085501004,
+       "y": 475.8595842596453
+      },
+      "w": 1527.4717012881156,
+      "h": 1072.9337554281115,
+      "faceDeg": -22.44519656064604
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-fwdR-1",
+      "label": "B Coy, R spur",
+      "kind": "fwd",
+      "kindWhy": "built as fwdR",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8226395.376588788,
+        "y": 3968918.111929113
+       },
+       {
+        "x": 8226688.926086011,
+        "y": 3968431.6365743554
+       },
+       {
+        "x": 8227258.436600909,
+        "y": 3968649.2255696664
+       },
+       {
+        "x": 8227123.294739086,
+        "y": 3969474.337875477
+       },
+       {
+        "x": 8226857.797753544,
+        "y": 3970266.779074411
+       },
+       {
+        "x": 8226253.555557518,
+        "y": 3970189.830273981
+       },
+       {
+        "x": 8226221.161585698,
+        "y": 3969621.41362728
+       }
+      ],
+      "units": [
+       "B Coy, R spur"
+      ],
+      "c": {
+       "x": 977.429997234217,
+       "y": 1505.0669757161859
+      },
+      "w": 1526.9967750681478,
+      "h": 1072.8723223053387,
+      "faceDeg": -22.436130359606878
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-depth-1",
+      "label": "C Coy, L spur (2nd line)",
+      "kind": "depth",
+      "kindWhy": "built as depth",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8224301.345647477,
+        "y": 3971380.8574982104
+       },
+       {
+        "x": 8224595.006464189,
+        "y": 3970894.144695048
+       },
+       {
+        "x": 8225164.405659597,
+        "y": 3971111.7801352944
+       },
+       {
+        "x": 8225029.263797775,
+        "y": 3971937.202200989
+       },
+       {
+        "x": 8224763.766812233,
+        "y": 3972729.8126215707
+       },
+       {
+        "x": 8224159.524616206,
+        "y": 3972652.8473874656
+       },
+       {
+        "x": 8224127.130644385,
+        "y": 3972084.309357167
+       }
+      ],
+      "units": [
+       "C Coy, L spur (2nd line)"
+      ],
+      "c": {
+       "x": -692.4618960437053,
+       "y": -608.436109805631
+      },
+      "w": 1527.4078741804474,
+      "h": 1072.947934399511,
+      "faceDeg": -22.43126115873174
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-res-1",
+      "label": "D Coy less 12 Pl (Res)",
+      "kind": "res",
+      "kindWhy": "built as res",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "15",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8223252.382085731,
+        "y": 3969623.283812395
+       },
+       {
+        "x": 8223546.0429024445,
+        "y": 3969136.778729368
+       },
+       {
+        "x": 8224115.553417342,
+        "y": 3969354.3810209283
+       },
+       {
+        "x": 8223980.411555519,
+        "y": 3970179.543754485
+       },
+       {
+        "x": 8223714.914569977,
+        "y": 3970972.166995811
+       },
+       {
+        "x": 8223110.561054462,
+        "y": 3970895.079890734
+       },
+       {
+        "x": 8223078.27840213,
+        "y": 3970326.62849624
+       }
+      ],
+      "units": [
+       "D Coy less 12 Pl (Res)"
+      ],
+      "c": {
+       "x": 914.9606747964813,
+       "y": -1178.1298154199808
+      },
+      "w": 1527.1975769366786,
+      "h": 1072.9786682983683,
+      "faceDeg": -22.44591997873334
+     },
+     {
+      "id": "ex5-mountain-def-B-pb-bed-1",
+      "label": "12 Pl (D Coy), valley bed",
+      "kind": "fwd",
+      "kindWhy": "nothing of its size in front of it",
+      "ech": "15",
+      "echBy": "label",
+      "echSize": "14",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8225887.203113317,
+        "y": 3970844.9802286183
+       },
+       {
+        "x": 8225974.254955117,
+        "y": 3970493.3535228297
+       },
+       {
+        "x": 8225683.154486692,
+        "y": 3970420.277433322
+       },
+       {
+        "x": 8225596.1026448915,
+        "y": 3970771.9019116536
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 90.35600383734473,
+       "y": 513.5630352833186
+      },
+      "w": 380.3562884077019,
+      "h": 354.5008884596723,
+      "faceDeg": 64.7808060126923
+     }
+    ],
+    "posnEch": "15",
+    "planEch": "16",
+    "threat": {
+     "at": {
+      "x": 8228690.126691953,
+      "y": 3970162.0150198718
+     },
+     "from": "enemy",
+     "why": "the 5 enemy symbols drawn"
+    },
+    "frame": {
+     "anchor": {
+      "x": 8225202.083331533,
+      "y": 3970859.879670754
+     },
+     "bearing": 1.7682624505570779,
+     "k": 1.2001400694730455,
+     "pivot": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "unclear": [],
+    "built": {
+     "recipe": "bn-def-mtn-valley",
+     "meta": {
+      "orbatUnit": "inf-coy-mtn-rifle"
+     },
+     "allRound": false
+    },
+    "front": null
+   }
+  }
+ }
+}

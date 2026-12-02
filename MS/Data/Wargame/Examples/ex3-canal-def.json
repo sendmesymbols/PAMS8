@@ -846,7 +846,66 @@
      "reason": "needs terrain data"
     }
    ],
-   "moves": [],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u4",
+     "to": [
+      74.451912,
+      31.5241427
+     ],
+     "label": "D Coy to Sup 1",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.451912,
+        31.5241427
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4422654,
+       31.5263682
+      ],
+      [
+       74.451912,
+       31.5241427
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u4",
+     "to": [
+      74.4593955,
+      31.5200333
+     ],
+     "label": "D Coy to C Pen posn",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.4593955,
+        31.5200333
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4422654,
+       31.5263682
+      ],
+      [
+       74.4593955,
+       31.5200333
+      ]
+     ],
+     "mounted": false
+    }
+   ],
    "obstacles": [
     {
      "id": "ob1",
@@ -1046,7 +1105,66 @@
      "reason": "needs terrain data"
     }
    ],
-   "moves": [],
+   "moves": [
+    {
+     "id": "m3",
+     "unit": "u23",
+     "to": [
+      74.449356,
+      31.52422
+     ],
+     "label": "D Coy to Sup 1",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.449356,
+        31.52422
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4412551,
+       31.5098866
+      ],
+      [
+       74.449356,
+       31.52422
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m4",
+     "unit": "u23",
+     "to": [
+      74.464158,
+      31.519164
+     ],
+     "label": "D Coy to C Pen posn",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.464158,
+        31.519164
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4412551,
+       31.5098866
+      ],
+      [
+       74.464158,
+       31.519164
+      ]
+     ],
+     "mounted": false
+    }
+   ],
    "obstacles": [
     {
      "id": "ob6",

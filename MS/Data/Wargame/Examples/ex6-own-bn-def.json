@@ -422,7 +422,95 @@
      "reason": "needs terrain data"
     }
    ],
-   "moves": [],
+   "moves": [
+    {
+     "id": "m1",
+     "unit": "u3",
+     "to": [
+      74.1094132,
+      32.8598316
+     ],
+     "label": "2 to Sup 1",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.1094132,
+        32.8598316
+       ]
+      }
+     },
+     "route": [
+      [
+       74.114612,
+       32.8550748
+      ],
+      [
+       74.1094132,
+       32.8598316
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u3",
+     "to": [
+      74.1200244,
+      32.8656789
+     ],
+     "label": "2 to Sup 2",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.1200244,
+        32.8656789
+       ]
+      }
+     },
+     "route": [
+      [
+       74.114612,
+       32.8550748
+      ],
+      [
+       74.1200244,
+       32.8656789
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m3",
+     "unit": "u3",
+     "to": [
+      74.1172235,
+      32.8469628
+     ],
+     "label": "2 to C Pen posn",
+     "trigger": {
+      "kind": "decision",
+      "needBy": {
+       "enAt": [
+        74.1172235,
+        32.8469628
+       ]
+      }
+     },
+     "route": [
+      [
+       74.114612,
+       32.8550748
+      ],
+      [
+       74.1172235,
+       32.8469628
+      ]
+     ],
+     "mounted": false
+    }
+   ],
    "obstacles": [],
    "demolitions": [],
    "sensors": [],

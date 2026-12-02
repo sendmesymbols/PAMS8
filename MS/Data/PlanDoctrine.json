@@ -3790,8 +3790,10 @@
     "fightOnObjMin": {
       "ph1": 90,
       "ph2": 60,
+      "ph1Hard": 120,
+      "ph2Hard": 90,
       "basis": "D",
-      "src": "Understanding Aprc Sec I p 21 para 25 (Timings of Fighting on Obj): normal defence Ph 1 1.5 h, Ph 2 1 h (a tough area with bunkers 2 h and 1.5 h); the specimen Time Req p 24 (fighting on obj Ph 1 90 mins, Ph 2 60 mins). A Bn's figures (a study guide; no pamphlet prints them), taken for a Coy too: the longer time is the safe side for the night check (Mechs of Aprc (Attk) p 5 gives a Coy 45-60 min for Ph 1). Used for the time the op needs (the H-hour sum: H by night so that it and the reorganisation end before daylight, IC s68 para 13 b p 334); the through-the-Obj walk at the assault pace is kept when it is longer.",
+      "src": "Understanding Aprc Sec I p 21 para 25 (Timings of Fighting on Obj): normal defence Ph 1 1.5 h, Ph 2 1 h (a tough area with bunkers 2 h and 1.5 h); the specimen Time Req p 24 (fighting on obj Ph 1 90 mins, Ph 2 60 mins). A Bn's figures (a study guide; no pamphlet prints them), taken for a Coy too: the longer time is the safe side for the night check (Mechs of Aprc (Attk) p 5 gives a Coy 45-60 min for Ph 1). Used for the time the op needs (the H-hour sum: H by night so that it and the reorganisation end before daylight, IC s68 para 13 b p 334); the through-the-Obj walk at the assault pace is kept when it is longer. ph1Hard / ph2Hard are the same paragraph's figures for a tough area with bunkers (2 h, 1.5 h), read by the wargame's assault model when an attack phase marks its Obj as bunkered.",
       "refs": [
         { "book": "UAPRC", "page": "21", "quote": "Timings of Fighting on Obj", "role": "rule", "checked": { "status": "ok", "pdfPage": 25, "on": "2026-11-28", "how": "pdftotext of Material/Literature/1. Books/12. Understanding Aprc.pdf" } },
         { "book": "UAPRC", "page": "24", "quote": "Fighting on obj Ph", "role": "context", "checked": { "status": "ok", "pdfPage": 28, "on": "2026-11-28", "how": "pdftotext of Material/Literature/1. Books/12. Understanding Aprc.pdf" } }

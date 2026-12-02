@@ -657,6 +657,29 @@ MS/
   time on watch, `detect.meanTimeMin.drone`); the ground read takes them in. Board: `droneTypesFrom` / `droneTypeOf`
   (the service's word rule) read the local doctrine, the **drone** gap lists per drone only what the book leaves out,
   map styles `drone-en` / `drone-en-orbit`. `run.mjs` 272 (345 with the service), `doctrine.mjs` 590.
+  **Phase 9** (3 Dec 2026, the Own attack timed, the En counter-attack; `23-wargame.md` "Phase 9"): GeoCore model
+  `assault` times an attack course from H phase by phase: the leave from the Assy Area (a decision, the march on the
+  ground with the plan check's spare), on / taken / reorganised per Obj at the books' single figures (PlanDoctrine
+  `attack.*`: FUP 5 min, 3 min a 100 m, fighting 90 / 60 min or `ph1Hard` / `ph2Hard` with bunkers, reorg 40 min), a
+  later phase's H2 and its gap (IBB p 176 c), done before first light by night (IC s68 p 334), the race against each En
+  C Attk (not a fight) and the aim's `capturedBy` (nested Objs: the nearest centre). Gather reads `Course.attack` from
+  each attack check's groups (Obj, FUP, SL, `after`, phase lines; axes from the arrowhead; assault units by role, label
+  or the nearest two up; Assy by role, else a 2525D Assembly Area behind the FUP within 8 km, IBB p 180; an Obj from an
+  En posn named "En ..."), the En's C Attk options from his C Attk arrows and his units within `attack.counter.fromM`
+  beyond the last Obj, each `reaction: { from: 'H', echelon }` (WargameDoctrine `reaction.rowByEchelon`: a Coy or less
+  GSP p 83 35-40 min, a Bn IDD p 5 2-4 h, a Bde 4-6 h, a Corps not timed), and `capturedBy` from the Aprc's `limits.by`.
+  Board Start counts, clock legs, map `atk-*`, THE ATTACK in the Aprc text. ex2 / ex7 / ex9 carry it; the agreement
+  `fixtures.mjs` adds 12 attack cases against `PlanAttack.attackTimes`. `run.mjs` 297 (370 with the service),
+  `doctrine.mjs` 603.
+  **Part C** (3 Dec 2026, the defence examples with their moves): the eight defence examples' courses checked with the
+  terrain in the harness (dev only: receiver `tools/wargame-test/terrain-checks.mjs`, harness script
+  `terrain-checks.browser.ts`, reports kept in `terrain-checks/<id>.json` with the plan file's sha256; the tab at its
+  defaults, its tile cache raised to 1024 while it runs); `make-examples.mjs` takes each one's Own moves from the
+  report's what-if and writes it twice (user: "both ... can be used"): `exN.json` gated geometry only (every course
+  plays its moves) and `exN.terrain.json` gated by the terrain check (a course with a failed row is stopped); index
+  `terrain`, `terrainFile`. Start view **Gates** chips, setting `wargame.exampleGates` (geometry default),
+  `useExample(id, gates?)`, `WargameFormat.exampleFileFor`. Plan files unchanged; ex4 (a delay), ex8 (no unit for its
+  Sup posns) and ex11 (moves blocked on the ground) have no moves. `run.mjs` 354 (427 with the service).
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;
