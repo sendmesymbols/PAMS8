@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { AirAvenue, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
+import type { AirAvenue, BridgeClass, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -22,6 +22,11 @@ export interface ScenarioOptions {
   visibility: 'odds' | 'clear' | 'haze' | 'fog';
   /** The bundle's movers, from the service's info; when given, every mover is checked against it. */
   movers?: string[] | null;
+  /**
+   * 2 Dec 2026: bridge classes the planner gave in answer to a finding's ask (or set in wargame.bridgeClasses), sent
+   * as scenario bridges[] (source answer) when they lie round the area; they come after the symbols' recce classes.
+   */
+  bridgeClasses?: Array<{ at: LonLat; class: number; label?: string }> | null;
   /**
    * The service's bundle carries the rain grid (info `grids` lists `rain`): ground "odds" with no pWet takes the month's
    * share of wet-ground days at the area's middle from it. False: pWet is needed; null / undefined: not known yet.
@@ -250,6 +255,15 @@ export const OBSTACLE_KEYS: Record<string, string> = {
 /** Phase 4: bridge symbols; one whose label says it is to be blown (Dml, demolish, reserved, blow) is a demolition. */
 export const BRIDGE_KEYS = new Set(['25271400', '25271100', '20110701']);
 const DML_WORDS = /\b(dml|demol\w*|reserved|blow\w*)\b/i;
+/** 2 Dec 2026: a bridge symbol whose label gives its load class (Cl 60, Class 40, MLC 70) is a recce class. */
+const CLASS_WORDS = /\b(?:cl|class|mlc)\s*[-:.]?\s*(\d{1,3})\b/i;
+
+/** The load class a bridge label gives (1-150), or null. */
+export function bridgeClassOf(label: string): number | null {
+  const m = CLASS_WORDS.exec(label || '');
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) && n >= 1 && n <= 150 ? n : null;
+}
 
 /**
  * Phase 4: where a course is supplied from, best first: a supply or replenishment point, then an admin or support
@@ -584,6 +598,21 @@ export function buildScenario(input: BuildInput): Built {
   if (obstaclesN) notes.push(`${obstaclesN} Own obstacle${obstaclesN > 1 ? 's' : ''} on the map timed against the En's ways (minefields by the book's breach time, ditches and wire by the way round).`);
   if (enObstacles) notes.push(`${enObstacles} En obstacle${enObstacles > 1 ? 's' : ''} on the map not read: the wargame times Own obstacles against the En.`);
   if (dmlN) notes.push(`${dmlN} bridge${dmlN > 1 ? 's' : ''} marked for demolition (a bridge symbol labelled Dml, demolish or reserved).`);
+  // 2 Dec 2026: bridge classes the planner knows: a bridge symbol (either side) whose label gives its class, then answers
+  const bridges: BridgeClass[] = [];
+  for (const s of syms) {
+    if (!BRIDGE_KEYS.has(s.key) || !s.pts.length) continue;
+    const label = (s.label || s.name || '').trim();
+    const cls = bridgeClassOf(label);
+    if (cls === null) continue;
+    bridges.push({ id: `bc${bridges.length + 1}`, label: label || `Br ${bridges.length + 1}`, at: toLonLat(centroid(s.pts)), class: cls, source: 'recce' });
+  }
+  const recceN = bridges.length;
+  for (const a of o.bridgeClasses ?? []) {
+    if (!a || !Array.isArray(a.at) || a.at.length !== 2 || !Number.isFinite(a.at[0]) || !Number.isFinite(a.at[1])) continue;
+    if (!Number.isFinite(a.class) || a.class < 1 || a.class > 150) continue;
+    bridges.push({ id: `bc${bridges.length + 1}`, label: a.label || `Br ${bridges.length + 1}`, at: [a.at[0], a.at[1]], class: a.class, source: 'answer' });
+  }
   const supplySyms = syms.filter((s) => s.side === 'own' && SUPPLY_KEYS[s.key] && s.pts.length);
   const medical = syms.filter((s) => s.side === 'own' && s.key === MEDICAL_KEY && s.pts.length);
   let sourced = 0;
@@ -797,6 +826,17 @@ export function buildScenario(input: BuildInput): Built {
     inputs: (o.inputs ?? []).filter((i) => i && typeof i.path === 'string' && Number.isFinite(i.value)).map((i) => ({ path: i.path, value: i.value, reason: i.reason ?? 'Your figure (wargame.inputs).' })),
   };
   if (airAvenues.length) scenario.air = { avenues: airAvenues };
+  if (bridges.length) {
+    // answers far from the area are left out (the service would say each is not near any road bridge)
+    const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+    const near = (p: LonLat) => p[0] >= Math.min(...xs) - 0.3 && p[0] <= Math.max(...xs) + 0.3 && p[1] >= Math.min(...ys) - 0.3 && p[1] <= Math.max(...ys) + 0.3;
+    const sent = bridges.filter((b) => b.source === 'recce' || near(b.at));
+    if (sent.length) {
+      scenario.bridges = sent;
+      const ans = sent.length - recceN;
+      notes.push(`Bridge classes sent: ${[recceN ? `${recceN} from bridge symbols labelled with a class (Cl 60)` : '', ans ? `${ans} from your answers` : ''].filter(Boolean).join(', ')}; each taken for the road bridge nearest it.`);
+    }
+  }
   if (o.ground === 'odds' && (scenario.conditions.pWet == null)) {
     if (o.rainOdds) {
       notes.push("Ground odds: the chance of wet ground is the month's share of wet-ground days at the area's middle, from the bundle's rain grid (set wargame.pWet to give your own).");

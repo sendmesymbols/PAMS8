@@ -1000,6 +1000,7 @@
     "visibility": "odds",
     "areaMarginM": 3000,
     "inputs": [],
+    "bridgeClasses": [],
     "alarmMin": 30,
     "reportErrorM": 500,
     "local": {

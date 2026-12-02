@@ -639,6 +639,14 @@ MS/
   Ground "odds" with no `pWet` takes the month's `wet_MM` at the area's middle when the service's `info` bundle lists
   `grids: rain` (GeoCore validation, weather model; board Gather `rainOdds`, Analyst batch). `run.mjs` 251 (320 with the
   service), `doctrine.mjs` 383.
+  **Bridge classes** (2 Dec 2026, data gap 4; the user: "use whatever you have, users can be asked about when certain
+  bridge comes into question"): the map's class, the weak list (`network/weak_bridges.json` by pipeline
+  `weak_bridges.py`, below class 50, `road.weakBridges`) and the planner's classes (scenario `bridges[]`: bridge
+  symbols labelled Cl 60 / Class 40 / MLC 70, answers kept in `pamsExtras.wargame.bridges`, `wargame.bridgeClasses`)
+  on the road network and the ground grid alike (`road.bridgeSnapM` 150 m); tracked columns refuse unrecorded bridges
+  across country too; **Bridges to confirm** (`f-bridges`, finding `asks`, map style `ask`) asks for a bridge's class
+  when it would give a tracked move a quicker way (`road.bridgeAskMin` 10 min) or its only way; the Finding view's
+  Give the class box. `run.mjs` 257 (326 with the service), `doctrine.mjs` 394.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

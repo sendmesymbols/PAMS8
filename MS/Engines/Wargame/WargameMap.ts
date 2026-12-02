@@ -60,6 +60,8 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'drone-orbit': { style: 'square', size: 16, c: OWN, hollow: true },
   demolish: { style: 'x', size: 16, c: EN, hollow: true },
   bridge: { style: 'square', size: 11, c: GREY, hollow: true },
+  // 2 Dec 2026: a bridge of unrecorded class a finding asks about (Bridges to confirm)
+  ask: { style: 'square', size: 14, c: SEEN, hollow: true },
   'obstacle-meet': { style: 'diamond', size: 11, c: EN },
   'reserve-site': { style: 'circle', size: 15, c: OWN, hollow: true },
   'reserve-now': { style: 'circle', size: 11, c: OWN },

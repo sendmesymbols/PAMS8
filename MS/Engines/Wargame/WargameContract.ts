@@ -29,6 +29,28 @@ export interface Scenario {
   /** Phase 7 (additive): the reports a branch applied, oldest first, and the clock time of the latest branch. */
   reports?: Report[];
   nowH?: number;
+  /** 2 Dec 2026 (additive): bridges whose military load class the planner gives (a bridge symbol carrying its class, or an answer to an ask). */
+  bridges?: BridgeClass[];
+}
+
+/** A bridge whose load class the planner gives; the service takes it for the road bridge nearest it (WargameDoctrine road.bridgeSnapM). */
+export interface BridgeClass {
+  id: string;
+  label?: string;
+  at: LonLat;
+  class: number;
+  source?: 'recce' | 'answer';
+}
+
+/** A question a finding puts to the planner (2 Dec 2026): kind bridgeClass, a bridge of unrecorded class that decides a move. */
+export interface Ask {
+  kind: 'bridgeClass' | string;
+  id: string;
+  label: string;
+  at: LonLat;
+  why: string;
+  savesMin?: number;
+  moves?: string[];
 }
 
 /**
@@ -296,6 +318,8 @@ export interface Finding {
   map: MapSpec;
   runs: { n: number; seed: number; sample: number[] };
   gate?: { name: string; st: GateState };
+  /** 2 Dec 2026 (additive): what the planner can answer to firm the finding up. */
+  asks?: Ask[];
 }
 
 /** What a finding draws: lines, areas and marks, all [lon, lat]. */

@@ -275,6 +275,8 @@ def main() -> int:
     ap.add_argument("--climate", type=Path, default=Path("work/climate"), help="climate.json / climate.bin (climate.py)")
     ap.add_argument("--visibility", type=Path, default=Path("work/visibility"),
                     help="visibility.json / visibility.bin (visibility.py; the OCOKA view by month)")
+    ap.add_argument("--osm", type=Path, default=Path("work/raw/osm_pakistan/pakistan.osm.pbf"),
+                    help="the OSM extract, for the weak bridge list's OSM bridge structure tags (weak_bridges.py)")
     ap.add_argument("--rain", type=Path, default=Path("work/rain"),
                     help="rain.json / rain.bin (rain.py; rain days and wet ground by month)")
     ap.add_argument("--wind", type=Path, default=Path("work/wind"),
@@ -338,6 +340,10 @@ def main() -> int:
     (args.bundle / "LICENSES.txt").write_text(licenses_text(lock, built, ncgdb), encoding="utf-8")
     log.info("manifest: profiles=%s zoom=%s built=%s", profiles, manifest["zoom"], built)
 
+    # the weak bridge list (weak_bridges.py) goes into network/ once it is copied, before the zip
+    if (args.bundle / "network" / "network.json").exists() and (args.bundle / "features" / "index.json").exists():
+        import weak_bridges
+        weak_bridges.write(args.bundle, args.osm)
     if not args.no_zip:
         args.zip.parent.mkdir(parents=True, exist_ok=True)
         n = 0

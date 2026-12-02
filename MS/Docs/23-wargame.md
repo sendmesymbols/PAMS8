@@ -479,6 +479,33 @@ nearest 4 within 300 km, no height correction.
 - Checks on the data (stations.json): July wet ground on 50 % of Lahore's days (10 mm or more on 21 %), 67 % at
   Islamabad (Chaklala), 17-20 % at Karachi; December 7 % or less on the plains.
 
+## Bridge classes (2 Dec 2026)
+
+Data gap 4 of the plan. The user's ruling: "use whatever you have, users can be asked about when certain bridge
+comes into question". In the live bundle 79 % of bridge edges on the road network have no recorded class (most
+motorway bridges among them); OSM gives 2 weight limits in 32,204 road bridges and NHA's inventory is not published,
+so the wargame uses every source it has and asks for the rest.
+
+- **Sources, in order:** the class the 1:50k map records on the road a bridge carries; the **weak list**
+  (`network/weak_bridges.json`, pipeline `weak_bridges.py`, run by `package.py` or on its own: 557 bridges whose
+  sheet words say wooden, suspension, temporary, rope, snow, natural, boats, foot, under construction or disused, plus
+  30 OSM suspension / floating / boardwalk / low water crossings), taken as below class 50 whatever the road says
+  (`WargameDoctrine road.weakBridges`, E); the planner's classes, which win over both: a bridge symbol whose label
+  gives its class (`Cl 60`, `Class 40`, `MLC 70`; either side) and the answers given on the board.
+- **One rule by road and across country:** a tracked column refuses a bridge below class 50 or of unrecorded class on
+  the road network and on the ground grid (the bundle's own rules make an unrecorded bridge SLOW-GO for tracks; the
+  wargame refuses it by default, gap 4). Each point takes the road bridge nearest it within `road.bridgeSnapM` (150 m).
+  Wheeled columns are not held to the class.
+- **Asked when in question:** each tracked move is routed again as if the unrecorded bridges carried it; a bridge on
+  that way is asked about when the way is quicker by `road.bridgeAskMin` (10 min) or more, or is the move's only way.
+  The finding **Bridges to confirm** (`f-bridges`) names each bridge (its own name, else the road it carries), what it
+  saves which move, and marks it on the map (`ask` style). Its Finding view has a **Give the class** box per bridge:
+  Set keeps the class with the plan (`pamsExtras.wargame.bridges`) and Gather sends it from the next run as scenario
+  `bridges[]` (source `answer`); an empty box takes it back. `wargame.bridgeClasses` holds classes known beforehand.
+- On the real bundle (the canal example with a unit set to tracked, moves of about 16 km): asks on five of eight
+  headings, such as "Bridge on Lahore - Wahga (saves A Coy 16 min by road)"; moves that used to cross unrecorded
+  bridges across country now have no way until their classes are given.
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through

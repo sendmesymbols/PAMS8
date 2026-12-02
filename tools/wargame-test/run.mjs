@@ -436,6 +436,26 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 4: medicalKind reads RAP, FTC, else ADS', S.medicalKind('RAP 2 FF') === 'rap' && S.medicalKind('Fwd Treatment Centre') === 'ftc' && S.medicalKind('Med') === 'ads');
   const bare = S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario.courses[0];
   check('Phase 4: a map with none of them gives empty lists and no supply', bare.obstacles.length === 0 && bare.demolitions.length === 0 && bare.supply === null);
+  // 2 Dec 2026: bridge classes: a bridge symbol whose label gives its class (either side), then the planner's answers
+  check('Bridges: a label gives a load class (Cl 60, Class 40, MLC 70); none, or out of 1-150, gives none',
+    S.bridgeClassOf('Br 7 Cl 60') === 60 && S.bridgeClassOf('Class 40 (wooden)') === 40 && S.bridgeClassOf('MLC70') === 70 && S.bridgeClassOf('Br Alpha') === null && S.bridgeClassOf('Cl 400') === null);
+  const brRecs = [...plan,
+    sym('brc1', '10032500002714000000', 'Polyline', [[lo + 0.03, la + 0.04], [lo + 0.031, la + 0.04]], 'Br Charlie Cl 60'),
+    sym('brc2', '10062500002714000000', 'Polyline', [[lo - 0.03, la + 0.04], [lo - 0.031, la + 0.04]], 'Br Delta Class 30'),
+    sym('brc3', '10032500002714000000', 'Polyline', [[lo, la + 0.05], [lo + 0.001, la + 0.05]], 'Br Echo dml'),
+  ];
+  const answers = [{ at: [lo + 0.01, la + 0.01], class: 70, label: 'Br on N-5' }, { at: [lo + 5, la + 5], class: 40, label: 'far away' }, { at: [lo, la], class: 999 }];
+  const bb = S.buildScenario({ records: brRecs, check: check1, apchs: { aas: [aa] }, options: { ...OPTS, bridgeClasses: answers } });
+  const br = bb.scenario?.bridges ?? [];
+  check('Bridges: symbols with a class are recce classes, then answers round the area; a far answer and a bad class left out',
+    br.length === 3 && br[0].class === 60 && br[0].source === 'recce' && br[1].class === 30 && br[1].source === 'recce' && br[2].class === 70 && br[2].source === 'answer' && br[2].label === 'Br on N-5',
+    JSON.stringify(br));
+  check('Bridges: the notes say where the classes came from', bb.notes.some((x) => /2 from bridge symbols labelled with a class/.test(x) && /1 from your answers/.test(x)));
+  check('Bridges: a bridge with a class is not a demolition unless labelled so', (bb.scenario?.courses[0].demolitions ?? []).length === 1);
+  check('Bridges: none known, no bridges field', !('bridges' in S.buildScenario({ records: plan, check: check1, options: OPTS }).scenario));
+  // a finding's asks in the contract shape
+  const askF = { id: 'f-bridges', kind: 'watch', asks: [{ kind: 'bridgeClass', id: 'br-5', label: 'Bridge on N-5', at: [70.05, 30.02], why: 'The only way' }] };
+  check('Bridges: a finding may carry asks (contract additive)', askF.asks[0].kind === 'bridgeClass' && Array.isArray(askF.asks[0].at));
 }
 
 // ── Phase 8: the Cells view: a picture on the map, the after-action table, the controller ──

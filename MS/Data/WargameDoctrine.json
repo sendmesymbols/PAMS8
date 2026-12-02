@@ -209,9 +209,26 @@
     "trackedBridges": {
       "value": "refuse below class 50 and not recorded",
       "basis": "E",
-      "src": "A tracked column's road route does not cross a bridge recorded below class 50, nor one whose class the 1:50k map does not record: a crossing of unknown class is never passable for heavy vehicles by default (Wargame plan section 15, gap 4). Wheeled columns are not held to the bridge class here.",
+      "src": "A tracked column's road route does not cross a bridge recorded below class 50, nor one whose class the 1:50k map does not record: a crossing of unknown class is never passable for heavy vehicles by default (Wargame plan section 15, gap 4). Wheeled columns are not held to the bridge class here. Since 2 Dec 2026 a class the planner gives (bridges[], engineer recce or an answer to the Bridges to confirm ask) replaces the map's, and a bridge the weak list names is below class 50 (road.weakBridges).",
       "decided": "2026-11-30, from the plan's gap 4 (agreed 29 Nov 2026)",
       "searched": "The network's crossing codebook (bridge class 60+, 50-59, below 50, not recorded) and the 1:50k map's load classes (recorded for few bridges)"
+    },
+    "weakBridges": {
+      "value": "below class 50: temporary, suspension, wooden, rope, snow, natural, boats, foot; under construction or disused; boat bridges; OSM suspension / simple-suspension / floating, boardwalk, low water crossing",
+      "basis": "E",
+      "src": "A bridge whose own record names a structure that does not carry a tank is taken as below class 50 whatever class its road carries: the 1:50k sheet's words beside it (grotbc.py bt / bs: temporary, suspension, wooden, rope, snow, natural, boats, foot; u/c, disused), a boat bridge, or OSM's bridge structure tags. The list is network/weak_bridges.json (pipeline weak_bridges.py: 557 from the map, 30 from OSM on 2 Dec 2026); the service takes the road bridge nearest each point within road.bridgeSnapM. A class the planner gives wins over it.",
+      "decided": "2026-12-02, the user: \"use whatever you have, users can be asked about when certain bridge comes into question\" (the weak-type cap offered on 10 Nov 2026 taken in)",
+      "searched": "FM 5-33 (1990) pp 2-13 and 4-10 to 4-11 (a bridge's class is set by its weakest span and cannot be read from imagery); the network's crossing codebook; the 1:50k sheets' crossing words; the OSM extract of 2026-10-28 (32,204 road bridges, 2 with a weight limit); NHA's bridge inventory is not published (2 Dec 2026)"
+    },
+    "bridgeSnapM": {
+      "value": 150,
+      "basis": "M",
+      "src": "A bridge point (a weak bridge of the list, or a class the planner gives) is taken for the road bridge nearest it within 150 m: the 1:50k crossing points and the road network's lines are drawn from different sources and lie up to some tens of metres apart; farther than this the point is said to be not used. Only the nearest bridge takes it, so a strong bridge beside a weak one is not capped with it."
+    },
+    "bridgeAskMin": {
+      "value": 10,
+      "basis": "M",
+      "src": "A bridge whose class the map does not record is asked about (Bridges to confirm) when a tracked move's road route over it would be quicker than its way without it by 10 minutes or more, or would be its only way: twice stream.steadyMin, so a bridge is asked about only where its class moves a deadline by more than the run-to-run settling."
     }
   },
   "way": {

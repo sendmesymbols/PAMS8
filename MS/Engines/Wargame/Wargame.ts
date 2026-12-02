@@ -59,6 +59,11 @@ export interface WargameOptions {
   alarmMin: number;
   /** Phase 7: how far off a report's place may be, metres, as the Report view starts it. */
   reportErrorM: number;
+  /**
+   * 2 Dec 2026: bridge classes known beforehand (engineer recce), sent with every scenario round them as answers:
+   * [{ at: [lon, lat], class, label }]. Answers given on the board are kept with the plan and come after these.
+   */
+  bridgeClasses: Array<{ at: LonLat; class: number; label?: string }>;
 }
 
 /** Phase 7: the report and orders being written in the Report view (nothing is sent until Run the branch). */
@@ -107,6 +112,7 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   inputs: [],
   alarmMin: 30,
   reportErrorM: 500,
+  bridgeClasses: [],
 };
 
 /** What the engine reads from the host; every hook may return null. */
@@ -142,6 +148,22 @@ export interface WargamePlanExtra {
   runs: Array<{ run: string; name: string; createdAt: string }>;
   last: string | null;
   scenario: Scenario | null;
+  /** 2 Dec 2026: the bridge classes the planner gave in answer to the Bridges to confirm asks. */
+  bridges?: Array<{ at: LonLat; class: number; label?: string }>;
+}
+
+/** 2 Dec 2026: bridge classes kept only when whole: a [lon, lat] place and a load class from 1 to 150. */
+export function cleanBridgeClasses(v: unknown): Array<{ at: LonLat; class: number; label?: string }> {
+  if (!Array.isArray(v)) return [];
+  const out: Array<{ at: LonLat; class: number; label?: string }> = [];
+  for (const b of v as any[]) {
+    const at = b?.at;
+    if (!Array.isArray(at) || at.length !== 2 || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) continue;
+    const c = Number(b.class);
+    if (!Number.isFinite(c) || c < 1 || c > 150) continue;
+    out.push({ at: [Number(at[0]), Number(at[1])], class: Math.round(c), ...(typeof b.label === 'string' && b.label ? { label: b.label.slice(0, 120) } : {}) });
+  }
+  return out;
 }
 
 /** The doctrine files the service reads (GeoCore internal/wargame/data/doctrine Files). */
@@ -214,6 +236,8 @@ export default class Wargame {
   private _busy: BoardState['busy'] = '';
   private _unwatch: (() => void) | null = null;
   private _history: WargamePlanExtra['runs'] = [];
+  /** 2 Dec 2026: bridge classes the planner gave on the board (answers to asks), kept with the plan. */
+  private _bridgeAnswers: Array<{ at: LonLat; class: number; label?: string }> = [];
   private _lastScenario: Scenario | null = null;
   private _svcReason = '';
   private _keyBound = false;
@@ -307,6 +331,7 @@ export default class Wargame {
       branch: () => void this.branch(),
       toParent: () => void this.toParent(),
       tryLever: (fid, xid) => void this.tryLever(fid, xid),
+      bridgeClass: (id, v) => this.answerBridge(id, v),
       cells: (a, v) => this._cells.act(a, v),
       cellsSet: (f, v) => this._cells.set(f, v),
       analyst: (a, v) => this._analyst.act(a, v),
@@ -656,6 +681,7 @@ export default class Wargame {
     next.alarmMin = Math.round(num(next.alarmMin, d.alarmMin, 0, 600));
     next.reportErrorM = Math.round(num(next.reportErrorM, d.reportErrorM, 1, 50000));
     if (!this._draft.orders.length && !this._draft.at) this._draft.errorM = next.reportErrorM;
+    next.bridgeClasses = cleanBridgeClasses(next.bridgeClasses);
     next.inputs = Array.isArray(next.inputs) ? next.inputs.filter((i) => i && typeof i.path === 'string' && /^[A-Za-z0-9_.]+$/.test(i.path) && typeof i.value === 'number' && Number.isFinite(i.value)) : [];
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
@@ -1041,6 +1067,7 @@ export default class Wargame {
           visibility: o.visibility, movers: bundle?.profiles ?? null, maxAreaKm2: this._info?.limits?.maxAreaKm2 ?? null,
           rainOdds: bundle ? (bundle.grids ?? []).includes('rain') : null,
           areaMarginM: o.areaMarginM, inputs: o.inputs,
+          bridgeClasses: [...o.bridgeClasses, ...this._bridgeAnswers],
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);
@@ -1276,8 +1303,39 @@ export default class Wargame {
   }
 
   planExtra(): WargamePlanExtra | null {
-    if (!this._history.length) return null;
-    return { runs: this._history.slice(), last: this._history[this._history.length - 1]?.run ?? null, scenario: this._lastScenario };
+    if (!this._history.length && !this._bridgeAnswers.length) return null;
+    const out: WargamePlanExtra = { runs: this._history.slice(), last: this._history[this._history.length - 1]?.run ?? null, scenario: this._lastScenario };
+    if (this._bridgeAnswers.length) out.bridges = this._bridgeAnswers.map((b) => ({ ...b, at: [b.at[0], b.at[1]] as LonLat }));
+    return out;
+  }
+
+  /**
+   * 2 Dec 2026: the planner's answer to a Bridges to confirm ask: the bridge's military load class (1-150), kept with
+   * the plan and sent as scenario bridges[] from the next run. An empty value takes the answer back. Returns why not.
+   */
+  answerBridge(askId: string, value: string): string | null {
+    const ask = (this._set?.findings ?? []).flatMap((f) => f.asks ?? []).find((a) => a.id === askId && a.kind === 'bridgeClass');
+    if (!ask) return 'That bridge is no longer asked about.';
+    const same = (p: LonLat) => Math.abs(p[0] - ask.at[0]) < 1e-5 && Math.abs(p[1] - ask.at[1]) < 1e-5;
+    const t = String(value ?? '').trim();
+    if (!t) {
+      this._bridgeAnswers = this._bridgeAnswers.filter((b) => !same(b.at));
+      this._showNotice(`${ask.label}: your class taken back. Run again to use the map's record.`);
+      return null;
+    }
+    const n = Number(t.replace(/^(?:cl(?:ass)?|mlc)\s*/i, ''));
+    if (!Number.isFinite(n) || n < 1 || n > 150) {
+      this._showNotice(`${ask.label}: "${t}" is not a load class (1 to 150).`);
+      return 'not a load class';
+    }
+    this._bridgeAnswers = [...this._bridgeAnswers.filter((b) => !same(b.at)), { at: [ask.at[0], ask.at[1]], class: Math.round(n), label: ask.label }];
+    this._showNotice(`${ask.label}: class ${Math.round(n)} taken. Run again to use it (it rides with the plan from now on).`);
+    return null;
+  }
+
+  /** 2 Dec 2026: the bridge classes the planner gave on the board. */
+  bridgeAnswers(): Array<{ at: LonLat; class: number; label?: string }> {
+    return this._bridgeAnswers.map((b) => ({ ...b, at: [b.at[0], b.at[1]] as LonLat }));
   }
 
   loadPlanExtra(data: unknown): boolean {
@@ -1285,6 +1343,7 @@ export default class Wargame {
     if (!d || !Array.isArray(d.runs)) return false;
     this._history = d.runs.filter((r) => r && typeof r.run === 'string' && /^r-\d{4,9}$/.test(r.run)).map((r) => ({ run: r.run, name: String(r.name ?? ''), createdAt: String(r.createdAt ?? '') }));
     this._lastScenario = (d.scenario as Scenario) ?? null;
+    this._bridgeAnswers = cleanBridgeClasses(d.bridges);
     if (this._enabled && this._history.length) void this._resume(this._history[this._history.length - 1].run);
     return true;
   }
@@ -1318,6 +1377,7 @@ export default class Wargame {
       mapOn: this._mapOn,
       compare: this._compare,
       notice: this._boardNote,
+      bridgeAnswers: this._bridgeAnswers,
       aprcText: this._aprcFallback,
       // change A: the Aprc is on and takes the forecast as drafted paragraphs
       aprcOn: !!this._host.takeAprc && this._host.aprcClock() !== null,

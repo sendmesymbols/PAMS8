@@ -118,6 +118,8 @@ export interface BoardState {
   cells?: CellsView | null;
   /** Phase 8: the Analyst view (batches, what happened, the calibration report). */
   analyst?: AnalystView | null;
+  /** 2 Dec 2026: the bridge classes the planner gave in answer to asks (shown beside each ask). */
+  bridgeAnswers?: Array<{ at: [number, number]; class: number; label?: string }>;
   /** Phase 7: the decision alarm at the clock time: decisions due within the set time, and the ids of those passed. */
   alarm?: { due: Array<{ id: string; title: string; minutes: number; text: string }>; passed: string[]; alarmMin: number } | null;
 }
@@ -174,6 +176,8 @@ export interface BoardActions {
   analystSet(field: string, value: string): void;
   /** Phase 7: try a finding's lever as a branch at the clock time. */
   tryLever(fid: string, xid: string): void;
+  /** 2 Dec 2026: the planner's load class for a bridge a finding asks about ("" takes it back). */
+  bridgeClass(askId: string, value: string): void;
 }
 
 export const DOCK_EVENT = 'ms-dock-change';
@@ -432,6 +436,12 @@ export class WargameBoard {
       case 'branch': this._act.branch(); break;
       case 'parent': this._act.toParent(); break;
       case 'lever': if (t.dataset.fid && t.dataset.x) this._act.tryLever(t.dataset.fid, t.dataset.x); break;
+      case 'bridge-class': {
+        const id = t.dataset.x ?? '';
+        const inp = [...(this._el?.querySelectorAll<HTMLInputElement>('input[data-brc]') ?? [])].find((x) => x.dataset.brc === id) ?? null;
+        if (id) this._act.bridgeClass(id, inp?.value ?? '');
+        break;
+      }
       case 'cell':
         if (t.dataset.c === 'side') this._act.cellsSet('side', t.dataset.v ?? '');
         else this._act.cells(t.dataset.c ?? '', t.dataset.v ?? '');
@@ -752,6 +762,19 @@ export class WargameBoard {
     }
     const canTry = s.run?.status === 'done' && s.service.state !== 'unavailable';
     if (f.fix.length) parts.push(`<div class="ms-wg-msg"><b>Levers</b> <span class="ms-wg-meta">each worked out on the same runs; shown only when it beats the run-to-run spread. Try it plays the lever as a branch of this run (same seeds) and says what changed</span><ul class="ms-wg-ul">${f.fix.map((x) => `<li>${esc(x.text)}${x.odds ? `: in time ${esc(oddsText(x.odds))}` : ''}${x.cost ? `. Cost: ${esc(x.cost)}` : ''}${x.change && canTry ? ` <button class="ms-wg-btn" data-act="lever" data-fid="${esc(f.id)}" data-x="${esc(x.id)}">Try it</button>` : ''}</li>`).join('')}</ul></div>`);
+    // 2 Dec 2026: what the finding asks of the planner: a bridge's load class (engineer recce), kept with the plan
+    const asks = (f.asks ?? []).filter((a) => a.kind === 'bridgeClass');
+    if (asks.length) {
+      const given = (at: [number, number]) => (s.bridgeAnswers ?? []).find((b) => Math.abs(b.at[0] - at[0]) < 1e-5 && Math.abs(b.at[1] - at[1]) < 1e-5);
+      parts.push(`<div class="ms-wg-msg ms-warn"><b>Give the class</b> <span class="ms-wg-meta">the load class from an engineer recce or what you know of the bridge; kept with the plan and sent from the next run (empty takes it back)</span>`
+        + `<ul class="ms-wg-ul">${asks.map((a) => {
+          const g = given(a.at);
+          const field = `<input type="number" min="1" max="150" step="1" data-brc="${esc(a.id)}" value="${g ? esc(g.class) : ''}" aria-label="${esc(`Load class of ${a.label}`)}" placeholder="Cl" style="width:64px;padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit">`;
+          return `<li><b>${esc(a.label)}</b>: ${esc(a.why)} ${field} <button class="ms-wg-btn" data-act="bridge-class" data-x="${esc(a.id)}">Set</button>${g ? ` <span class="ms-wg-meta">yours: class ${esc(g.class)}</span>` : ''}</li>`;
+        }).join('')}</ul>`
+        + `<div><button class="ms-wg-btn" data-act="gather">Gather again</button> <span class="ms-wg-meta">then Run from Start: the classes go with the scenario</span></div></div>`);
+      if (s.notice) parts.push(`<div class="ms-wg-msg">${esc(s.notice)}</div>`);
+    }
     // phase 7: a lever tried as a branch that the service refused says why here, where it was tried
     if (s.report?.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.report.error)}</div>`);
     parts.push(`<div><b>What it rests on</b><div class="ms-wg-pf">${f.proof.map((p) => this._proof(p)).join('')}</div></div>`);

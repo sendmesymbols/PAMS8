@@ -5,7 +5,7 @@ Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled an
 (section 15); Phase 8 built 1 Dec 2026 and committed 2 Dec 2026 (GeoCore 94aff768, PAMS8 450e44e); every open
 choice settled by the user 2 Dec 2026 (section 15); the board's Analyst view (batch, what happened, calibration) built 2 Dec
 2026; a batch may vary an En option's prior since 2 Dec 2026 (section 15); data gap 1 (daily rain odds) closed 2 Dec 2026 by
-the bundle's rain grid (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+the bundle's rain grid, and data gap 4 (bridge classes) the same day by every source on hand and asks (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1255,7 +1255,13 @@ Data gaps:
    at once. Check the ORBAT first; if absent, they are scenario inputs.
 3. **Hit and kill chances.** The ORBAT has ranges only. Combat models stay off until figures with sources exist.
 4. **Bridge load classes** are recorded for few bridges. A crossing of unknown class is "not known" for vehicles,
-   never passable by default.
+   never passable by default. **Built 2 Dec 2026** (the user: "use whatever you have, users can be asked about when
+   certain bridge comes into question"): the map's record, the weak list (`network/weak_bridges.json`, below class 50,
+   `road.weakBridges` E) and the planner's classes (scenario `bridges[]`: bridge symbols labelled with a class, answers
+   on the board) on the road network and the ground grid alike; tracked columns refuse unrecorded bridges across
+   country too; a bridge whose class would give a tracked move a quicker way (`road.bridgeAskMin` 10 min) or its only
+   way is asked about in **Bridges to confirm** (finding `asks`, contract additive). No outside source fills the rest:
+   OSM 2 weight limits in 32,204 bridges, NHA's inventory not published, the 1967 code's Class AA only in some areas.
 5. **Supply consumption rates** by posture. Look in the logistics books already in the library; cite or ask.
 6. **Detection times.** `detect.meanTimeMin.*` has no book figure I know of. Search the books and published
    models; record the decision.
