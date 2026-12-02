@@ -157,7 +157,7 @@
       "value": 2000,
       "basis": "M",
       "src": "A move goes by road only when both its ends lie within 2 km of the bundle's road network; the legs to and from the road go cross-country (the least-cost way). Farther than that the road is not a sensible way to start or finish, and the move goes cross-country only.",
-      "note": "Proposed 30 Nov 2026."
+      "note": "Confirmed by the user, 2 Dec 2026 (Wargame open choices: \"Keep 2 km\")."
     },
     "state": {
       "value": "bad if condition Bad or Needs repair, a track, or unpaved; winding / hilly where the mountain test holds; else good",
@@ -230,7 +230,7 @@
       "value": 3000,
       "basis": "M",
       "src": "An En option that does not say what it is onto (an attack arrow drawn on the map ends short of its objective) is taken on to the Own posn nearest the end of its approach, when one lies within 3 km: the arrow points at it. The obstacle and bridge searches time him to that posn; timespace still times the approach as drawn.",
-      "note": "Fixed in the service (model.OntoNearestOwnM); listed here so it is not hidden."
+      "note": "Fixed in the service (model.OntoNearestOwnM); listed here so it is not hidden. Confirmed by the user, 2 Dec 2026 (Phase 4 choices: \"Accept all\")."
     }
   },
   "obstacle": {
@@ -239,7 +239,8 @@
       "basis": "E",
       "src": "A minefield's breach time is drawn each run between the book's figures for the light the En meets it in: by day from the time with a baby viper to the time without one; by night from a baby viper by moonlight to none on a dark night. Its planning figure is the quickest: never count on the En being slow (the safe end for Own, as ground the bundle cannot class leans to GO for the En). The user's own figure goes in the inputs as obstacle.breachH.",
       "decided": "2026-12-01, for the wargame's obstacle model (Wargame plan M11: the delay by the means the En holds, which the scenario does not give)",
-      "searched": "PlanDoctrine.json crossing.breach (IBB Annex Q p 468, the only breach times in the doctrine files: by day, moonlight and dark, with and without a baby viper, a 108 m lane a platoon); the scenario carries no En engineer means"
+      "searched": "PlanDoctrine.json crossing.breach (IBB Annex Q p 468, the only breach times in the doctrine files: by day, moonlight and dark, with and without a baby viper, a 108 m lane a platoon); the scenario carries no En engineer means",
+      "note": "Confirmed by the user, 2 Dec 2026 (Phase 4 choices: \"Accept all\")."
     }
   },
   "interdict": {
@@ -306,7 +307,8 @@
       "basis": "E",
       "src": "A road the network marks narrow carries traffic one way at a time: half the flow of a two-way road of its state. Every other road is taken as two-way, as the Move Planner takes it (MoveDoctrine.json road.crossing.twoWay).",
       "decided": "2026-12-01, for the wargame's msr model (the supply roads' weakest link)",
-      "searched": "MoveDoctrine.json road (the time-past-a-point rule, densities and speeds cited from SO's Hbk Sec 9 pp 901-903 and SD Vol II pp 14.1405, 14.1418: flow by density and speed, no rule for a narrow road); the network's narrow flag (network.json flagBits)"
+      "searched": "MoveDoctrine.json road (the time-past-a-point rule, densities and speeds cited from SO's Hbk Sec 9 pp 901-903 and SD Vol II pp 14.1405, 14.1418: flow by density and speed, no rule for a narrow road); the network's narrow flag (network.json flagBits)",
+      "note": "Confirmed by the user, 2 Dec 2026 (Phase 4 choices: \"Accept all\")."
     }
   },
   "supply": {
@@ -531,7 +533,8 @@
       "basis": "E",
       "src": "Expert medical treatment is taken as reached at the ADS, the evacuating unit of the medical battalion (LSF p 48); the run to the RAP is shorter, so the four-hour test at the ADS is the stricter one. The time a casualty takes from where he falls to the ambulance is not counted.",
       "decided": "2026-12-01, for the wargame's casevac model: safety first, the stricter test",
-      "searched": "LSF in full, 1 Dec 2026: 'expert' appears only on p 47, with no definition; pp 47-51 and Annex L pp 81-82 give the chain CAP, RAP, ADS, FTC"
+      "searched": "LSF in full, 1 Dec 2026: 'expert' appears only on p 47, with no definition; pp 47-51 and Annex L pp 81-82 give the chain CAP, RAP, ADS, FTC",
+      "note": "Confirmed by the user, 2 Dec 2026 (Phase 4 choices: \"Accept all\")."
     }
   },
   "combat": {
@@ -892,13 +895,13 @@
       "value": 10,
       "basis": "M",
       "src": "A forecast kind is judged only once it has this many actuals: with fewer, a share inside the 8-in-10 range says little (at 10 actuals, 6 inside is already unlikely, about 4 in 100, were the ranges right; 8 or 9 is what they forecast).",
-      "note": "Proposed 1 Dec 2026 (Wargame plan phase 8): confirm or change."
+      "note": "Confirmed by the user, 2 Dec 2026 (Phase 8 choices: \"Accept all\")."
     },
     "alpha": {
       "value": 0.05,
       "basis": "M",
       "src": "A kind's share is called off (ranges too narrow or too wide) when a share this far from 8 in 10 would come by chance less than 5 times in 100 were the ranges right (the two-sided binomial test).",
-      "note": "Proposed 1 Dec 2026 (Wargame plan phase 8): confirm or change."
+      "note": "Confirmed by the user, 2 Dec 2026 (Phase 8 choices: \"Accept all\")."
     }
   },
   "fires": {

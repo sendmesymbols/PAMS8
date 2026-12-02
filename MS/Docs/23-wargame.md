@@ -414,7 +414,7 @@ and nothing more.
 
 The analyst's **batch** (`POST /batches`), **actuals** (`POST /runs/{id}/actuals`) and **calibration** (`GET
 /calibration`) are the service's; the board has no view of them yet. The calibration's method settings are
-`WargameDoctrine.json calibration.minActuals` (10) and `calibration.alpha` (0.05), proposed.
+`WargameDoctrine.json calibration.minActuals` (10) and `calibration.alpha` (0.05), confirmed by the user on 2 Dec 2026.
 
 ## The plan file
 

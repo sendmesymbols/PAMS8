@@ -2,7 +2,8 @@
 
 Status: **Phases 1 to 5 built and committed (30 Nov - 1 Dec 2026); Phase 6 built and committed 1 Dec 2026;
 Phase 7 built and committed 1 Dec 2026 (GeoCore 865c2949); open items settled and changes A, B, C built 1 Dec 2026
-(section 15); Phase 8 built 1 Dec 2026, not committed.** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+(section 15); Phase 8 built 1 Dec 2026 and committed 2 Dec 2026 (GeoCore 94aff768, PAMS8 450e44e); every open
+choice settled by the user 2 Dec 2026 (section 15).** Every phase of this plan is now built. Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -968,8 +969,9 @@ negative (it stops at zero with a "ran out at" time).
   earlier rewrite left out; nothing else changed.
 - Tests: GeoCore `go test ./internal/wargame/... ./cmd/wargame/`; PAMS8 `run.mjs` 146, with the service 170;
   `doctrine.mjs` 172. Real data, 40 runs: Bn Def 1.4 s, Canal Def 2.7 s, Div Def 1.1 s.
-- Open (to confirm): the user's figures for supply and casualties are inputs by design; Phase 4 adds no new
-  additive change to an existing engine.
+- The user's figures for supply and casualties are inputs by design; Phase 4 adds no new additive change to an
+  existing engine. The choices above (`ground.ontoNearestOwnM` 3 km, `obstacle.breachRange`, `casevac.expertAt`,
+  `msr.narrowShare`) were confirmed by the user on 2 Dec 2026 ("Accept all").
 
 ### Phase 5: break my plan, courses compared, to the Aprc
 
@@ -1166,8 +1168,9 @@ the user and never applied to a doctrine file by the service.
 - Tests: GeoCore all pass; `run.mjs` 193, with the service 251 (a game made, the truth, clock, inject, end);
   `doctrine.mjs` 373. Real data (Example 1, the harness): a game made from the board, the truth in about 2 s, a Blue
   order by click worked out again, the clock, an inject, the end and the after-action table.
-- Open (to confirm): `calibration.minActuals` 10 and `alpha` 0.05 (M, proposed); no default report delay (0 unless
-  White sets one); Red orders the option only; a `conditions` inject re-plays from H.
+- Confirmed by the user on 2 Dec 2026 ("Accept all"): `calibration.minActuals` 10 and `alpha` 0.05 (M); no default
+  report delay (0 unless White sets one); Red orders the option only, up to H; a `conditions` inject re-plays from H;
+  static Own posns reach Red only by White's report or ruling; the truth's En option is the game's, not the tracker's.
 
 ---
 
@@ -1261,8 +1264,13 @@ Additive changes to existing code, each needing the user's OK (all three given a
 
 Open items settled by the user on 1 Dec 2026 (each marked in its `note` in `WargameDoctrine.json`): the report weights
 0.25 / 0.75 kept; the alarm 30 min; and, "Accept all", `stream.*`, `decide.inTimeAt` 0.8, `discovery.*`, `lever.*`,
-`fires.shiftMin`, the breakpoint marks and the combat stand-ins. Still proposed and not put to the user: `road.snapM`
-and the Phase 4 choices listed in that phase's done list.
+`fires.shiftMin`, the breakpoint marks and the combat stand-ins.
+
+Settled by the user on 2 Dec 2026: `road.snapM` 2 km kept; "Accept all" for the Phase 4 choices
+(`ground.ontoNearestOwnM`, `obstacle.breachRange`, `casevac.expertAt`, `msr.narrowShare`) and for the Phase 8 choices
+(the calibration's `minActuals` and `alpha`, no default report delay, Red orders the option only, a `conditions`
+inject re-plays from H, static Own posns reach Red only through White, the truth's En option held by the game). No
+choice in this plan is open now; the data gaps above remain, and each stand-in gives way when a book gives a figure.
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 
