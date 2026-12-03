@@ -1196,7 +1196,10 @@ export class WargameBoard {
         + `<div class="ms-wg-num" title="Killing grounds, killing zones and engagement areas drawn by Own"><b>${c.killing ?? 0}</b>Killing areas</div>`
         + `<div class="ms-wg-num" title="Air avenues from the Ground Guide's IPB air reading"><b>${c.air ?? 0}</b>Air avenues</div>`
         // Phase 9: an Own attack's phases and the En counter-attacks against it (shown only when an attack is read)
-        + (c.phases != null ? `<div class="ms-wg-num" title="Own attack phases read from Check my plan: axis, Obj, FUP, SL and Assy Area"><b>${c.phases}</b>Attack phases</div>`
+        // Phase 14: read from the symbols alone when the course has no plan check (said on the tile)
+        + (c.phases != null ? (c.atkFromSymbols
+          ? `<div class="ms-wg-num" title="Own attack phases read from the symbols alone (no Check my plan): each axis with its Obj, FUP and SL drawn; no gates, the check's rows not judged"><b>${c.phases}</b>Attack phases, read from the symbols (no plan check)</div>`
+          : `<div class="ms-wg-num" title="Own attack phases read from Check my plan: axis, Obj, FUP, SL and Assy Area"><b>${c.phases}</b>Attack phases</div>`)
           + `<div class="ms-wg-num" title="En counter-attacks: C Attk arrows drawn and En units in depth beyond the last Obj"><b>${c.catk ?? 0}</b>C Attk options</div>` : '')
         // Phase 11: courses that cross water (a built crossing plan with its check's reading of the water)
         + (c.crossings != null ? `<div class="ms-wg-num" title="Courses that cross water: the boats, rafts, bridge and tanks timed from the plan check's reading of it"><b>${c.crossings}</b>Crossings</div>` : '')

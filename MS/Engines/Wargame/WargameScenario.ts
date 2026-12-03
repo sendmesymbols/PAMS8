@@ -4,8 +4,8 @@
 // the options, converts Web Mercator to [lon, lat] itself, and returns the scenario with every gap named.
 // The scenario carries ORBAT ids only, never ORBAT content.
 
-import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrArea, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
+import { attackEchelonOf, isAxisKey, mergeCoyArrows, readSymbols, strengthOfSyms, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
+import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackLeftOut, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrArea, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -71,6 +71,11 @@ export interface AttackFigures {
   assyFromObjMaxM?: number | null;
   /** The En's counter-attack force waits up to this far beyond the last Obj (PlanDoctrine attack.counter.fromM, E). */
   counterFromM?: number | null;
+  /**
+   * Phase 14: each echelon's strength in rifle-Coy equivalents (PlanDoctrine enemy.levels.<ech>.strength, SO's Hbk 2019
+   * pp 601-611): an attack read from its symbols is planned at the echelon Check my plan gives it from these.
+   */
+  levels?: Record<string, number> | null;
 }
 
 /** Phase 9: the attack figures of a PlanDoctrine.json document. */
@@ -81,6 +86,12 @@ export function attackFiguresFrom(plan: any): AttackFigures {
   const out: AttackFigures = {};
   if (Number.isFinite(top) && top > 0) out.assyFromObjMaxM = top;
   if (Number.isFinite(from) && from > 0) out.counterFromM = from;
+  const lv = plan?.enemy?.levels;
+  if (lv && typeof lv === 'object') {
+    const levels: Record<string, number> = {};
+    for (const [k, v] of Object.entries(lv)) { const n = Number((v as any)?.strength); if (/^\d+$/.test(k) && Number.isFinite(n) && n > 0) levels[k] = n; }
+    if (Object.keys(levels).length) out.levels = levels;
+  }
   return out;
 }
 
@@ -193,7 +204,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number; advAxes?: number; advEchelons?: number; szDls?: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; atkFromSymbols?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number; advAxes?: number; advEchelons?: number; szDls?: number };
 }
 
 const R = 6378137;
@@ -566,6 +577,8 @@ const ASSY_KEY = '25150200', FUP_KEY = '25140302', SL_KEY = '25140303', PL_KEY =
 const ECH_WORD: Record<string, string> = { '11': 'Det', '12': 'Sec', '13': 'Sec', '14': 'Pl', '15': 'Coy', '16': 'Bn', '17': 'Regt', '18': 'Bde', '21': 'Div' };
 /** The defaults Gather says it used when PlanDoctrine.json was not read: its own values. */
 const ATTACK_DEFAULTS = { assyFromObjMaxM: 8000, counterFromM: 4000 };
+/** PlanDoctrine enemy.levels' strengths (rifle-Coy equivalents), taken when the file was not read (phase 14). */
+const LEVEL_DEFAULTS: Record<string, number> = { '14': 0.33, '15': 1, '16': 4, '17': 4, '18': 12, '21': 36, '22': 108 };
 
 type XYm = { x: number; y: number };
 /** A local flat frame in metres round a latitude: distances and sides at the scale of an attack. */
@@ -617,7 +630,7 @@ interface PhaseRead { phase: AttackPhase; level: number; ring: XYm[]; centre: Lo
  */
 function readAttack(
   c: Course, ck: any, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, own: ScenarioUnit[], limits: any,
-  fig: { assyMaxM: number }, notes: string[],
+  fig: { assyMaxM: number }, notes: string[], strict = false,
 ): PhaseRead[] {
   const groups: any[] = Array.isArray(ck?.groups) ? ck.groups.filter((g: any) => Array.isArray(g?.axis?.pts) && g.axis.pts.length >= 2) : [];
   if (ck?.task !== 'attack' || !groups.length) return [];
@@ -672,13 +685,40 @@ function readAttack(
     gs.push({ g, id: String(g.id), label: String(g.label || '').trim(), axis, tail, head, flipped, obj, fupSym: flipped ? null : g.fup ?? null, level: 1, units: [] });
   }
   if (flippedN) notes.push(`${flippedN} attack axis${flippedN > 1 ? 'es' : ''} read from the arrowhead as drawn (the plan check took the other end as the head): ${flippedN > 1 ? 'their' : 'its'} Obj, FUP and SL read again from it.`);
+  // phase 14 (strict: read from the symbols alone, the user's rule of 3 Dec 2026): an axis is timed only with its arrow,
+  // Obj, FUP and SL drawn; each one left out is named with what it lacks
+  const leftOut: AttackLeftOut[] = [];
+  const axisName = (x: G) => (/^\d+$/.test(x.label) ? `Axis ${x.label}` : x.label || `Axis ${gs.indexOf(x) + 1}`);
+  const leave = (x: G, lacks: AttackLeftOut['lacks']) => {
+    leftOut.push({ label: axisName(x), lacks });
+    const why: Record<string, string> = { obj: 'no Obj within 2 km of its head: an advance drawn by hand is not timed (build it in the Intelligent Deployment tab)', fup: 'no FUP of its own within 4 km of its tail', sl: 'no SL (a later phase: or phase line) within 1.5 km of its tail', units: `no Own ${ECH_WORD[ECH_BELOW[String(ck.planEch ?? '')] ?? '15'] ?? 'unit'} of the course to assault on it`, phase: 'it follows an axis left out' };
+    notes.push(`Attack axis ${axisName(x)} left out: ${lacks.map((k) => why[k]).join('; ')}.`);
+  };
   const noObj = gs.filter((x) => !x.obj);
-  for (const x of noObj) notes.push(`Attack axis ${x.label || x.id} left out: no Obj within 2 km of its head.`);
+  for (const x of noObj) {
+    if (strict) leave(x, ['obj']);
+    else notes.push(`Attack axis ${x.label || x.id} left out: no Obj within 2 km of its head.`);
+  }
   let ph = gs.filter((x) => x.obj);
   if (!ph.length) return [];
   // the phases: the check's (a built plan's roles, an axis from beside another's Obj), else the phase lines crossed
   const ids = new Set(ph.map((x) => x.id));
   for (const x of ph) if (x.g.after && ids.has(String(x.g.after))) x.afterG = String(x.g.after);
+  // read from the symbols: the plan check's own rule (PlanCheck checkAttack): a built axis2 follows the axis; an axis whose
+  // tail lies within 1.5 km of another's Obj and goes deeper is a later phase from it (IBB p 186)
+  if (strict && !ph.some((x) => x.afterG)) {
+    for (const x of ph) {
+      const role = String(x.g.axis?.pbRole ?? '');
+      if (role === 'axis2') { const y = ph.find((z) => z.g.axis?.pbRole === 'axis'); if (y && y !== x) x.afterG = y.id; continue; }
+      if (role) continue;
+      for (const y of ph) {
+        if (y === x || y.obj === x.obj || y.afterG === x.id || String(y.g.axis?.pbRole ?? '') !== '') continue;
+        const t = F(y.tail), oi = F(midLL(x.obj!.ring)), oj = F(midLL(y.obj!.ring));
+        const deeper = Math.hypot(oi.x - t.x, oi.y - t.y) > Math.hypot(oj.x - t.x, oj.y - t.y);
+        if (distTo(F(x.tail), xy(y.obj!.ring)) <= 1500 && deeper) { x.afterG = y.id; break; }
+      }
+    }
+  }
   const fups = mine.filter((s) => s.key === FUP_KEY);
   if (!ph.some((x) => x.afterG)) {
     const lines = mine.filter((s) => s.key === PL_KEY && s.pts.length >= 2).map((s) => xy(ll(s.pts)));
@@ -712,17 +752,48 @@ function readAttack(
     return fups.filter((f) => f !== used && !(used && f.id === used.id)).map((f) => ({ f, d: distTo(t, xy(ll(f.pts))) })).filter((y) => y.d <= 4000).sort((a, b) => a.d - b.d)[0]?.f ?? null;
   };
   for (const x of ph) { const f = fupOf(x); if (f) fupOfCache.set(x.id, f); }
+  // the SL: a built plan's (by its role), else the SL (a later phase: or the phase line) nearest the axis's start within
+  // 1.5 km; never one inside the Obj (the check takes the SL nearest the whole axis, which can be a later phase's)
+  const slCache = new Map<string, any>();
+  for (const x of ph) {
+    const objXY = xy(x.obj!.ring);
+    const okSl = (s: any) => Array.isArray(s?.pts) && s.pts.length >= 2 && !inRing(F(midLL(ll(s.pts))), objXY);
+    let slSym = !x.flipped && x.g.sl?.pbRole && okSl(x.g.sl) ? x.g.sl : null;
+    if (!slSym) {
+      const t = F(x.tail);
+      slSym = mine.filter((s) => (s.key === SL_KEY || (x.afterG && s.key === PL_KEY)) && okSl(s))
+        .map((s) => ({ s, d: distTo(t, xy(ll(s.pts))) })).filter((y) => y.d <= 1500).sort((a, b) => a.d - b.d)[0]?.s ?? null;
+    }
+    if (slSym) slCache.set(x.id, slSym);
+  }
+  if (strict) {
+    // an axis lacking its FUP or SL is left out before the units are given out, and so is every phase that follows it
+    const out = new Set<string>();
+    for (const x of ph) {
+      const lacks: AttackLeftOut['lacks'] = [];
+      if (!fupOfCache.has(x.id)) lacks.push('fup');
+      if (!slCache.has(x.id)) lacks.push('sl');
+      if (lacks.length) { leave(x, lacks); out.add(x.id); }
+    }
+    let grew = true;
+    while (grew) { grew = false; for (const x of ph) if (!out.has(x.id) && x.afterG && out.has(x.afterG)) { leave(x, ['phase']); out.add(x.id); grew = true; } }
+    ph = ph.filter((x) => !out.has(x.id));
+    if (!ph.length) return [];
+  }
   // the units: a built role's or the Coys named in the axis label, else the nearest of the level below the plan's
   const courseUnits = own.filter((u) => c.units.includes(u.id));
   const below = ECH_BELOW[String(ck.planEch ?? '')] ?? '15';
   const taken = new Set<string>();
+  const unitsBy = new Map<string, 'role' | 'label' | 'nearest'>();
   for (const x of ph) {
     const roles = ASSAULT_ROLES[String(x.g.axis?.pbRole ?? '')];
     let us = roles ? courseUnits.filter((u) => u.role && roles.includes(u.role)) : [];
+    if (us.length) unitsBy.set(x.id, 'role');
     if (!us.length && x.label) {
       // the units named in the axis label ("A Coy, B Coy"): a name has a letter in it (an arrow numbered "2" names none)
       const names = x.label.split(/\s*(?:,|&|\/|\band\b)\s*/i).map(baseLabel).filter((n) => /[a-z]/.test(n));
       us = courseUnits.filter((u) => names.includes(baseLabel(u.label)) && (!u.echelon || u.echelon === below) && !taken.has(u.id));
+      if (us.length) unitsBy.set(x.id, 'label');
     }
     if (us.length) { x.units = us.map((u) => u.id); us.forEach((u) => taken.add(u.id)); }
   }
@@ -755,7 +826,11 @@ function readAttack(
   const dropped = new Set(ph.filter((x) => !x.units.length).map((x) => x.id));
   let grew = true;
   while (grew) { grew = false; for (const x of ph) if (!dropped.has(x.id) && x.afterG && dropped.has(x.afterG)) { dropped.add(x.id); grew = true; } }
-  for (const x of ph) if (dropped.has(x.id)) notes.push(`Attack axis ${x.label || x.id} left out: ${x.units.length ? 'it follows a phase left out' : `no Own ${ECH_WORD[below] ?? 'unit'} of the course to assault on it`}.`);
+  for (const x of ph) {
+    if (!dropped.has(x.id)) continue;
+    if (strict) leave(x, [x.units.length ? 'phase' : 'units']);
+    else notes.push(`Attack axis ${x.label || x.id} left out: ${x.units.length ? 'it follows a phase left out' : `no Own ${ECH_WORD[below] ?? 'unit'} of the course to assault on it`}.`);
+  }
   ph = ph.filter((x) => !dropped.has(x.id));
   if (!ph.length) return [];
   // the Assy Area of a first phase: the built role, else a 2525D Assembly Area behind the FUP no farther from the Obj
@@ -773,16 +848,7 @@ function readAttack(
     const fupPts = fupSym ? ll(fupSym.pts) : [];
     const fup: LonLat[] = fupPts.length >= 3 ? fupPts : fupPts.length ? [midLL(fupPts)] : [x.tail];
     if (!fupPts.length) notes.push(`${x.label || x.id}: no FUP drawn for it, taken at the axis's start.`);
-    // the SL: a built plan's (by its role), else the SL (a later phase: or the phase line) nearest the axis's start within
-    // 1.5 km; never one inside the Obj (the check takes the SL nearest the whole axis, which can be a later phase's)
-    const objXY = xy(ring);
-    const okSl = (s: any) => Array.isArray(s?.pts) && s.pts.length >= 2 && !inRing(F(midLL(ll(s.pts))), objXY);
-    let slSym = !x.flipped && x.g.sl?.pbRole && okSl(x.g.sl) ? x.g.sl : null;
-    if (!slSym) {
-      const t = F(x.tail);
-      slSym = mine.filter((s) => (s.key === SL_KEY || (x.afterG && s.key === PL_KEY)) && okSl(s))
-        .map((s) => ({ s, d: distTo(t, xy(ll(s.pts))) })).filter((y) => y.d <= 1500).sort((a, b) => a.d - b.d)[0]?.s ?? null;
-    }
+    const slSym = slCache.get(x.id) ?? null;
     const p: AttackPhase = { id: phaseId.get(x.id)!, label: /^\d+$/.test(x.label) ? `Axis ${x.label}` : x.label || `Ph ${x.level}`, units: x.units, fup: fup.map(r7), axis: x.axis.map(r7), obj: ring.map(r7), objLabel: objName(x.obj!) };
     if (x.afterG) p.after = phaseId.get(x.afterG);
     if (slSym?.pts?.length >= 2) p.sl = ll(slSym.pts).map(r7);
@@ -801,6 +867,10 @@ function readAttack(
       else if (behind(unitsMid)) { p.assy = r7(unitsMid); fromUnits.push(p.label); }
       else noAssy.push(p.label);
     }
+    if (strict) {
+      p.read = { units: unitsBy.get(x.id) ?? 'nearest', sl: slSym?.key === SL_KEY ? 'sl' : 'phaseLine', obj: x.obj!.en ? 'posn' : 'objective' };
+      if (p.assy) p.read.assy = fromUnits.includes(p.label) ? 'units' : 'drawn';
+    }
     const a = F(x.tail), h = F(x.head), L = Math.hypot(h.x - a.x, h.y - a.y) || 1;
     out.push({ phase: p, level: x.level, ring: xy(ring), centre: objC, dir: { x: (h.x - a.x) / L, y: (h.y - a.y) / L }, followed: false });
   }
@@ -808,9 +878,37 @@ function readAttack(
   const who = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
   if (fromUnits.length) notes.push(`${who(fromUnits)}: no Assy Area drawn, so the march to the FUP is timed from where the assault units stand (behind the FUP).`);
   if (noAssy.length) notes.push(`${who(noAssy)}: no Assy Area behind the FUP within ${Math.round(fig.assyMaxM / 1000)} km of the Obj (IBB s42 para 1 c p 180) and the assault units stand ahead of the FUP, so the march to the FUP and the latest leave are not timed. Draw a 2525D Assembly Area behind the FUP to time them.`);
-  notes.push(`Course ${c.id} attacks in ${out.length} phase${out.length > 1 ? 's' : ''}: ${out.map((r) => `${r.phase.label} (${r.phase.units.map((id) => own.find((u) => u.id === id)!.label).join(', ')}) onto ${r.phase.objLabel}${r.phase.after ? ` after ${out.find((y) => y.phase.id === r.phase.after)!.phase.label}` : ''}`).join('; ')}; by ${night === true ? 'night' : night === false ? 'day' : 'the light at H (the plan does not say)'}${bunkers ? ', bunkers on the Obj (the Aprc)' : ''}.`);
-  c.attack = { night, phases: out.map((r) => r.phase) } as Attack;
+  notes.push(`Course ${c.id} attacks in ${out.length} phase${out.length > 1 ? 's' : ''}${strict ? ', read from the symbols (no plan check)' : ''}: ${out.map((r) => `${r.phase.label} (${r.phase.units.map((id) => own.find((u) => u.id === id)!.label).join(', ')}) onto ${r.phase.objLabel}${r.phase.after ? ` after ${out.find((y) => y.phase.id === r.phase.after)!.phase.label}` : ''}`).join('; ')}; by ${night === true ? 'night' : night === false ? 'day' : 'the light at H (the plan does not say)'}${bunkers ? ', bunkers on the Obj (the Aprc)' : ''}.`);
+  c.attack = (strict
+    ? { night, phases: out.map((r) => r.phase), from: 'symbols', ...(leftOut.length ? { leftOut } : {}) }
+    : { night, phases: out.map((r) => r.phase) }) as Attack;
   return out;
+}
+
+/** Phase 14: a built attack recipe's id (bn-attk-..., div-attk-..., bde-attk-mtn-salient ...). */
+const isAttackRecipe = (r: string) => /(^|-)attk(-|$)/.test(r);
+
+/**
+ * Phase 14: the check-shaped reading readAttack takes, made from a course's symbols when it has no Check my plan: a
+ * course drawn by hand, or a built attack plan, whose symbols Check my plan would read as an attack (PlanCheck mapPlan:
+ * an Own axis, FUP, SL or BOF, and an En drawn or no Own posn); its axes (Coy arrows side by side merged, as the check
+ * merges them) as groups with nothing matched, its echelon by the check's strength rule. Null when it is not one.
+ */
+function symbolsAttack(c: Course, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, levels: Record<string, number>): any | null {
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const mine = syms.filter((s) => s.side === 'own' && s.pts.length && (!planOf(s) || planOf(s) === c.planId));
+  if (c.planId && !mine.some((s) => isAttackRecipe(String(s.pbRecipe ?? attrsOf.get(String(s.id))?.pbRecipe ?? '')))) return null;
+  const ownAttack = mine.some((s) => isAxisKey(s.key) || s.key === FUP_KEY || s.key === SL_KEY || s.key === '25152100');
+  const enDrawn = syms.some((s) => s.side === 'enemy' && (isPosnKey(s.key) || isUnit(s)));
+  if (!ownAttack || !(enDrawn || !mine.some((s) => isPosnKey(s.key)))) return null;
+  const axes = mergeCoyArrows(mine.filter((s) => isAxisKey(s.key) && s.pts.length >= 2));
+  if (!axes.length) return null;
+  const meta = mine.find((s) => s.pbMeta)?.pbMeta ?? null;
+  return {
+    task: 'attack', from: 'symbols', planEch: attackEchelonOf(strengthOfSyms(mine, (e) => (e ? levels[e] ?? 0 : 0))),
+    groups: axes.map((a) => ({ id: a.id, label: a.label, axis: a, obj: null, fup: null, sl: null })),
+    mapped: { built: meta ? { meta } : null },
+  };
 }
 
 // ── Phase 11: an attack across a water obstacle, read from a built crossing plan's roles and its Check my plan ──────
@@ -2039,15 +2137,28 @@ export function buildScenario(input: BuildInput): Built {
   // ── Phase 9: each course's attack, from its own check, else the last check for the course it was made on ──
   const atkFig = { assyMaxM: o.attack?.assyFromObjMaxM ?? ATTACK_DEFAULTS.assyFromObjMaxM, counterM: o.attack?.counterFromM ?? ATTACK_DEFAULTS.counterFromM };
   const reads = new Map<Course, PhaseRead[]>();
+  const symRead = new Set<Course>();
   for (const c of courses) {
     let r = readAttack(c, checkFor(c), syms, attrsOf, own, input.limits, { assyMaxM: atkFig.assyMaxM }, notes);
     // Phase 11: a built crossing plan is an attack across the water
     if (!r.length) r = readCrossing(c, checkFor(c), syms, attrsOf, own, input.limits, notes, missing);
+    // Phase 14: a course with no plan check, drawn by hand or built for an attack, read from its symbols alone
+    if (!r.length && !checkFor(c)) {
+      const ck = symbolsAttack(c, syms, attrsOf, o.attack?.levels ?? LEVEL_DEFAULTS);
+      if (ck) {
+        r = readAttack(c, ck, syms, attrsOf, own, input.limits, { assyMaxM: atkFig.assyMaxM }, notes, true);
+        if (r.length) {
+          symRead.add(c);
+          notes.push(`Course ${c.id} has no plan check: its attack is read from the symbols alone (each axis with its Obj, FUP and SL drawn), with no gates; the check's rows are not judged. Run Check my plan on it to judge them.`);
+        } else notes.push(`Course ${c.id} has no plan check and none of its axes can be read from the symbols (each said above): its attack is not timed.`);
+      }
+    }
     if (r.length) reads.set(c, r);
   }
   if (reads.size && (o.attack?.assyFromObjMaxM == null || o.attack?.counterFromM == null)) {
     notes.push(`The attack figures were not read from PlanDoctrine.json: its values taken (Assy Area within ${ATTACK_DEFAULTS.assyFromObjMaxM / 1000} km of the Obj, IBB s42 para 1 c p 180; the En's counter-attack force within ${ATTACK_DEFAULTS.counterFromM / 1000} km beyond it).`);
   }
+  if (symRead.size && !o.attack?.levels) notes.push("The echelons' strengths were not read from PlanDoctrine.json (enemy.levels): its values taken to size the attack read from the symbols.");
   // ── Phase 10: each course's withdrawal or delay, from its built plan and its own check ──
   const wdrs = new Map<Course, WdrRead>();
   for (const c of courses) {
@@ -2247,9 +2358,12 @@ export function buildScenario(input: BuildInput): Built {
   const wdrKind = [...wdrs.values()].filter((w) => !w.divSz).map((w) => w.kind);
   const kind: ScenarioKind = o.kind ?? (wdrKind.length ? (wdrKind.every((k) => k === 'delay') ? 'delay' : 'wdr')
     : ['attack', 'crossing'].includes((input.check ?? courses.map(checkFor).find(Boolean))?.task) ? 'attk'
+    : symRead.size && !(input.check ?? courses.map(checkFor).find(Boolean)) ? 'attk'
     : advs.size && !reads.size ? 'adv' : 'def');
   const counts: Built['counts'] = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
   if (reads.size) { counts.phases = [...reads.values()].reduce((a, r) => a + r.length, 0); counts.catk = catkN; }
+  // phase 14: the courses whose attack was read from the symbols alone (no plan check)
+  if (symRead.size) counts.atkFromSymbols = symRead.size;
   const crossN = courses.filter((c) => c.attack?.crossing).length;
   if (crossN) counts.crossings = crossN;
   if (wdrs.size) { counts.wdrGroups = [...wdrs.values()].reduce((a, w) => a + w.groups, 0); counts.wdrPosns = [...wdrs.values()].reduce((a, w) => a + w.posns, 0); }

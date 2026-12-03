@@ -243,7 +243,8 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   if (decisions.length) blocks.push({ key: 'decisions', title: 'DECISIONS (soonest first)', head: 'Decisions (Soonest First)', lettered: true, lines: decisions.map(line) });
   // phase 9: the Own attack, phase by phase (on the Obj, taken, reorganised; H2's gap; before first light; each race
   // against an En counter-attack)
-  const attack = set.findings.filter((f) => f.model === 'assault' && f.kind === 'measure');
+  // phase 14: an attack read from its symbols alone leads with the finding that says how it was read
+  const attack = [...set.findings.filter((f) => f.model === 'assault' && /^f-atk-.+-read$/.test(f.id)), ...set.findings.filter((f) => f.model === 'assault' && f.kind === 'measure')];
   if (attack.length) blocks.push({ key: 'attack', title: 'THE ATTACK', head: 'The Attack', lettered: true, lines: attack.map(line) });
   // phase 11: the crossing: the boats' waves, the engineers from the break-in, the rafts, the bridge, the tanks, the
   // lanes, the races against the En counter-attacks, before first light, the far bank that sees it

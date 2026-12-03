@@ -30,6 +30,10 @@
 // judgements), and ex21 a Div defence (`div-def-two-up`, solved with the tab's Ground chip on Desert and the IB 35 km
 // ahead, `szBorderM`) whose SZ Gather reads beside the defence, the En's arrows drawn on to its FDL. Laid y toward the
 // En (the C Tps recipes are task defence); their gates and the Div defence's moves come from their terrain checks.
+// Phase 14 (3 Dec 2026): ex22 is an attack drawn by hand with no Check my plan: ex7's plan (the En Depth Coy added) and a
+// 2525D Assembly Area drawn 2 km behind its FUP, no roles, no check. Gather reads it from its symbols alone (each axis
+// with its Obj, FUP and SL drawn: the user's rule), so Atk3, which has no FUP of its own, is left out and said; the
+// course has no gates (said by the service's read finding).
 
 import { register } from 'node:module';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -255,6 +259,11 @@ const OWN_PLANS = [
   { id: 'ex9-own-bde-attk', file: 'MS/Data/Deployments/Plans/Own/Bde Attk.json', kind: 'attk', name: 'Plan 9: Bde Attk, as drawn (Sialkot sector)', about: 'Your Bde Attk template: two Bns on Sp Attk arrows with FUP, SL, phase lines and BOFs onto five En Battle Posns, with the reserve of the En Bde added for the wargame (the En counter-attack, IDD pp 3, 5). Your template file is not changed.', en: enBdeRes },
   { id: 'ex10-own-12-bde-def', file: 'tools/planbuilder-test/fixtures/Bde Def 12 Bde.json', kind: 'def', name: 'Plan 10: 12 Bde Def on the DCB, as drawn, En Div added', about: '12 Bde on the ditch cum bund (posns, minefields, arcs of fire, guns, reserve) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind.', en: enDiv, priors: [0.5, 0.3, 0.2] },
   { id: 'ex11-own-div-def', file: 'MS/Data/Deployments/Plans/Own/Div Def.json', kind: 'def', name: 'Plan 11: Div Def, as drawn, En Corps added', about: 'Your Div Def template (Bdes on the DCB, strong points, minefields, arcs of fire, reserves, guns, Div Adm Area, lines of denial) facing an En Corps added for the wargame: two Inf Divs up, an IAB and an Armd Div behind. Needs the service\'s max_area_km2 at 10000 or more (the area is about 6,000 km2).', en: enCorps, priors: [0.5, 0.3, 0.2] },
+];
+
+// Phase 14: an attack drawn by hand read from its symbols alone (no Check my plan, no gates)
+const SYMBOL_READS = [
+  { id: 'ex22-own-bn-attk-symbols', file: 'MS/Data/Deployments/Plans/Own/Bn Attk.json', kind: 'attk', noCheck: true, assyBackM: 2000, name: 'Plan 22: Bn Attk read from its symbols (no plan check)', about: 'Plan 7 (your Bn Attk template, the depth Coy of the En Bn added) with an Assembly Area drawn by hand 2 km behind the FUP, and no Check my plan: the attack is read from its symbols alone, each axis with its Obj, FUP and SL drawn. Atk3 has no FUP of its own and is left out (said); the course has no gates. Your template file is not changed.', en: enBnDepth },
 ];
 
 // Phase 10: withdrawals at real places (doctrinal plans from PlanSolve, as ex1-ex5). A withdrawal is laid toward its new
@@ -539,6 +548,30 @@ function buildInvented(e) {
   return { planDoc: whole, recs, courseNames };
 }
 
+/**
+ * Phase 14: a 2525D Assembly Area drawn by hand (no role) `backM` behind the attack's FUP, along the way the attack goes,
+ * as a Plan document (its own overlay "Assy") and its records (course 'own'). In the frame attackFront gives (y toward
+ * the En, the deepest Obj at 0,0).
+ */
+function drawAssyBehindFup(recs, f, backM) {
+  const fup = K.readSymbols(recs).find((s) => s.side === 'own' && s.key === '25140302');
+  if (!fup) throw new Error('no FUP drawn to put the Assy Area behind');
+  const c = W.toLonLat({ x: fup.pts.reduce((a, q) => a + q.x, 0) / fup.pts.length, y: fup.pts.reduce((a, q) => a + q.y, 0) / fup.pts.length });
+  // the placer's inverse: lon / lat to plan metres in the frame
+  const t = (f.brg * Math.PI) / 180, cs = Math.cos(t), sn = Math.sin(t);
+  const kx = 111320 * Math.cos((f.at[1] * Math.PI) / 180), ky = 110574;
+  const east = (c[0] - f.at[0]) * kx, north = (c[1] - f.at[1]) * ky;
+  const fx = east * cs - north * sn, fy = east * sn + north * cs;
+  // a Bn's Assy Area, 900 m across and 500 m deep (a judgement of the example: no book gives its size)
+  const pts = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * 2 * Math.PI; return P(fx + 450 * Math.cos(a), fy - backM + 250 * Math.sin(a)); });
+  const item = { id: 'own-assy', role: 'assy', key: '25150200', geo: 'Area', name: 'Assy Area', label: 'Assy', pts, drawType: 1 };
+  const out = S.toPlanDocument({ items: [item], recipe: { name: 'Assy' }, pivotId: null }, Plan.createSymbol, Plan.createOverlay, 1098, { labelSize: LABEL_PT });
+  for (const o of overlaysOf(out.doc)) o.plnOrdrOverlayName = 'Assy';
+  placeDoc(out.doc, placer(f.at, f.brg, P(0, 0)), () => null, 'ex22');
+  const assyRecs = K.recordsFromPlanDoc(out.doc).map((r) => ({ course: 'own', record: { id: r.id, drawEss: r.drawEss, attrs: {} } }));
+  return { doc: out.doc, recs: assyRecs };
+}
+
 /** The En as a Plan document (its own overlay "En") laid by `move`, and his records (course null). */
 function drawEn(list, move, prefix) {
   const enOut = S.toPlanDocument({ items: list.map((x) => x.item), recipe: { name: 'En' }, pivotId: null }, Plan.createSymbol, Plan.createOverlay, 1099, { labelSize: LABEL_PT });
@@ -651,8 +684,10 @@ function buildOwnPlan(p) {
   if (p.kind === 'attk') console.log(`  ${p.id}: attack goes ${f.brg.toFixed(0)}°, deepest Obj ${f.obj}`);
   else console.log(`  ${p.id}: front faces ${f.brg.toFixed(0)}°, forward edge ${Math.round(f.yF)} m, frontage ${Math.round(f.x1 - f.x0)} m (${f.fwd.join(', ')})`);
   const en = drawEn(p.en(f), placer(f.at, f.brg, P(0, 0)), `${p.id}-en`);
-  const whole = { ...planDoc, poObj: { ...planDoc.poObj, plnOrdrOverlay: [...overlaysOf(planDoc), ...overlaysOf(en.doc)] } };
-  return { planDoc: whole, recs: [...recs, ...en.recs], courseNames: {} };
+  // phase 14: an Assembly Area drawn by hand behind the FUP
+  const assy = p.assyBackM ? drawAssyBehindFup(recs.map((x) => x.record), f, p.assyBackM) : null;
+  const whole = { ...planDoc, poObj: { ...planDoc.poObj, plnOrdrOverlay: [...overlaysOf(planDoc), ...(assy ? overlaysOf(assy.doc) : []), ...overlaysOf(en.doc)] } };
+  return { planDoc: whole, recs: [...recs, ...(assy ? assy.recs : []), ...en.recs], courseNames: {} };
 }
 
 /**
@@ -696,7 +731,7 @@ function scenarioOf(e, built, terrain) {
   if (terrain) {
     if (terrain.reports.own) check = terrain.reports.own;
     else checks = terrain.reports;
-  } else if (e.kind === 'attk' && !e.crossing) {
+  } else if (e.kind === 'attk' && !e.crossing && !e.noCheck) {
     const pids = [...new Set(built.recs.map((x) => x.course).filter((c) => c && c !== 'own'))];
     const ownOf = (pid) => (pid ? built.recs.filter((x) => x.course === pid).map((x) => x.record) : all.filter((r) => !enRecs.includes(r)));
     if (pids.length) checks = Object.fromEntries(pids.map((pid) => [pid, K.checkPlan([...ownOf(pid), ...enRecs], doc, {})]));
@@ -714,10 +749,12 @@ function scenarioOf(e, built, terrain) {
   // Phase 11: a crossing too (PlanCheck alone would read it as an attack without the water)
   // Phase 12: an advance too (PlanCheck alone would read its units as a defence; the tab reads it only with the terrain)
   const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing || e.kind === 'adv';
+  // Phase 14: an attack read from its symbols has no check, so no gates
+  const noGates = wdrKind || !!e.noCheck;
   const terrainGates = new Map();
   for (const c of sc.courses) {
     const own = c.planId ? built.recs.filter((x) => x.course === c.planId).map((x) => x.record) : all.filter((r) => !enRecs.includes(r));
-    c.gates = wdrKind ? [] : W.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {}));
+    c.gates = noGates ? [] : W.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {}));
     if (terrain) {
       const rep = terrain.reports[c.planId || 'own'];
       if (!rep) throw new Error(`${e.id}: no terrain check for course ${c.id} (${c.planId || 'own'}): run terrain-checks again`);
@@ -759,7 +796,7 @@ function terrainChecksOf(e, planText) {
 }
 
 const index = [];
-for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS, ...ADV, ...CTPS]) {
+for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS, ...ADV, ...CTPS, ...SYMBOL_READS]) {
   const built = e.file ? buildOwnPlan(e) : buildInvented(e);
   const planText = JSON.stringify(built.planDoc);
   const terrain = terrainChecksOf(e, planText);

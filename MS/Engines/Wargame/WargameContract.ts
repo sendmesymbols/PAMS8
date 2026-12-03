@@ -385,6 +385,32 @@ export interface Attack {
   phases: AttackPhase[];
   /** Phase 11 (additive): the water obstacle the attack crosses, from a crossing plan's check. */
   crossing?: Crossing;
+  /**
+   * Phase 14 (additive): how the attack was read: from a Check my plan (none: the same) or from its symbols alone. Read
+   * from the symbols, the service adds a finding that says so and closes every attack finding of the course with
+   * "Read from the symbols (no plan check)."
+   */
+  from?: 'check' | 'symbols';
+  /** Phase 14: the arrows drawn and not read, with what each lacks (an advance: no Obj near its head). */
+  leftOut?: AttackLeftOut[];
+}
+
+/** Phase 14: an arrow left out of an attack read from its symbols. */
+export interface AttackLeftOut {
+  label: string;
+  lacks: ('obj' | 'fup' | 'sl' | 'units' | 'phase')[];
+}
+
+/** Phase 14: how one phase of an attack read from its symbols was found. */
+export interface PhaseRead {
+  /** By role (`pbRole`), named on the arrow's label, or the nearest to the axis's start. */
+  units: 'role' | 'label' | 'nearest';
+  /** An SL drawn, or a phase line as a later phase's SL. */
+  sl: 'sl' | 'phaseLine';
+  /** An Obj drawn, or an En posn. */
+  obj: 'objective' | 'posn';
+  /** An Assembly Area drawn, or where the units stand; none: no Assy Area. */
+  assy?: 'drawn' | 'units';
 }
 
 /**
@@ -436,6 +462,8 @@ export interface AttackPhase {
   objLabel?: string;
   /** A tough area with bunkers: the books' longer fighting on the Obj. */
   bunkers?: boolean;
+  /** Phase 14 (additive): how the phase was read from the symbols (only when the attack's `from` is 'symbols'). */
+  read?: PhaseRead;
 }
 
 export interface EnOption {

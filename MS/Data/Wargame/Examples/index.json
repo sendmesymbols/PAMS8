@@ -283,6 +283,15 @@
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex21-div-def-desert-sz.terrain.json"
+  },
+  {
+   "id": "ex22-own-bn-attk-symbols",
+   "file": "ex22-own-bn-attk-symbols.json",
+   "plan": "ex22-own-bn-attk-symbols.plan.json",
+   "name": "Plan 22: Bn Attk read from its symbols (no plan check)",
+   "kind": "attk",
+   "courses": 1,
+   "about": "Plan 7 (your Bn Attk template, the depth Coy of the En Bn added) with an Assembly Area drawn by hand 2 km behind the FUP, and no Check my plan: the attack is read from its symbols alone, each axis with its Obj, FUP and SL drawn. Atk3 has no FUP of its own and is left out (said); the course has no gates. Your template file is not changed."
   }
  ]
 }

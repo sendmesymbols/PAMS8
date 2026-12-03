@@ -573,7 +573,7 @@ or less by GSP p 83; the books' single figures for the assault, the fighting and
   from E"); each with `reaction: { from: 'H', echelon }`; none found is listed as missing (not blocking).
 - `capturedBy` from the Aprc's `limits.by` (a D-time such as 0900 or 0600 D+1) and H on D Day, at the deepest Obj;
   listed as missing when it is not a D-time, H is not set, or it is not after H.
-- With no Check my plan the course has no attack (the symbols alone are not read for one).
+- With no Check my plan the attack is read from its symbols alone, under a stricter rule, and said (Phase 14 below).
 
 **The reaction** (`WargameDoctrine.json reaction.rowByEchelon`, E): a Coy or less sets off 35-40 min after H (GSP 1947
 Inf Div in Battle s19 para 4 e p 83, a committed Coy from the depth localities); a Bn 2-4 h (IDD p 5, the Bde reserve);
@@ -843,7 +843,9 @@ are not drawn, said), the bounds and report lines on the axis each crosses. An a
 the symbol go tracked (said). **On an advance an En posn drawn holds its ground** (`wayForce`): a unit read with an
 outline is left out of the En options' moving force, so the advance meets it where it stands; all stay in the force only
 when no other En unit is left to move. The scenario's kind `adv`; Start counts *Advance axes* and *Echelons*. No advance
-is read from symbols alone: an advance drawn by hand (no built recipe) is not read.
+is read from symbols alone: an advance drawn by hand (no built recipe) is not timed; since Phase 14 an Own arrow drawn
+with no Obj within 2 km of its head is left out of a symbols-read attack and said so ("an advance drawn by hand is not
+timed: build it in the Intelligent Deployment tab").
 
 **The board**: the battle clock's Own lane carries each echelon's march, the En lane the contact; map styles `adv-axis`
 (blue long dash), `adv-line` (grey), `adv-contact` (hollow red diamond), `adv-en` (red circle), `adv-x` (blue-green
@@ -973,6 +975,50 @@ follow-up's way round), `sz-kg`. The battle clock shows each body's legs and the
 - The ORBAT gives the CATs' unit types (MIB Coy, Tk Sqn) no weapons, so a DL's reach is the posn itself and each race is
   tight (0-3 min): a data gap, not fixed.
 - See `Wargame_Plan.md` "Phase 13 as built" for the whole list.
+
+## Phase 14: an attack read from its symbols alone (3 Dec 2026)
+
+Phase 9 times an attack only from a Check my plan (its groups: each axis with its Obj, FUP, SL and the phase it
+follows). With no check (an attack drawn by hand and gathered before Check my plan is run on it, or a built attack
+gathered while the Intelligent Deployment tab has not been opened this session) the course had no attack, no C Attk
+option and no `capturedBy`. Phase 14 reads the attack from the course's own symbols, by the check's matching rules made
+stricter. The user's choices (3 Dec 2026): **the arrow, its Obj, an FUP and an SL must all be drawn**; **no gates,
+said**; **an advance drawn by hand said only**; **Plan 7 from its symbols as the example**.
+
+**What Gather reads** (`symbolsAttack`, then Phase 9's `readAttack` with `strict` on): only for a course with no check
+of its own, hand-drawn (no plan id) or a built attack recipe (`attk` in its id; never a crossing, advance, defence or
+withdrawal). Each Own Main / Sp Attk arrow (and the direction arrows the check reads), Coy arrows side by side merged
+into the Bn axis they make (`mergeCoyArrows`), the head the arrowhead; an axis whose tail is within 1.5 km of another's
+Obj and goes deeper follows it (IBB p 186, the check's rule); the plan's echelon by the check's own strength rule
+(PlanCheck `attackEchelonOf(strengthOfSyms(...))`, levels from PlanDoctrine `enemy.levels`). An axis is timed only with
+an Obj within 2 km of its head (an En posn or a 2525D Objective), an FUP of its own within 4 km of its tail (a check lets
+a later phase use the one before's) and an SL within 1.5 km (a later phase may start on a phase line, IC s66 para 8 h
+p 309); one lacking any is left out and said, and so is a phase that follows one left out. The assault units (by role,
+by label, else the nearest) and the Assy Area (drawn, else the units' middle behind the FUP, else
+the march not timed) keep Phase 9's fallbacks. The kind is `attk` when a course is read so and no check gives a task; a
+course none of whose axes can be read gets a note and no attack. The contract (additive): `Attack.from: 'symbols'`,
+`Attack.leftOut[{ label, lacks }]`, `AttackPhase.read { units, sl, obj, assy? }`.
+
+**What it answers** (service model `assault` v3): everything Phase 9 answers, timed alike (the same model on the same
+phases), and a watch **Read from the symbols (no plan check)** (`f-atk-<course>-read`) leading the course's attack
+measures: how each phase was read (the Obj an En posn or an Objective, the FUP and SL drawn or a phase line, the units
+by role, label or the nearest, the Assy Area drawn or from the units), what was left out and why, and that the course
+has no gates and the check's rows (force ratio, the ground, the FUP from the Obj, the SL square to the axis, the BOF, the
+H-hour sum) are not judged: Run Check my plan on it to judge it. Its proof is the user's decision (E, 3 Dec 2026). Every
+other attack finding of that course ends "Read from the symbols (no plan check)." Its map lines are the axes read
+(style `atk-read`, dotted Own). The Start view shows the tile *Attack phases, read from the symbols (no plan check)*;
+Copy for the Aprc and Send to the Aprc put the read finding first under THE ATTACK.
+
+**Example**:
+
+| Example | Plan | Played (seed 7, book run) |
+|---|---|---|
+| ex22 Bn Attk read from its symbols (Plan 7, no plan check) | the user's Bn Attk as drawn, the En Depth Coy added, a 2525D Assembly Area drawn 2 km behind the FUP; gathered with no Check my plan, so no gates | leave the Assy Area by H-2:01 (Atk1) and H-1:42 (Atk2); A Coy on En A Coy at H+1:03, taken H+2:33, reorganised H+3:13; reorganised 2 h 34 min after first light; the En Depth Coy's C Attk at H+1:00, 2 h 13 min before the Obj is reorganised; Atk3 left out (no FUP of its own within 4 km of its tail) |
+
+**Changed from the plan on the way**: the `read` codes carry no `fup` (every phase read has its FUP drawn) and add
+`assy`; `Attack.leftOut` added so the service can say what was left out; one reader (`readAttack`, strict) instead of a
+separate groups builder; a strict read differs from a check where the rule says so (ex9's plan leaves Axis 4 out: no FUP
+of its own). See `Wargame_Plan.md` "Phase 14 as built" for the whole list.
 
 ## The plan file
 
@@ -1123,3 +1169,15 @@ losses) and under `outflank` and `reach`, ex21's (each DL, the En to the end of 
 `model/agree_sz_test.go` (the agreement with `PlanCtps.ctpsRows`, to the minute), `run/phase13_test.go` (the same bytes
 at 1 and 8 workers), `contract/withdrawal_test.go`, `move/move_test.go` (holds on a way). Every earlier example (33
 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7, one run and 20 runs).
+
+Phase 14 in `run.mjs` (575 checks; 684 with the service): ex7's plan read from its symbols gives the phases, units,
+FUPs, SLs and Objs its check gives, Atk3 left out; ex9's leaves Axis 4 out (no FUP of its own); a pair of Coy arrows
+merged into one axis; a later phase from beside another's Obj; an arrow with no Obj, no FUP, no SL or no units left out
+with its lack, and its follower with it; a defence, a built withdrawal and an advance never read as an attack; the
+`read` codes, `from`, `leftOut`, the kind `attk`, the C Attk options and `capturedBy`; ex22 with no gates; with the
+service, ex22's book run (the read finding, the leave, on / taken / reorganised, the race, the closing words) and ex7's
+words unchanged. `doctrine.mjs` 744, `fixtures.mjs` unchanged. GeoCore: `contract/symbols_test.go` (a symbols read
+round-trips, a check read carries no `read`, each bad value named at its path), `model/phase14_test.go` (a symbols read
+timed exactly as the check read, the read finding first, every other finding the check's plus the closing words; no
+Assy Area). Every earlier example (39 files) gives the same findings, byte for byte, on GeoCore's last commit and on
+this build (seed 7, one run and 20 runs).

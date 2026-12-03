@@ -234,7 +234,9 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     // a withdrawal or delay is read by its plan check only with the terrain (Phase 10), a crossing too (Phase 11), an
     // advance too (Phase 12): its gates are in the terrain file
     const gated = (e.kind === 'wdr' || e.kind === 'delay' || e.crossing || e.kind === 'adv') && e.terrainFile ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : sc;
-    check(`${e.id}: every course gated by its own plan check${gated === sc ? '' : ' (with the terrain)'}`, gated.courses.every((c) => c.gates.length >= 3), gated.courses.map((c) => c.gates.length).join(','));
+    // Phase 14: an attack read from its symbols alone has no plan check, so no gates (said by the service)
+    if (sc.courses.some((c) => c.attack?.from === 'symbols')) check(`${e.id}: read from its symbols, no course gated (no plan check)`, sc.courses.every((c) => c.gates.length === 0), sc.courses.map((c) => c.gates.length).join(','));
+    else check(`${e.id}: every course gated by its own plan check${gated === sc ? '' : ' (with the terrain)'}`, gated.courses.every((c) => c.gates.length >= 3), gated.courses.map((c) => c.gates.length).join(','));
     if (/^ex[1-5]-/.test(e.id)) {
       check(`${e.id}: one course per plan, the En drawn with his ways in`, sc.courses.length >= 2 && sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1 && sc.enOptions.every((o) => typeof o.prior === 'number'));
       check(`${e.id}: no Coy counted twice (posn and unit symbol)`, sc.units.filter((u) => u.side === 'own' && u.outline).every((u) => /^\d{20}$/.test(u.sidc ?? '') && u.sidc.slice(4, 6) !== '25'));
@@ -820,6 +822,86 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('Phase 13: the C Tps battle goes to the Aprc as THE C TPS BATTLE (its DLs, KGs, BHOL and the delay gained), a plain withdrawal as THE WITHDRAWAL', /THE C TPS BATTLE\s+a\. DL 1: held, then falls back \(Course A\)[\s\S]*b\. The killing grounds: Main[\s\S]*c\. Through BHOL[\s\S]*d\. The delay gained: Main[\s\S]*THE WITHDRAWAL\s+a\. A Coy: in at New Main Posn \(Course B\)/.test(tz) && !/THE WITHDRAWAL[\s\S]*DL 1: held/.test(tz), tz);
   const dz = F.aprcDrafts(zset, { run: 'r-1', seed: 7 }, null, '07:00');
   check('Phase 13: Send to the Aprc carries the C Tps battle as its own heading', dz.items.some((x) => x.head === 'The C Tps Battle' && x.children.length === 4) && dz.items.some((x) => x.head === 'The Withdrawal' && x.children.length === 1), JSON.stringify(dz.items.map((x) => x.head)));
+}
+
+// ── Phase 14: an attack read from its symbols alone (no Check my plan): the arrow, its Obj, FUP and SL drawn (the user,
+//    3 Dec 2026); units and Assy Area as Phase 9; no gates, said; a drawn advance left out, said ──
+{
+  const planDoc = json('MS/Data/PlanDoctrine.json');
+  const doc = { plan: planDoc, ocoka: json('MS/Data/OcokaDoctrine.json') };
+  const fig = S.attackFiguresFrom(planDoc);
+  check('Phase 14: the echelon strengths from PlanDoctrine enemy.levels (a Bn 4 Coys, a Bde 12)', fig.levels?.['15'] === 1 && fig.levels['16'] === 4 && fig.levels['18'] === 12 && !('basis' in fig.levels), JSON.stringify(fig.levels));
+  check('Phase 14: the check\'s attack echelon by strength (27 a Div, 9 a Bde, 3 a Bn, else a Coy)', K.attackEchelonOf(27) === '21' && K.attackEchelonOf(9) === '18' && K.attackEchelonOf(3) === '16' && K.attackEchelonOf(2.9) === '15');
+  const AO = { ...OPTS, attack: fig };
+  const recsOf = (pd, keep) => K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: keep && pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
+  const ex7Recs = recsOf(json('MS/Data/Wargame/Examples/ex7-own-bn-attk.plan.json'), false);
+  const byCk = S.buildScenario({ records: ex7Recs, check: K.checkPlan(ex7Recs, doc, {}), options: AO }).scenario;
+  const bs = S.buildScenario({ records: ex7Recs, check: null, options: AO });
+  const as = bs.scenario?.courses[0].attack;
+  check('Phase 14 ex7: with no check the attack is read from the symbols: Atk1 and Atk2 at H, Atk3 left out (no FUP of its own), said',
+    as?.from === 'symbols' && as.phases.map((p) => p.label).join() === 'Atk1,Atk2' && JSON.stringify(as.leftOut) === '[{"label":"Atk3","lacks":["fup"]}]'
+    && bs.notes.some((n) => n === 'Attack axis Atk3 left out: no FUP of its own within 4 km of its tail.'), JSON.stringify(as?.leftOut));
+  const strip = (p) => { const { read, ...rest } = p; return JSON.stringify(rest); };
+  check('Phase 14 ex7: each phase read from the symbols is the phase the check gives (units, FUP, SL, axis, Obj)', as && as.phases.every((p, i) => strip(p) === JSON.stringify(byCk.courses[0].attack.phases[i])),
+    as?.phases.map((p, i) => `${strip(p) === JSON.stringify(byCk.courses[0].attack.phases[i])}`).join());
+  check('Phase 14 ex7: how each phase was read (the nearest Coy, the SL drawn, an En posn)', as?.phases.every((p) => p.read?.units === 'nearest' && p.read.sl === 'sl' && p.read.obj === 'posn' && !p.read.assy), JSON.stringify(as?.phases.map((p) => p.read)));
+  check('Phase 14 ex7: a checked attack carries no read and no "from"', byCk.courses[0].attack.from === undefined && byCk.courses[0].attack.phases.every((p) => !p.read) && !byCk.courses[0].attack.leftOut);
+  check('Phase 14 ex7: no gates, said; the C Attk and its counts as with the check', bs.scenario.courses[0].gates.length === 0 && bs.missing.some((m) => m.id === 'gates') && bs.notes.some((n) => /has no plan check: its attack is read from the symbols alone/.test(n))
+    && bs.scenario.enOptions.length === 1 && bs.scenario.enOptions[0].reaction?.echelon === '15' && bs.counts.phases === 2 && bs.counts.catk === 1 && bs.counts.atkFromSymbols === 1, JSON.stringify(bs.counts));
+  check('Phase 14 ex7: the kind is an attack with no check and no kind given', bs.scenario.kind === 'attk');
+  const cap = S.buildScenario({ records: ex7Recs, check: null, limits: { by: '0900', night: true }, options: AO }).scenario;
+  check('Phase 14 ex7: the Aprc\'s night and "captured by" taken as with the check (at the deepest Obj read)', cap.courses[0].attack.night === true && cap.success.some((s) => s.kind === 'capturedBy' && s.byH === 3.5));
+  // an arrow drawn far from any Obj: an advance drawn by hand, left out and said
+  const atk1 = ex7Recs.find((r) => K.readSymbols([r])[0]?.label === 'Atk1');
+  const far = structuredClone(atk1);
+  far.id = 'adv-far';
+  for (const p of far.drawEss.CTRL_PTS) p.x -= 0.15;
+  if (far.drawEss.BASE_LN_PTS) for (const k of ['startPt', 'midPt', 'endPt']) far.drawEss.BASE_LN_PTS[k].x -= 0.15;
+  far.drawEss.AMPLIFIER = { ...(far.drawEss.AMPLIFIER ?? {}), UNIQUE_DESIG: 'Adv 1' };
+  const ba = S.buildScenario({ records: [...ex7Recs, far], check: null, options: AO });
+  check('Phase 14: an arrow with no Obj near its head is an advance drawn by hand: left out, said with where to build it', ba.scenario?.courses[0].attack?.leftOut?.some((l) => l.label === 'Adv 1' && l.lacks.join() === 'obj')
+    && ba.notes.some((n) => /Attack axis Adv 1 left out: no Obj within 2 km of its head: an advance drawn by hand is not timed \(build it in the Intelligent Deployment tab\)/.test(n)), JSON.stringify(ba.scenario?.courses[0].attack?.leftOut));
+  // no SL drawn: every axis lacks it, so no attack, said
+  const noSl = ex7Recs.filter((r) => K.readSymbols([r])[0]?.key !== '25140303');
+  const bn = S.buildScenario({ records: noSl, check: null, options: AO });
+  check('Phase 14: with no SL drawn no axis is read: no attack, each said', !bn.scenario?.courses[0].attack && bn.notes.some((n) => /Attack axis Atk1 left out: no SL \(a later phase: or phase line\) within 1\.5 km of its tail/.test(n)) && bn.notes.some((n) => /none of its axes can be read from the symbols/.test(n)) && bn.scenario?.kind !== 'attk');
+  // a Bde attack (ex9): its Bns, one each; Axis 4 (no FUP of its own) left out, as the user's rule says
+  const ex9Recs = recsOf(json('MS/Data/Wargame/Examples/ex9-own-bde-attk.plan.json'), false);
+  const a9 = S.buildScenario({ records: ex9Recs, check: null, options: AO }).scenario?.courses[0].attack;
+  check('Phase 14 ex9: a Bde attack read from its symbols: three Bns at H, Axis 4 left out (no FUP of its own)', a9?.phases.length === 3 && a9.phases.every((p) => p.units.length === 1 && !p.after) && a9.leftOut?.[0]?.label === 'Axis 4' && a9.leftOut[0].lacks.join() === 'fup', JSON.stringify(a9?.leftOut));
+  // a built attack plan with no check: its Coy arrows (axisL / axisR) one axis, its Coys and Assy by role
+  const ex2Recs = recsOf(json('MS/Data/Wargame/Examples/ex2-bn-attk-flanks.plan.json'), true);
+  const b2 = S.buildScenario({ records: ex2Recs, check: null, checks: null, options: AO });
+  check('Phase 14 ex2: a built attack plan with no check is read from its symbols, course by course: its Coy arrows one axis, its Coys and Assy Area by role',
+    b2.scenario?.courses.length === 3 && b2.scenario.courses.every((c) => c.attack?.from === 'symbols' && c.attack.phases.length === 1 && c.attack.phases[0].units.length === 2 && c.attack.phases[0].read.units === 'role' && c.attack.phases[0].read.assy === 'drawn' && c.attack.phases[0].read.obj === 'objective') && b2.counts.atkFromSymbols === 3,
+    JSON.stringify(b2.scenario?.courses.map((c) => c.attack?.phases.map((p) => p.read))));
+  // Coy arrows drawn by hand side by side (ex2's left flank, roles taken off): one axis, its Coys named on the arrows
+  const ownA = ex2Recs.filter((r) => r.attrs.pbPlanId === 'ex2-bn-attk-flanks-A' || r.attrs.pbRole === 'en' || !r.attrs.pbPlanId).map((r) => ({ ...r, attrs: r.attrs.pbRole === 'en' ? r.attrs : {} }));
+  const bh = S.buildScenario({ records: ownA, check: null, options: AO });
+  const ph = bh.scenario?.courses[0].attack?.phases;
+  check('Phase 14: two Coy arrows drawn by hand side by side read as one axis (PlanCheck mergeCoyArrows), the Coys named on them', ph?.length === 1 && ph[0].label === 'A Coy, B Coy' && ph[0].read.units === 'label' && ph[0].units.length === 2, JSON.stringify(ph?.map((p) => [p.label, p.read])));
+  // never a defence, a withdrawal, an advance or a crossing
+  const idx = json('MS/Data/Wargame/Examples/index.json');
+  const notAtk = idx.examples.filter((e) => e.kind !== 'attk' || e.crossing);
+  const wrong = notAtk.filter((e) => {
+    const b = S.buildScenario({ records: recsOf(json(`MS/Data/Wargame/Examples/${e.plan}`), true), check: null, checks: null, options: { ...AO, kind: e.kind } });
+    return b.scenario?.courses.some((c) => c.attack?.from === 'symbols');
+  }).map((e) => e.id);
+  check('Phase 14: no defence, withdrawal, delay, advance, C Tps battle or crossing example is read as an attack from its symbols', notAtk.length >= 15 && wrong.length === 0, wrong.join(', '));
+  // the example: ex22 (Plan 7, an Assembly Area drawn behind the FUP, no check, no gates)
+  const e22 = idx.examples.find((e) => e.id === 'ex22-own-bn-attk-symbols');
+  const s22 = e22 && json(`MS/Data/Wargame/Examples/${e22.file}`);
+  const a22 = s22?.courses[0].attack;
+  check('Phase 14 ex22: in the index, read from its symbols with the Assy Area drawn, no gates, Atk3 left out', !!e22 && e22.kind === 'attk' && !e22.terrainFile && a22?.from === 'symbols' && a22.phases.length === 2 && a22.phases.every((p) => p.assy && p.read.assy === 'drawn') && s22.courses[0].gates.length === 0 && a22.leftOut?.[0]?.label === 'Atk3',
+    JSON.stringify(a22?.phases.map((p) => p.read)));
+  // the board's words: THE ATTACK leads with the read finding
+  const rf = (o) => ({ id: 'f', kind: 'measure', model: 'assault', trust: 'strong', course: 'A', title: 'x', decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 1, seed: 7, sample: [0] }, answer: { text: 'x', odds: null, range: null, unit: '' }, ...o });
+  const rset = { rev: 1, basedOn: 1, steady: false, book: true, courses: [], findings: [
+    rf({ id: 'f-atk-a-p1', title: 'Atk1: En A Coy', answer: { text: 'Taken at H+1:52. Read from the symbols (no plan check).', odds: null, range: null, unit: 'h from H' } }),
+    rf({ id: 'f-atk-a-read', kind: 'watch', title: 'Read from the symbols (no plan check)', answer: { text: 'The attack was read from the symbols on the map, with no Check my plan.', odds: null, range: null, unit: '' } }),
+  ] };
+  const tr = F.aprcText(rset, { run: 'r-1', seed: 7 }, null, '05:30');
+  check('Phase 14: Copy for the Aprc leads THE ATTACK with how it was read, each line closing with it', /THE ATTACK\s+a\. Read from the symbols \(no plan check\) \(Course A\): The attack was read from the symbols[\s\S]*b\. Atk1: En A Coy \(Course A\): Taken at H\+1:52\. Read from the symbols \(no plan check\)\./.test(tr), tr);
 }
 
 // ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──
@@ -1790,6 +1872,44 @@ if (url) {
     check('service: ex21: the En on to the end of his approach (the FDL), later by the DLs\' holds', /On to the end of his approach, [\d.]+ km beyond BHOL, at H\+\d+:\d\d, held by the DLs/.test(y('f-wdr-a-en-o1')), y('f-wdr-a-en-o1'));
     check('service: ex21: the defence\'s own move timed against the En as the C Tps hold him', p21.byId['f-move-a-m1']?.kind === 'decision' && /Release by H\+\d+:\d\d[\s\S]*reaches the place at H\+([5-9]|\d\d):\d\d/.test(y('f-move-a-m1')), y('f-move-a-m1'));
     if (!quiet) console.log(`INFO  phase 13 C Tps battle (ex19 x3, ex21, book runs): ${((Date.now() - tz) / 1000).toFixed(1)} s`);
+  }
+
+  // Phase 14: the attack read from its symbols alone (ex22: Plan 7 with an Assembly Area drawn, no plan check) played as
+  // the book run: the leave from the Assy Area, on / taken / reorganised per Obj, the race against the En C Attk, the read
+  // finding first, every attack finding closing with it; the course played with no gates
+  {
+    const t14 = Date.now();
+    const s22 = json('MS/Data/Wargame/Examples/ex22-own-bn-attk-symbols.json');
+    const v22 = await post('/scenarios/validate', s22);
+    check('service: ex22 (read from its symbols) is valid', v22.status === 200 && v22.body.valid, JSON.stringify(v22.body.problems ?? []).slice(0, 300));
+    const r22 = await post('/runs', { scenario: s22, options: { runs: 1, seed: 7 } });
+    let st22 = null;
+    for (let i = 0; i < 3000; i++) {
+      st22 = (await get(`/runs/${r22.body.run}`)).body;
+      if (st22.status !== 'queued' && st22.status !== 'running') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const f22 = (await get(`/runs/${r22.body.run}/findings`)).body;
+    const by22 = Object.fromEntries((f22.findings ?? []).map((f) => [f.id, f]));
+    const t = (id) => by22[id]?.answer.text ?? '';
+    const atk = (f22.findings ?? []).filter((f) => f.model === 'assault');
+    check('service: ex22 played with no gates (no plan check), not stopped', st22?.status === 'done' && f22.courses?.[0]?.stopped === false && !(f22.findings ?? []).some((f) => f.model === 'gate'));
+    check('service: ex22: the read finding says how each phase was read, what was left out, and that the check\'s rows are not judged',
+      by22['f-atk-a-read']?.kind === 'watch' && /no Check my plan: the course has no gates, and the check's rows[\s\S]*are not judged/.test(t('f-atk-a-read'))
+      && /Atk1: the Obj an En posn \(En A Coy\), the FUP drawn, the SL drawn, A Coy, the nearest to the axis \(none named on it\), the Assy Area drawn/.test(t('f-atk-a-read'))
+      && /Left out: Atk3 \(no FUP of its own within 4 km of its tail\)/.test(t('f-atk-a-read'))
+      && by22['f-atk-a-read'].proof.some((p) => p.kind === 'decision' && p.basis === 'E' && /3 Dec 2026/.test(p.decided ?? '') && !!p.searched), t('f-atk-a-read').slice(0, 300));
+    check('service: ex22: the leave from the Assy Area drawn, a decision', ['p1', 'p2'].every((p) => by22[`f-atk-a-${p}-leave`]?.kind === 'decision' && /^Leave the Assy Area by H-\d+:\d\d to cross the SL at H/.test(t(`f-atk-a-${p}-leave`))), t('f-atk-a-p1-leave').slice(0, 200));
+    check('service: ex22: on, taken and reorganised on En A Coy for each phase', ['p1', 'p2'].every((p) => /crosses the SL at H, is on En A Coy at H\+\d+:\d\d, and has taken it at H\+\d+:\d\d, reorganised at H\+\d+:\d\d/.test(t(`f-atk-a-${p}`))), t('f-atk-a-p1').slice(0, 200));
+    check('service: ex22: the race against the En Depth Coy\'s C Attk', /^At book rates reorganised on En A Coy at H\+\d+:\d\d and En Depth Coy arrives at H\+\d+:\d\d/.test(t('f-atk-a-catk-o1')), t('f-atk-a-catk-o1').slice(0, 200));
+    check('service: ex22: every attack finding closes with "Read from the symbols (no plan check)."', atk.length >= 6 && atk.filter((f) => f.id !== 'f-atk-a-read').every((f) => f.answer.text.endsWith('Read from the symbols (no plan check).')), atk.map((f) => f.id).join(','));
+    // the checked attack (ex7) keeps its words: no read finding, no closing words
+    const s7 = json('MS/Data/Wargame/Examples/ex7-own-bn-attk.json');
+    const r7 = await post('/runs', { scenario: s7, options: { runs: 1, seed: 7 } });
+    for (let i = 0; i < 3000; i++) { const s = (await get(`/runs/${r7.body.run}`)).body; if (s.status !== 'queued' && s.status !== 'running') break; await new Promise((r) => setTimeout(r, 100)); }
+    const f7 = (await get(`/runs/${r7.body.run}/findings`)).body;
+    check('service: ex7 (read from its check) has no read finding and no closing words', (f7.findings ?? []).some((f) => f.model === 'assault') && !(f7.findings ?? []).some((f) => f.id.endsWith('-read') || f.answer.text.includes('Read from the symbols')));
+    if (!quiet) console.log(`INFO  phase 14 attack from the symbols (ex22, ex7, book runs): ${((Date.now() - t14) / 1000).toFixed(1)} s`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

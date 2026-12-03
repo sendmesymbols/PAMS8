@@ -166,7 +166,8 @@ function densify(pts: XY[], step: number): XY[] {
 
 // ── keys ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 const isPosnKey = (k: string) => k === '25151200' || k === '25151201' || k === '25151203';
-const isAxisKey = (k: string) => ['25151403', '25151404', '25151408', '25140602', '25140603'].includes(k);
+/** An attack axis drawn: Main Attk, Sp Attk, Multi Head Main Attk, the direction arrows (also read by the Wargame's Gather). */
+export const isAxisKey = (k: string) => ['25151403', '25151404', '25151408', '25140602', '25140603'].includes(k);
 /** A ditch, DCB or AT wall (25290201-04), an obstacle line or a DCB facility: the linear obstacles a front can tie to (wire is not one). */
 const isDitch = (k: string) => /^252902/.test(k) || k === '20121459';
 const isObstacleLine = (k: string) => isDitch(k) || k === '25290100' || k === '25140400';
@@ -528,6 +529,16 @@ function enemyFromSymbols(syms: DrawnSymbol[], doc: DoctrineSet): EnemySpec | nu
 
 /** Combat strength in rifle-Coy equivalents: the level whose units add up to the most (a Bde and its Bns are not added twice). */
 function strengthOfSide(syms: DrawnSymbol[], doc: DoctrineSet): number {
+  return strengthOfSyms(syms, (e) => strengthOf(doc, e));
+}
+
+/** The echelon an attack is planned at from its Own strength in rifle-Coy equivalents (Check my plan's ownEch). */
+export function attackEchelonOf(strength: number): string {
+  return strength >= 27 ? '21' : strength >= 9 ? '18' : strength >= 3 ? '16' : '15';
+}
+
+/** strengthOfSide with each echelon's strength given (the Wargame's Gather reads PlanDoctrine enemy.levels itself). */
+export function strengthOfSyms(syms: DrawnSymbol[], strengthOfEch: (ech: string | null) => number): number {
   // per level, the unit symbols or the posns, whichever count more (a Coy drawn as a posn with its unit symbol in it
   // is one Coy, not two); HQ symbols are not a fighting element of their own
   const units = new Map<number, number>(), posns = new Map<number, number>();
@@ -538,7 +549,7 @@ function strengthOfSide(syms: DrawnSymbol[], doc: DoctrineSet): number {
     if (l === null || !(isUnit(s) || isPosnKey(s.key)) || ['1', '3', '5', '7'].includes(s.hqtf) || s.status === '1') continue;
     if (isUnit(s) && s.hqtf === '2') continue;
     const m = isPosnKey(s.key) ? posns : units;
-    m.set(l, (m.get(l) ?? 0) + strengthOf(doc, e));
+    m.set(l, (m.get(l) ?? 0) + strengthOfEch(e));
   }
   const levels = new Set([...units.keys(), ...posns.keys()]);
   return Math.max(0, ...[...levels].map((l) => Math.max(units.get(l) ?? 0, posns.get(l) ?? 0)));
@@ -924,7 +935,7 @@ function checkAttack(mp: MappedPlan, doc: DoctrineSet, opts: CheckOptions): Chec
   const rows: Check[] = [];
   const confirm: string[] = [];
   const range = (path: string) => resolveRange(doc, doctrineAt(doc, path));
-  const ownEch = (() => { const s = strengthOfSide(own, doc); return s >= 27 ? '21' : s >= 9 ? '18' : s >= 3 ? '16' : '15'; })();
+  const ownEch = attackEchelonOf(strengthOfSide(own, doc));
   const enemy = withOverride(opts.enemy ?? enemyFromSymbols(mp.syms, doc) ?? defaultEnemy(doc, ownEch, null, 'attack'), opts);
   // the ground's kind as the build reads it: the user's; a built plan's own; else the bundle round the Obj (mountains,
   // desert: the same detectTerrain the build runs); else plains, assumed

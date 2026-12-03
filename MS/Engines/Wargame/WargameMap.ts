@@ -60,6 +60,8 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'atk-march': { c: OWN, width: 3, dash: 'dash' },
   'atk-assault': { c: OWN, width: 5, dash: 'solid' },
   'atk-boats': { c: OWN, width: 4, dash: 'short-dash' },
+  // phase 14: an axis of an attack read from its symbols alone (no plan check)
+  'atk-read': { c: OWN, width: 3, dash: 'dot' },
   'x-obstacle': { c: WATER, width: 6, dash: 'solid' },
   'adv-axis': { c: OWN, width: 4, dash: 'long-dash' },
   'adv-line': { c: GREY, width: 3, dash: 'solid' },

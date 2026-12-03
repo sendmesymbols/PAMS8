@@ -19,7 +19,9 @@ vehicles counted apart, only ex14 changes. Phases 11 to 14 (the operations still
 contact) planned, its choices settled and built 3 Dec 2026 (see "Phase 12 as built"), committed the same day in both
 repositories, not pushed; Phase 13 (the C Tps / SZ battle) planned and its choices settled 3 Dec 2026
 while Phase 12 was being built, built the same day (see "Phase 13 as built"), committed in both repositories, not
-pushed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+pushed; Phase 14 (an attack read from its symbols alone, no Check my plan) planned, its choices settled and built 3 Dec
+2026 (see "Phase 14 as built"), committed in both repositories (GeoCore 844f60cb), not pushed: Phases 11 to 14 are all
+built.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1966,6 +1968,121 @@ one run and 20 runs). What changed from the plan:
 9. **Data gap, not fixed**: the ORBAT gives the MIB Coy and the Tk Sqn (the CATs' unit types) no weapons, so a DL's
    reach is the posn itself and each race is tight (0-3 min); the ex19 delay misses 12 h by the march, not the holds.
    The lead of both En options is the same unit in ex19 and ex21 (Gather's lead choice, as before Phase 13).
+
+### Phase 14: an attack read from its symbols alone (planned 3 Dec 2026)
+
+**Why.** Phase 9 times an attack only from a Check my plan: `readAttack` takes the check's `groups` (each axis with its
+Obj, FUP, SL and the phase it follows) and its `planEch`. With no check there is no attack: an attack drawn by hand
+gathered before Check my plan is run on it, a built attack gathered while the Intelligent Deployment tab has not been
+opened this session (change B's `checkCourse` then has nothing to run), or a hand-drawn plan whose last check was made
+on other symbols. Gather then sends a course with no attack, no C Attk option, no `capturedBy`, kind `def`: ex7's plan
+gathered with no check gives nothing to time (tried 3 Dec 2026: "No plan check yet", "No En options", "No test of the
+aim"). Phase 12 left an advance drawn by hand unread and unsaid (its point 5).
+
+**What it answers** (as Phase 9, for an attack read from the symbols): the leave from the Assy Area, on / taken /
+reorganised per Obj, the night test, a later phase's gap, the race against each En C Attk, `capturedBy`; and, said in
+the findings, that the attack was read from the symbols with no plan check: what each phase was read from (the Obj at
+the arrowhead, the FUP and SL drawn or taken, the assault units by label or the nearest), and that no gate stops the
+course (the check's rows are not judged: force ratio, Objectives, FUP from the Obj, SL square to the axis, SL between
+FUP and Obj, BOF on a flank, BOF range, On the ground, frontage).
+
+**Choices, settled by the user on 3 Dec 2026** (asked the same day; build to them):
+1. **What must be drawn: the arrow, its Obj, an FUP and an SL** (the user, 3 Dec 2026, over the proposed "arrow onto an
+   Obj" with Phase 9's fallbacks). An axis read from the symbols is timed only with an Own Main / Sp Attk arrow whose
+   arrowhead is on or within 2 km of an Obj (an En posn or a 2525D Objective), an FUP drawn within 4 km of its start
+   (a later phase its own, not the phase before's) and an SL drawn across it within 1.5 km (a later phase: an SL or a
+   phase line, as the check takes PH-I as Ph 2's start line, IC s66 para 8 h p 309). An axis lacking any of them is
+   left out and said, and so is a phase that follows one left out. The assault units (by label, else the nearest) and
+   the Assy Area (drawn, else the units' middle behind the FUP, else the march not timed) keep Phase 9's fallbacks:
+   the choice named only the arrow, the Obj, the FUP and the SL.
+2. **Gates: none, said** (the proposed one). The course plays ungated; one finding per course says the attack was read
+   from the symbols, what each phase was read from, what was left out, and that the check's rows were not judged;
+   every attack finding of that course ends "Read from the symbols (no plan check)."
+3. **A hand-drawn advance: said only** (the proposed one). An Own arrow with no Obj within 2 km of its arrowhead is left
+   out of the attack, said, with "an advance drawn by hand is not timed: build it in the Intelligent Deployment tab".
+4. **The example: Plan 7 from its symbols** (the proposed one): ex22, the user's Bn Attk as drawn (ex7's plan, the En
+   Depth Coy added) gathered with no plan check, a 2525D Assembly Area added behind the FUP so the leave is timed.
+
+**Contract** (additive; contract stays 1; a schema test; GeoCore `docs/wargame.md` updated):
+- `Attack.from?: 'check' | 'symbols'` (absent = `check`: every earlier scenario unchanged).
+- `AttackPhase.read?: { units: 'role' | 'label' | 'nearest'; sl: 'sl' | 'phaseLine'; obj: 'objective' | 'posn';
+  assy?: 'drawn' | 'units' }`, set only on a symbols read: how each piece was found (no `fup`: under choice 1 every
+  phase read has an FUP drawn; `assy` absent = no Assy Area, the march not timed).
+- `Attack.leftOut?: [{ label, lacks: ('obj' | 'fup' | 'sl' | 'units' | 'phase')[] }]`: the axes left out, so the service
+  can say them. Validation names the path at fault: a `from`, `read` or `lacks` value not in its list, a blank label.
+- No new outcome. New finding `f-atk-<c>-read` (a watch); no new finding shape.
+
+**GeoCore**
+- `assault`: for a course whose attack is `from: 'symbols'`, a watch **The attack read from its symbols** (what each
+  phase was read from, in words from `read`; that the course has no plan check, so no gate stops it and the check's
+  rows are not judged; Check my plan to judge them), its proof an E decision (the user's choice, its date) and the
+  matching rules as a method; each attack finding of that course ends "Read from the symbols (no plan check)." Nothing
+  else changes: the timings are the same model on the same phases. A scenario without `from` gives the same findings,
+  byte for byte.
+- Tests on the synthetic bundle: a symbols-read attack gives the same timings as the same attack with `from` absent,
+  the read finding and the closing words; validation; every Phase 9-13 test unchanged.
+
+**PAMS8**
+- Gather (`WargameScenario.ts`): `symbolsAttack` builds a check-like object from a course's own symbols by the
+  check's matching rules (PlanCheck `checkAttack`): each Own Main / Sp Attk arrow (and the direction arrows the check
+  reads), Coy arrows side by side merged into the Bn axis they make (`mergeCoyArrows`, exported), the head the
+  arrowhead (the last point, as drawn); an axis that starts within 1.5 km of another's Obj and goes deeper follows it
+  (IBB p 186, the check's rule); the plan's echelon by the check's strength rule (PlanDoctrine `enemy.levels`, the
+  level whose units add up to the most). `readAttack` then reads them as a check's (Obj at the head within 2 km, the FUP
+  nearest the tail within 4 km, the SL within 1.5 km, phase lines, units by role, label or the nearest, the Assy Area,
+  night from the Aprc). Only for a course with no check of its own and none to borrow, and only a hand-drawn course or
+  a built attack recipe (never a defence, withdrawal, C Tps, crossing or advance plan). Kind `attk`. The notes say it.
+- Board: the Start view says "read from the symbols (no plan check)" on the course; Copy for the Aprc carries the
+  read finding with THE ATTACK.
+- Docs: `23-wargame.md` "Phase 14", the CLAUDE.md Wargame line, the `make-examples.mjs` header.
+
+**Examples**: a hand-drawn attack gathered with no plan check (choice 4).
+
+**Tests**: `run.mjs`: ex7's and ex9's plans read from their symbols give the phases, units, FUPs, SLs and Objs the
+check gives (the flipped axis read from its arrowhead); a merged pair of Coy arrows; a phase from the axis beside
+another's Obj; a defence / built withdrawal / advance never read as an attack; the `read` codes; kind `attk`; the C Attk
+options and `capturedBy`. With the service (`WARGAME_TEST_URL`): the example's read finding, timings and race.
+
+**Done when:** the hand-drawn example on the real bundle gives on / taken / reorganised per Obj, the race against the
+En C Attk and the read finding; GeoCore passes with no PAMS8 file present; `run.mjs`, `doctrine.mjs`, `fixtures.mjs`
+pass; `tsc` adds no error in the files touched; every earlier example (ex1-ex21, `.json` and `.terrain.json`) gives the
+same findings, byte for byte, on the same seed, at 1 run and at 20 runs, against GeoCore's last commit.
+
+**Phase 14 as built (3 Dec 2026).** Built to the user's four choices; done when met: ex22 (Plan 7 as drawn, an Assy Area
+drawn 2 km behind its FUP, no plan check) at book rates says Leave the Assy Area by H-2:01 (Atk1) and H-1:42 (Atk2),
+3.8 km on foot by night in 1 h 24 min with the spare; A Coy on En A Coy at H+1:03, taken at H+2:33, reorganised at
+H+3:13 (B Coy H+1:02, H+2:32, H+3:12); the reorganisation 2 h 34 min after first light (H+0:37); the En Depth Coy's
+C Attk at H+1:00, 2 h 13 min before the Obj is reorganised; the read finding says how each phase was read and that Atk3
+is left out (no FUP of its own within 4 km of its tail); every other attack finding ends "Read from the symbols (no
+plan check)."; the course plays with no gates. Checked on a scratch service on 8749 built from the tree, then stopped.
+GeoCore `go test ./internal/wargame/...` passes with no PAMS8 file (TestAttackFromSymbols in `contract`,
+TestAttackFromSymbolsTimedAlike and TestAttackFromSymbolsNoAssy in `model`; the agreement tests skip without
+`WARGAME_PARITY_FIXTURES` and pass with it); `run.mjs` 575 (684 with the service), `doctrine.mjs` 744, `fixtures.mjs`
+pass; `tsc` adds no error in the files touched; ex1-ex21 (39 files) give the same findings, byte for byte, on GeoCore
+2f59f963 and on this build (seed 7, one run and 20 runs: 78 of 78). What changed from the plan:
+1. **The contract's `read` codes**: no `fup` (under choice 1 every phase read has its own FUP drawn); `sl` is `sl` |
+   `phaseLine` (no `none`, for the same reason); `assy?` (`drawn` | `units`, absent = the march not timed) added, so the
+   read finding can say it. `Attack.leftOut[{ label, lacks }]` added (lacks `obj` | `fup` | `sl` | `units` | `phase`) so
+   the service says what was left out and why. Assault model version 3.
+2. **No separate groups builder**: `symbolsAttack` makes a check-shaped object from the course's own symbols (the
+   axes, the merged Coy arrows, the after-rule, the echelon) and Phase 9's `readAttack` reads it with `strict` on, so
+   one reader serves both. Strict: the Obj within 2 km of the head, an FUP of the axis's own within 4 km of its tail
+   (a check lets a later phase use the one before's), an SL within 1.5 km (a later phase also a phase line); a
+   follower of an axis left out is left out (`phase`); units and the Assy Area keep Phase 9's fallbacks. The units
+   lack names the echelon below the plan's.
+3. **The echelon shared with the check**: PlanCheck exports `attackEchelonOf` and `strengthOfSyms`, and `checkAttack`
+   uses `attackEchelonOf` too, so the two reads cannot differ; the levels come from PlanDoctrine `enemy.levels`
+   (`attackFiguresFrom`), Phase 9's defaults when absent, said in a note.
+4. **Which courses**: a course with no check of its own, hand-drawn (no plan id) or a built attack recipe (`attk` in
+   its id: never a crossing, advance, defence or withdrawal recipe). The kind is `attk` when a course is read so and no
+   check gives a task. A course none of whose axes can be read gets a note and no attack.
+5. **Where it shows**: the read finding leads the course's attack measures, its map lines the axes read (style
+   `atk-read`, dotted Own); the Start view's tile "Attack phases, read from the symbols (no plan check)"
+   (`counts.atkFromSymbols`); Copy for the Aprc puts the read finding first under THE ATTACK.
+6. **A strict read differs from a check where choice 1 says so**: ex9's plan read from its symbols leaves Axis 4 out
+   (no FUP of its own), which its check keeps; ex7's plan read so gives the same phases, units, FUPs, SLs and Objs as
+   its check, Atk3 left out. `run.mjs`'s "every course gated by its own plan check" now passes a course read from the
+   symbols only with no gates.
 
 ---
 

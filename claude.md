@@ -734,6 +734,16 @@ MS/
   Examples ex19 (BG), ex20 (Cbt Gp, `max_area_km2` 4000+), ex21 (Div def in the desert with its SZ); agreement
   `agree_sz_test.go` with `PlanCtps.ctpsRows`. The ORBAT gives the CATs' unit types no weapons (each DL's reach the posn
   itself). `run.mjs` 555 (656 with the service), `doctrine.mjs` 744.
+  **Phase 14** (3 Dec 2026, an attack read from its symbols alone; `23-wargame.md` "Phase 14"; Phases 11-14 all built): a
+  course with no Check my plan (hand-drawn, or a built `attk` recipe) has its attack read from its own symbols:
+  `symbolsAttack` (the axes, Coy arrows merged, the after-rule, the echelon by PlanCheck's `attackEchelonOf` /
+  `strengthOfSyms`) read by Phase 9's `readAttack` with `strict` on (the user: the arrow, an Obj within 2 km of its head,
+  an FUP of its own within 4 km and an SL within 1.5 km all drawn, else the axis is left out and said, its followers too;
+  units and Assy keep Phase 9's fallbacks); kind `attk`; no gates, said. Contract additive: `Attack.from: 'symbols'`,
+  `leftOut[{ label, lacks }]`, `AttackPhase.read { units, sl, obj, assy? }`; GeoCore `assault` v3 timed alike, a watch
+  `f-atk-<c>-read` first (how each phase was read, what was left out, the check's rows not judged; map `atk-read`), every
+  other attack finding ending "Read from the symbols (no plan check)." Example ex22 (Plan 7 as drawn, an Assy Area
+  added, no check). `run.mjs` 575 (684 with the service), `doctrine.mjs` 744.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;
