@@ -240,6 +240,11 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   // against an En counter-attack)
   const attack = set.findings.filter((f) => f.model === 'assault' && f.kind === 'measure');
   if (attack.length) blocks.push({ key: 'attack', title: 'THE ATTACK', head: 'The Attack', lettered: true, lines: attack.map(line) });
+  // phase 10: the withdrawal or the delay (the Aprc's Withdrawal kind holds both): the programme on the clock, each group
+  // in, the En follow-up, the races at the bridges and passage points, before first light, clear of the line, the delay
+  // gained; the thin-out decision goes with the decisions above
+  const wdr = set.findings.filter((f) => f.model === 'withdraw' && f.kind === 'measure');
+  if (wdr.length) blocks.push({ key: 'withdrawal', title: 'THE WITHDRAWAL', head: 'The Withdrawal', lettered: true, lines: wdr.map(line) });
   const aims = set.findings.filter((f) => f.model === 'aim');
   if (aims.length) blocks.push({ key: 'aim', title: 'THE AIM AGAINST EACH EN OPTION', head: 'The Aim against Each En Option', lettered: true, lines: aims.map(line) });
   const watch = set.findings.filter((f) => f.kind === 'watch' && f.model !== 'gate' && f.model !== 'aim');

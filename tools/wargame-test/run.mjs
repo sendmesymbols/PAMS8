@@ -231,7 +231,9 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     check(`${e.id}: Gather on the placed plan gives the scenario's units and courses`, !!b.scenario && b.scenario.units.length === sc.units.length && b.scenario.courses.length === sc.courses.length && b.scenario.courses.every((c, k) => c.planId === sc.courses[k].planId),
       `${b.scenario?.units.length}/${sc.units.length} units, ${b.scenario?.courses.length}/${sc.courses.length} courses`);
     if (sc.kind === 'def' || sc.kind === 'delay') check(`${e.id}: a defence faces a drawn En with his ways in`, sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1, `${sc.units.filter((u) => u.side === 'en').length} En, ${sc.enOptions.length} options`);
-    check(`${e.id}: every course gated by its own plan check`, sc.courses.every((c) => c.gates.length >= 3), sc.courses.map((c) => c.gates.length).join(','));
+    // a withdrawal or delay is read by its plan check only with the terrain (Phase 10): its gates are in the terrain file
+    const gated = (e.kind === 'wdr' || e.kind === 'delay') && e.terrainFile ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : sc;
+    check(`${e.id}: every course gated by its own plan check${gated === sc ? '' : ' (with the terrain)'}`, gated.courses.every((c) => c.gates.length >= 3), gated.courses.map((c) => c.gates.length).join(','));
     if (/^ex[1-5]-/.test(e.id)) {
       check(`${e.id}: one course per plan, the En drawn with his ways in`, sc.courses.length >= 2 && sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1 && sc.enOptions.every((o) => typeof o.prior === 'number'));
       check(`${e.id}: no Coy counted twice (posn and unit symbol)`, sc.units.filter((u) => u.side === 'own' && u.outline).every((u) => /^\d{20}$/.test(u.sidc ?? '') && u.sidc.slice(4, 6) !== '25'));
@@ -251,7 +253,8 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const idx = json('MS/Data/Wargame/Examples/index.json');
   const doc = { plan: json('MS/Data/PlanDoctrine.json'), ocoka: json('MS/Data/OcokaDoctrine.json') };
   const withT = idx.examples.filter((e) => e.terrain);
-  check('part C: every defence example was checked with the terrain, no attack was', idx.examples.every((e) => (e.kind === 'attk') === !e.terrain) && withT.length === 8, withT.map((e) => e.id).join(','));
+  // Phase 10: the delay (ex4) and the withdrawals (ex12-ex14) too
+  check('part C: every example that is not an attack was checked with the terrain, no attack was', idx.examples.every((e) => (e.kind === 'attk') === !e.terrain) && withT.length === 11, withT.map((e) => e.id).join(','));
   check('part C: an attack example has one file, a defence example a terrain file beside it', idx.examples.every((e) => (e.kind === 'attk' ? !e.terrainFile : e.terrainFile === e.file.replace(/\.json$/, '.terrain.json'))));
   check('part C: the file by the gates (geometry: file; terrain: terrainFile where there is one)', F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'terrain') === 'a.terrain.json'
     && F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'geometry') === 'a.json' && F.exampleFileFor({ file: 'b.json', terrainFile: null }, 'terrain') === 'b.json' && F.exampleFileFor({ file: 'b.json' }, 'terrain') === 'b.json');
@@ -271,11 +274,15 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     const enIds = new Set(pd.poObj.plnOrdrOverlay.filter((o) => o.plnOrdrOverlayName === 'En').flatMap((o) => o.plnOrdrSymbolSet.map((s) => String(s.plnOrdrSymbolPK.plnOrdrSymbolId))));
     const recs = K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
     const enRecs = recs.filter((r) => enIds.has(String(r.id)));
+    // a withdrawal or delay: none (the tab reads one only with the terrain; PlanCheck alone would read it as a defence)
+    const wdrKind = e.kind === 'wdr' || e.kind === 'delay';
     const geoOk = geo.courses.every((c) => {
+      if (wdrKind) return Array.isArray(c.gates) && c.gates.length === 0;
       const own = c.planId ? recs.filter((r) => r.attrs.pbPlanId === c.planId) : recs.filter((r) => !enIds.has(String(r.id)));
       return JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {})));
     });
-    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course`, geoOk);
+    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course${wdrKind ? ' (a withdrawal or delay: none)' : ''}`, geoOk);
+    if (wdrKind) check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
     check(`part C ${e.id}: the terrain gates are its terrain check's rows`, !!ter && ter.courses.every((c) => JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(tc.reports[c.planId || 'own']))));
     // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends
     const movesOk = geo.courses.every((c) => {
@@ -363,6 +370,123 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('Phase 9: the defence examples carry no attack and no reaction', defs.every((d) => d.courses.every((c) => !c.attack) && d.enOptions.every((o) => !o.reaction) && !d.success.some((s) => s.kind === 'capturedBy')));
   const b1 = S.buildScenario({ records: bnDef, check: { task: 'defence', rows: [], groups: [] }, limits: { by: '0600', night: true }, options: { ...OPTS, attack: fig } });
   check('Phase 9: a defence check with the Aprc\'s "by" gives no attack and no capture test', b1.scenario && b1.scenario.courses.every((c) => !c.attack) && !b1.scenario.success.some((s) => s.kind === 'capturedBy') && b1.counts.phases === undefined);
+}
+
+// ── Phase 10: the withdrawal (by night, by day) and the delay, read from the built plan; the En follow-up; the Aprc's
+//    timings and "clear of a line by" ──
+{
+  const PS = await import('../../MS/Engines/DeploymentBuilder/PlanSolve.ts');
+  const PD = await import('../../MS/Engines/DeploymentBuilder/PlanDelay.ts');
+  const PM = await import('../../MS/Engines/ImportExport/Plan.ts');
+  const Plan = PM.default ?? PM.Plan;
+  const planDoc10 = json('MS/Data/PlanDoctrine.json');
+  const ctx10 = { doc: { plan: planDoc10, ocoka: json('MS/Data/OcokaDoctrine.json') }, symbols: json('MS/Data/Symbols.json') };
+  const fig10 = S.withdrawalFiguresFrom(planDoc10);
+  check('Phase 10: the withdrawal figures from PlanDoctrine (the programme, thin out before denial, the night foot rate)',
+    JSON.stringify(fig10.programmeMin) === JSON.stringify(planDoc10.withdrawal.programmeMin.value) && fig10.thinOutBeforeDenialMin === planDoc10.withdrawal.thinOutBeforeDenialMin.value && fig10.nightFootKmh === planDoc10.attack.nightFootKmh.plains, JSON.stringify(fig10));
+  check('Phase 10: no withdrawal figures from an empty document', JSON.stringify(S.withdrawalFiguresFrom(null)) === '{}');
+  check('Phase 10: the kind from the recipe id', S.wdrKindOfRecipe('bn-wdr-night') === 'night' && S.wdrKindOfRecipe('bde-wdr-night') === 'night' && S.wdrKindOfRecipe('div-wdr-night') === 'night'
+    && S.wdrKindOfRecipe('bn-wdr-day') === 'day' && S.wdrKindOfRecipe('bn-delay') === 'delay' && S.wdrKindOfRecipe('bn-def-two-up') === null && S.wdrKindOfRecipe(null) === null);
+  // a recipe laid at a place facing west (the En to the west), as the Mgr places it; the En drawn ahead of it
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const rawToM = (p) => ({ x: (p.x * Math.PI * R) / 180, y: R * Math.log(Math.tan(Math.PI / 4 + (p.y * Math.PI) / 360)) });
+  const refs = (de) => { const out = []; const add = (p) => { if (p && p.x != null && p.y != null) out.push(p); }; add(de.GEOM); add(de.OPTIONS?.GEOM); if (Array.isArray(de.CTRL_PTS)) de.CTRL_PTS.forEach(add); if (de.BASE_LN_PTS) { add(de.BASE_LN_PTS.startPt); add(de.BASE_LN_PTS.midPt); add(de.BASE_LN_PTS.endPt); } return [...new Set(out)]; };
+  const AT = [74.67042, 32.36];
+  const lay = (id, { alternate = false, dtg = {} } = {}) => {
+    let rec = json(`MS/Data/Deployments/Recipes/${id}.json`);
+    if (alternate) rec = PD.withDelayTechnique(rec, 'alternate');
+    const res = PS.solveRecipe(rec, ctx10, { detail: 'coy', alternates: 'visible' });
+    const pivot = res.items.find((i) => i.role === 'hq').pts[0];
+    const kx = 111320 * Math.cos((AT[1] * Math.PI) / 180), ky = 110574;
+    const move = (p) => { const x = p.x - pivot.x, y = p.y - pivot.y; return { x: r6(AT[0] + y / kx), y: r6(AT[1] - x / ky) }; };
+    const out = PS.toPlanDocument(res, Plan.createSymbol, Plan.createOverlay, 1000, { labelSize: 7 });
+    for (const o of out.doc.poObj.plnOrdrOverlay) for (const sym of o.plnOrdrSymbolSet) {
+      const de = JSON.parse(sym.drawEss);
+      for (const ref of refs(de)) { const q = move(rawToM(ref)); ref.x = q.x; ref.y = q.y; }
+      const role = out.roles[sym.plnOrdrSymbolPK.plnOrdrSymbolId];
+      if (role) de.PB = { role, recipe: rec.id, planId: 'P1', name: rec.name };
+      if (role && dtg[role]) de.AMPLIFIER = { ...(de.AMPLIFIER ?? {}), DTG: dtg[role] };
+      sym.drawEss = JSON.stringify(de);
+    }
+    return K.recordsFromPlanDoc(out.doc).map((r) => ({ id: r.id, drawEss: r.drawEss, attrs: r.drawEss.PB ? { pbRole: r.drawEss.PB.role, pbRecipe: r.drawEss.PB.recipe, pbPlanId: 'P1', deploymentName: rec.name } : {} }));
+  };
+  const enRecs = [
+    { id: 'en-a', drawEss: { SIDC: '10062500001514030000', SYM_GEO_TYPE: 'Area', CTRL_PTS: [[74.56, 32.36], [74.60, 32.36], [74.63, 32.36]].map(([x, y]) => merc(x, y)), AMPLIFIER: { SIDC: '10062500001514030000', UNIQUE_DESIG: 'Main' } } },
+    { id: 'en-u', drawEss: { SIDC: '10061000161211000000', SYM_GEO_TYPE: 'FPoint', CTRL_PTS: [merc(74.55, 32.36)], AMPLIFIER: { SIDC: '10061000161211000000', UNIQUE_DESIG: 'En Bn' } } },
+  ];
+  const O10 = { ...OPTS, hLocal: '17:00', dDay: '2026-12-10', fromH: -2, toH: 30, withdrawal: fig10 };
+  const build = (records, limits = {}, o = {}) => S.buildScenario({ records: [...records, ...enRecs], check: null, apchs: null, limits, options: { ...O10, ...o } });
+
+  // by night (OoW Vol III; IBB s75 pp 379-380)
+  const night = lay('bn-wdr-night');
+  const bn = build(night, { deny: '2000', noMovBefore: '1800', clearBy: '2330' });
+  const wn = bn.scenario?.courses[0]?.withdrawal;
+  check('Phase 10 night: a Bn withdrawal by night is the scenario kind wdr, its groups and posns counted', bn.scenario?.kind === 'wdr' && wn?.kind === 'night' && bn.counts.wdrGroups === 7 && bn.counts.wdrPosns === 2, JSON.stringify(bn.counts));
+  const st = Object.fromEntries((wn?.steps ?? []).map((s) => [s.id, s.atMin]));
+  check('Phase 10 night: the programme from last light in order (echelons ... final abandonment)', (wn?.steps ?? []).map((s) => s.id).join(',') === 'echelons,controlPoints,depthWithdraw,rearPartyIn,thinOut,denial,fwdClear,finalAbandonment'
+    && (wn?.steps ?? []).every((s, i, a) => !i || s.atMin >= a[i - 1].atMin), JSON.stringify(wn?.steps?.map((s) => `${s.id}@${s.atMin}`)));
+  check('Phase 10 night: thin out before denial by the doctrine\'s figure; final abandonment 30 min after the forward troops are clear (MIB p 223)', st.thinOut === st.denial - fig10.thinOutBeforeDenialMin && st.finalAbandonment === st.fwdClear + 30 && st.fwdClear > st.denial, JSON.stringify(st));
+  const gl = (re) => wn?.groups.find((g) => re.test(g.label));
+  check('Phase 10 night: forward Coys leave at denial, the depth (the HQ with the nearest) at depth withdraw, rear parties at final abandonment, the Cov Pl mounted at forward clear',
+    gl(/^A Coy$/)?.leave === 'denial' && gl(/^B Coy$/)?.leave === 'denial' && gl(/^C Coy, Bn HQ$/)?.leave === 'depthWithdraw' && gl(/^C Coy, Bn HQ$/)?.units.length === 2 && gl(/^D Coy$/)?.leave === 'depthWithdraw'
+    && gl(/^Rear Party A$/)?.leave === 'finalAbandonment' && gl(/^Rear Party B$/)?.leave === 'finalAbandonment' && gl(/^Cov Pl/)?.leave === 'fwdClear' && gl(/^Cov Pl/)?.mounted === true,
+    JSON.stringify(wn?.groups.map((g) => `${g.label}:${g.leave}${g.mounted ? ':m' : ''}`)));
+  const ip = wn?.posns.find((p) => p.id === 'intPosn');
+  check('Phase 10 night: every group back to the new posn through the Int Posn, its passage points and contact point', wn?.groups.every((g) => g.to === 'newMain' && (g.via ?? []).join() === 'intPosn') && ip?.passage?.length === 2 && !!ip?.contact);
+  check('Phase 10 night: the walkers have their routes and an EP; the Cov Pl drives the whole way', wn?.groups.filter((g) => !g.mounted).every((g) => g.foot?.length >= 2 && g.ep) && !gl(/^Cov Pl/)?.foot);
+  check('Phase 10 night: the Aprc\'s denied until 2000 and no move before 1800, H 17:00: H+3 and H+1', wn?.denyH === 3 && wn?.noMoveBeforeH === 1, `${wn?.denyH} ${wn?.noMoveBeforeH}`);
+  const cl = bn.scenario?.success.find((s) => s.kind === 'clearOfLineBy');
+  check('Phase 10 night: "clear by 2330" with no line named is tested on the plan\'s BL at H+6.5, said', cl?.byH === 6.5 && cl.line.length >= 2 && bn.notes.some((n) => n.includes('clear of') && n.includes('2330')), JSON.stringify(cl));
+  check('Phase 10 night: the En follows from first light after the final abandonment by default, said', bn.scenario?.enOptions.length === 1 && bn.scenario.enOptions[0].followUp?.from === 'firstLight' && bn.notes.some((n) => n.includes('at first light after the final abandonment (wargame.wdrFollowUp)')));
+  check('Phase 10 night: the setting sets the follow-up (at the final abandonment, when seen)', build(night, {}, { wdrFollowUp: 'abandon' }).scenario.enOptions[0].followUp.from === 'abandon' && build(night, {}, { wdrFollowUp: 'seen' }).scenario.enOptions[0].followUp.from === 'seen');
+  const named = build(night, { clearBy: '2330', clearLine: 'PL Zulu' });
+  check('Phase 10 night: a line named that is not on the map is listed, never guessed', !named.scenario.success.some((s) => s.kind === 'clearOfLineBy') && named.missing.some((m) => m.id === 'clearOfLine' && m.text.includes('PL Zulu')));
+  check('Phase 10 night: "clear by" that is not a D-time is listed', build(night, { clearBy: 'soon' }).missing.some((m) => m.id === 'clearOfLine' && m.text.includes('not a D-time')));
+  const nofig = S.buildScenario({ records: [...night, ...enRecs], check: null, apchs: null, limits: {}, options: { ...O10, withdrawal: null } });
+  check('Phase 10 night: without the figures the programme still comes (the defaults, the same as the doctrine\'s)', JSON.stringify(nofig.scenario.courses[0].withdrawal.steps) === JSON.stringify(wn?.steps));
+
+  // by day (OoW Vol III s8 pp 40-43; MIB p 223): the leap-frog, the En in contact from H
+  const db = build(lay('bn-wdr-day'), {}, { wdrFollowUp: 'seen' });
+  const wd = db.scenario?.courses[0]?.withdrawal;
+  check('Phase 10 day: six groups through eight posns, every one held (no programme)', wd?.kind === 'day' && db.counts.wdrGroups === 6 && db.counts.wdrPosns === 8 && !wd.steps && wd.groups.every((g) => g.hold?.posn && !g.leave), JSON.stringify(db.counts));
+  check('Phase 10 day: a forward Coy back through the depth to its fresh posn, then on through the Int Posn ("A Coy from its fresh posn")',
+    wd?.groups.some((g) => g.label === 'A Coy' && g.hold.posn === 'fwdL' && g.to === 'freshA' && (g.via ?? []).join() === 'depth') && wd.groups.some((g) => g.label === 'A Coy from its fresh posn' && g.hold.posn === 'freshA' && g.to === 'newMain'),
+    JSON.stringify(wd?.groups.map((g) => g.label)));
+  check('Phase 10 day: the passage points of the depth posn go to it', (wd?.posns.find((p) => p.id === 'depth')?.passage?.length ?? 0) === 2);
+  check('Phase 10 day: the En follows from H whatever the setting says', db.scenario?.enOptions.every((o) => o.followUp?.from === 'H'));
+
+  // the delay (MIB pp 233-239; OoW Vol III p 29)
+  const dl = build(lay('bn-delay', { dtg: { pl2: '2100' } }));
+  const wl = dl.scenario?.courses[0]?.withdrawal;
+  check('Phase 10 delay: the scenario kind delay, DP 1 to DP 3, each Coy hop by hop', dl.scenario?.kind === 'delay' && wl?.kind === 'delay' && wl.posns.map((p) => p.id).join() === 'dp1,dp2,dp3' && dl.counts.wdrGroups === 8, JSON.stringify(dl.counts));
+  check('Phase 10 delay: the phase line\'s DTG 2100 holds DP 2 until H+4, said; DP 1 by the hold rule', wl?.groups.filter((g) => g.hold.posn === 'dp2').every((g) => g.hold.untilH === 4) && wl.groups.filter((g) => g.hold.posn === 'dp1').every((g) => g.hold.untilH == null)
+    && dl.notes.some((n) => n.includes('2100') && n.includes('H+4.00')));
+  const alt = build(lay('bn-delay', { alternate: true }));
+  check('Phase 10 delay: alternate posns: the Gp on DP 1 goes to DP 3; the Gp with no unit symbol is said, not timed', alt.scenario?.courses[0]?.withdrawal?.groups.every((g) => g.hold.posn === 'dp1' && g.to === 'dp3') && alt.notes.some((n) => n.includes('has no unit symbol on the map')));
+
+  // a Bde by night: two Int Posns, EPs at the ends of the routes when none is drawn
+  const bd = build(lay('bde-wdr-night'));
+  const wb = bd.scenario?.courses[0]?.withdrawal;
+  check('Phase 10 Bde night: five groups through two Int Posns to the new posn; EPs at the routes\' ends, said', wb?.groups.length === 5 && wb.groups.every((g) => (g.via ?? []).join() === 'intPosn,intPosn2' && g.ep) && bd.notes.some((n) => n.includes('no EP drawn near the end of their routes')));
+  check('Phase 10 Bde night: final abandonment after the longest walk back (the routes as drawn at the night rate) and 30 min', (() => { const s = Object.fromEntries(wb.steps.map((x) => [x.id, x.atMin])); return s.finalAbandonment === s.fwdClear + 30 && s.fwdClear > s.denial; })());
+
+  // a defence or an attack is not a withdrawal
+  const idx10 = json('MS/Data/Wargame/Examples/index.json');
+  const exs = idx10.examples.filter((e) => !['wdr', 'delay'].includes(e.kind)).map((e) => json(`MS/Data/Wargame/Examples/${e.file}`));
+  check('Phase 10: the defence and attack examples carry no withdrawal and no follow-up', exs.every((d) => d.courses.every((c) => !c.withdrawal) && d.enOptions.every((o) => !o.followUp)));
+
+  // the Aprc text: THE WITHDRAWAL after THE ATTACK's place, a paragraph per finding
+  const wf = (o) => ({ id: 'f', kind: 'measure', model: 'withdraw', trust: 'strong', course: 'A', title: 'x', decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 1, seed: 7, sample: [0] }, answer: { text: 'x', odds: null, range: null, unit: '' }, ...o });
+  const wset = { rev: 1, basedOn: 1, steady: false, book: true, courses: [], findings: [
+    wf({ id: 'f-wdr-a-thinout-s1', kind: 'decision', title: 'Thin out by', decideByH: 2.5, answer: { text: 'Thin out by H+2:30.', odds: null, range: null, unit: 'h from H' } }),
+    wf({ id: 'f-wdr-a-programme', title: 'The programme on the clock', answer: { text: 'Last light 17:32; denial at H+3:00.', odds: null, range: null, unit: '' } }),
+    wf({ id: 'f-wdr-a-g1', title: 'A Coy: in at New Main Posn', answer: { text: 'In at H+5:40.', odds: null, range: [5.6, 5.7], unit: 'h from H' } }),
+  ] };
+  const tw = F.aprcText(wset, { run: 'r-1', seed: 7 }, null, '17:00');
+  check('Phase 10: the withdrawal goes to the Aprc as THE WITHDRAWAL, the thin-out with the decisions', /DECISIONS[\s\S]*Thin out by[\s\S]*THE WITHDRAWAL\s+a\. The programme on the clock \(Course A\): Last light 17:32[\s\S]*b\. A Coy: in at New Main Posn/.test(tw) && !/THE WITHDRAWAL[\s\S]*Thin out by/.test(tw), tw);
+  const dw = F.aprcDrafts(wset, { run: 'r-1', seed: 7 }, null, '17:00');
+  check('Phase 10: Send to the Aprc carries the withdrawal as its own heading', dw.items.some((x) => x.head === 'The Withdrawal' && x.children.length === 2 && x.children[0].key === 'f-wdr-a-programme'), JSON.stringify(dw.items.map((x) => x.head)));
+  check('Phase 10: no withdrawal findings, no withdrawal block', !F.aprcText({ ...wset, findings: wset.findings.slice(0, 1) }, null, null, '17:00').includes('THE WITHDRAWAL'));
 }
 
 // ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──

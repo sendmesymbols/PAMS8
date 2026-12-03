@@ -1,0 +1,3416 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex13-bde-wdr-night",
+ "planSha": "350485bedb877b304dcdf7d4048e83321243855d3fbbcd6ca09c1c3d8cac9e80",
+ "checked": "2026-12-03T06:05:59.660Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 61,
+ "reports": {
+  "ex13-bde-wdr-night-A": {
+   "task": "withdrawal",
+   "title": "Bde Withdrawal: by night, two Int Posns (Annex P): read as drawn, 0 fail, 6 warn",
+   "read": [
+    "29 of its symbols read by their roles: Left Bn, Right Bn, Depth Bn (Res), BL, rtA, rtB, rtC, PL Clear, Covering Tps (delaying posn), Flank Gd (if required), Int Posn 1 (Bn), Int Posn 2 (Bn)…",
+    "Read as drawn: nothing moved, no site searched; the build's rows"
+   ],
+   "unclear": [],
+   "posns": [],
+   "slots": [],
+   "rows": [
+    {
+     "name": "Routes hidden",
+     "st": "pass",
+     "reason": "0 % of the routes back in En view from 1.5 km in front (wants 30 % or less)"
+    },
+    {
+     "name": "Routes",
+     "st": "pass",
+     "reason": "Route A 8.8 km, 176 min by night; Route B 7.0 km, 140 min by night; Route C 2.9 km, 57 min by night (3 km/h, IBB p 18)"
+    },
+    {
+     "name": "Defiles on routes",
+     "st": "warn",
+     "reason": "Route B crosses a canal or permanent water with no crossing on the map at 4.2 km; Route B crosses a canal or permanent water with no crossing on the map at 4.2 km; Route B crosses a canal or permanent water with no crossing on the map at 4.8 km; Route B crosses a canal or permanent water with no crossing on the map at 4.8 km; Route B crosses a canal or permanent water with no crossing on the map at 5.0 km; Route B crosses a canal or permanent water with no crossing on the map at 5.4 km; Route B crosses a canal or permanent water with no crossing on the map at 6.1 km (Route A: a bridge of unrecorded class at 2.4 km; Route B: a canal or permanent water with no crossing on the map at 4.2 km, a canal or permanent water with no crossing on the map at 4.2 km, a canal or permanent water with no crossing on the map at 4.8 km, a canal or permanent water with no crossing on the map at 4.8 km, a canal or permanent water with no crossing on the map at 5.0 km, a canal or permanent water with no crossing on the map at 5.4 km, a canal or permanent water with no crossing on the map at 6.1 km; Route C: none): recce a crossing or move the route; AD, AT and a security detachment at each defile and bridge on the routes back (OOW3 s2 para 9 p 12, s5 para 8 p 28), the AD deployed at the points likely to be attacked by air before the move starts (s9 para 2 b p 44); the bridges reserve demolitions, specifically controlled, with guards and firing parties, covered by the artillery, fired after the last troops are over (s12 paras 2-3 p 55, p 62 para 8, p 64 para 10 b)",
+     "detail": {
+      "head": "7 routes across water without a crossing",
+      "why": "The route as laid crosses water the map shows no bridge, ford or ferry on: the troops cannot get back that way at night.",
+      "fix": [
+       "Move the route to the nearest bridge or ford",
+       "Engineers to bridge it or a ferry before the move (OOW3 p 63 para 9 b)"
+      ]
+     }
+    },
+    {
+     "name": "Weather",
+     "st": "pass",
+     "m": 63,
+     "reason": "Dec at the old posn: fog on 42 % of the days, haze or dust 21 %, a view under 2 km 33 %, mean view 2.7 km (NOAA GSOD): fog or haze on about 63 % of the days also covers a night withdrawal, and on such a day one by day becomes possible; adverse weather is on the whole more favourable to the withdrawing force, impeding the En's mobility and the En air; though a withdrawal is generally by night, heavy rain, mist, fog, dust storms and thick haze may let it be made by day as well (OOW3 s2 para 5 b p 9); rain is not read here"
+    },
+    {
+     "name": "Civil population",
+     "st": "warn",
+     "reason": "about 547,000 people live in the 10.6 km x 58.6 km the force withdraws through (WorldPop 2026, an estimate, not a census); Route A runs 300 m through a built-up area at 3.5 km; Route A runs 190 m through a built-up area at 5.0 km; Route A runs 390 m through a built-up area at 5.2 km; Route B runs 360 m through a built-up area at 3.1 km; Route C runs 250 m through a built-up area at 2.5 km: the civil population may block the roads with refugees, the En's fifth column active among them and the En air adding to it (OOW3 s16 para 1 p 69); if the evacuation is decided, roads are allotted to the civil authorities and the troops' roads kept clear, cross-country routes developed for the troops (p 70 para 4; s15 para 2 d p 68); precautionary instructions to the people issued well ahead (p 70 para 3); strong measures only by the highest level controlling the withdrawal (p 70 para 4)",
+     "detail": {
+      "head": "5 routes back through built-up areas",
+      "why": "A town on the route back fills with refugees and stops the columns at night; the En air finds them there (OOW3 s16 para 1 p 69).",
+      "fix": [
+       "Bend the route round the town on a cross-country track (OOW3 s15 para 2 d p 68)",
+       "Allot the road through the town to the civil authorities and keep the troops off it (OOW3 p 70 para 4)",
+       "Traffic control posts and provost at the town (OOW3 s2 para 14 h p 17)"
+      ]
+     }
+    },
+    {
+     "name": "HQ by the artery",
+     "st": "pass",
+     "reason": "Bde HQ 480 m from a metalled road, class not recorded; Post office (Po) 980 m off (within 1.0 km, E): withdrawing formations locate their HQs as close as possible to the main artery or the existing signal communication centres, to save signal resources and time; HQs are often split, control on one posn and recce on another (OOW3 s14 para 16 p 65)"
+    },
+    {
+     "name": "Intermediate posn",
+     "st": "pass",
+     "reason": "21.2 km behind the old posn: the En must move En field artillery (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) before the En can range it (IBB s74 para 4 e p 373; IC s91 para 3 b p 481)"
+    },
+    {
+     "name": "Behind an obstacle",
+     "st": "pass",
+     "reason": "water 7.1 km in front of the intermediate posn (IC s91 para 3 e p 482: behind a natural obstacle, if available)"
+    },
+    {
+     "name": "Int posn view",
+     "st": "warn",
+     "reason": "42 % of the ground 0.5-3.0 km in front of the intermediate posn seen from it (wants 50 %, E); its front 2 m below the ground 1-2 km in front (30 m elevation): high ground with good observation and long fields of fire; a series of parallel ridges across the En advance (OOW3 s6 para 16 a, c p 33)"
+    },
+    {
+     "name": "Int posn flanks",
+     "st": "pass",
+     "reason": "left flank on water or tank NO-GO, right flank on water or tank NO-GO within its own width: rivers, canals, unfordable streams, marshy areas and mines in front and on the flanks; adequate frontage so the En cannot overrun it by a quick outflanking (OOW3 s6 paras 16 b, 22 pp 33-34)"
+    },
+    {
+     "name": "Second int posn",
+     "st": "warn",
+     "reason": "17.2 km from Int Posn 1 (Bn) to Int Posn 2 (Bn): inside the reach of the En field artillery (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) sited against Int Posn 1 (Bn) (OOW3 s6 para 16 p 33: so far apart as to compel the En to re-deploy)",
+     "detail": {
+      "head": "Int Posn 2 (Bn) 17.2 km beyond Int Posn 1 (Bn)",
+      "why": "The En guns that support the attack on one posn range the next without moving: the hop gains no delay from them.",
+      "fix": [
+       "Site Int Posn 2 (Bn) 17.2 km or more beyond Int Posn 1 (Bn)",
+       "Fewer intermediate posns, each further apart, where the troops are short (OOW3 p 33 para 17)",
+       "Where the space is not there, say so in the plan"
+      ]
+     }
+    },
+    {
+     "name": "Int posn 2 obstacle",
+     "st": "pass",
+     "reason": "water 2.8 km in front of Int Posn 2: rivers, canals, unfordable streams, marshy areas and mines in front (OOW3 s6 para 16 b p 33); a subsidiary demolition belt in front of it helps the covering troops make a clean break (s12 para 5 b p 56)"
+    },
+    {
+     "name": "Int posn 2 view",
+     "st": "pass",
+     "reason": "76 % of the ground 0.5-3.0 km in front of Int Posn 2 seen from it (wants 50 %, E); its front 0 m above the ground 1-2 km in front (30 m elevation): high ground with good observation and long fields of fire; a series of parallel ridges across the En advance (OOW3 s6 para 16 a, c p 33)"
+    },
+    {
+     "name": "Int posn 2 flanks",
+     "st": "pass",
+     "reason": "left flank on water or tank NO-GO, right flank on water or tank NO-GO within its own width: rivers, canals, unfordable streams, marshy areas and mines in front and on the flanks; adequate frontage so the En cannot overrun it by a quick outflanking (OOW3 s6 paras 16 b, 22 pp 33-34)"
+    },
+    {
+     "name": "New main posn",
+     "st": "warn",
+     "reason": "61.2 km behind the old posn, 17.2 km beyond the intermediate posn: inside the reach of En field artillery (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) sited to engage the intermediate posn; IBB p 373 wants each posn far enough from the next that the En must move the guns first, space allowing; no posn is abandoned until the next is organised and at least partially manned (IBB s74 para 21 p 378)",
+     "detail": {
+      "head": "Hop of 17.2 km against En guns of 17.2 km",
+      "why": "The En guns that support the attack on the intermediate posn can range the new main posn without moving: the hop gains no delay from them (IBB s73 para 5 b (7) p 369).",
+      "fix": [
+       "Site the new main posn 17.2 km or more beyond the intermediate posn",
+       "Or hold a second intermediate posn between them (OOW3 Annex P draws two)",
+       "Where the space is not there (IBB p 373: depending on the ground and the space available), say so in the plan"
+      ]
+     }
+    },
+    {
+     "name": "New posn obstacle",
+     "st": "pass",
+     "reason": "water 480 m in front of the new posn's front: the primary demolition belt on it, every means of crossing destroyed (bridges, fords, ferries), potential crossing places cratered and the gaps filled with mines or ditches, covered by the new posn's weapons (OOW3 s12 paras 1, 5 a pp 54-56)"
+    },
+    {
+     "name": "Bomb line",
+     "st": "pass",
+     "reason": "the BL across the front (OOW3 Annex Q p 76 draws it at the Bn check pt): in a withdrawal it lies closer to own troops and is shifted more often (OOW3 p 67); the time all troops are clear of it is an essential timing, so the artillery and air know when to engage the abandoned posns (OOW3 s2 para 17 c p 19)"
+    },
+    {
+     "name": "Passage",
+     "st": "pass",
+     "reason": "the intermediate posn: 2 lanes and a contact point; Int Posn 2: 2 lanes and a contact point; the new posn: 2 lanes and a contact point: the rear parties and covering troops withdraw through the FDLs of the force at each intermediate posn and the new main posn, the covering troops last (OOW3 s10 para 1 p 47; Annex P p 75); there should be more than one gap and lane through the troops being passed through, recce of them by all commanders, the control measures (report lines, routes, check points, RVs) used to the full (OOW3 s10 para 2 c, h pp 48-49); responsibility passes at a set place or time; primary and alternate lanes, assembly areas at both ends, passage, contact, release and control points, a time of passage (para 3 f pp 50-51)"
+    },
+    {
+     "name": "Rear parties",
+     "st": "pass",
+     "reason": "2 rear parties for 2 forward Bns: the formations and units in contact leave a portion to remain in contact, deny the En knowledge of the withdrawal and protect it (OOW3 s9 para 5 p 45), holding till the prescribed time (p 44 para 2 e); they must cover the different approaches to the posns (p 27)"
+    },
+    {
+     "name": "Rear parties per apch",
+     "st": "warn",
+     "reason": "approach 1 reaches the front 3.2 km from the nearest rear party, beyond its 460 m; approach 2 reaches the front 2.6 km from the nearest rear party, beyond its 460 m: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)",
+     "detail": {
+      "head": "2 approaches past the rear parties' reach",
+      "why": "An approach no rear party covers lets the En close on the posn unseen and learn of the withdrawal before the time of abandonment (OOW3 p 27; IC s92 para 13 p 488).",
+      "fix": [
+       "Site a rear party over that approach (its weapons sited on it)",
+       "An extra Pl from a forward Coy where the approaches outnumber the Coys"
+      ]
+     }
+    },
+    {
+     "name": "Int posns held",
+     "st": "pass",
+     "reason": "Int Posn 1 (Bn) 4.5 km x 2.0 km; Int Posn 2 (Bn) 4.5 km x 2.0 km, each for a Bn under one Comd, a complete unit not broken up (OOW3 s6 para 18 p 34); greater fire in front, less depth than the new posn's 5.0 km to economise, adequate frontage against a quick outflanking, some reserve for counter penetration (para 22 p 34)"
+    },
+    {
+     "name": "Covering tps",
+     "st": "pass",
+     "reason": "2 covering troops posns for 2 intermediate posns: covering troops delay the En forward of each posn, deceive the En on the new FDLs, force the En to deploy early and give warning (OOW3 s6 para 9 b p 31, Annex P p 75); in plain country, where the En leads with armour, fully mobile covering troops of armour, recce and mot infantry, the troops left behind given armour and transport (s2 para 7 a pp 10-11); small forces cannot hold a superior En where there is room for manoeuvre, but boldly handled in close country they delay out of all proportion to their size (s6 para 13 p 32)"
+    },
+    {
+     "name": "Flank guard",
+     "st": "pass",
+     "reason": "Flank Gd (if required): protects the withdrawing force from the threatened flank, on a parallel route or on ground dominating the approaches from it; its strength by the threat (OOW3 s6 para 24 p 34). Drawn on the left: move it to the flank the En threatens"
+    },
+    {
+     "name": "Axes",
+     "st": "pass",
+     "reason": "3 axes back, 3.0 km apart at the closest: withdraw on several axes to avoid congestion, delays and targets for the En air; the routes converging on them from the outer flanks protected (OOW3 s2 para 5 a p 8)"
+    },
+    {
+     "name": "Int posns",
+     "st": "pass",
+     "m": 2,
+     "reason": "2 intermediate posns (GSP 1947 Inf Div in Battle s30 para 15 p 145: to save infantry avoid an intermediate posn if the covering troops can do the job; their number by the Comd's appreciation, para 13 p 144; OOW3 s6 para 17 p 33: by the delay, the distance, the ground, the En and the troops); each strong enough to make the En deploy the main force, far enough from the next to make the En move the guns, held by the fewest troops (GSP p 144 para 14)"
+    },
+    {
+     "name": "New posn prepared by",
+     "st": "pass",
+     "reason": "fresh troops where they are to be had, the force in contact imposing the delay; else a portion of the force sent back, the need being men to dig and lay mines rather than fire power (OOW3 s7 para 2 p 39). GSP 1947 s30 para 17 p 145 normally gives the task to the reserve Bde (the \"Res Bde\" switch)"
+    },
+    {
+     "name": "Reserve",
+     "st": "pass",
+     "reason": "Depth Bn (Res): a Bde is the minimum level for reserves; used to counter-attack, to reinforce the rear parties or to disengage them, and highly mobile (OOW3 s7 paras 4-5 p 40); counter-attacks with limited objectives (s6 para 23 p 35)"
+    },
+    {
+     "name": "Dml belt",
+     "st": "pass",
+     "reason": "10.0 km across a front of 10.0 km: the primary demolition belt is continuous across the front, sited as part of the new defensive posn with weapons covering every likely crossing place; gaps in a natural obstacle filled with mines or ditches; chosen by the highest tactical Comd (OOW3 s12 para 5 a p 56)"
+    },
+    {
+     "name": "Time and space",
+     "st": "pass",
+     "m": 47,
+     "reason": "58.6 km from the old FDL to the new posn's (the old FDL to Int Posn 1 (Bn) 20.2 km, 16 h; Int Posn 1 (Bn) to Int Posn 2 (Bn) 19.2 km, 15 h; Int Posn 2 (Bn) to New Main Posn (Bde) 19.2 km, 15 h): the En as an Armd Div (the En Mech, on the Armd Div's figure) advances 24-30 km a day in a contested battle (KYE 2019 PDF p 92), so 47-59 h to the new posn; needed: the new posn's preparation, 36 working h for a Bn, the formation's Bns preparing at once (OOW1 s8 para 7 p 39), if it starts with the withdrawal; set the delay the higher Comd orders in the Delay chips: 11 h in hand at the En's fastest; the Comd relates the hours or days to the ground, decides the phases, the intermediate posns and the covering troops' delaying actions, and the time the En is held at each phase line (OOW3 s2 para 6 c p 10)"
+    },
+    {
+     "name": "Timings",
+     "st": "pass",
+     "reason": "each forward Bn's programme in the pattern of a Bn's, the programme from last light: echelons L+15 min, control points manned L+105, depth Coys out L+135, rear parties in L+165, denial L+180; the forward Coys clear their EPs L+356 (IBB s75 para 11 pp 379-380: a guide; Bde lays down the denial time, the no-move-before time and the clear-line time, s74 para 17 p 377; IC s90 para 15 pp 478-479 the same essential timings); no rearward move before L+15 except by the recce parties (IC p 478); thinning out L+170, a few minutes before the time of denial (IC p 479; 10 min, E); a part of the mortars stays with the rear parties to the end (IC s92 paras 1, 13; IBB p 380 withdraws them with the CP at denial: the books differ)"
+    },
+    {
+     "name": "Before daylight",
+     "st": "pass",
+     "m": 545,
+     "reason": "the rear parties leave at L+386 min (the time of final abandonment), then 21.2 km to Int Posn 1 (Bn) at 8 km/h by night, blacked out (IPB p 18): in at L+545; tonight (3 Dec) at the old posn last light 1721, first light 0618 (civil twilight, PKT): 12 h 57 min of darkness, 3 h 52 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
+    }
+   ],
+   "groups": [],
+   "enemy": null,
+   "terrain": null,
+   "threat": null,
+   "frame": null,
+   "fit": null,
+   "whatIf": null,
+   "confirm": [
+    "Bde OO timings (OOW3 Annex A pp 72-73): the posn denied until __; no rearward move but recce parties before __; thinning out may begin at __; finally abandoned by __; rear parties to cross the clear line by __; all troops clear of it by __",
+    "Artillery: attached to the subordinate formations on a wide front; FOOs with the reserves from the start; fire for the covering troops, intermediate posns, rearguards and flank guards; demolitions and obstacles covered by fire; ammunition dumped at successive posns (OOW3 p 62 paras 5-8)",
+    "AD for the HQs, the gun areas and the defiles (OOW3 p 62 para 7)",
+    "Subsidiary demolition belts in front of or behind the intermediate posns to help the covering troops make a clean break; road denial bands across the front, several miles deep (OOW3 s12 para 5 b-c pp 56-57)",
+    "Stay behind parties, mobile, with ATGM and artillery support: raids and ambushes on the En echelons (OOW3 s6 para 27 p 36)",
+    "Passage through the intermediate posns: more than one gap and lane, contact points, passage points, a time of passage (OOW3 s10 p 48)",
+    "Routes back walked by day by the Coy / Pl Comds and memorised; Coy RVs and the Bn checkpoint recognisable at night (IC s91 para 5 b p 483)",
+    "Normal activity, wireless traffic and harassing fire kept up to the last (IC s91 paras 7-9 p 483); the line left intact to the end",
+    "Non-essential stores and personnel out soon after last light under the CQMH (IC s91 para 6 p 483)",
+    "Demolitions and mines (engineers), the abandoned posns booby trapped (IC s93 para 3 b, e p 489); bridges to prepare",
+    "The intermediate posn: a complete Coy group under one commander, AT weapons and some armour if available (IBB s74 para 4 b-c p 373)",
+    "Bridges on the routes back: reserve demolitions, specifically controlled, with demolition guards and firing parties, fired only after the last troops are over, covered by the artillery (OOW3 pp 55, 63-64); AD, AT and a security detachment at the defiles and bridges on the routes back (OOW3 pp 12, 28)",
+    "The withdrawal finishes before daylight: the hours of darkness used for the main body's move (OOW3 p 44 para 1)",
+    "Routes converging on the axes of withdrawal from the outer flanks protected; which routes to block and which to keep open (OOW3 s2 para 5 a p 8)",
+    "With tanks or APCs: the mech elements leave together; by night the tanks first against an infantry threat, last against armour; ATGM first against infantry, second last against armour; mortars until the posn is abandoned; MGs last (MIB pp 225-228); mounted, only RVs, no checkpoints (MIB pp 225, 230-231)",
+    "MGs forward as long as possible; some AT guns in position until shortly before it is abandoned; the FOO with the Coys (IC s92 para 1 p 484)"
+   ],
+   "assumptions": [],
+   "mapped": null,
+   "withdrawal": {
+    "paths": {
+     "rtA": [
+      {
+       "x": 8364644.16539986,
+       "y": 3791907.7605672413
+      },
+      {
+       "x": 8364685.543189015,
+       "y": 3791897.65379956
+      },
+      {
+       "x": 8364723.761703156,
+       "y": 3791859.4352854174
+      },
+      {
+       "x": 8364761.9802173,
+       "y": 3791821.216771275
+      },
+      {
+       "x": 8364800.198731441,
+       "y": 3791821.216771275
+      },
+      {
+       "x": 8364838.4172455855,
+       "y": 3791802.1075142026
+      },
+      {
+       "x": 8364876.635759726,
+       "y": 3791763.88900006
+      },
+      {
+       "x": 8364914.854273871,
+       "y": 3791725.6704859175
+      },
+      {
+       "x": 8364953.072788011,
+       "y": 3791687.451971775
+      },
+      {
+       "x": 8364991.291302156,
+       "y": 3791649.2334576324
+      },
+      {
+       "x": 8365010.400559228,
+       "y": 3791611.01494349
+      },
+      {
+       "x": 8365029.509816296,
+       "y": 3791572.7964293472
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791534.5779152047
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791496.359401062
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791458.1408869196
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791419.922372777
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791381.7038586345
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791343.485344492
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791305.2668303493
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791267.048316207
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791228.829802064
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791190.6112879217
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791152.392773779
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791114.1742596366
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791075.955745494
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791037.7372313514
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3790999.518717209
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3790961.3002030663
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3790923.0816889238
+      },
+      {
+       "x": 8365029.509816296,
+       "y": 3790884.863174781
+      },
+      {
+       "x": 8364991.291302156,
+       "y": 3790846.6446606386
+      },
+      {
+       "x": 8364953.072788011,
+       "y": 3790808.426146496
+      },
+      {
+       "x": 8364914.854273871,
+       "y": 3790770.2076323535
+      },
+      {
+       "x": 8364876.635759726,
+       "y": 3790731.989118211
+      },
+      {
+       "x": 8364838.4172455855,
+       "y": 3790693.7706040684
+      },
+      {
+       "x": 8364800.198731441,
+       "y": 3790655.552089926
+      },
+      {
+       "x": 8364761.9802173,
+       "y": 3790617.3335757833
+      },
+      {
+       "x": 8364723.761703156,
+       "y": 3790579.1150616407
+      },
+      {
+       "x": 8364685.543189015,
+       "y": 3790540.896547498
+      },
+      {
+       "x": 8364647.324674871,
+       "y": 3790502.6780333556
+      },
+      {
+       "x": 8364609.10616073,
+       "y": 3790464.459519213
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790426.2410050705
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790388.022490928
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790349.8039767835
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790311.585462641
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790273.3669484984
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790235.148434356
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790196.9299202133
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790158.7114060707
+      },
+      {
+       "x": 8364551.778389517,
+       "y": 3790120.492891928
+      },
+      {
+       "x": 8364513.559875373,
+       "y": 3790082.2743777856
+      },
+      {
+       "x": 8364475.341361232,
+       "y": 3790044.055863643
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3790005.8373495005
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3789967.618835358
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3789929.4003212154
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3789891.181807073
+      },
+      {
+       "x": 8364418.0135900155,
+       "y": 3789852.9632929303
+      },
+      {
+       "x": 8364379.795075875,
+       "y": 3789814.7447787877
+      },
+      {
+       "x": 8364341.57656173,
+       "y": 3789776.526264645
+      },
+      {
+       "x": 8364303.35804759,
+       "y": 3789738.3077505026
+      },
+      {
+       "x": 8364265.139533445,
+       "y": 3789700.08923636
+      },
+      {
+       "x": 8364226.921019305,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8364188.70250516,
+       "y": 3789642.761465147
+      },
+      {
+       "x": 8364150.483991019,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8364112.265476875,
+       "y": 3789680.9799792897
+      },
+      {
+       "x": 8364074.046962734,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8364035.82844859,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363997.609934449,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363959.391420305,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363921.172906164,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363882.95439202,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363844.735877879,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363806.517363735,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363768.298849594,
+       "y": 3789642.761465147
+      },
+      {
+       "x": 8363730.080335449,
+       "y": 3789642.761465147
+      },
+      {
+       "x": 8363691.861821309,
+       "y": 3789623.652208075
+      },
+      {
+       "x": 8363653.643307164,
+       "y": 3789623.652208075
+      },
+      {
+       "x": 8363615.424793024,
+       "y": 3789604.5429510046
+      },
+      {
+       "x": 8363577.206278879,
+       "y": 3789585.4336939324
+      },
+      {
+       "x": 8363538.9877647385,
+       "y": 3789547.21517979
+      },
+      {
+       "x": 8363500.769250594,
+       "y": 3789508.9966656473
+      },
+      {
+       "x": 8363462.550736453,
+       "y": 3789470.7781515047
+      },
+      {
+       "x": 8363424.332222309,
+       "y": 3789432.559637362
+      },
+      {
+       "x": 8363386.113708168,
+       "y": 3789394.3411232196
+      },
+      {
+       "x": 8363347.895194024,
+       "y": 3789356.122609077
+      },
+      {
+       "x": 8363309.676679883,
+       "y": 3789317.9040949345
+      },
+      {
+       "x": 8363271.458165739,
+       "y": 3789279.685580792
+      },
+      {
+       "x": 8363233.239651598,
+       "y": 3789241.4670666493
+      },
+      {
+       "x": 8363195.021137454,
+       "y": 3789203.248552507
+      },
+      {
+       "x": 8363156.802623313,
+       "y": 3789165.030038364
+      },
+      {
+       "x": 8363118.5841091685,
+       "y": 3789126.8115242217
+      },
+      {
+       "x": 8363080.365595028,
+       "y": 3789088.593010079
+      },
+      {
+       "x": 8363042.147080883,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8363003.928566743,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362965.710052598,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362927.491538454,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362889.273024313,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362851.054510169,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362812.835996028,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362774.617481884,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362736.398967743,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362698.1804535985,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362659.961939458,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362621.743425313,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362583.524911173,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362545.306397028,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362507.087882888,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362468.869368743,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362430.650854602,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362392.432340458,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362354.213826317,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362315.995312173,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362277.776798032,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362239.558283888,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362201.339769747,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362163.121255603,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362124.902741462,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362086.684227318,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362048.465713177,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362010.247199032,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361972.028684892,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361933.810170747,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361895.591656607,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361857.373142462,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361819.1546283215,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361780.936114177,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361742.717600036,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361704.499085892,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361666.280571751,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361628.062057607,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361589.843543466,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361551.625029322,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361513.406515181,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361475.188001037,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361436.969486896,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361398.7509727515,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361360.532458611,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361322.313944466,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361284.095430326,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361245.876916181,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361207.658402041,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361169.439887896,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361131.2213737555,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361093.002859611,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361054.78434547,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361016.565831326,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360978.347317185,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360940.128803041,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360901.9102889,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360863.691774756,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360825.473260615,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360787.254746471,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360749.03623233,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360710.8177181855,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360672.599204045,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360634.3806899,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360596.16217576,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360557.943661615,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360519.725147471,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360481.50663333,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360443.288119186,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360405.069605045,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360366.851090901,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360328.63257676,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360290.4140626155,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360252.195548475,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360213.97703433,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360175.75852019,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360137.540006045,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360099.321491905,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360061.10297776,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360022.884463619,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359984.665949475,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359946.447435334,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359908.22892119,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359870.010407049,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359831.791892905,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359793.573378764,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359755.35486462,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359717.136350479,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359678.917836335,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359640.699322194,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359602.480808049,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359564.262293909,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359526.043779764,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359487.825265624,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359449.606751479,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359411.3882373385,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359373.169723194,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359334.951209053,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359296.732694909,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359258.514180768,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359220.295666624,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359182.077152483,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359143.858638339,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359105.640124198,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359067.421610054,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359029.203095913,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358990.9845817685,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358952.766067628,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358914.547553483,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358876.329039343,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358838.110525198,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358799.892011058,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358761.673496913,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358723.4549827725,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358685.236468628,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358647.017954487,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358608.799440343,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358570.580926202,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358532.362412058,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358494.143897917,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358455.925383773,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358417.706869632,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358379.488355488,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358341.269841347,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358303.0513272025,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358264.832813062,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358226.614298917,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358188.395784773,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358150.177270632,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358111.958756488,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358073.740242347,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358035.521728203,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357997.303214062,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357959.084699918,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357920.866185777,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357882.6476716325,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357844.429157492,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357806.210643347,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357767.992129207,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357729.773615062,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357691.555100922,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357653.336586777,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357615.118072636,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357576.899558492,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357538.681044351,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357500.462530207,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357462.244016066,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357424.025501922,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357385.806987781,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357347.588473637,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357309.369959496,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357271.151445352,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357232.932931211,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357194.714417066,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357156.495902926,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357118.277388781,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357080.058874641,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357041.840360496,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357003.6218463555,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356965.403332211,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356927.18481807,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356888.966303926,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356867.385773041,
+       "y": 3789059.156765861
+      }
+     ],
+     "rtB": [
+      {
+       "x": 8362218.068417512,
+       "y": 3798618.8434505602
+      },
+      {
+       "x": 8354441.177471204,
+       "y": 3795768.640770655
+      }
+     ],
+     "rtC": [
+      {
+       "x": 8358653.952280784,
+       "y": 3793512.4709446
+      },
+      {
+       "x": 8358608.799440343,
+       "y": 3793483.722136477
+      },
+      {
+       "x": 8358570.580926202,
+       "y": 3793445.5036223345
+      },
+      {
+       "x": 8358532.362412058,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358494.143897917,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358455.925383773,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358417.706869632,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358379.488355488,
+       "y": 3793407.285108192
+      },
+      {
+       "x": 8358341.269841347,
+       "y": 3793369.0665940493
+      },
+      {
+       "x": 8358303.0513272025,
+       "y": 3793330.848079907
+      },
+      {
+       "x": 8358264.832813062,
+       "y": 3793292.629565764
+      },
+      {
+       "x": 8358226.614298917,
+       "y": 3793254.4110516217
+      },
+      {
+       "x": 8358188.395784773,
+       "y": 3793216.192537479
+      },
+      {
+       "x": 8358150.177270632,
+       "y": 3793216.192537479
+      },
+      {
+       "x": 8358111.958756488,
+       "y": 3793177.9740233365
+      },
+      {
+       "x": 8358073.740242347,
+       "y": 3793139.755509194
+      },
+      {
+       "x": 8358035.521728203,
+       "y": 3793101.5369950514
+      },
+      {
+       "x": 8357997.303214062,
+       "y": 3793063.318480909
+      },
+      {
+       "x": 8357959.084699918,
+       "y": 3793025.0999667663
+      },
+      {
+       "x": 8357920.866185777,
+       "y": 3792986.8814526238
+      },
+      {
+       "x": 8357882.6476716325,
+       "y": 3792948.662938481
+      },
+      {
+       "x": 8357844.429157492,
+       "y": 3792910.4444243386
+      },
+      {
+       "x": 8357806.210643347,
+       "y": 3792872.225910196
+      },
+      {
+       "x": 8357767.992129207,
+       "y": 3792834.0073960535
+      },
+      {
+       "x": 8357729.773615062,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357691.555100922,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357653.336586777,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357615.118072636,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357576.899558492,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357538.681044351,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357500.462530207,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357462.244016066,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357424.025501922,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357385.806987781,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357347.588473637,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357309.369959496,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357271.151445352,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357232.932931211,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357194.714417066,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357156.495902926,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357118.277388781,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357080.058874641,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357041.840360496,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357003.6218463555,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356965.403332211,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356927.18481807,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356888.966303926,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356850.747789785,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356812.529275641,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356774.3107615,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356736.092247356,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356697.873733215,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356659.655219071,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356621.43670493,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356583.2181907855,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356544.999676645,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356506.7811625,
+       "y": 3792795.788881911
+      },
+      {
+       "x": 8356468.56264836,
+       "y": 3792795.788881911
+      },
+      {
+       "x": 8356430.344134215,
+       "y": 3792776.6796248388
+      },
+      {
+       "x": 8356392.125620075,
+       "y": 3792757.5703677684
+      },
+      {
+       "x": 8356353.90710593,
+       "y": 3792738.461110696
+      },
+      {
+       "x": 8356315.688591789,
+       "y": 3792719.351853624
+      },
+      {
+       "x": 8356277.470077645,
+       "y": 3792700.2425965536
+      },
+      {
+       "x": 8356239.251563504,
+       "y": 3792681.1333394814
+      },
+      {
+       "x": 8356201.03304936,
+       "y": 3792662.024082411
+      },
+      {
+       "x": 8356162.814535219,
+       "y": 3792642.914825339
+      },
+      {
+       "x": 8356124.596021075,
+       "y": 3792623.8055682685
+      },
+      {
+       "x": 8356086.377506934,
+       "y": 3792604.6963111963
+      },
+      {
+       "x": 8356048.15899279,
+       "y": 3792604.6963111963
+      },
+      {
+       "x": 8356009.940478649,
+       "y": 3792585.587054126
+      },
+      {
+       "x": 8355971.721964505,
+       "y": 3792566.4777970538
+      },
+      {
+       "x": 8355933.503450364,
+       "y": 3792547.3685399834
+      },
+      {
+       "x": 8355895.284936219,
+       "y": 3792528.259282911
+      },
+      {
+       "x": 8355857.066422079,
+       "y": 3792509.150025841
+      },
+      {
+       "x": 8355818.847907934,
+       "y": 3792490.0407687686
+      },
+      {
+       "x": 8355780.62939379,
+       "y": 3792470.9315116983
+      },
+      {
+       "x": 8355742.410879649,
+       "y": 3792451.822254626
+      },
+      {
+       "x": 8355704.192365505,
+       "y": 3792432.7129975557
+      },
+      {
+       "x": 8355665.973851364,
+       "y": 3792432.7129975557
+      },
+      {
+       "x": 8355654.225962376,
+       "y": 3792413.428355844
+      }
+     ]
+    },
+    "times": [
+     {
+      "label": "Last light",
+      "atMin": 0,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Recce parties to the new main posn (by day, before)",
+      "atMin": -600,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "No rearward move before this, except by the recce parties: an essential timing the Comd lays down (IC s90 para 15 a (2) p 478)",
+      "atMin": 15,
+      "src": "IC s90 para 15 a (2) p 478"
+     },
+     {
+      "label": "AD deployed at the points likely to be attacked by En air: the defiles and bridges on the routes back (OOW3 p 44 para 2 b; p 28)",
+      "atMin": 0,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "A and B echelons withdraw in small packets; non-essential stores and personnel soon after last light (IC s92 para 9 p 487)",
+      "atMin": 15,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Checkpoints, RVs and embussing points manned; a Pl of the depth Coys covers the Bn EP",
+      "atMin": 105,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Depth Coys and Bn HQ (less the CP) withdraw; rear parties take over from the forward Coys",
+      "atMin": 135,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Rear parties in position",
+      "atMin": 165,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Forward Coys thin out: the depth Pl and Coy HQ less the Coy Comd, set and runner leave (IC s90 para 15 b (1) p 479: normally a few minutes before the time of denial; s92 para 12 p 488; 10 min taken, E)",
+      "atMin": 170,
+      "src": "IC s90 para 15 b (1) p 479; s92 para 12 p 488"
+     },
+     {
+      "label": "Time of denial: Bn Comd hands over to the rear party Comd; CP and the Bn mortars less a part withdraw (IBB p 380), the part kept answering calls for fire for the rear parties till the last minute (IC s92 paras 1, 13 pp 484, 488); forward Pls less the rear parties begin to withdraw (IC s92 para 12 p 488)",
+      "atMin": 180,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Forward Coys clear of their embussing points",
+      "atMin": 356,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "All troops clear of the BL (OOW3 p 19 para 17 c: so the artillery and air may engage)",
+      "atMin": 356,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Rear parties thin out (MIB p 223: about 30 min before the time of final abandonment)",
+      "atMin": 356,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Rear parties leave at the time of final abandonment (laid down by Bde; IC s90 para 15 b (2) p 479), with the mortars kept for them, to their own RV and embussing point well forward (IC s92 paras 8 c, 14 pp 487-488); the covering Pl withdraws after the Bn has embussed",
+      "atMin": 386,
+      "src": "IBB s75 para 11 pp 379-380"
+     }
+    ],
+    "routes": [
+     {
+      "role": "rtA",
+      "label": "Route A",
+      "lengthM": 8789,
+      "min": 176,
+      "seenPct": 0,
+      "by": "night"
+     },
+     {
+      "role": "rtB",
+      "label": "Route B",
+      "lengthM": 7006,
+      "min": 140,
+      "seenPct": 0,
+      "by": "night"
+     },
+     {
+      "role": "rtC",
+      "label": "Route C",
+      "lengthM": 2855,
+      "min": 57,
+      "seenPct": null,
+      "by": "night"
+     }
+    ],
+    "confirm": [
+     "Bde OO timings (OOW3 Annex A pp 72-73): the posn denied until __; no rearward move but recce parties before __; thinning out may begin at __; finally abandoned by __; rear parties to cross the clear line by __; all troops clear of it by __",
+     "Artillery: attached to the subordinate formations on a wide front; FOOs with the reserves from the start; fire for the covering troops, intermediate posns, rearguards and flank guards; demolitions and obstacles covered by fire; ammunition dumped at successive posns (OOW3 p 62 paras 5-8)",
+     "AD for the HQs, the gun areas and the defiles (OOW3 p 62 para 7)",
+     "Subsidiary demolition belts in front of or behind the intermediate posns to help the covering troops make a clean break; road denial bands across the front, several miles deep (OOW3 s12 para 5 b-c pp 56-57)",
+     "Stay behind parties, mobile, with ATGM and artillery support: raids and ambushes on the En echelons (OOW3 s6 para 27 p 36)",
+     "Passage through the intermediate posns: more than one gap and lane, contact points, passage points, a time of passage (OOW3 s10 p 48)",
+     "Routes back walked by day by the Coy / Pl Comds and memorised; Coy RVs and the Bn checkpoint recognisable at night (IC s91 para 5 b p 483)",
+     "Normal activity, wireless traffic and harassing fire kept up to the last (IC s91 paras 7-9 p 483); the line left intact to the end",
+     "Non-essential stores and personnel out soon after last light under the CQMH (IC s91 para 6 p 483)",
+     "Demolitions and mines (engineers), the abandoned posns booby trapped (IC s93 para 3 b, e p 489); bridges to prepare",
+     "The intermediate posn: a complete Coy group under one commander, AT weapons and some armour if available (IBB s74 para 4 b-c p 373)",
+     "Bridges on the routes back: reserve demolitions, specifically controlled, with demolition guards and firing parties, fired only after the last troops are over, covered by the artillery (OOW3 pp 55, 63-64); AD, AT and a security detachment at the defiles and bridges on the routes back (OOW3 pp 12, 28)",
+     "The withdrawal finishes before daylight: the hours of darkness used for the main body's move (OOW3 p 44 para 1)",
+     "Routes converging on the axes of withdrawal from the outer flanks protected; which routes to block and which to keep open (OOW3 s2 para 5 a p 8)",
+     "With tanks or APCs: the mech elements leave together; by night the tanks first against an infantry threat, last against armour; ATGM first against infantry, second last against armour; mortars until the posn is abandoned; MGs last (MIB pp 225-228); mounted, only RVs, no checkpoints (MIB pp 225, 230-231)",
+     "MGs forward as long as possible; some AT guns in position until shortly before it is abandoned; the FOO with the Coys (IC s92 para 1 p 484)"
+    ]
+   },
+   "pending": false
+  },
+  "ex13-bde-wdr-night-B": {
+   "task": "withdrawal",
+   "title": "Bde Withdrawal: by night, two Int Posns (Annex P), one int posn: read as drawn, 0 fail, 4 warn",
+   "read": [
+    "25 of its symbols read by their roles: Left Bn, Right Bn, Depth Bn (Res), BL, rtA, rtB, rtC, PL Clear, Covering Tps (delaying posn), Flank Gd (if required), Int Posn 1 (Bn), New Main Posn (Bde)…",
+    "Read as drawn: nothing moved, no site searched; the build's rows"
+   ],
+   "unclear": [],
+   "posns": [],
+   "slots": [],
+   "rows": [
+    {
+     "name": "Routes hidden",
+     "st": "pass",
+     "reason": "0 % of the routes back in En view from 1.5 km in front (wants 30 % or less)"
+    },
+    {
+     "name": "Routes",
+     "st": "pass",
+     "reason": "Route A 8.8 km, 176 min by night; Route B 7.0 km, 140 min by night; Route C 2.9 km, 57 min by night (3 km/h, IBB p 18)"
+    },
+    {
+     "name": "Defiles on routes",
+     "st": "warn",
+     "reason": "Route B crosses a canal or permanent water with no crossing on the map at 4.2 km; Route B crosses a canal or permanent water with no crossing on the map at 4.2 km; Route B crosses a canal or permanent water with no crossing on the map at 4.8 km; Route B crosses a canal or permanent water with no crossing on the map at 4.8 km; Route B crosses a canal or permanent water with no crossing on the map at 5.0 km; Route B crosses a canal or permanent water with no crossing on the map at 5.4 km; Route B crosses a canal or permanent water with no crossing on the map at 6.1 km (Route A: a bridge of unrecorded class at 2.4 km; Route B: a canal or permanent water with no crossing on the map at 4.2 km, a canal or permanent water with no crossing on the map at 4.2 km, a canal or permanent water with no crossing on the map at 4.8 km, a canal or permanent water with no crossing on the map at 4.8 km, a canal or permanent water with no crossing on the map at 5.0 km, a canal or permanent water with no crossing on the map at 5.4 km, a canal or permanent water with no crossing on the map at 6.1 km; Route C: none): recce a crossing or move the route; AD, AT and a security detachment at each defile and bridge on the routes back (OOW3 s2 para 9 p 12, s5 para 8 p 28), the AD deployed at the points likely to be attacked by air before the move starts (s9 para 2 b p 44); the bridges reserve demolitions, specifically controlled, with guards and firing parties, covered by the artillery, fired after the last troops are over (s12 paras 2-3 p 55, p 62 para 8, p 64 para 10 b)",
+     "detail": {
+      "head": "7 routes across water without a crossing",
+      "why": "The route as laid crosses water the map shows no bridge, ford or ferry on: the troops cannot get back that way at night.",
+      "fix": [
+       "Move the route to the nearest bridge or ford",
+       "Engineers to bridge it or a ferry before the move (OOW3 p 63 para 9 b)"
+      ]
+     }
+    },
+    {
+     "name": "Weather",
+     "st": "pass",
+     "m": 63,
+     "reason": "Dec at the old posn: fog on 42 % of the days, haze or dust 21 %, a view under 2 km 33 %, mean view 2.7 km (NOAA GSOD): fog or haze on about 63 % of the days also covers a night withdrawal, and on such a day one by day becomes possible; adverse weather is on the whole more favourable to the withdrawing force, impeding the En's mobility and the En air; though a withdrawal is generally by night, heavy rain, mist, fog, dust storms and thick haze may let it be made by day as well (OOW3 s2 para 5 b p 9); rain is not read here"
+    },
+    {
+     "name": "Civil population",
+     "st": "warn",
+     "reason": "about 547,000 people live in the 10.6 km x 58.6 km the force withdraws through (WorldPop 2026, an estimate, not a census); Route A runs 300 m through a built-up area at 3.5 km; Route A runs 190 m through a built-up area at 5.0 km; Route A runs 390 m through a built-up area at 5.2 km; Route B runs 360 m through a built-up area at 3.1 km; Route C runs 250 m through a built-up area at 2.5 km: the civil population may block the roads with refugees, the En's fifth column active among them and the En air adding to it (OOW3 s16 para 1 p 69); if the evacuation is decided, roads are allotted to the civil authorities and the troops' roads kept clear, cross-country routes developed for the troops (p 70 para 4; s15 para 2 d p 68); precautionary instructions to the people issued well ahead (p 70 para 3); strong measures only by the highest level controlling the withdrawal (p 70 para 4)",
+     "detail": {
+      "head": "5 routes back through built-up areas",
+      "why": "A town on the route back fills with refugees and stops the columns at night; the En air finds them there (OOW3 s16 para 1 p 69).",
+      "fix": [
+       "Bend the route round the town on a cross-country track (OOW3 s15 para 2 d p 68)",
+       "Allot the road through the town to the civil authorities and keep the troops off it (OOW3 p 70 para 4)",
+       "Traffic control posts and provost at the town (OOW3 s2 para 14 h p 17)"
+      ]
+     }
+    },
+    {
+     "name": "HQ by the artery",
+     "st": "pass",
+     "reason": "Bde HQ 480 m from a metalled road, class not recorded; Post office (Po) 980 m off (within 1.0 km, E): withdrawing formations locate their HQs as close as possible to the main artery or the existing signal communication centres, to save signal resources and time; HQs are often split, control on one posn and recce on another (OOW3 s14 para 16 p 65)"
+    },
+    {
+     "name": "Intermediate posn",
+     "st": "pass",
+     "reason": "21.2 km behind the old posn: the En must move En field artillery (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) before the En can range it (IBB s74 para 4 e p 373; IC s91 para 3 b p 481)"
+    },
+    {
+     "name": "Behind an obstacle",
+     "st": "pass",
+     "reason": "water 7.1 km in front of the intermediate posn (IC s91 para 3 e p 482: behind a natural obstacle, if available)"
+    },
+    {
+     "name": "Int posn view",
+     "st": "warn",
+     "reason": "42 % of the ground 0.5-3.0 km in front of the intermediate posn seen from it (wants 50 %, E); its front 2 m below the ground 1-2 km in front (30 m elevation): high ground with good observation and long fields of fire; a series of parallel ridges across the En advance (OOW3 s6 para 16 a, c p 33)"
+    },
+    {
+     "name": "Int posn flanks",
+     "st": "pass",
+     "reason": "left flank on water or tank NO-GO, right flank on water or tank NO-GO within its own width: rivers, canals, unfordable streams, marshy areas and mines in front and on the flanks; adequate frontage so the En cannot overrun it by a quick outflanking (OOW3 s6 paras 16 b, 22 pp 33-34)"
+    },
+    {
+     "name": "New main posn",
+     "st": "pass",
+     "reason": "61.2 km behind the old posn, 36.4 km beyond the intermediate posn: the En must move the field artillery again (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) before ranging it (IBB p 373, p 369; IC s91 para 3 b p 481); no posn is abandoned until the next is organised and at least partially manned (IBB s74 para 21 p 378)"
+    },
+    {
+     "name": "New posn obstacle",
+     "st": "pass",
+     "reason": "water 480 m in front of the new posn's front: the primary demolition belt on it, every means of crossing destroyed (bridges, fords, ferries), potential crossing places cratered and the gaps filled with mines or ditches, covered by the new posn's weapons (OOW3 s12 paras 1, 5 a pp 54-56)"
+    },
+    {
+     "name": "Bomb line",
+     "st": "pass",
+     "reason": "the BL across the front (OOW3 Annex Q p 76 draws it at the Bn check pt): in a withdrawal it lies closer to own troops and is shifted more often (OOW3 p 67); the time all troops are clear of it is an essential timing, so the artillery and air know when to engage the abandoned posns (OOW3 s2 para 17 c p 19)"
+    },
+    {
+     "name": "Passage",
+     "st": "pass",
+     "reason": "the intermediate posn: 2 lanes and a contact point; the new posn: 2 lanes and a contact point: the rear parties and covering troops withdraw through the FDLs of the force at each intermediate posn and the new main posn, the covering troops last (OOW3 s10 para 1 p 47; Annex P p 75); there should be more than one gap and lane through the troops being passed through, recce of them by all commanders, the control measures (report lines, routes, check points, RVs) used to the full (OOW3 s10 para 2 c, h pp 48-49); responsibility passes at a set place or time; primary and alternate lanes, assembly areas at both ends, passage, contact, release and control points, a time of passage (para 3 f pp 50-51)"
+    },
+    {
+     "name": "Rear parties",
+     "st": "pass",
+     "reason": "2 rear parties for 2 forward Bns: the formations and units in contact leave a portion to remain in contact, deny the En knowledge of the withdrawal and protect it (OOW3 s9 para 5 p 45), holding till the prescribed time (p 44 para 2 e); they must cover the different approaches to the posns (p 27)"
+    },
+    {
+     "name": "Rear parties per apch",
+     "st": "warn",
+     "reason": "approach 1 reaches the front 3.2 km from the nearest rear party, beyond its 460 m; approach 2 reaches the front 2.6 km from the nearest rear party, beyond its 460 m: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)",
+     "detail": {
+      "head": "2 approaches past the rear parties' reach",
+      "why": "An approach no rear party covers lets the En close on the posn unseen and learn of the withdrawal before the time of abandonment (OOW3 p 27; IC s92 para 13 p 488).",
+      "fix": [
+       "Site a rear party over that approach (its weapons sited on it)",
+       "An extra Pl from a forward Coy where the approaches outnumber the Coys"
+      ]
+     }
+    },
+    {
+     "name": "Int posns held",
+     "st": "pass",
+     "reason": "Int Posn 1 (Bn) 4.5 km x 2.0 km, each for a Bn under one Comd, a complete unit not broken up (OOW3 s6 para 18 p 34); greater fire in front, less depth than the new posn's 5.0 km to economise, adequate frontage against a quick outflanking, some reserve for counter penetration (para 22 p 34)"
+    },
+    {
+     "name": "Covering tps",
+     "st": "pass",
+     "reason": "2 covering troops posns for 1 intermediate posn: covering troops delay the En forward of each posn, deceive the En on the new FDLs, force the En to deploy early and give warning (OOW3 s6 para 9 b p 31, Annex P p 75); in plain country, where the En leads with armour, fully mobile covering troops of armour, recce and mot infantry, the troops left behind given armour and transport (s2 para 7 a pp 10-11); small forces cannot hold a superior En where there is room for manoeuvre, but boldly handled in close country they delay out of all proportion to their size (s6 para 13 p 32)"
+    },
+    {
+     "name": "Flank guard",
+     "st": "pass",
+     "reason": "Flank Gd (if required): protects the withdrawing force from the threatened flank, on a parallel route or on ground dominating the approaches from it; its strength by the threat (OOW3 s6 para 24 p 34). Drawn on the left: move it to the flank the En threatens"
+    },
+    {
+     "name": "Axes",
+     "st": "pass",
+     "reason": "3 axes back, 3.0 km apart at the closest: withdraw on several axes to avoid congestion, delays and targets for the En air; the routes converging on them from the outer flanks protected (OOW3 s2 para 5 a p 8)"
+    },
+    {
+     "name": "Int posns",
+     "st": "pass",
+     "m": 1,
+     "reason": "1 intermediate posn (GSP 1947 Inf Div in Battle s30 para 15 p 145: to save infantry avoid an intermediate posn if the covering troops can do the job; their number by the Comd's appreciation, para 13 p 144; OOW3 s6 para 17 p 33: by the delay, the distance, the ground, the En and the troops); each strong enough to make the En deploy the main force, far enough from the next to make the En move the guns, held by the fewest troops (GSP p 144 para 14)"
+    },
+    {
+     "name": "New posn prepared by",
+     "st": "pass",
+     "reason": "fresh troops where they are to be had, the force in contact imposing the delay; else a portion of the force sent back, the need being men to dig and lay mines rather than fire power (OOW3 s7 para 2 p 39). GSP 1947 s30 para 17 p 145 normally gives the task to the reserve Bde (the \"Res Bde\" switch)"
+    },
+    {
+     "name": "Reserve",
+     "st": "pass",
+     "reason": "Depth Bn (Res): a Bde is the minimum level for reserves; used to counter-attack, to reinforce the rear parties or to disengage them, and highly mobile (OOW3 s7 paras 4-5 p 40); counter-attacks with limited objectives (s6 para 23 p 35)"
+    },
+    {
+     "name": "Dml belt",
+     "st": "pass",
+     "reason": "10.0 km across a front of 10.0 km: the primary demolition belt is continuous across the front, sited as part of the new defensive posn with weapons covering every likely crossing place; gaps in a natural obstacle filled with mines or ditches; chosen by the highest tactical Comd (OOW3 s12 para 5 a p 56)"
+    },
+    {
+     "name": "Time and space",
+     "st": "pass",
+     "m": 47,
+     "reason": "58.6 km from the old FDL to the new posn's (the old FDL to Int Posn 1 (Bn) 20.2 km, 16 h; Int Posn 1 (Bn) to New Main Posn (Bde) 38.4 km, 31 h): the En as an Armd Div (the En Mech, on the Armd Div's figure) advances 24-30 km a day in a contested battle (KYE 2019 PDF p 92), so 47-59 h to the new posn; needed: the new posn's preparation, 36 working h for a Bn, the formation's Bns preparing at once (OOW1 s8 para 7 p 39), if it starts with the withdrawal; set the delay the higher Comd orders in the Delay chips: 11 h in hand at the En's fastest; the Comd relates the hours or days to the ground, decides the phases, the intermediate posns and the covering troops' delaying actions, and the time the En is held at each phase line (OOW3 s2 para 6 c p 10)"
+    },
+    {
+     "name": "Timings",
+     "st": "pass",
+     "reason": "each forward Bn's programme in the pattern of a Bn's, the programme from last light: echelons L+15 min, control points manned L+105, depth Coys out L+135, rear parties in L+165, denial L+180; the forward Coys clear their EPs L+356 (IBB s75 para 11 pp 379-380: a guide; Bde lays down the denial time, the no-move-before time and the clear-line time, s74 para 17 p 377; IC s90 para 15 pp 478-479 the same essential timings); no rearward move before L+15 except by the recce parties (IC p 478); thinning out L+170, a few minutes before the time of denial (IC p 479; 10 min, E); a part of the mortars stays with the rear parties to the end (IC s92 paras 1, 13; IBB p 380 withdraws them with the CP at denial: the books differ)"
+    },
+    {
+     "name": "Before daylight",
+     "st": "pass",
+     "m": 545,
+     "reason": "the rear parties leave at L+386 min (the time of final abandonment), then 21.2 km to Int Posn 1 (Bn) at 8 km/h by night, blacked out (IPB p 18): in at L+545; tonight (3 Dec) at the old posn last light 1721, first light 0618 (civil twilight, PKT): 12 h 57 min of darkness, 3 h 52 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
+    }
+   ],
+   "groups": [],
+   "enemy": null,
+   "terrain": null,
+   "threat": null,
+   "frame": null,
+   "fit": null,
+   "whatIf": null,
+   "confirm": [
+    "Bde OO timings (OOW3 Annex A pp 72-73): the posn denied until __; no rearward move but recce parties before __; thinning out may begin at __; finally abandoned by __; rear parties to cross the clear line by __; all troops clear of it by __",
+    "Artillery: attached to the subordinate formations on a wide front; FOOs with the reserves from the start; fire for the covering troops, intermediate posns, rearguards and flank guards; demolitions and obstacles covered by fire; ammunition dumped at successive posns (OOW3 p 62 paras 5-8)",
+    "AD for the HQs, the gun areas and the defiles (OOW3 p 62 para 7)",
+    "Subsidiary demolition belts in front of or behind the intermediate posns to help the covering troops make a clean break; road denial bands across the front, several miles deep (OOW3 s12 para 5 b-c pp 56-57)",
+    "Stay behind parties, mobile, with ATGM and artillery support: raids and ambushes on the En echelons (OOW3 s6 para 27 p 36)",
+    "Passage through the intermediate posns: more than one gap and lane, contact points, passage points, a time of passage (OOW3 s10 p 48)",
+    "Routes back walked by day by the Coy / Pl Comds and memorised; Coy RVs and the Bn checkpoint recognisable at night (IC s91 para 5 b p 483)",
+    "Normal activity, wireless traffic and harassing fire kept up to the last (IC s91 paras 7-9 p 483); the line left intact to the end",
+    "Non-essential stores and personnel out soon after last light under the CQMH (IC s91 para 6 p 483)",
+    "Demolitions and mines (engineers), the abandoned posns booby trapped (IC s93 para 3 b, e p 489); bridges to prepare",
+    "The intermediate posn: a complete Coy group under one commander, AT weapons and some armour if available (IBB s74 para 4 b-c p 373)",
+    "Bridges on the routes back: reserve demolitions, specifically controlled, with demolition guards and firing parties, fired only after the last troops are over, covered by the artillery (OOW3 pp 55, 63-64); AD, AT and a security detachment at the defiles and bridges on the routes back (OOW3 pp 12, 28)",
+    "The withdrawal finishes before daylight: the hours of darkness used for the main body's move (OOW3 p 44 para 1)",
+    "Routes converging on the axes of withdrawal from the outer flanks protected; which routes to block and which to keep open (OOW3 s2 para 5 a p 8)",
+    "With tanks or APCs: the mech elements leave together; by night the tanks first against an infantry threat, last against armour; ATGM first against infantry, second last against armour; mortars until the posn is abandoned; MGs last (MIB pp 225-228); mounted, only RVs, no checkpoints (MIB pp 225, 230-231)",
+    "MGs forward as long as possible; some AT guns in position until shortly before it is abandoned; the FOO with the Coys (IC s92 para 1 p 484)"
+   ],
+   "assumptions": [],
+   "mapped": null,
+   "withdrawal": {
+    "paths": {
+     "rtA": [
+      {
+       "x": 8364644.16539986,
+       "y": 3791907.7605672413
+      },
+      {
+       "x": 8364685.543189015,
+       "y": 3791897.65379956
+      },
+      {
+       "x": 8364723.761703156,
+       "y": 3791859.4352854174
+      },
+      {
+       "x": 8364761.9802173,
+       "y": 3791821.216771275
+      },
+      {
+       "x": 8364800.198731441,
+       "y": 3791821.216771275
+      },
+      {
+       "x": 8364838.4172455855,
+       "y": 3791802.1075142026
+      },
+      {
+       "x": 8364876.635759726,
+       "y": 3791763.88900006
+      },
+      {
+       "x": 8364914.854273871,
+       "y": 3791725.6704859175
+      },
+      {
+       "x": 8364953.072788011,
+       "y": 3791687.451971775
+      },
+      {
+       "x": 8364991.291302156,
+       "y": 3791649.2334576324
+      },
+      {
+       "x": 8365010.400559228,
+       "y": 3791611.01494349
+      },
+      {
+       "x": 8365029.509816296,
+       "y": 3791572.7964293472
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791534.5779152047
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791496.359401062
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791458.1408869196
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791419.922372777
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791381.7038586345
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791343.485344492
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791305.2668303493
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791267.048316207
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791228.829802064
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791190.6112879217
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791152.392773779
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791114.1742596366
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791075.955745494
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3791037.7372313514
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3790999.518717209
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3790961.3002030663
+      },
+      {
+       "x": 8365048.619073369,
+       "y": 3790923.0816889238
+      },
+      {
+       "x": 8365029.509816296,
+       "y": 3790884.863174781
+      },
+      {
+       "x": 8364991.291302156,
+       "y": 3790846.6446606386
+      },
+      {
+       "x": 8364953.072788011,
+       "y": 3790808.426146496
+      },
+      {
+       "x": 8364914.854273871,
+       "y": 3790770.2076323535
+      },
+      {
+       "x": 8364876.635759726,
+       "y": 3790731.989118211
+      },
+      {
+       "x": 8364838.4172455855,
+       "y": 3790693.7706040684
+      },
+      {
+       "x": 8364800.198731441,
+       "y": 3790655.552089926
+      },
+      {
+       "x": 8364761.9802173,
+       "y": 3790617.3335757833
+      },
+      {
+       "x": 8364723.761703156,
+       "y": 3790579.1150616407
+      },
+      {
+       "x": 8364685.543189015,
+       "y": 3790540.896547498
+      },
+      {
+       "x": 8364647.324674871,
+       "y": 3790502.6780333556
+      },
+      {
+       "x": 8364609.10616073,
+       "y": 3790464.459519213
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790426.2410050705
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790388.022490928
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790349.8039767835
+      },
+      {
+       "x": 8364589.996903658,
+       "y": 3790311.585462641
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790273.3669484984
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790235.148434356
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790196.9299202133
+      },
+      {
+       "x": 8364570.887646586,
+       "y": 3790158.7114060707
+      },
+      {
+       "x": 8364551.778389517,
+       "y": 3790120.492891928
+      },
+      {
+       "x": 8364513.559875373,
+       "y": 3790082.2743777856
+      },
+      {
+       "x": 8364475.341361232,
+       "y": 3790044.055863643
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3790005.8373495005
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3789967.618835358
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3789929.4003212154
+      },
+      {
+       "x": 8364437.122847088,
+       "y": 3789891.181807073
+      },
+      {
+       "x": 8364418.0135900155,
+       "y": 3789852.9632929303
+      },
+      {
+       "x": 8364379.795075875,
+       "y": 3789814.7447787877
+      },
+      {
+       "x": 8364341.57656173,
+       "y": 3789776.526264645
+      },
+      {
+       "x": 8364303.35804759,
+       "y": 3789738.3077505026
+      },
+      {
+       "x": 8364265.139533445,
+       "y": 3789700.08923636
+      },
+      {
+       "x": 8364226.921019305,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8364188.70250516,
+       "y": 3789642.761465147
+      },
+      {
+       "x": 8364150.483991019,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8364112.265476875,
+       "y": 3789680.9799792897
+      },
+      {
+       "x": 8364074.046962734,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8364035.82844859,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363997.609934449,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363959.391420305,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363921.172906164,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363882.95439202,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363844.735877879,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363806.517363735,
+       "y": 3789661.8707222175
+      },
+      {
+       "x": 8363768.298849594,
+       "y": 3789642.761465147
+      },
+      {
+       "x": 8363730.080335449,
+       "y": 3789642.761465147
+      },
+      {
+       "x": 8363691.861821309,
+       "y": 3789623.652208075
+      },
+      {
+       "x": 8363653.643307164,
+       "y": 3789623.652208075
+      },
+      {
+       "x": 8363615.424793024,
+       "y": 3789604.5429510046
+      },
+      {
+       "x": 8363577.206278879,
+       "y": 3789585.4336939324
+      },
+      {
+       "x": 8363538.9877647385,
+       "y": 3789547.21517979
+      },
+      {
+       "x": 8363500.769250594,
+       "y": 3789508.9966656473
+      },
+      {
+       "x": 8363462.550736453,
+       "y": 3789470.7781515047
+      },
+      {
+       "x": 8363424.332222309,
+       "y": 3789432.559637362
+      },
+      {
+       "x": 8363386.113708168,
+       "y": 3789394.3411232196
+      },
+      {
+       "x": 8363347.895194024,
+       "y": 3789356.122609077
+      },
+      {
+       "x": 8363309.676679883,
+       "y": 3789317.9040949345
+      },
+      {
+       "x": 8363271.458165739,
+       "y": 3789279.685580792
+      },
+      {
+       "x": 8363233.239651598,
+       "y": 3789241.4670666493
+      },
+      {
+       "x": 8363195.021137454,
+       "y": 3789203.248552507
+      },
+      {
+       "x": 8363156.802623313,
+       "y": 3789165.030038364
+      },
+      {
+       "x": 8363118.5841091685,
+       "y": 3789126.8115242217
+      },
+      {
+       "x": 8363080.365595028,
+       "y": 3789088.593010079
+      },
+      {
+       "x": 8363042.147080883,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8363003.928566743,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362965.710052598,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362927.491538454,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362889.273024313,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362851.054510169,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362812.835996028,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362774.617481884,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362736.398967743,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362698.1804535985,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362659.961939458,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362621.743425313,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362583.524911173,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362545.306397028,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362507.087882888,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362468.869368743,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362430.650854602,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362392.432340458,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362354.213826317,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362315.995312173,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362277.776798032,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362239.558283888,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362201.339769747,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362163.121255603,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362124.902741462,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362086.684227318,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362048.465713177,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8362010.247199032,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361972.028684892,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361933.810170747,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361895.591656607,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361857.373142462,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361819.1546283215,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361780.936114177,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361742.717600036,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361704.499085892,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361666.280571751,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361628.062057607,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361589.843543466,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361551.625029322,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361513.406515181,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361475.188001037,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361436.969486896,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361398.7509727515,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361360.532458611,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361322.313944466,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361284.095430326,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361245.876916181,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361207.658402041,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361169.439887896,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361131.2213737555,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361093.002859611,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361054.78434547,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8361016.565831326,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360978.347317185,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360940.128803041,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360901.9102889,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360863.691774756,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360825.473260615,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360787.254746471,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360749.03623233,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360710.8177181855,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360672.599204045,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360634.3806899,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360596.16217576,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360557.943661615,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360519.725147471,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360481.50663333,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360443.288119186,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360405.069605045,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360366.851090901,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360328.63257676,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360290.4140626155,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360252.195548475,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360213.97703433,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360175.75852019,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360137.540006045,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360099.321491905,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360061.10297776,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8360022.884463619,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359984.665949475,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359946.447435334,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359908.22892119,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359870.010407049,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359831.791892905,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359793.573378764,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359755.35486462,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359717.136350479,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359678.917836335,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359640.699322194,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359602.480808049,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359564.262293909,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359526.043779764,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359487.825265624,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359449.606751479,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359411.3882373385,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359373.169723194,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359334.951209053,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359296.732694909,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359258.514180768,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359220.295666624,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359182.077152483,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359143.858638339,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359105.640124198,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359067.421610054,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8359029.203095913,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358990.9845817685,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358952.766067628,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358914.547553483,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358876.329039343,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358838.110525198,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358799.892011058,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358761.673496913,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358723.4549827725,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358685.236468628,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358647.017954487,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358608.799440343,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358570.580926202,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358532.362412058,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358494.143897917,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358455.925383773,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358417.706869632,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358379.488355488,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358341.269841347,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358303.0513272025,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358264.832813062,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358226.614298917,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358188.395784773,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358150.177270632,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358111.958756488,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358073.740242347,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8358035.521728203,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357997.303214062,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357959.084699918,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357920.866185777,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357882.6476716325,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357844.429157492,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357806.210643347,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357767.992129207,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357729.773615062,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357691.555100922,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357653.336586777,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357615.118072636,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357576.899558492,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357538.681044351,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357500.462530207,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357462.244016066,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357424.025501922,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357385.806987781,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357347.588473637,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357309.369959496,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357271.151445352,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357232.932931211,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357194.714417066,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357156.495902926,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357118.277388781,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357080.058874641,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357041.840360496,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8357003.6218463555,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356965.403332211,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356927.18481807,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356888.966303926,
+       "y": 3789050.3744959366
+      },
+      {
+       "x": 8356867.385773041,
+       "y": 3789059.156765861
+      }
+     ],
+     "rtB": [
+      {
+       "x": 8362218.068417512,
+       "y": 3798618.8434505602
+      },
+      {
+       "x": 8354441.177471204,
+       "y": 3795768.640770655
+      }
+     ],
+     "rtC": [
+      {
+       "x": 8358653.952280784,
+       "y": 3793512.4709446
+      },
+      {
+       "x": 8358608.799440343,
+       "y": 3793483.722136477
+      },
+      {
+       "x": 8358570.580926202,
+       "y": 3793445.5036223345
+      },
+      {
+       "x": 8358532.362412058,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358494.143897917,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358455.925383773,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358417.706869632,
+       "y": 3793426.3943652622
+      },
+      {
+       "x": 8358379.488355488,
+       "y": 3793407.285108192
+      },
+      {
+       "x": 8358341.269841347,
+       "y": 3793369.0665940493
+      },
+      {
+       "x": 8358303.0513272025,
+       "y": 3793330.848079907
+      },
+      {
+       "x": 8358264.832813062,
+       "y": 3793292.629565764
+      },
+      {
+       "x": 8358226.614298917,
+       "y": 3793254.4110516217
+      },
+      {
+       "x": 8358188.395784773,
+       "y": 3793216.192537479
+      },
+      {
+       "x": 8358150.177270632,
+       "y": 3793216.192537479
+      },
+      {
+       "x": 8358111.958756488,
+       "y": 3793177.9740233365
+      },
+      {
+       "x": 8358073.740242347,
+       "y": 3793139.755509194
+      },
+      {
+       "x": 8358035.521728203,
+       "y": 3793101.5369950514
+      },
+      {
+       "x": 8357997.303214062,
+       "y": 3793063.318480909
+      },
+      {
+       "x": 8357959.084699918,
+       "y": 3793025.0999667663
+      },
+      {
+       "x": 8357920.866185777,
+       "y": 3792986.8814526238
+      },
+      {
+       "x": 8357882.6476716325,
+       "y": 3792948.662938481
+      },
+      {
+       "x": 8357844.429157492,
+       "y": 3792910.4444243386
+      },
+      {
+       "x": 8357806.210643347,
+       "y": 3792872.225910196
+      },
+      {
+       "x": 8357767.992129207,
+       "y": 3792834.0073960535
+      },
+      {
+       "x": 8357729.773615062,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357691.555100922,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357653.336586777,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357615.118072636,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357576.899558492,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357538.681044351,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357500.462530207,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357462.244016066,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357424.025501922,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357385.806987781,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357347.588473637,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357309.369959496,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357271.151445352,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357232.932931211,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357194.714417066,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357156.495902926,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357118.277388781,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357080.058874641,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357041.840360496,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8357003.6218463555,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356965.403332211,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356927.18481807,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356888.966303926,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356850.747789785,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356812.529275641,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356774.3107615,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356736.092247356,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356697.873733215,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356659.655219071,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356621.43670493,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356583.2181907855,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356544.999676645,
+       "y": 3792814.8981389813
+      },
+      {
+       "x": 8356506.7811625,
+       "y": 3792795.788881911
+      },
+      {
+       "x": 8356468.56264836,
+       "y": 3792795.788881911
+      },
+      {
+       "x": 8356430.344134215,
+       "y": 3792776.6796248388
+      },
+      {
+       "x": 8356392.125620075,
+       "y": 3792757.5703677684
+      },
+      {
+       "x": 8356353.90710593,
+       "y": 3792738.461110696
+      },
+      {
+       "x": 8356315.688591789,
+       "y": 3792719.351853624
+      },
+      {
+       "x": 8356277.470077645,
+       "y": 3792700.2425965536
+      },
+      {
+       "x": 8356239.251563504,
+       "y": 3792681.1333394814
+      },
+      {
+       "x": 8356201.03304936,
+       "y": 3792662.024082411
+      },
+      {
+       "x": 8356162.814535219,
+       "y": 3792642.914825339
+      },
+      {
+       "x": 8356124.596021075,
+       "y": 3792623.8055682685
+      },
+      {
+       "x": 8356086.377506934,
+       "y": 3792604.6963111963
+      },
+      {
+       "x": 8356048.15899279,
+       "y": 3792604.6963111963
+      },
+      {
+       "x": 8356009.940478649,
+       "y": 3792585.587054126
+      },
+      {
+       "x": 8355971.721964505,
+       "y": 3792566.4777970538
+      },
+      {
+       "x": 8355933.503450364,
+       "y": 3792547.3685399834
+      },
+      {
+       "x": 8355895.284936219,
+       "y": 3792528.259282911
+      },
+      {
+       "x": 8355857.066422079,
+       "y": 3792509.150025841
+      },
+      {
+       "x": 8355818.847907934,
+       "y": 3792490.0407687686
+      },
+      {
+       "x": 8355780.62939379,
+       "y": 3792470.9315116983
+      },
+      {
+       "x": 8355742.410879649,
+       "y": 3792451.822254626
+      },
+      {
+       "x": 8355704.192365505,
+       "y": 3792432.7129975557
+      },
+      {
+       "x": 8355665.973851364,
+       "y": 3792432.7129975557
+      },
+      {
+       "x": 8355654.225962376,
+       "y": 3792413.428355844
+      }
+     ]
+    },
+    "times": [
+     {
+      "label": "Last light",
+      "atMin": 0,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Recce parties to the new main posn (by day, before)",
+      "atMin": -600,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "No rearward move before this, except by the recce parties: an essential timing the Comd lays down (IC s90 para 15 a (2) p 478)",
+      "atMin": 15,
+      "src": "IC s90 para 15 a (2) p 478"
+     },
+     {
+      "label": "AD deployed at the points likely to be attacked by En air: the defiles and bridges on the routes back (OOW3 p 44 para 2 b; p 28)",
+      "atMin": 0,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "A and B echelons withdraw in small packets; non-essential stores and personnel soon after last light (IC s92 para 9 p 487)",
+      "atMin": 15,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Checkpoints, RVs and embussing points manned; a Pl of the depth Coys covers the Bn EP",
+      "atMin": 105,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Depth Coys and Bn HQ (less the CP) withdraw; rear parties take over from the forward Coys",
+      "atMin": 135,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Rear parties in position",
+      "atMin": 165,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Forward Coys thin out: the depth Pl and Coy HQ less the Coy Comd, set and runner leave (IC s90 para 15 b (1) p 479: normally a few minutes before the time of denial; s92 para 12 p 488; 10 min taken, E)",
+      "atMin": 170,
+      "src": "IC s90 para 15 b (1) p 479; s92 para 12 p 488"
+     },
+     {
+      "label": "Time of denial: Bn Comd hands over to the rear party Comd; CP and the Bn mortars less a part withdraw (IBB p 380), the part kept answering calls for fire for the rear parties till the last minute (IC s92 paras 1, 13 pp 484, 488); forward Pls less the rear parties begin to withdraw (IC s92 para 12 p 488)",
+      "atMin": 180,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Forward Coys clear of their embussing points",
+      "atMin": 356,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "All troops clear of the BL (OOW3 p 19 para 17 c: so the artillery and air may engage)",
+      "atMin": 356,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Rear parties thin out (MIB p 223: about 30 min before the time of final abandonment)",
+      "atMin": 356,
+      "src": "IBB s75 para 11 pp 379-380"
+     },
+     {
+      "label": "Rear parties leave at the time of final abandonment (laid down by Bde; IC s90 para 15 b (2) p 479), with the mortars kept for them, to their own RV and embussing point well forward (IC s92 paras 8 c, 14 pp 487-488); the covering Pl withdraws after the Bn has embussed",
+      "atMin": 386,
+      "src": "IBB s75 para 11 pp 379-380"
+     }
+    ],
+    "routes": [
+     {
+      "role": "rtA",
+      "label": "Route A",
+      "lengthM": 8789,
+      "min": 176,
+      "seenPct": 0,
+      "by": "night"
+     },
+     {
+      "role": "rtB",
+      "label": "Route B",
+      "lengthM": 7006,
+      "min": 140,
+      "seenPct": 0,
+      "by": "night"
+     },
+     {
+      "role": "rtC",
+      "label": "Route C",
+      "lengthM": 2855,
+      "min": 57,
+      "seenPct": null,
+      "by": "night"
+     }
+    ],
+    "confirm": [
+     "Bde OO timings (OOW3 Annex A pp 72-73): the posn denied until __; no rearward move but recce parties before __; thinning out may begin at __; finally abandoned by __; rear parties to cross the clear line by __; all troops clear of it by __",
+     "Artillery: attached to the subordinate formations on a wide front; FOOs with the reserves from the start; fire for the covering troops, intermediate posns, rearguards and flank guards; demolitions and obstacles covered by fire; ammunition dumped at successive posns (OOW3 p 62 paras 5-8)",
+     "AD for the HQs, the gun areas and the defiles (OOW3 p 62 para 7)",
+     "Subsidiary demolition belts in front of or behind the intermediate posns to help the covering troops make a clean break; road denial bands across the front, several miles deep (OOW3 s12 para 5 b-c pp 56-57)",
+     "Stay behind parties, mobile, with ATGM and artillery support: raids and ambushes on the En echelons (OOW3 s6 para 27 p 36)",
+     "Passage through the intermediate posns: more than one gap and lane, contact points, passage points, a time of passage (OOW3 s10 p 48)",
+     "Routes back walked by day by the Coy / Pl Comds and memorised; Coy RVs and the Bn checkpoint recognisable at night (IC s91 para 5 b p 483)",
+     "Normal activity, wireless traffic and harassing fire kept up to the last (IC s91 paras 7-9 p 483); the line left intact to the end",
+     "Non-essential stores and personnel out soon after last light under the CQMH (IC s91 para 6 p 483)",
+     "Demolitions and mines (engineers), the abandoned posns booby trapped (IC s93 para 3 b, e p 489); bridges to prepare",
+     "The intermediate posn: a complete Coy group under one commander, AT weapons and some armour if available (IBB s74 para 4 b-c p 373)",
+     "Bridges on the routes back: reserve demolitions, specifically controlled, with demolition guards and firing parties, fired only after the last troops are over, covered by the artillery (OOW3 pp 55, 63-64); AD, AT and a security detachment at the defiles and bridges on the routes back (OOW3 pp 12, 28)",
+     "The withdrawal finishes before daylight: the hours of darkness used for the main body's move (OOW3 p 44 para 1)",
+     "Routes converging on the axes of withdrawal from the outer flanks protected; which routes to block and which to keep open (OOW3 s2 para 5 a p 8)",
+     "With tanks or APCs: the mech elements leave together; by night the tanks first against an infantry threat, last against armour; ATGM first against infantry, second last against armour; mortars until the posn is abandoned; MGs last (MIB pp 225-228); mounted, only RVs, no checkpoints (MIB pp 225, 230-231)",
+     "MGs forward as long as possible; some AT guns in position until shortly before it is abandoned; the FOO with the Coys (IC s92 para 1 p 484)"
+    ]
+   },
+   "pending": false
+  }
+ }
+}

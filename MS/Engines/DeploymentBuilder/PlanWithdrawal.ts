@@ -875,5 +875,8 @@ export function checkWithdrawal(inp: FitLayoutInput, drawn: Record<string, { pts
       : isFmnWithdrawal(recipe) ? ['hq', 'fwdL', 'fwdR', ...['res', 'resNew', 'intPosn', 'intPosn2'].filter((r) => recipe.slots.some((s) => s.role === r)), 'newMain']
       : ['hq', 'fwdL', 'fwdR', 'rvA', 'rvB', 'bnRv', 'epA', 'epB', 'rvRp', 'epRp', 'intPosn', 'newMain'];
   const names = (r: string) => recipe.slots.find((s) => s.role === r)?.label || r;
-  return { rows: read.rows, confirm: read.confirm, reading: { paths: read.paths, times: read.times, routes: read.routes, confirm: read.confirm }, pending: ground.pending(), read: [...new Set(Object.keys(drawn).map(names))], missing: need.filter((r) => !drawn[r]).map(names) };
+  // read as drawn there is no plan frame with the report: the routes go back in world metres (the map draws them so,
+  // and the Wargame's Gather takes them for the walk back)
+  const paths = Object.fromEntries(Object.entries(read.paths).map(([k, pts]) => [k, pts.map((p) => toWorld(f, p))]));
+  return { rows: read.rows, confirm: read.confirm, reading: { paths, times: read.times, routes: read.routes, confirm: read.confirm }, pending: ground.pending(), read: [...new Set(Object.keys(drawn).map(names))], missing: need.filter((r) => !drawn[r]).map(names) };
 }

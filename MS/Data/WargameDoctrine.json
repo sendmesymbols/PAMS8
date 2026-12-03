@@ -1,7 +1,7 @@
 {
   "format": "pams-wargame-doctrine",
   "version": "1",
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "status": "Phases 2 to 6 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
   "basisKey": {
     "R": "Written in a Pakistani book (IBB, IC, OoW, MW, DW, IPB, SO's Handbook, C&SC handouts), page cited",
@@ -91,6 +91,22 @@
       "short": "ATP 3-90.5",
       "file": "Material/Literature/2. Online/ATP 3-90.5 (2021).pdf",
       "cite": "PDF page (pdf N): this copy's printed page numbers do not come through pdftotext (p 8-27 = pdf 306)"
+    },
+    {
+      "id": "oow3",
+      "name": "Operations of War Vol III, Withdrawal (GSP 6-100-0, 2006): the night withdrawal (s9), day withdrawal (s8), delay (s6), demolitions (s12)",
+      "dataDate": "2006",
+      "short": "OoW Vol III",
+      "file": "Material/Literature/1. Books/Misc/Operations of War (Volume-III) Withdrawal.pdf",
+      "cite": "printed page (PDF page = printed + 2)"
+    },
+    {
+      "id": "ic",
+      "name": "The Rifle Company, Platoon and Section in Battle (IC): field engineering, demolitions (s107)",
+      "dataDate": "in Material",
+      "short": "IC",
+      "file": "Material/IC.pdf",
+      "cite": "section numbers and printed pages (the number at the foot of the page)"
     }
   ],
   "stream": {
@@ -196,6 +212,51 @@
       "value": 1000,
       "basis": "M",
       "src": "Phase 9: how far the place a capturedBy success test names may lie from an Obj of the course's attack and still be taken as that Obj (the Obj whose outline holds the place is always that Obj; else the nearest within this distance). A method setting: the Aprc and the Gather put the place on the Obj itself; the margin lets a place picked by hand beside the outline count. A scenario input attack.captureMatchM replaces it."
+    }
+  },
+  "withdrawal": {
+    "note": "Phase 10 (Wargame_Plan.md, 3 Dec 2026): the withdrawal timed. The programme's minutes from last light (PlanDoctrine withdrawal.programmeMin, IBB s75 pp 379-380), the essential timings (withdrawal.standardTimings, withdrawal.noRearwardMoveBefore) and the defile distance (withdrawal.defileSharedM) are read from PlanDoctrine.json; the rates from IpbDoctrine.json; the column's time past a point from MoveDoctrine.json. The figures below are the ones only the wargame adds.",
+    "embusMin": {
+      "value": 10,
+      "basis": "E",
+      "src": "Minutes a group takes at its embussing point between the last man in on foot and the column moving off. The books place the embussing points (IBB s75 para 20 p 383: Coy EPs 1500-2000 m behind the old posn; IC s92 para 8 c pp 486-487: normally one Bn EP at or behind the Bn RV) and say the troops embus there, but give no time for it; 10 min stands for a Coy getting into vehicles already waiting at the EP. A scenario input withdrawal.embusMin replaces it.",
+      "decided": "2026-12-03, for the wargame's phase 10 (the user: \"All three now\", the night withdrawal timed with its walk, embussing and drive)",
+      "searched": "IBB s74-75 pp 372-384 (embus, embussing point, EP, vehicles waiting, transport), IC s90-92 pp 474-490, OoW Vol III ss 6-9 pp 28-48, MIB s27 pp 221-229 (mounted withdrawal, mount up), SO's Handbook 2019 Sec 9 (movement tables: TPP, density, halts; no embussing time), SD Vol II Ch 14 (3 Dec 2026): no minutes to embus in any of them"
+    },
+    "holdRule": {
+      "value": "A posn held in a day withdrawal or a delay is left when the En's lead is first within the reach of the posn's own longest direct-fire weapon; a time stated for the posn holds it until then instead. No fighting is judged: the En moves at the book's rates.",
+      "basis": "E",
+      "src": "Phase 10: when a group holding a posn in a day withdrawal or a delay leaves it. The books make the delay a matter of forcing the En to deploy at each posn and of a time given by the higher commander (OoW Vol III s6 para 6 a p 29: specify how long the En is to be delayed; MIB s28 para 13 d p 238: posns break contact before they are closely engaged), and the day withdrawal a leap-frog under the cover of fire (MIB s27 para 16 p 223; OoW Vol III s8 pp 40-43). None says at what range. The posn's own direct-fire reach marks the point it starts to engage, so the wargame leaves it when the En is within that reach and he cannot yet close it; the time stated for a posn (the Aprc's delay or a phase line's DTG) overrides the rule.",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 10 (\"All three now\": the night withdrawal, the day withdrawal and the delay, the day and delay held by this rule)",
+      "searched": "OoW Vol III s6 paras 2-6 pp 28-29, s8 pp 40-43; MIB s27 para 16 p 223, s28 pp 231-246 incl. para 13 d p 238; IBB s76 (withdrawal by day); IC s90-91 pp 474-485; DW pp 31-33 (3 Dec 2026: 'closely engaged', 'break contact', 'range', 'engage', 'how long'): the books give the delay's purpose and who sets its time, never the range at which a posn is left"
+    },
+    "directFireTypes": {
+      "value": ["rifle", "smg", "mg", "lmg", "glhmg", "sniper-rifle", "rl", "rpg", "agl", "rr", "atgm", "tank-gun"],
+      "basis": "M",
+      "src": "The ORBAT weapon types (MS/Data/Orbat weapons.json type) counted as direct fire when a held posn's reach is read from its units: the posn's longest such weapon by the ORBAT's planning range, else its effective, else its maximum range. Indirect fire (mortars, guns, rockets), air defence and vehicles are left out: the hold rule is about the posn's own fire on the En in front of it. A posn given a reach with it (WdrPosn reachM) takes that instead."
+    },
+    "raceMatchM": {
+      "value": 1000,
+      "basis": "M",
+      "src": "How far a passage point or a bridge on the ways back may lie from the En's follow-up way and still be a place he reaches: the race over it is judged only then. A method setting, the same distance attack.captureMatchM takes for an objective; a scenario input withdrawal.raceMatchM replaces it."
+    },
+    "beforeDaylight": {
+      "value": true,
+      "basis": "R",
+      "src": "A night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OoW Vol III s9 para 1 p 44). The withdraw model judges the last troops in at their new posn against first light.",
+      "refs": [
+        { "book": "oow3", "page": "44", "quote": "night withdrawal normally starts at such a time as to ensure its completion before daylight", "role": "rule", "checked": { "status": "ok", "pdfPage": 46, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/Misc/Operations of War (Volume-III) Withdrawal.pdf" } },
+        { "book": "oow3", "page": "44", "quote": "Hours of darkness are utilized to the maximum for the rearward movement of the main body", "role": "rule", "checked": { "status": "ok", "pdfPage": 46, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/Misc/Operations of War (Volume-III) Withdrawal.pdf" } }
+      ]
+    },
+    "bridgeAfterLast": {
+      "value": true,
+      "basis": "R",
+      "src": "A bridge on the ways back is a reserved demolition: it is blown immediately after the own troops have withdrawn across it (IC s107 para 6 c (3) (a) p 612; OoW Vol III s12 paras 2-3 p 55: reserved demolitions specifically controlled, the sites kept open to traffic). The withdraw model judges the last troops over each bridge ahead of the En following up.",
+      "refs": [
+        { "book": "ic", "page": "612", "quote": "destruction of a bridge immediately after our own troops have withdrawn across it", "role": "rule", "checked": { "status": "ok", "pdfPage": 612, "on": "2026-12-03", "how": "pdftotext of Material/IC.pdf" } },
+        { "book": "oow3", "page": "55", "quote": "Sites must be kept open to traffic", "role": "context", "checked": { "status": "ok", "pdfPage": 57, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/Misc/Operations of War (Volume-III) Withdrawal.pdf" } }
+      ]
     }
   },
   "light": {

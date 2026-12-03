@@ -113,6 +113,19 @@ export const wargameSettingsManifest: SettingDescriptor[] = [
     help: 'Fog, haze or clear for every run, or drawn per run from the bundle\'s visibility grid for the month.',
   },
   {
+    path: ['wargame', 'wdrFollowUp'],
+    label: 'En follows a night withdrawal',
+    group: 'Conditions',
+    type: 'enum',
+    options: [
+      { value: 'firstLight', label: 'At first light (after the final abandonment)' },
+      { value: 'abandon', label: 'At the final abandonment' },
+      { value: 'seen', label: 'When the En sees it (first light at the latest)' },
+    ],
+    help: "When the En options set off after an Own withdrawal by night, on through the posns at the book's rates (IPB p 18). At first light: the rear parties have kept the En from knowing (OoW Vol III p 45). At the final abandonment: the En finds the posn empty at once. When the En sees it: the first moment the En's OPs or drones see a withdrawing group, else first light. A withdrawal by day and a delay are made in contact: the En follows from H whatever this says.",
+    keywords: ['withdrawal', 'wdr', 'follow', 'follow-up', 'first light', 'abandonment'],
+  },
+  {
     path: ['wargame', 'exampleGates'],
     label: 'Example gates',
     group: 'Runs',

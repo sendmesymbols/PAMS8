@@ -31,6 +31,7 @@ const S = await mod('MS/Engines/DeploymentBuilder/PlanSolve.ts');
 const K = await mod('MS/Engines/DeploymentBuilder/PlanCheck.ts');
 const T = await mod('MS/Engines/DeploymentBuilder/PlanTanks.ts');
 const D = await mod('MS/Engines/DeploymentBuilder/PlanDelay.ts');
+const WF = await mod('MS/Engines/DeploymentBuilder/PlanWithdrawalFmn.ts');
 const W = await mod('MS/Engines/Wargame/WargameScenario.ts');
 const A = await mod('MS/Engines/GroundGuide/GroundGuideIpbCorridors.ts');
 const PlanMod = await mod('MS/Engines/ImportExport/Plan.ts');
@@ -184,11 +185,13 @@ const EX = [
       { label: 'Alternate DPs', r: () => D.withDelayTechnique(recipe('bn-delay'), 'alternate') },
     ],
     own: 'inf-coy-mib-rifle',
+    // a delay is laid toward its last DP (frame y back), so the En comes from -y: he was drawn beyond DP 3 until
+    // 3 Dec 2026 (Phase 10), when the delay began to be timed and his follow-up came from the rear
     en: [
-      enUnit('Recce Sqn', 'recce', '15', P(0, 9000), 'likely', 'en-indep-recce-sqn'),
-      enUnit('IAB lead', 'armd', '18', P(0, 14000), 'templated', 'en-iab'),
-      enArrow('Main axis', 'main', [P(0, 13000), P(300, 9000), P(0, 5000)], 3000),
-      enArrow('Flank', 'sp', [P(3500, 12000), P(4000, 8000), P(2500, 4500)], 1500),
+      enUnit('Recce Sqn', 'recce', '15', P(0, -9000), 'likely', 'en-indep-recce-sqn'),
+      enUnit('IAB lead', 'armd', '18', P(0, -14000), 'templated', 'en-iab'),
+      enArrow('Main axis', 'main', [P(0, -13000), P(300, -9000), P(0, -5000)], 3000),
+      enArrow('Flank', 'sp', [P(3500, -12000), P(4000, -8000), P(2500, -4500)], 1500),
     ],
     priors: [0.7, 0.3],
     clock: { hLocal: '06:00', dDay: '2026-12-01' },
@@ -223,6 +226,65 @@ const OWN_PLANS = [
   { id: 'ex9-own-bde-attk', file: 'MS/Data/Deployments/Plans/Own/Bde Attk.json', kind: 'attk', name: 'Plan 9: Bde Attk, as drawn (Sialkot sector)', about: 'Your Bde Attk template: two Bns on Sp Attk arrows with FUP, SL, phase lines and BOFs onto five En Battle Posns, with the reserve of the En Bde added for the wargame (the En counter-attack, IDD pp 3, 5). Your template file is not changed.', en: enBdeRes },
   { id: 'ex10-own-12-bde-def', file: 'tools/planbuilder-test/fixtures/Bde Def 12 Bde.json', kind: 'def', name: 'Plan 10: 12 Bde Def on the DCB, as drawn, En Div added', about: '12 Bde on the ditch cum bund (posns, minefields, arcs of fire, guns, reserve) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind.', en: enDiv, priors: [0.5, 0.3, 0.2] },
   { id: 'ex11-own-div-def', file: 'MS/Data/Deployments/Plans/Own/Div Def.json', kind: 'def', name: 'Plan 11: Div Def, as drawn, En Corps added', about: 'Your Div Def template (Bdes on the DCB, strong points, minefields, arcs of fire, reserves, guns, Div Adm Area, lines of denial) facing an En Corps added for the wargame: two Inf Divs up, an IAB and an Armd Div behind. Needs the service\'s max_area_km2 at 10000 or more (the area is about 6,000 km2).', en: enCorps, priors: [0.5, 0.3, 0.2] },
+];
+
+// Phase 10: withdrawals at real places (doctrinal plans from PlanSolve, as ex1-ex5). A withdrawal is laid toward its new
+// posn (frame y back, `brg` the way back), so the En is drawn at -y, in contact with the old posn. The Aprc's
+// limitations of each are in `limits`: denied until, no rearward move before, all troops clear of the line (no name:
+// the plan's BL) by.
+const WDR = [
+  {
+    id: 'ex12-bn-wdr-night', kind: 'wdr', at: [74.66, 32.40], brg: 250,
+    name: 'Example 12: Bn withdrawal by night (Sialkot sector, back toward Daska)',
+    about: 'Std Inf Bn breaks contact by night (OoW Vol III; IBB s75 pp 379-380): forward Coys at the time of denial, depth and reserve before them, rear parties and the covering troops last, back through an Int Posn to the new main posn about 25 km behind. An Inf Bn is in contact, an Armd Regt behind it.',
+    courses: [{ label: 'By night through an Int Posn', r: () => recipe('bn-wdr-night') }],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enUnit('Inf Bn', 'inf', '16', P(-300, -6500), 'confirmed', 'en-inf-bn'),
+      enUnit('Armd Regt', 'armd', '16', P(1500, -11500), 'templated', 'en-armd-regt'),
+      enArrow('Follow-up', 'main', [P(-300, -6000), P(-200, -4000), P(0, -2000)], 1500),
+      enArrow('Armr', 'sp', [P(1500, -11000), P(1800, -7000), P(1200, -2300)], 1500),
+    ],
+    priors: [0.6, 0.4],
+    clock: { hLocal: '17:00', dDay: '2026-12-10' },
+    limits: { deny: '2030', noMovBefore: '1800', clearBy: '2330' },
+  },
+  {
+    id: 'ex13-bde-wdr-night', kind: 'wdr', at: [75.12, 32.24], brg: 250,
+    name: 'Example 13: Bde withdrawal by night, two Int Posns or one (Shakargarh, back toward Narowal)',
+    about: 'Inf Bde withdraws by night 60 km to a new posn (OoW Vol III Annex P): two intermediate posns as the annex draws them, against one (GSP-1947 s30 para 15 p 145: fewer to save infantry). An Inf Div is in contact, an Armd Regt behind it.',
+    courses: [
+      { label: 'Two Int Posns (Annex P)', r: () => recipe('bde-wdr-night') },
+      { label: 'One Int Posn', r: () => WF.withWdrOptions(recipe('bde-wdr-night'), doc, { intPosns: 1, newPosnBy: 'fresh' }) },
+    ],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enUnit('Inf Bde (L)', 'inf', '18', P(-2500, -11000), 'likely', 'en-rapid-inf-bde'),
+      enUnit('Inf Bde (R)', 'inf', '18', P(2500, -11000), 'likely', 'en-rapid-inf-bde'),
+      enUnit('Armd Regt', 'armd', '16', P(0, -15000), 'templated', 'en-armd-regt'),
+      enArrow('Main', 'main', [P(-2500, -10500), P(-2300, -8000), P(-1500, -5500)], 1500),
+      enArrow('Sp', 'sp', [P(2500, -10500), P(2300, -8000), P(1500, -5500)], 1500),
+    ],
+    priors: [0.6, 0.4],
+    clock: { hLocal: '17:00', dDay: '2026-12-10' },
+    limits: { deny: '2030', noMovBefore: '1800', clearBy: '0100 D+1' },
+  },
+  {
+    id: 'ex14-bn-wdr-day', kind: 'wdr', at: [74.40, 31.05], brg: 260,
+    name: 'Example 14: Bn withdrawal by day, the leap-frog (Kasur sector)',
+    about: 'Bn withdraws by day in contact (MIB s27 para 16 p 223; OoW Vol III s8 pp 40-43): the forward Coys back through the depth to fresh posns, then on through the Int Posn, each posn held until the En is within its reach. An Inf Bn is in contact, a Mech Inf Bn behind it. The delay gained is tested against 4 h.',
+    courses: [{ label: 'By day, the leap-frog', r: () => recipe('bn-wdr-day') }],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enUnit('Inf Bn', 'inf', '16', P(-300, -6500), 'confirmed', 'en-inf-bn'),
+      enUnit('MIB', 'mech', '16', P(1500, -11500), 'likely', 'en-mech-inf-bn'),
+      enArrow('Main', 'main', [P(-300, -6000), P(-200, -4000), P(0, -2000)], 1500),
+      enArrow('Mech', 'sp', [P(1500, -11000), P(1800, -7000), P(1200, -2300)], 1500),
+    ],
+    priors: [0.6, 0.4],
+    clock: { hLocal: '08:00', dDay: '2026-12-20' },
+    success: [{ id: 's1', kind: 'delayFor', forH: 4 }],
+  },
 ];
 
 const OPTS = (e) => ({
@@ -441,15 +503,18 @@ function scenarioOf(e, built, terrain) {
   }
   const delay = e.success?.find((s) => s.kind === 'delayFor');
   const limits = delay || e.limits ? { ...(delay ? { delayH: delay.forH } : {}), ...(e.limits ?? {}) } : null;
-  const b = W.buildScenario({ records: all, check, checks, apchs: null, limits, options: { ...OPTS(e), attack: W.attackFiguresFrom(doc.plan) } });
+  const b = W.buildScenario({ records: all, check, checks, apchs: null, limits, options: { ...OPTS(e), attack: W.attackFiguresFrom(doc.plan), withdrawal: W.withdrawalFiguresFrom(doc.plan) } });
   if (!b.scenario) throw new Error(`${e.id}: ${b.missing.filter((m) => m.blocking).map((m) => m.text).join('; ')}`);
   const sc = b.scenario;
   // each course gated by its own Check my plan: the course's symbols and the En's (geometry only); part C: and by its
-  // terrain check
+  // terrain check. A withdrawal or a delay has no geometry-only check: the Intelligent Deployment tab reads one only
+  // with the terrain (PlanBuildTab._smallReport), so the board's Gather gives it no gates without it; PlanCheck alone
+  // would read it as a defence (its Frontage and Depth rows), as ex4's file did until 3 Dec 2026 (Phase 10)
+  const wdrKind = e.kind === 'wdr' || e.kind === 'delay';
   const terrainGates = new Map();
   for (const c of sc.courses) {
     const own = c.planId ? built.recs.filter((x) => x.course === c.planId).map((x) => x.record) : all.filter((r) => !enRecs.includes(r));
-    c.gates = W.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {}));
+    c.gates = wdrKind ? [] : W.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {}));
     if (terrain) {
       const rep = terrain.reports[c.planId || 'own'];
       if (!rep) throw new Error(`${e.id}: no terrain check for course ${c.id} (${c.planId || 'own'}): run terrain-checks again`);
@@ -487,7 +552,7 @@ function terrainChecksOf(e, planText) {
 }
 
 const index = [];
-for (const e of [...EX, ...OWN_PLANS]) {
+for (const e of [...EX, ...OWN_PLANS, ...WDR]) {
   const built = e.file ? buildOwnPlan(e) : buildInvented(e);
   const planText = JSON.stringify(built.planDoc);
   const terrain = terrainChecksOf(e, planText);

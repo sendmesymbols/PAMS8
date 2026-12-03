@@ -7,6 +7,8 @@
 //   sights GroundGuideOcoka.sightTo with sightTables (Phase 3): the chance a target is seen within 0.02
 //   attacks PlanAttack.attackTimes (Phase 9): the leave before H, on the Obj and done within 1 min an hour
 //           (GeoCore's TestAgreementAttack in internal/wargame/model)
+//   withdrawals PlanWithdrawal.findWithdrawal (Phase 10): the routes back on foot by night and the Before daylight end
+//           within 1 min an hour, the twilight within 1 min (GeoCore's TestAgreementWithdrawal in internal/wargame/model)
 // Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
 //   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
 //   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/... -run Agreement
@@ -177,6 +179,9 @@ const planDoc = {
     basis: 'D', src: 'Invented Book p 4',
     nightFootKmh: { plains: 3 }, spareFactor: 0.2, fupMin: 6, assaultMinPer100m: 2.5, fightOnObjMin: { ph1: 75, ph2: 50 }, reorgMin: 35,
   },
+  // Phase 10: the night programme from last light and the night vehicle rate (the invented IpbDoctrine's night GO)
+  withdrawal: { basis: 'D', src: 'Invented Book p 5', programmeMin: { echelons: 20, controlPoints: 100, depthWithdraw: 140, rearPartyIn: 170, denial: 200 }, thinOutBeforeDenialMin: 10 },
+  moves: { basis: 'D', src: 'Invented Book p 6', vehNightKmh: 18, footKmh: { go: 4 } },
 };
 writeFileSync(join(out, 'PlanDoctrine.json'), JSON.stringify(planDoc, null, 1));
 const frame = { anchor: { x: 0, y: 0 }, bearing: 0, k: 1, pivot: { x: 0, y: 0 } };
@@ -208,6 +213,83 @@ for (let k = 0; k < 12; k++) {
   });
 }
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks }));
+// ── Phase 10: the withdrawal by night. PlanWithdrawal.findWithdrawal (the plan check) on an invented class grid in plan
+// metres round a real place: its routes back on foot (round NO-GO, timed at the night foot rate: routes[].min) and its
+// Before daylight row (the time of final abandonment, then the hop to the Int Posn at the night vehicle rate, against
+// tonight's civil twilight at the old posn). GeoCore times the same routes (lon / lat) and the same hop with its own
+// rates and its own twilight (TestAgreementWithdrawal in internal/wargame/model). The programme and the rates are the
+// invented PlanDoctrine's above (the night foot rate 3 and the night vehicle rate 18 the invented IpbDoctrine's night GO
+// figures). ──
+const W = await import('../../MS/Engines/DeploymentBuilder/PlanWithdrawal.ts');
+const PF = await import('../../MS/Engines/DeploymentBuilder/PlanFit.ts');
+const MG = await import('../../MS/Engines/MovementGuide/MovementGuideScan.ts');
+const RM = 6378137;
+const mercOf = (lon, lat) => ({ x: (lon * Math.PI * RM) / 180, y: RM * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) });
+const withdrawals = [];
+const PLACES = [
+  [74.6, 32.4, '2026-12-10'], [71.5, 29.2, '2026-06-21'], [73.1, 33.6, '2026-03-20'], [67.0, 24.9, '2026-09-23'],
+  [70.3, 28.4, '2026-01-15'], [72.4, 34.8, '2026-07-01'], [74.3, 31.5, '2026-11-01'], [66.9, 30.2, '2026-05-10'],
+];
+PLACES.forEach(([lon, lat, date], k) => {
+  // the grid: 50 m cells, x -2000..2000, y -500..(the walk back + 500); NO-GO blobs between the Coys and their EPs
+  const res = 50, X0 = -2000, Y0 = -500;
+  const walkM = 1500 + Math.floor(rnd() * 8) * 600; // 1.5 to 5.7 km to the EPs
+  const w = 80, h = Math.ceil((walkM + 1000) / res);
+  const g = grid(w, h);
+  for (let b = 0; b < 6; b++) {
+    const cx = 10 + Math.floor(rnd() * (w - 20)), cy = 14 + Math.floor(rnd() * Math.max(1, h - 30)), r = 2 + Math.floor(rnd() * 5);
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h || (x - cx) ** 2 + (y - cy) ** 2 > r * r) continue;
+      g.cls[y * w + x] = 2;
+    }
+  }
+  const P = (x, y) => ({ x, y });
+  // the Coys' posns and their EPs kept on open ground (the blobs are cleared round them)
+  for (const p of [P(-900, -100), P(900, -100), P(-900, walkM), P(900, walkM)]) {
+    const cx = Math.floor((p.x - X0) / res), cy = Math.floor((p.y - Y0) / res);
+    for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) if (x >= 0 && y >= 0 && x < w && y < h) g.cls[y * w + x] = 0;
+  }
+  const hopM = 6000 + Math.floor(rnd() * 15) * 4000 + (k === 1 ? 80000 : 0); // the Int Posn's middle behind the front; one long hop in June, past first light
+  const recipe = { id: 'parity-wdr', layout: 'night', echelon: '16', task: 'withdrawal', slots: [
+    { role: 'fwdL', kind: 'fwd' }, { role: 'fwdR', kind: 'fwd' }, { role: 'rtA', kind: 'line' }, { role: 'rtB', kind: 'line' },
+    { role: 'epA', kind: 'point' }, { role: 'epB', kind: 'point' }, { role: 'intPosn', kind: 'area' }] };
+  const box = (cx, cy, hw, hh) => [P(cx - hw, cy - hh), P(cx + hw, cy - hh), P(cx + hw, cy + hh), P(cx - hw, cy + hh)];
+  const sres = { recipe, items: [
+    { role: 'fwdL', label: 'A Coy', pts: box(-900, 0, 300, 100) }, { role: 'fwdR', label: 'B Coy', pts: box(900, 0, 300, 100) },
+    { role: 'rtA', label: 'Route A', pts: [P(-900, -100), P(-900, walkM)] }, { role: 'rtB', label: 'Route B', pts: [P(900, -100), P(900, walkM)] },
+    { role: 'epA', label: 'EP A Coy', pts: [P(-900, walkM)] }, { role: 'epB', label: 'EP B Coy', pts: [P(900, walkM)] },
+    { role: 'intPosn', label: 'Int Posn', pts: box(0, hopM, 1500, 400) },
+  ] };
+  const anchor = mercOf(lon, lat);
+  const f = { anchor, bearing: 0, k: 1 / Math.cos((lat * Math.PI) / 180), pivot: P(0, 0) };
+  const cellOf = (wpt) => { const l = PF.toLocal(f, wpt); return [(l.x - X0) / res, (l.y - Y0) / res]; };
+  const foot = going([2], []);
+  const ground = {
+    cls: (x, y) => { const [cx, cy] = cellOf({ x, y }).map(Math.floor); return cx < 0 || cy < 0 || cx >= w || cy >= h ? null : g.cls[cy * w + cx]; },
+    elev: () => NaN, going: () => ({ nogo: new Set([2]), caution: new Set() }), label: () => '', pending: () => false,
+    avenues: (from, to, frontageM) => {
+      const [sx, sy] = cellOf(from), [tx, ty] = cellOf(to);
+      const a = O.findAvenue({ w, h, cls: g.cls, res }, sx, sy, tx, ty, { going: foot, frontageM });
+      if (!a.reached) return [];
+      const path = [];
+      for (let i = 0; i < a.path.length; i += 2) path.push(PF.toWorld(f, P(X0 + a.path[i] * res, Y0 + a.path[i + 1] * res)));
+      return [{ path, lengthM: a.lengthM }];
+    },
+  };
+  const read = W.findWithdrawal(sres, f, ground, { plan: planDoc, ocoka: {} }, { date, terrain: 'plains' });
+  const day = read.rows.find((r) => r.name === 'Before daylight');
+  const lights = /last light (\d{4}), first light (\d{4})/.exec(day?.reason ?? '');
+  withdrawals.push({
+    name: `withdrawal ${k} (${date})`, date, utcOffsetH: 5, w, h, res, x0: X0, y0: Y0, cls: Array.from(g.cls),
+    // the old posn's front, where the light is read (the plan check's point)
+    front: MG.mercToLngLat(PF.toWorld(f, P(0, -100)).x, PF.toWorld(f, P(0, -100)).y),
+    routes: read.routes.map((r) => ({ label: r.label, lengthM: r.lengthM, min: r.min,
+      ptsM: read.paths[r.role].map((p) => [p.x, p.y]), pts: read.paths[r.role].map((p) => { const q = PF.toWorld(f, p); return MG.mercToLngLat(q.x, q.y); }) })),
+    hopM: hopM + 100, denialMin: planDoc.withdrawal.programmeMin.denial, finalAfterMin: 30,
+    out: { endMin: day?.m ?? null, st: day?.st ?? null, lastLight: lights?.[1] ?? null, firstLight: lights?.[2] ?? null },
+  });
+});
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals }));
 const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
-console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight and ${attacks.length} attacks written to ${out}`);
+console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks and ${withdrawals.length} withdrawals written to ${out}`);

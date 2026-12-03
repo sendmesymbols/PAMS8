@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { AirAvenue, Attack, AttackPhase, BridgeClass, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply } from './WargameContract';
+import type { AirAvenue, Attack, AttackPhase, BridgeClass, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -50,6 +50,14 @@ export interface ScenarioOptions {
   droneTypes?: DroneTypeInfo[] | null;
   /** Phase 9: the figures Gather reads an attack with (attackFiguresFrom(PlanDoctrine.json)); absent: the defaults, said. */
   attack?: AttackFigures | null;
+  /** Phase 10: the figures Gather lays a night withdrawal's programme with (withdrawalFiguresFrom(PlanDoctrine.json)). */
+  withdrawal?: WithdrawalFigures | null;
+  /**
+   * Phase 10 (wargame.wdrFollowUp, 3 Dec 2026): when the En follows a night withdrawal: at first light after the final
+   * abandonment (the default), at the final abandonment, or when the En sees it (first light at the latest). A day
+   * withdrawal and a delay are made in contact: the En follows from H.
+   */
+  wdrFollowUp?: 'firstLight' | 'abandon' | 'seen' | null;
 }
 
 /** Phase 9: the figures Gather reads an Own attack and the En counter-attacks with. */
@@ -180,7 +188,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; wdrGroups?: number; wdrPosns?: number };
 }
 
 const R = 6378137;
@@ -800,6 +808,368 @@ function readAttack(
   return out;
 }
 
+// ── Phase 10: the Own withdrawal, read from each course's built plan (its roles) and its Check my plan ──────────────
+
+/** Phase 10: the figures Gather lays a night withdrawal's programme with (withdrawalFiguresFrom(PlanDoctrine.json)). */
+export interface WithdrawalFigures {
+  /** PlanDoctrine withdrawal.programmeMin: minutes from last light (IBB s75 para 11 pp 379-380). */
+  programmeMin?: Record<string, number> | null;
+  /** PlanDoctrine withdrawal.thinOutBeforeDenialMin (E: IC s90 para 15 b (1) p 479, "a few minutes"). */
+  thinOutBeforeDenialMin?: number | null;
+  /** PlanDoctrine attack.nightFootKmh.plains (IBB p 18), for the walk to the EPs when no plan check timed it. */
+  nightFootKmh?: number | null;
+}
+
+/** Phase 10: the withdrawal figures of a PlanDoctrine.json document. */
+export function withdrawalFiguresFrom(plan: any): WithdrawalFigures {
+  const w = plan?.withdrawal;
+  const out: WithdrawalFigures = {};
+  const pm = w?.programmeMin?.value;
+  if (pm && typeof pm === 'object' && !Array.isArray(pm) && Object.values(pm).every((v) => Number.isFinite(Number(v)))) {
+    out.programmeMin = Object.fromEntries(Object.entries(pm).map(([k, v]) => [k, Number(v)]));
+  }
+  const th = Number(w?.thinOutBeforeDenialMin?.value);
+  if (Number.isFinite(th) && th >= 0) out.thinOutBeforeDenialMin = th;
+  const nf = Number(plan?.attack?.nightFootKmh?.plains);
+  if (Number.isFinite(nf) && nf > 0) out.nightFootKmh = nf;
+  return out;
+}
+
+/** The defaults Gather says it used when PlanDoctrine.json was not read: its own values. */
+const WDR_DEFAULTS = { programmeMin: { echelons: 15, controlPoints: 105, depthWithdraw: 135, rearPartyIn: 165, denial: 180 } as Record<string, number>, thinOutBeforeDenialMin: 10, nightFootKmh: 3 };
+/** The rear parties thin out about 30 min before the time of final abandonment (MIB s27 p 223), as PlanWithdrawal lays it. */
+const RP_THIN_MIN = 30;
+const PP_KEY = '25131200', CT_KEY = '25130500', EP_KEY = '25131700';
+
+/** A built withdrawal recipe's kind (its id, with the tab's variant suffixes), null when it is not one. */
+export function wdrKindOfRecipe(id: string | null | undefined): 'night' | 'day' | 'delay' | null {
+  const s = String(id ?? '');
+  if (/^bn-delay(-|$)/.test(s)) return 'delay';
+  if (/^bn-wdr-day(-|$)/.test(s)) return 'day';
+  if (/-wdr-night(-|$)/.test(s)) return 'night';
+  return null;
+}
+
+/** What Gather read of a course's withdrawal, for the follow-up, the area and the counts. */
+interface WdrRead { kind: 'night' | 'day' | 'delay'; pts: LonLat[]; groups: number; posns: number }
+
+/**
+ * Phase 10: a course's withdrawal from its built plan's symbols (pbRole: the posns, the routes back, the EPs, the
+ * passage and contact points, the rear parties) and, when its Check my plan read it on the ground, the routes laid
+ * round NO-GO and their walk. A night withdrawal gets the programme from last light (IBB s75 para 11 pp 379-380, the
+ * plan check's own figures) and its groups leave at their steps: the depth and the HQ at the depth's step, the forward
+ * Coys at the time of denial, the rear parties at the final abandonment; a day withdrawal and a delay hold each posn
+ * until the En is within its reach (the service's hold rule), a phase line's DTG holding the posn beside it until then.
+ */
+function readWithdrawal(
+  c: Course, ck: any, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, units: ScenarioUnit[],
+  dtgOf: Map<string, string>, limits: any, o: ScenarioOptions, notes: string[], missing: Missing[],
+): WdrRead | null {
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const mine = syms.filter((s) => s.pts.length && c.planId && planOf(s) === c.planId);
+  const recipeId = mine.map((s) => s.pbRecipe ?? attrsOf.get(String(s.id))?.pbRecipe).find((r) => wdrKindOfRecipe(r));
+  const kind = wdrKindOfRecipe(recipeId);
+  if (!kind) return null;
+  const alt = /-alt$/.test(String(recipeId));
+  const role = (r: string) => mine.find((s) => s.pbRole === r) ?? null;
+  const roles = (re: RegExp) => mine.filter((s) => s.pbRole && re.test(s.pbRole));
+  const ll = (pts: { x: number; y: number }[]) => pts.map(toLonLat);
+  const courseUnits = units.filter((u) => u.side === 'own' && c.units.includes(u.id));
+  const unitOfRole = (r: string) => courseUnits.find((u) => u.role === `${r}Unit` || u.role === r) ?? null;
+  const posnSyms = mine.filter((s) => isPosnKey(s.key) && s.pts.length >= 3);
+  const lat0 = toLonLat(posnSyms[0]?.pts[0] ?? mine[0].pts[0])[1];
+  const F = flatAt(lat0);
+  const xy = (pts: LonLat[]) => pts.map(F);
+  const fig = {
+    prog: { ...WDR_DEFAULTS.programmeMin, ...(o.withdrawal?.programmeMin ?? {}) },
+    thin: o.withdrawal?.thinOutBeforeDenialMin ?? WDR_DEFAULTS.thinOutBeforeDenialMin,
+    foot: o.withdrawal?.nightFootKmh ?? WDR_DEFAULTS.nightFootKmh,
+  };
+  if (!o.withdrawal?.programmeMin || o.withdrawal?.thinOutBeforeDenialMin == null || o.withdrawal?.nightFootKmh == null) {
+    if (kind === 'night') notes.push('The withdrawal figures were not read from PlanDoctrine.json: its values taken (the programme L+15 / 105 / 135 / 165 / 180 min, IBB s75 para 11 pp 379-380; thinning out 10 min before the denial; 3 km/h on foot by night, IBB p 18).');
+  }
+  const word = (s: DrawnSymbol | null, fb: string) => (s?.label || '').trim() || fb;
+
+  // ── the posns, in order back: a night withdrawal's intermediate and new posns; a day withdrawal's posns as held
+  //    (each Coy's own, the fresh posns) and gone back to; a delay's DPs (DP 1 round the Coys on it) ──
+  interface PosnR { id: string; label: string; ring: LonLat[]; slot: string; held: boolean }
+  const posns: PosnR[] = [];
+  const add = (r: string, held: boolean, fb: string) => { const s = role(r); if (s && s.pts.length >= 3) posns.push({ id: r, label: word(s, fb), ring: ll(s.pts), slot: r, held }); };
+  const fwdRoles = ['fwdL', 'fwdC', 'fwdR'];
+  if (kind === 'delay') {
+    const ringsOf = [...fwdRoles, 'res'].map(role).filter((s): s is DrawnSymbol => !!s && s.pts.length >= 3);
+    if (ringsOf.length) {
+      const all = ringsOf.flatMap((s) => ll(s.pts)).map(F);
+      const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x)), y0 = Math.min(...all.map((p) => p.y)), y1 = Math.max(...all.map((p) => p.y));
+      const back = (q: XYm): LonLat => r7([q.x / (111320 * Math.cos(lat0 / DEG)), q.y / 110574]);
+      posns.push({ id: 'dp1', label: 'DP 1', ring: [back({ x: x0, y: y0 }), back({ x: x1, y: y0 }), back({ x: x1, y: y1 }), back({ x: x0, y: y1 })], slot: 'dp1', held: true });
+    }
+    add('dp2', true, 'DP 2');
+    add('dp3', false, 'DP 3');
+  } else if (kind === 'day') {
+    for (const r of ['fwdL', 'fwdR', 'depth', 'res']) add(r, true, r);
+    add('freshA', true, 'A Coy (fresh posn)');
+    add('freshB', true, 'B Coy (fresh posn)');
+    add('intPosn', false, 'Int Posn');
+    add('newMain', false, 'New Main Posn');
+  } else {
+    add('intPosn', false, 'Int Posn 1');
+    add('intPosn2', false, 'Int Posn 2');
+    add('newMain', false, 'New Main Posn');
+  }
+  const last = posns[posns.length - 1];
+  if (!last || last.held) {
+    missing.push({ id: `wdr-${c.id}`, text: `Course ${c.id} (${c.label}): no posn to go back to on the map (${kind === 'delay' ? 'DP 2, DP 3' : 'the new main posn'}): its withdrawal is not timed.`, fix: 'Place the plan again, or draw the posn.', blocking: false });
+    return null;
+  }
+  // the way back: from the old posn's middle to the last posn's
+  const oldSyms = [...fwdRoles, 'depth', 'res'].map(role).filter((s): s is DrawnSymbol => !!s && s.pts.length >= 3);
+  const midOf = (r: LonLat[]) => { const p = xy(r); return { x: p.reduce((a, q) => a + q.x, 0) / p.length, y: p.reduce((a, q) => a + q.y, 0) / p.length }; };
+  const o0 = oldSyms.length ? midOf(oldSyms.flatMap((s) => ll(s.pts))) : midOf(posns[0].ring);
+  const o1 = midOf(last.ring);
+  const L = Math.hypot(o1.x - o0.x, o1.y - o0.y) || 1;
+  const ax = { x: (o1.x - o0.x) / L, y: (o1.y - o0.y) / L };
+  const backOf = (p: XYm) => (p.x - o0.x) * ax.x + (p.y - o0.y) * ax.y;
+  posns.sort((a, b) => backOf(midOf(a.ring)) - backOf(midOf(b.ring)));
+  // passage and contact points: each with the posn nearest it (within 1.5 km)
+  const wp: WdrPosn[] = posns.map((p) => ({ id: p.id, label: p.label, ring: p.ring }));
+  const nearestPosn = (q: XYm) => posns.map((p, i) => ({ i, d: distTo(q, xy(p.ring)) })).sort((a, b) => a.d - b.d)[0];
+  for (const s of mine.filter((s) => s.key === PP_KEY || s.key === CT_KEY)) {
+    const at = toLonLat(s.pts[0]);
+    const n = nearestPosn(F(at));
+    if (!n || n.d > 1500) continue;
+    if (s.key === PP_KEY) (wp[n.i].passage ??= []).push(r7(at));
+    else wp[n.i].contact ??= r7(at);
+  }
+  // ── the routes back: the plan check's (laid round NO-GO on the ground, world metres) else as drawn ──
+  const checked = ck?.task === 'withdrawal' && ck?.withdrawal ? ck.withdrawal : null;
+  const routeSyms = roles(/^rt[A-Z]$/).filter((s) => s.pts.length >= 2);
+  const routes = routeSyms.map((s) => {
+    // the check's paths are world metres (Web Mercator): a path in plan metres (an older check) is not used
+    const p = checked?.paths?.[s.pbRole!];
+    const onGround = Array.isArray(p) && p.length >= 2 && p.every((q: any) => Number.isFinite(q?.x) && Number.isFinite(q?.y)) && p.some((q: any) => Math.abs(q.x) > 20000);
+    return { role: s.pbRole!, line: (onGround ? ll(p) : ll(s.pts)).map(r7), onGround };
+  });
+  const lenM = (line: LonLat[]) => line.slice(1).reduce((a, q, i) => a + metres(line[i], q), 0);
+  const routeFrom = (at: LonLat, maxM: number) => routes.map((r) => ({ r, d: metres(at, r.line[0]) })).filter((x) => x.d <= maxM).sort((a, b) => a.d - b.d)[0]?.r ?? null;
+  const eps = mine.filter((s) => s.key === EP_KEY && s.pbRole !== 'epRp').map((s) => ({ at: r7(toLonLat(s.pts[0])), label: word(s, 'EP') }));
+  const epNear = (at: LonLat, maxM: number) => eps.map((e) => ({ e, d: metres(at, e.at) })).filter((x) => x.d <= maxM).sort((a, b) => a.d - b.d)[0]?.e ?? null;
+  const footOnly = (us: ScenarioUnit[]) => us.every((u) => u.mover === 'dismounted' || u.mover === 'foot' || u.mover === 'generic');
+  // the posns a way passes between where it starts and where it goes: those with passage points
+  const viaOf = (fromBack: number, to: PosnR) => {
+    const toBack = backOf(midOf(to.ring));
+    return posns.filter((p) => p !== to && (wp[posns.indexOf(p)].passage?.length ?? 0) > 0 && backOf(midOf(p.ring)) > fromBack + 1 && backOf(midOf(p.ring)) < toBack - 1).map((p) => p.id);
+  };
+  const groups: WdrGroup[] = [];
+  const used = new Set<string>();
+  const notesW: string[] = [];
+  const noEp: string[] = [], straightBack: string[] = [];
+  const gid = () => `g${groups.length + 1}`;
+  const plain = (s: string) => s.replace(/\s*\(\d+\)$/, '');
+
+  /** The nearest point of a posn's edge from a place (the place itself inside it): where a way straight back comes in. */
+  const edgeFrom = (start: LonLat, to: PosnR): LonLat => {
+    const p = F(start), r = xy(to.ring);
+    if (inRing(p, r)) return start;
+    let best = r[0], bd = Infinity;
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length], dx = b.x - a.x, dy = b.y - a.y, LL = dx * dx + dy * dy;
+      const t = LL ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / LL)) : 0;
+      const q = { x: a.x + t * dx, y: a.y + t * dy }, d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < bd) { bd = d; best = q; }
+    }
+    return r7([best.x / (111320 * Math.cos(lat0 / DEG)), best.y / 110574]);
+  };
+  /**
+   * A group back: on foot along the route that starts near it (else, with `straight`, straight back to the posn's
+   * nearest edge, where its place is not the middle of the posn it holds; else the service finds the way round NO-GO),
+   * by night to an EP (drawn near the route's end, else its end) and on by vehicle; a group whose units all ride is
+   * mounted from the start.
+   */
+  const goBack = (us: ScenarioUnit[], label: string, start: LonLat, extra: Partial<WdrGroup>, to: PosnR, opts: { epDrawn?: boolean; routeM?: number; straight?: boolean } = {}) => {
+    const g: WdrGroup = { id: gid(), label, units: us.map((u) => u.id), to: to.id, ...extra };
+    if (!footOnly(us)) g.mounted = true;
+    else {
+      const rt = routeFrom(start, opts.routeM ?? 1500);
+      if (rt) {
+        g.foot = rt.line;
+        const end = rt.line[rt.line.length - 1];
+        const ep = opts.epDrawn === false ? null : epNear(end, 600);
+        if (kind === 'night') {
+          if (ep) g.ep = ep.at;
+          else { g.ep = end; noEp.push(label); }
+        }
+      } else if (opts.straight) {
+        g.foot = [r7(start), edgeFrom(start, to)];
+        straightBack.push(label);
+      }
+    }
+    const via = viaOf(g.hold ? backOf(midOf(posns.find((p) => p.id === g.hold!.posn)!.ring)) : backOf(F(start)), to);
+    if (via.length) g.via = via;
+    groups.push(g);
+    us.forEach((u) => used.add(u.id));
+    return g;
+  };
+
+  const steps: WdrStep[] = [];
+  const sub = ck?.planEch === '18' || /^bde-/.test(String(recipeId)) ? 'Bns' : /^div-/.test(String(recipeId)) ? 'Bdes' : 'Coys';
+  if (kind === 'night') {
+    const fwd = fwdRoles.map((r) => unitOfRole(r)).filter((u): u is ScenarioUnit => !!u);
+    const depth = ['depth', 'res'].map((r) => unitOfRole(r)).filter((u): u is ScenarioUnit => !!u);
+    const hq = courseUnits.find((u) => u.role === 'hq') ?? null;
+    const routeM = sub === 'Coys' ? 1500 : 3000;
+    // the forward Coys (Bns, Bdes) less the rear parties begin to withdraw at the time of denial (IC s92 para 12 p 488)
+    for (const u of fwd) goBack([u], plain(u.label), u.at, { leave: 'denial' }, last, { routeM });
+    // the depth and the HQ (less the CP) withdraw at the depth's step (IBB s75 para 11 e p 379); the HQ with the depth
+    // group whose route starts nearest it
+    const dg = depth.map((u) => goBack([u], plain(u.label), u.at, { leave: 'depthWithdraw' }, last, { routeM }));
+    if (hq) {
+      const near = dg.map((g) => ({ g, d: g.foot ? metres(hq.at, g.foot[0]) : Infinity })).sort((a, b) => a.d - b.d)[0];
+      if (near && Number.isFinite(near.d)) { near.g.units.push(hq.id); near.g.label = `${near.g.label}, ${plain(hq.label)}`; used.add(hq.id); }
+      else goBack([hq], plain(hq.label), hq.at, { leave: 'depthWithdraw' }, last, { routeM });
+    }
+    // the rear parties hold to the final abandonment, then go by their own RV and EP (IC s92 paras 8 c, 14 pp 487-488),
+    // else by their Coy's (Bn's) route
+    const rvRp = role('rvRp'), epRp = role('epRp');
+    for (const s of roles(/^rp[A-Z]$/)) {
+      const u = courseUnits.find((x) => x.role === s.pbRole);
+      if (!u) continue;
+      if (epRp && footOnly([u])) {
+        const foot = [u.at, ...(rvRp ? [toLonLat(rvRp.pts[0])] : []), toLonLat(epRp.pts[0])].map(r7);
+        const g: WdrGroup = { id: gid(), label: plain(u.label), units: [u.id], leave: 'finalAbandonment', foot, ep: foot[foot.length - 1], to: last.id };
+        const via = viaOf(backOf(F(u.at)), last);
+        if (via.length) g.via = via;
+        groups.push(g);
+        used.add(u.id);
+      } else goBack([u], plain(u.label), u.at, { leave: 'finalAbandonment' }, last, { routeM, epDrawn: false });
+    }
+    // the programme: the plan check's figures and its walk to the EPs (the longest route, on the ground when the check
+    // read it, else as drawn at the night foot rate)
+    const p = fig.prog;
+    const routesMin: number[] = Array.isArray(checked?.routes) ? checked.routes.map((r: any) => Number(r?.min)).filter((v: number) => Number.isFinite(v)) : [];
+    const longest = routesMin.length ? Math.max(...routesMin) : routes.length ? Math.round(Math.max(...routes.map((r) => lenM(r.line))) / 1000 / fig.foot * 60) : 0;
+    const S = (id: string, label: string, atMin: number, ref: string) => steps.push({ id, label, atMin, ref });
+    S('echelons', `A and B echelons withdraw; no rearward move before this except the recce parties`, p.echelons, 'IBB s75 para 11 p 379; IC s90 para 15 a (2) p 478');
+    S('controlPoints', 'Checkpoints, RVs and EPs manned', p.controlPoints, 'IBB s75 para 11 p 379');
+    S('depthWithdraw', `Depth ${sub} and HQ (less the CP) withdraw`, p.depthWithdraw, 'IBB s75 para 11 p 379');
+    S('rearPartyIn', 'Rear parties in position', p.rearPartyIn, 'IBB s75 para 11 p 380');
+    S('thinOut', `Forward ${sub} thin out`, p.denial - fig.thin, 'IC s90 para 15 b (1) p 479 (a few minutes before the denial; 10 min, E)');
+    S('denial', 'Time of denial', p.denial, 'IBB s75 para 11 p 380');
+    if (longest > 0) S('fwdClear', `Forward ${sub} clear of their EPs`, p.denial + longest, 'the walk to the EPs at the night foot rate (IBB p 18)');
+    S('finalAbandonment', 'Final abandonment: the rear parties leave', p.denial + longest + RP_THIN_MIN, 'MIB s27 p 223 (thin out about 30 min before); IC s90 para 15 b (2) p 479');
+    // the covering Pl withdraws after the Bn has embussed (IBB s75 para 11 d p 379; IC s92 para 11 p 487): mounted at the EP
+    const cov = courseUnits.find((u) => u.role === 'covPl');
+    if (cov && longest > 0) {
+      const g: WdrGroup = { id: gid(), label: plain(cov.label), units: [cov.id], leave: 'fwdClear', to: last.id, mounted: true };
+      const via = viaOf(backOf(F(cov.at)), last);
+      if (via.length) g.via = via;
+      groups.push(g);
+      used.add(cov.id);
+    }
+    notes.push(`Course ${c.id} withdraws by night: the programme from last light (IBB s75 para 11 pp 379-380: echelons L+${p.echelons}, depth L+${p.depthWithdraw}, denial L+${p.denial}, final abandonment L+${p.denial + longest + RP_THIN_MIN} min, the walk to the EPs ${longest} min ${routesMin.length ? 'as the plan check read it on the ground' : `as drawn at ${fig.foot} km/h`}).`);
+  } else {
+    // a day withdrawal and a delay: each group holds a posn, then goes back (the hold rule: until the En is within the
+    // posn's reach; a phase line's DTG beside a posn holds it until that time)
+    const hold = (posnId: string): { posn: string; untilH?: number } => ({ posn: posnId });
+    const hq = courseUnits.find((u) => u.role === 'hq') ?? null;
+    /** The HQ goes back with the unit whose start is nearest it, in each of that unit's groups. */
+    const withHq = (cands: Array<{ u: ScenarioUnit; at: LonLat }>) => {
+      if (!hq || used.has(hq.id)) return;
+      const near = cands.map((x) => ({ ...x, d: metres(hq.at, x.at) })).sort((a, b) => a.d - b.d)[0];
+      if (!near) return;
+      for (const g of groups) if (g.units.includes(near.u.id)) { g.units.push(hq.id); g.label = g.label.replace(plain(near.u.label), `${plain(near.u.label)}, ${plain(hq.label)}`); }
+      used.add(hq.id);
+    };
+    if (kind === 'day') {
+      const freshFor = (u: ScenarioUnit) => posns.find((p) => /^fresh/.test(p.slot) && baseLabel(p.label).startsWith(baseLabel(u.label).split(' ')[0] + ' ')) ?? null;
+      const fwd = ['fwdL', 'fwdR'].map((r) => ({ r, u: unitOfRole(r) })).filter((x): x is { r: string; u: ScenarioUnit } => !!x.u);
+      const nm = posns.find((p) => p.slot === 'newMain') ?? last;
+      // the forward Coys back through the depth to their fresh posns, then on to the new posn; the depth Coys hold, then
+      // go back through the int posn (OOW3 s8 pp 40-43; MIB s27 para 16 p 223: the leap-frog)
+      for (const { r, u } of fwd) {
+        const fr = freshFor(u) ?? posns.find((p) => /^fresh/.test(p.slot) && !groups.some((g) => g.to === p.id));
+        if (fr) {
+          goBack([u], plain(u.label), u.at, { hold: hold(r) }, fr);
+          goBack([u], `${plain(u.label)} from ${fr.label.startsWith(`${plain(u.label)} (`) ? `its ${fr.label.slice(plain(u.label).length + 2).replace(/\)$/, '')}` : fr.label}`, centreLL(fr.ring), { hold: hold(fr.id) }, nm);
+        } else goBack([u], plain(u.label), u.at, { hold: hold(r) }, nm);
+      }
+      const depth = ['depth', 'res'].map((r) => ({ r, u: unitOfRole(r) })).filter((x): x is { r: string; u: ScenarioUnit } => !!x.u);
+      for (const { r, u } of depth) goBack([u], plain(u.label), u.at, { hold: hold(r) }, nm);
+      withHq(depth.map(({ u }) => ({ u, at: u.at })));
+    } else {
+      const dp = posns.filter((p) => /^dp/.test(p.id));
+      const inDp1 = [...fwdRoles, 'res'].map((r) => unitOfRole(r)).filter((u): u is ScenarioUnit => !!u);
+      if (dp.length >= 2) {
+        if (alt) {
+          // alternate posns: Gp 1 from DP 1 through DP 2 (held by Gp 2) to DP 3 (MIB s28 para 5 b p 233; SZB p 15 para 27 b)
+          const to = dp[dp.length - 1];
+          for (const u of inDp1) goBack([u], plain(u.label), u.at, { hold: hold('dp1') }, to, { straight: true });
+          notesW.push(`the Gp holding ${dp[1].label.replace(/:.*$/, "")} has no unit symbol on the map, so its own move back is not timed`);
+        } else {
+          // successive posns: the Bn on DP 1, then DP 2, then DP 3 (MIB s28 para 5 a pp 232-233), each Coy in its own
+          // sector of the next posn
+          const ends = new Map<string, LonLat>();
+          for (const u of inDp1) {
+            const g = goBack([u], `${plain(u.label)} from DP 1`, u.at, { hold: hold('dp1') }, dp[1], { straight: true });
+            ends.set(u.id, g.foot ? edgeFrom(g.foot[g.foot.length - 1], dp[1]) : centreLL(dp[1].ring));
+          }
+          for (let k = 1; k + 1 < dp.length; k++) {
+            for (const u of inDp1) {
+              const from = ends.get(u.id) ?? centreLL(dp[k].ring);
+              const g = goBack([u], `${plain(u.label)} from ${dp[k].label}`, from, { hold: hold(dp[k].id) }, dp[k + 1], { straight: true });
+              ends.set(u.id, g.foot ? edgeFrom(g.foot[g.foot.length - 1], dp[k + 1]) : centreLL(dp[k + 1].ring));
+            }
+          }
+        }
+        withHq(inDp1.map((u) => ({ u, at: u.at })));
+      }
+    }
+    // a phase line's DTG holds the posn beside it until then (MIB s28 para 13 d p 238): hours from H on D Day
+    const hm = HHMM.test(o.hLocal ?? '') ? Number(o.hLocal.slice(0, 2)) * 60 + Number(o.hLocal.slice(3, 5)) : null;
+    for (const s of mine.filter((x) => x.key === PL_KEY && x.pts.length >= 2)) {
+      const dtg = (dtgOf.get(String(s.id)) ?? '').trim();
+      if (!dtg) continue;
+      const m = dTimeMin(dtg);
+      const line = xy(ll(s.pts));
+      const pn = posns.map((p) => ({ p, d: Math.min(...xy(p.ring).map((q) => distTo(q, line))) })).sort((a, b) => a.d - b.d)[0];
+      if (m == null || hm == null || !pn || pn.d > 1500) { notesW.push(`${word(s, 'a phase line')} ${dtg}: not read (${m == null ? 'not a D-time' : hm == null ? 'H is not set' : 'no posn beside it'})`); continue; }
+      const untilH = Math.round(((m - hm) / 60) * 1e4) / 1e4;
+      for (const g of groups) if (g.hold?.posn === pn.p.id) g.hold.untilH = untilH;
+      notes.push(`${word(s, 'The phase line')} ${dtg}: ${pn.p.label} held until then (H${untilH >= 0 ? '+' : ''}${untilH.toFixed(2)} h), not by the hold rule.`);
+    }
+    notes.push(`Course ${c.id} ${kind === 'day' ? 'withdraws by day' : `delays on ${alt ? 'alternate' : 'successive'} posns`}: each posn is held until the En's lead is within the reach of its longest direct-fire weapon (the service's hold rule, E), then the group goes back; no fight is judged.`);
+  }
+  const left = courseUnits.filter((u) => !used.has(u.id) && u.role !== 'covPl');
+  if (left.length) notesW.push(`not in a group of the withdrawal: ${left.map((u) => u.label).join(', ')}`);
+  if (!groups.length) {
+    missing.push({ id: `wdr-${c.id}`, text: `Course ${c.id} (${c.label}): no Own unit of the withdrawal on the map, so it is not timed.`, fix: 'Place the plan again: its Coys carry the unit symbols.', blocking: false });
+    return null;
+  }
+  if (noEp.length) notesW.push(`${noEp.join(', ')}: no EP drawn near the end of ${noEp.length > 1 ? 'their routes' : 'its route'}, so ${noEp.length > 1 ? 'they embus' : 'it embusses'} there`);
+  if (straightBack.length) notesW.push(`${straightBack.join(', ')}: no route drawn, so taken straight back to the next posn`);
+  if (notesW.length) notes.push(`Course ${c.id}'s withdrawal: ${notesW.join('; ')}.`);
+  if (routes.some((r) => r.onGround)) notes.push(`Course ${c.id}: the routes back as its plan check laid them round NO-GO on the ground.`);
+
+  const w: Withdrawal = { kind, groups, posns: wp };
+  if (steps.length) w.steps = steps;
+  const bl = role('bl');
+  if (bl && bl.pts.length >= 2) w.bl = ll(bl.pts).map(r7);
+  // the Aprc's essential timings (OoW Vol III p 19 para 17): hours from H on D Day
+  const hm = HHMM.test(o.hLocal ?? '') ? Number(o.hLocal.slice(0, 2)) * 60 + Number(o.hLocal.slice(3, 5)) : null;
+  for (const [k, field, what] of [['deny', 'denyH', 'posn denied until'], ['noMovBefore', 'noMoveBeforeH', 'no rearward move before']] as const) {
+    const v = limits?.[k];
+    if (!v) continue;
+    const m = dTimeMin(String(v));
+    if (m == null || hm == null) { missing.push({ id: `wdr-${k}`, text: `The Aprc's "${what}" (${String(v)}) is not read: ${m == null ? 'not a D-time (0600 D+1)' : 'H is not set'}.`, blocking: false }); continue; }
+    (w as any)[field] = Math.round(((m - hm) / 60) * 1e4) / 1e4;
+  }
+  c.withdrawal = w;
+  const pts: LonLat[] = [...wp.flatMap((p) => [...p.ring, ...(p.passage ?? [])]), ...groups.flatMap((g) => [...(g.foot ?? []), ...(g.ep ? [g.ep] : [])])];
+  return { kind, pts, groups: groups.length, posns: wp.length };
+
+  function centreLL(r: LonLat[]): LonLat { return r7(midLL(r)); }
+}
+
 /** Build the scenario. */
 export function buildScenario(input: BuildInput): Built {
   const o = input.options;
@@ -808,6 +1178,9 @@ export function buildScenario(input: BuildInput): Built {
   const syms = readSymbols(input.records ?? []);
   const attrsOf = new Map<string, Record<string, any>>();
   for (const r of input.records ?? []) attrsOf.set(String(r.id), (r as any).attrs ?? {});
+  // phase 10: a phase line's DTG (the time a delay holds the posn beside it until)
+  const dtgOf = new Map<string, string>();
+  for (const r of input.records ?? []) { const d = (r as any).drawEss?.AMPLIFIER?.DTG; if (typeof d === 'string' && d.trim()) dtgOf.set(String(r.id), d.trim()); }
 
   // ── units ──
   const units: ScenarioUnit[] = [];
@@ -1146,6 +1519,13 @@ export function buildScenario(input: BuildInput): Built {
   if (reads.size && (o.attack?.assyFromObjMaxM == null || o.attack?.counterFromM == null)) {
     notes.push(`The attack figures were not read from PlanDoctrine.json: its values taken (Assy Area within ${ATTACK_DEFAULTS.assyFromObjMaxM / 1000} km of the Obj, IBB s42 para 1 c p 180; the En's counter-attack force within ${ATTACK_DEFAULTS.counterFromM / 1000} km beyond it).`);
   }
+  // ── Phase 10: each course's withdrawal or delay, from its built plan and its own check ──
+  const wdrs = new Map<Course, WdrRead>();
+  for (const c of courses) {
+    if (reads.has(c)) continue;
+    const r = readWithdrawal(c, checkFor(c), syms, attrsOf, units, dtgOf, input.limits, o, notes, missing);
+    if (r) wdrs.set(c, r);
+  }
 
   // ── En options: the Ground Guide's approaches, else approaches drawn on the map ──
   const enIds = en.map((u) => u.id);
@@ -1214,6 +1594,17 @@ export function buildScenario(input: BuildInput): Built {
     if (catkN) notes.push(`${catkN} En counter-attack${catkN > 1 ? 's' : ''} read (each C Attk arrow drawn, and each En unit not attacked within ${atkFig.counterM / 1000} km beyond the last Obj): each sets off after H by the books' reaction time for its echelon.`);
     else missing.push({ id: 'catk', text: `No En counter-attack: no C Attk arrow drawn and no En unit within ${atkFig.counterM / 1000} km beyond the last Obj.`, fix: 'Draw the En reserve you expect behind the Obj (a templated symbol is enough), or his C Attk arrow.', blocking: false });
   }
+  // ── Phase 10: against a withdrawal the En options follow it: by night from the setting's time (choice 1), by day and
+  //    in a delay from H (the En is in contact) ──
+  if (wdrs.size) {
+    const night = [...wdrs.values()].some((w) => w.kind === 'night');
+    const from = night ? (o.wdrFollowUp ?? 'firstLight') : 'H';
+    for (const op of options) if (!op.reaction) op.followUp = { from };
+    if (options.length) {
+      const word = { firstLight: 'at first light after the final abandonment', abandon: 'at the final abandonment', seen: 'when the En first sees the withdrawal (first light at the latest)', H: 'from H (a withdrawal by day or a delay is made in contact)' }[from];
+      notes.push(`The En options follow the withdrawal ${word}${night ? ' (wargame.wdrFollowUp)' : ''}, on through the posns to the last.`);
+    }
+  }
   if (!options.length) missing.push({ id: 'enOptions', text: 'No En options: turn on the Ground Guide, or draw an approach.', blocking: false });
   if (sensorsN && !(o.inputs ?? []).some((i) => i.path.startsWith('detect.meanTimeMin'))) {
     notes.push('No mean time to detect is given: the sight findings give the time in view and no odds (add detect.meanTimeMin to wargame.inputs).');
@@ -1239,13 +1630,35 @@ export function buildScenario(input: BuildInput): Built {
       notes.push(`The Aprc's "captured by ${String(input.limits.by)}" tested at ${deepest.phase.objLabel}: H+${hh}:${String(mm).padStart(2, '0')} (H ${o.hLocal} on D Day).`);
     }
   }
-  if (!success.length) missing.push({ id: 'success', text: 'No test of the aim yet.', fix: reads.size ? 'Set the Aprc limitations (an area to be captured by, a D-time).' : 'Set the Aprc limitations (a delay in hours is read now).', blocking: false });
+  // Phase 10: all troops clear of a line by a time (the Aprc's Wdr limitation, OoW Vol III p 19 para 17 c): the line drawn
+  // on the map with the name given (a phase line, the BL), else the withdrawal's clear line or BL when no name is given
+  if (wdrs.size && input.limits?.clearBy) {
+    const byMin = dTimeMin(String(input.limits.clearBy));
+    const hm = HHMM.test(o.hLocal ?? '') ? Number(o.hLocal.slice(0, 2)) * 60 + Number(o.hLocal.slice(3, 5)) : null;
+    const name = String(input.limits.clearLine ?? '').trim();
+    const lines = syms.filter((s) => s.side === 'own' && s.pts.length >= 2 && /line/i.test(s.geo));
+    const lc = (s: DrawnSymbol) => (s.label || '').trim().toLowerCase();
+    const byName = name ? lines.find((s) => lc(s) === name.toLowerCase()) ?? lines.find((s) => lc(s).includes(name.toLowerCase())) ?? null : null;
+    const wdrPlans = new Set([...wdrs.keys()].map((c) => c.planId).filter(Boolean));
+    const ofWdr = (r: string) => lines.find((s) => s.pbRole === r && wdrPlans.has(String(attrsOf.get(String(s.id))?.pbPlanId ?? '')));
+    const line = byName ?? (name ? null : ofWdr('clrLine') ?? ofWdr('bl') ?? null);
+    if (byMin == null || hm == null) missing.push({ id: 'clearOfLine', text: `The Aprc's "clear of the line by" (${String(input.limits.clearBy)}) is not read: ${byMin == null ? 'not a D-time (0600 D+1)' : 'H is not set'}.`, blocking: false });
+    else if (!line) missing.push({ id: 'clearOfLine', text: name ? `The Aprc's line "${name}" is not on the map.` : 'The Aprc gives a time to be clear of a line but names no line, and the plan has no clear line or BL.', fix: name ? `Draw it (a phase line labelled ${name}), or give the name of a line drawn.` : 'Name the line in the Aprc (Clear of line), or draw it.', blocking: false });
+    else {
+      const byH = Math.round(((byMin - hm) / 60) * 1e4) / 1e4;
+      success.push({ id: `s${success.length + 1}`, kind: 'clearOfLineBy', line: line.pts.map(toLonLat).map(r7), byH });
+      notes.push(`The Aprc's "all troops clear of ${name || line.label || 'the line'} by ${String(input.limits.clearBy)}" tested on ${line.label || 'the line'} as drawn: H${byH >= 0 ? '+' : ''}${byH.toFixed(2)} h.`);
+    }
+  }
+  if (!success.length) missing.push({ id: 'success', text: 'No test of the aim yet.', fix: reads.size ? 'Set the Aprc limitations (an area to be captured by, a D-time).' : wdrs.size ? 'Set the Aprc limitations (all troops clear of a line by, a D-time; or a delay in hours).' : 'Set the Aprc limitations (a delay in hours is read now).', blocking: false });
 
   // ── area: round the units and approaches, with a margin ──
   const pts: LonLat[] = [];
   for (const u of units) { pts.push(u.at); for (const p of u.outline ?? []) pts.push(p); }
   for (const op of options) for (const p of op.avenue?.line ?? []) pts.push(p);
   for (const c of courses) for (const ph of c.attack?.phases ?? []) { if (ph.assy) pts.push(ph.assy); pts.push(...ph.fup, ...ph.axis, ...ph.obj); }
+  for (const w of wdrs.values()) pts.push(...w.pts);
+  for (const sc of success) if (sc.line) pts.push(...sc.line);
   let ring: LonLat[] = [];
   if (pts.length) {
     const margin = Math.max(0, o.areaMarginM ?? 3000);
@@ -1270,9 +1683,12 @@ export function buildScenario(input: BuildInput): Built {
   if (dDay && month && Number(dDay.slice(5, 7)) !== month) month = undefined; // the date decides
   if (!o.dataset?.bundle) missing.push({ id: 'dataset', text: 'No terrain bundle named.', fix: 'Set wargame.dataset.bundle to the key the service knows.', blocking: true });
 
-  const kind: ScenarioKind = o.kind ?? ((input.check ?? courses.map(checkFor).find(Boolean))?.task === 'attack' ? 'attk' : 'def');
+  const wdrKind = [...wdrs.values()].map((w) => w.kind);
+  const kind: ScenarioKind = o.kind ?? (wdrKind.length ? (wdrKind.every((k) => k === 'delay') ? 'delay' : 'wdr')
+    : (input.check ?? courses.map(checkFor).find(Boolean))?.task === 'attack' ? 'attk' : 'def');
   const counts: Built['counts'] = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
   if (reads.size) { counts.phases = [...reads.values()].reduce((a, r) => a + r.length, 0); counts.catk = catkN; }
+  if (wdrs.size) { counts.wdrGroups = [...wdrs.values()].reduce((a, w) => a + w.groups, 0); counts.wdrPosns = [...wdrs.values()].reduce((a, w) => a + w.posns, 0); }
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 
   const clock: Scenario['clock'] = { hLocal: o.hLocal, utcOffsetH: o.utcOffsetH, fromH: o.fromH, toH: o.toH };

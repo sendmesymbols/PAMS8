@@ -259,6 +259,56 @@ export interface Course {
   supply: Supply | null;
   /** Phase 9 (additive): the course's attack, phase by phase, from its Check my plan. */
   attack?: Attack;
+  /** Phase 10 (additive): the course's withdrawal or delay, from its Check my plan. */
+  withdrawal?: Withdrawal;
+}
+
+/**
+ * Phase 10: an Own withdrawal. `night`: a programme of steps in minutes from last light on D Day (IBB s75 para 11 pp
+ * 379-380), anchored on the time of denial when `denyH` is given; each group leaves at its step. `day` and `delay`: each
+ * group holds a posn until the En's lead is within that posn's reach (or until the time stated), then goes back. Every
+ * group walks its foot route to its EP, embusses and drives through the passage points of the posns it passes.
+ */
+export interface Withdrawal {
+  kind: 'night' | 'day' | 'delay';
+  steps?: WdrStep[];
+  groups: WdrGroup[];
+  /** In order back. */
+  posns: WdrPosn[];
+  bl?: LonLat[];
+  /** The higher Comd's essential timings (OoW Vol III p 19 para 17), hours from H. */
+  denyH?: number;
+  noMoveBeforeH?: number;
+}
+
+export interface WdrStep { id: string; label: string; atMin: number; ref?: string }
+
+export interface WdrGroup {
+  id: string;
+  label: string;
+  units: string[];
+  /** Night: the step it leaves at. */
+  leave?: string;
+  /** Day and delay: the posn it holds before going back, and the time it holds it until (hours from H) when stated. */
+  hold?: { posn: string; untilH?: number };
+  /** Its route back on foot, from the posn. */
+  foot?: LonLat[];
+  ep?: LonLat;
+  to: string;
+  via?: string[];
+  mounted?: boolean;
+}
+
+export interface WdrPosn {
+  id: string;
+  label: string;
+  /** A ring or one point. */
+  ring: LonLat[];
+  passage?: LonLat[];
+  contact?: LonLat;
+  units?: string[];
+  /** The reach a hold is judged on (the posn's longest direct-fire weapon); absent: read from its units' ORBAT. */
+  reachM?: number;
 }
 
 /**
@@ -304,6 +354,12 @@ export interface EnOption {
    * lead's place.
    */
   reaction?: { from: 'H'; echelon?: string };
+  /**
+   * Phase 10 (additive): the option follows an Own withdrawal: it sets off at H, at the final abandonment, at the next
+   * first light after it, or when the En sees the withdrawal (else at first light), and goes on from its avenue's end
+   * through the course's posns.
+   */
+  followUp?: { from: 'H' | 'abandon' | 'firstLight' | 'seen' };
 }
 
 export interface Success {

@@ -617,7 +617,7 @@ the harness, keeps the reports, and builds the examples from them. Two dev-only 
 1. `node tools/wargame-test/terrain-checks.mjs [--port 6591]`: a receiver on 127.0.0.1 that prints a token and the
    line to run in the harness console. It takes a request only with that token, from a page on localhost, only for an
    example of `index.json` that is not an attack, and writes `tools/wargame-test/terrain-checks/<id>.json`; it stops
-   once all eight are in.
+   once every one is in (eleven since Phase 10: the eight defences and delay and the three withdrawals).
 2. In the harness (`npm run dev`, the terrain bundle served, `planBuilder.useTerrain` on):
    `await (await import('/tools/wargame-test/terrain-checks.browser.ts')).run({ to, token })`. It opens the
    Intelligent Deployment tab (refused unless En force, En type and Ground are Auto, with no threat marker and no En
@@ -644,16 +644,91 @@ shows which courses the ground rules out, and why.
 |---|---|---|
 | ex1 Bn def plains | A 2, B 2 | A: Fields of fire, Moves in time; B: Approaches covered, Fields of fire, Moves in time |
 | ex3 canal def | A 2, B 2 | A: Fields of fire, Moves in time; B: Moves in time |
-| ex4 desert delay | none: a delay's check is a withdrawal, with no what-if (Phase 10 times it) | none |
+| ex4 desert delay | none: a delay's check is a withdrawal, with no what-if (Phase 10 times it) | none (since 3 Dec 2026 read as a delay, and no geometry gates: see Phase 10) |
 | ex5 mountain def | A 3, B 2 | A: Fields of fire, Moves in time; B: Fields of fire |
 | ex6 own Bn Def | 3 | Frontage, Approaches covered, AT cover, Moves in time |
 | ex8 own Bde Def | none: the check plans two Sup posns but names no unit free to move to them | Approaches covered, Fields of fire, AT cover |
 | ex10 own 12 Bde Def | 2 | Frontage, Approaches covered, Fields of fire, AT cover, Moves in time |
 | ex11 own Div Def | none: both Sup moves found no way on the ground (blocked) | as ex10 |
+| ex12 Bn wdr by night | none: the withdrawal is the course's own (Phase 10) | none |
+| ex13 Bde wdr by night | as ex12 | none |
+| ex14 Bn wdr by day | as ex12 | none |
 
 Played on the real bundle (ex1, 300 runs): geometry only, both courses play, with four move deadlines ("D Coy to
 Sup 1: in time 8 in 10 if released by H-0:33"); with the terrain, both are stopped ("Failed gate: Fields of fire,
 Moves in time").
+
+## Phase 10: the Own withdrawal and delay timed (3 Dec 2026)
+
+Until now a withdrawal or delay course carried its plan check's gates and nothing more: no example was a withdrawal
+and ex4's delay was played as a defence. Phase 10 times the withdrawal by night, by day and the delay, and the En's
+follow-up. The user's choices (3 Dec 2026): when the En follows a night withdrawal is a setting, first light by default;
+his follow-up at the IPB book's rates; the programme anchored on the Aprc's time of denial, else last light; all three
+kinds now. No fight is judged: the En moves at the book's rates, and a hold ends when he is within reach.
+
+**What it answers** (service model `withdraw`, findings `f-wdr-<course>-...`; GeoCore `docs/wargame.md` "The Own
+withdrawal and delay"):
+- **The programme on the clock** (by night): the steps from last light on D Day (`PlanDoctrine withdrawal.programmeMin`,
+  IBB s75 para 11 pp 379-380), moved with the Aprc's time of denial when given, and the conflicts with its other
+  timings (no rearward move before, the denial after first light, the last of the move in daylight: OoW Vol III p 19
+  para 17, p 44).
+- **Each group in** (leave, EP, through the Int Posn's passage points, in), with 8-in-10 ranges; **through a passage
+  point before the En**, and two columns through one point queued (`MoveDoctrine road.tpp`).
+- **By day and in a delay** each group holds its posn until the En's lead is within the posn's reach, its longest
+  direct-fire weapon in the ORBAT (`WargameDoctrine withdrawal.holdRule`, E; `directFireTypes`, M), or until a phase
+  line's DTG beside it; **back before the En closes** (a race, not a fight); **the delay gained**: the En's march from
+  the first posn's reach to the last posn, against the Aprc's delay.
+- **The En follows**: by night from the setting's time (below), by day and in a delay from H (he is in contact); on from
+  his avenue's end through each posn at the IPB rates. Where the lead's vehicles have no way on (a bridge of unrecorded
+  class for tracks, NO-GO), his first unit on foot goes on on foot (E: a follow-up is made by the force).
+- **Clear of the line by** (the Aprc's Wdr limitation "clear by", OoW Vol III p 19 para 17 c): the last troops' crossing
+  and the **latest thin-out** that still meets it (a decision, with the programme's spare or how late it is). The line
+  is read run on past its ends (E: a BL is drawn across the Bn's front only); the map shows it as drawn.
+- **Done before first light** and **in the En's view on the way back**.
+
+**Gather** (`WargameScenario.ts`): a course whose built plan is a withdrawal recipe (`bn-wdr-night`, `bde-wdr-night`,
+`div-wdr-night`, `bn-wdr-day`, `bn-delay`, with the tab's variants; `wdrKindOfRecipe`) gets `withdrawal` from its symbols'
+roles (the posns in order back; by day each Coy's own and fresh posns; a delay's DP 1 round the Coys on it), its routes
+back (the plan check's, laid round NO-GO on the ground, else as drawn), EPs, passage and contact points (each with the
+posn nearest it within 1.5 km) and rear parties. By night the groups leave at their steps: the forward Coys at the time
+of denial, the depth and the HQ at the depth's step, the rear parties at the final abandonment (30 min after the
+forward troops are clear, MIB s27 p 223), the covering troops mounted; the programme from PlanDoctrine
+(`withdrawalFiguresFrom`; without it the same defaults, said). The Aprc's *denied until*, *no move before* and *clear by*
+become `denyH`, `noMoveBeforeH` and `clearOfLineBy` (the line named, else the withdrawal's clear line or BL, said; a
+line named but not drawn, or a time that is not a D-time, is listed, never guessed). The scenario's kind is `wdr` or
+`delay`. Start counts *Wdr groups* and *Wdr posns*.
+
+**Setting** `wargame.wdrFollowUp` (Ctrl+K, Conditions): *At first light* (the default: the rear parties have kept the En
+from knowing, OoW Vol III p 45), *At the final abandonment*, *When the En sees it* (first light at the latest; with none
+of his posns or drones on the map, first light, said).
+
+**The board**: the battle clock's Own lane carries each group's walk to the EP and its drive, the En lane the
+follow-up; map styles `wdr-foot` (blue dashed), `wdr-drive` (blue), `wdr-en` (red short dash), `wdr-clear` (amber long
+dash), `wdr-ep` (blue square), `wdr-pp` (hollow blue circle), `wdr-br` (hollow grey square). Copy for the Aprc and Send
+to the Aprc carry THE WITHDRAWAL as its own heading; the thin-out goes with the decisions.
+
+**Examples** (`make-examples.mjs`, all at the plan check's defaults, gated with the terrain in `exN.terrain.json`):
+
+| Example | Plan | Played (seed 7) |
+|---|---|---|
+| ex12 Bn wdr by night (Sialkot, back toward Daska) | `bn-wdr-night`: an Int Posn, the new posn about 25 km back | clear of the BL at H+5:36 by H+6:30, the programme 54 min to spare |
+| ex13 Bde wdr by night (Shakargarh, back toward Narowal) | `bde-wdr-night`: two Int Posns (OoW Vol III Annex P) against one | clear at H+10:01 against H+8:00: the denial 2 h 01 min too late on both courses |
+| ex14 Bn wdr by day (Kasur) | `bn-wdr-day`: the leap-frog, a 4 h delay ordered | every group back before the En closes, 9-45 min to spare; the En's MIB tracks are held at a canal and his Inf Bn goes on on foot |
+| ex4 desert delay (Cholistan) | `bn-delay`, successive and alternate | the En's Recce Sqn from DP 1 to DP 3 in about 29 min against 12 h: the march only |
+
+**ex4 changed** (3 Dec 2026): its En was drawn behind the delay posns, on the Own side; his units and arrows now come
+from the front, and the terrain checks were made again. Its old geometry file carried a defence's gates
+(Frontage failed): a withdrawal or delay has no check without the ground (the tab reads one only with the terrain,
+`PlanBuildTab._smallReport`; `PlanCheck` alone reads it as a defence), so the geometry files of ex4 and ex12-ex14 have
+no gates and their terrain files the check's own rows.
+
+**Fixed on the way**: `checkWithdrawal` read as drawn returned its routes in the plan frame, not world metres, so Gather
+took them for the wrong place; they now go back in world metres (`PlanWithdrawal.ts`).
+
+**Known, not changed**: the service's ORBAT brief counts a unit's own weapons and vehicles when it lists either, else
+its children's. A Mech Inf rifle Coy lists its vehicles but holds its weapons in its Pls, so its brief has none and its
+posn is "held until the En is at it" (ex14). Counting each apart changes ex14's holds to the GL HMG's 1,750 m and no
+other example; it waits for the user's word.
 
 ## The plan file
 
@@ -738,3 +813,17 @@ its two files the same but for the gates and the name; the geometry gates Check 
 course (Node), the terrain gates the stored report's rows; its Own moves one per what-if trigger with a route (not
 under shelling, not blocked), ending where the route ends; every course of ex1, ex3, ex5, ex6 and ex10 with moves
 (18 in all); the file picked by the gates (`WargameFormat.exampleFileFor`).
+
+Phase 10 in `run.mjs` (414 checks; 487 with the service): the withdrawal figures from PlanDoctrine and none from an
+empty document; the kind from the recipe id; a Bn by night (the programme in order, thin out before the denial, the
+final abandonment 30 min after the forward troops are clear, each group at its step, every group through the Int
+Posn's passage and contact points, the walkers' routes and EPs, the Cov Pl driving, the Aprc's denied until and no
+move before as hours from H, "clear by" on the BL when no line is named, the follow-up by the setting, a line not on the
+map and a time that is not a D-time listed, the programme without the figures); a Bn by day (six groups through eight
+posns, each Coy back through the depth to its fresh posn and on, the follow-up from H); a delay (DP 1 to DP 3 hop by
+hop, a phase line's DTG holding DP 2, alternate posns, a Gp with no unit symbol said); a Bde by night (two Int Posns,
+the final abandonment after the longest walk back); the defence and attack examples with no withdrawal; THE
+WITHDRAWAL in the Aprc text and in Send to the Aprc; the eleven examples that are not attacks checked with the terrain,
+a withdrawal or delay read as one (its own rows) with no geometry gates. `doctrine.mjs` 635. GeoCore:
+`model/phase10_test.go`, `model/agree_withdraw_test.go` (the agreement with `PlanWithdrawal` on the `fixtures.mjs`
+cases), `run/phase10_test.go`, `contract/withdrawal_test.go`.

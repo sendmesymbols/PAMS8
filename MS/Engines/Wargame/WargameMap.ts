@@ -41,7 +41,14 @@ const FIRE = [224, 122, 63];
 const GAP = [176, 110, 230];
 // Phase 9 (the Own attack): the march from the Assy Area to the FUP (blue, dashed), the assault from the SL onto the Obj
 // (blue, thick), the FUP (hollow blue square), the Obj (hollow red diamond); the En counter-attack's way is en-way.
+// Phase 10 (the withdrawal): a group's walk back (blue, dashed) and its drive (blue), the En follow-up (red, short dash),
+// the line to be clear of by a time (amber, long dash); an EP (blue square), a passage point (hollow blue circle), a
+// bridge on the way back (hollow grey square).
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
+  'wdr-foot': { c: OWN, width: 3, dash: 'dash' },
+  'wdr-drive': { c: OWN, width: 4, dash: 'solid' },
+  'wdr-en': { c: EN, width: 3, dash: 'short-dash' },
+  'wdr-clear': { c: SEEN, width: 4, dash: 'long-dash' },
   'atk-march': { c: OWN, width: 3, dash: 'dash' },
   'atk-assault': { c: OWN, width: 5, dash: 'solid' },
   seen: { c: SEEN, width: 5, dash: 'solid' },
@@ -58,6 +65,9 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'air-gap': { c: GAP, width: 6, dash: 'solid' },
 };
 const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hollow?: boolean }> = {
+  'wdr-ep': { style: 'square', size: 12, c: OWN },
+  'wdr-pp': { style: 'circle', size: 13, c: OWN, hollow: true },
+  'wdr-br': { style: 'square', size: 13, c: GREY, hollow: true },
   'atk-fup': { style: 'square', size: 13, c: OWN, hollow: true },
   'atk-obj': { style: 'diamond', size: 16, c: EN, hollow: true },
   sensor: { style: 'triangle', size: 13, c: OWN },

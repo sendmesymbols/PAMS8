@@ -680,6 +680,19 @@ MS/
   `terrain`, `terrainFile`. Start view **Gates** chips, setting `wargame.exampleGates` (geometry default),
   `useExample(id, gates?)`, `WargameFormat.exampleFileFor`. Plan files unchanged; ex4 (a delay), ex8 (no unit for its
   Sup posns) and ex11 (moves blocked on the ground) have no moves. `run.mjs` 354 (427 with the service).
+  **Phase 10** (3 Dec 2026, the Own withdrawal and delay timed; `23-wargame.md` "Phase 10"): GeoCore model `withdraw`
+  (contract additive: `Course.withdrawal { kind night | day | delay, steps, groups, posns, bl, denyH, noMoveBeforeH }`,
+  `EnOption.followUp { from }`): by night each group leaves at its step of the programme from last light
+  (PlanDoctrine `withdrawal.programmeMin`, IBB s75 pp 379-380), moved with the Aprc's time of denial; by day and in a
+  delay each posn is held until the En's lead is within its longest direct-fire weapon's reach (WargameDoctrine
+  `withdrawal.holdRule`, E) or a phase line's DTG; walk to the EP, embus, drive through the passage points (queues at a
+  shared one); the En follows on through the posns at the IPB rates (by night from **`wargame.wdrFollowUp`**: first light
+  by default, the final abandonment, or when seen; by day and in a delay from H), his infantry on foot where his
+  vehicles have no way on (E); clear of a line by a time (the line read run on past its ends, E) and the latest
+  thin-out; the delay gained; `aim` judges `clearOfLineBy`. Gather reads a built withdrawal recipe's roles and its plan
+  check's routes (`readWithdrawal`, `wdrKindOfRecipe`); THE WITHDRAWAL in the Aprc text. Examples ex12 (Bn by night),
+  ex13 (Bde by night, its denial 2 h too late), ex14 (Bn by day); ex4's En moved to the front. A withdrawal or delay has
+  no geometry gates (the tab checks one only with the terrain). `run.mjs` 414 (487 with the service), `doctrine.mjs` 635.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

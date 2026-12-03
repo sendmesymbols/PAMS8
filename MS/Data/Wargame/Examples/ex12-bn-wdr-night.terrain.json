@@ -1,0 +1,1614 @@
+{
+ "contract": 1,
+ "name": "Example 12: Bn withdrawal by night (Sialkot sector, back toward Daska) (gates with the terrain)",
+ "kind": "wdr",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.352456,
+    32.271006
+   ],
+   [
+    74.801433,
+    32.271006
+   ],
+   [
+    74.801433,
+    32.47545
+   ],
+   [
+    74.352456,
+    32.47545
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "17:00",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 30,
+  "dDay": "2026-12-10"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "A Coy",
+   "mover": "dismounted",
+   "at": [
+    74.675636,
+    32.395213
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.673229,
+     32.391581
+    ],
+    [
+     74.676266,
+     32.38819
+    ],
+    [
+     74.681086,
+     32.390259
+    ],
+    [
+     74.679135,
+     32.396296
+    ],
+    [
+     74.676065,
+     32.401987
+    ],
+    [
+     74.670807,
+     32.400938
+    ],
+    [
+     74.671045,
+     32.39668
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "B Coy",
+   "mover": "dismounted",
+   "at": [
+    74.668358,
+    32.41221
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.665951,
+     32.408578
+    ],
+    [
+     74.668988,
+     32.405187
+    ],
+    [
+     74.673809,
+     32.407256
+    ],
+    [
+     74.671858,
+     32.413293
+    ],
+    [
+     74.668787,
+     32.418983
+    ],
+    [
+     74.66353,
+     32.417934
+    ],
+    [
+     74.663768,
+     32.413677
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "C Coy",
+   "mover": "dismounted",
+   "at": [
+    74.657501,
+    32.399227
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.655093,
+     32.395595
+    ],
+    [
+     74.65813,
+     32.392203
+    ],
+    [
+     74.662951,
+     32.394272
+    ],
+    [
+     74.661,
+     32.400309
+    ],
+    [
+     74.657929,
+     32.406
+    ],
+    [
+     74.652672,
+     32.404951
+    ],
+    [
+     74.65291,
+     32.400694
+    ]
+   ],
+   "role": "depthUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "D Coy",
+   "mover": "dismounted",
+   "at": [
+    74.646503,
+    32.395824
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.644096,
+     32.392192
+    ],
+    [
+     74.647133,
+     32.388801
+    ],
+    [
+     74.651953,
+     32.39087
+    ],
+    [
+     74.650002,
+     32.396907
+    ],
+    [
+     74.646932,
+     32.402597
+    ],
+    [
+     74.641674,
+     32.401548
+    ],
+    [
+     74.641912,
+     32.397291
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    74.66,
+    32.4
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "Rear Party A",
+   "mover": "dismounted",
+   "at": [
+    74.672907,
+    32.401587
+   ],
+   "sidc": "10031000141211000000",
+   "echelon": "14",
+   "role": "rpA"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "Rear Party B",
+   "mover": "dismounted",
+   "at": [
+    74.671088,
+    32.405836
+   ],
+   "sidc": "10031000141211000000",
+   "echelon": "14",
+   "role": "rpB"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "Cov Pl (C Coy)",
+   "mover": "dismounted",
+   "at": [
+    74.632596,
+    32.393928
+   ],
+   "sidc": "10031000141211000000",
+   "echelon": "14",
+   "role": "covPl"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Inf Bn",
+   "mover": "dismounted",
+   "at": [
+    74.726077,
+    32.417556
+   ],
+   "sidc": "10061000161211000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-inf-bn",
+   "confidence": "likely"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "Armd Regt",
+   "mover": "tracked",
+   "at": [
+    74.769516,
+    32.448319
+   ],
+   "sidc": "10061010161205000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-armd-regt",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "By night through an Int Posn",
+   "planId": "ex12-bn-wdr-night-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8"
+   ],
+   "gates": [
+    {
+     "name": "Embussing points",
+     "st": "pass",
+     "reason": "EP A 1.7 km behind A Coy, no track within 300 m; EP B 1.7 km behind B Coy, on a track (IBB s75 para 20 p 383: 1500-2000 m behind the old position on the Coy routes; IC s92 para 8 c pp 486-487 makes one Bn embussing point the normal case, more than one well in the rear on the Coy routes only where the Coys are spread out and parallel routes allow: the books differ on which is normal)"
+    },
+    {
+     "name": "Routes hidden",
+     "st": "warn",
+     "reason": "36 % of the routes back in En view from 1.5 km in front (wants 30 % or less)",
+     "detail": {
+      "head": "36 % of the routes seen",
+      "why": "A clean break needs covered routes back (IC s92 para 3 p 484; IBB p 367: good covered lines of withdrawal); open ground the En sees invites fire on the thinning-out.",
+      "fix": [
+       "Bend the routes into dead ground (a nullah, the far side of a bund)",
+       "Withdraw after last light; harassing fire to cover the noise",
+       "Rear parties hold until the companies are clear"
+      ]
+     }
+    },
+    {
+     "name": "Routes",
+     "st": "pass",
+     "reason": "Route A 1.7 km, 34 min by night; Route B 1.8 km, 36 min by night; Route C 2.7 km, 54 min by night; Route D 1.0 km, 20 min by night (3 km/h, IBB p 18)"
+    },
+    {
+     "name": "Defiles on routes",
+     "st": "pass",
+     "reason": "Route A: none; Route B: none; Route C: a bridge of unrecorded class at 200 m; Route D: none: AD, AT and a security detachment at each defile and bridge on the routes back (OOW3 s2 para 9 p 12, s5 para 8 p 28), the AD deployed at the points likely to be attacked by air before the move starts (s9 para 2 b p 44); the bridges reserve demolitions, specifically controlled, with guards and firing parties, covered by the artillery, fired after the last troops are over (s12 paras 2-3 p 55, p 62 para 8, p 64 para 10 b)"
+    },
+    {
+     "name": "Weather",
+     "st": "pass",
+     "reason": "Dec at the old posn: fog on 48 % of the days, haze or dust 17 %, a view under 2 km 29 %, mean view 2.8 km (NOAA GSOD): fog or haze on about 65 % of the days also covers a night withdrawal, and on such a day one by day becomes possible; adverse weather is on the whole more favourable to the withdrawing force, impeding the En's mobility and the En air; though a withdrawal is generally by night, heavy rain, mist, fog, dust storms and thick haze may let it be made by day as well (OOW3 s2 para 5 b p 9); rain is not read here"
+    },
+    {
+     "name": "Intermediate posn",
+     "st": "pass",
+     "reason": "18.8 km behind the old posn: the En must move En field artillery (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) before the En can range it (IBB s74 para 4 e p 373; IC s91 para 3 b p 481)"
+    },
+    {
+     "name": "Behind an obstacle",
+     "st": "pass",
+     "reason": "water 870 m in front of the intermediate posn (IC s91 para 3 e p 482: behind a natural obstacle, if available)"
+    },
+    {
+     "name": "Int posn view",
+     "st": "warn",
+     "reason": "33 % of the ground 0.5-3.0 km in front of the intermediate posn seen from it (wants 50 %, E); its front 0 m above the ground 1-2 km in front (30 m elevation): high ground with good observation and long fields of fire; a series of parallel ridges across the En advance (OOW3 s6 para 16 a, c p 33)"
+    },
+    {
+     "name": "Int posn flanks",
+     "st": "pass",
+     "reason": "left flank on water or tank NO-GO, right flank on water or tank NO-GO within its own width: rivers, canals, unfordable streams, marshy areas and mines in front and on the flanks; adequate frontage so the En cannot overrun it by a quick outflanking (OOW3 s6 paras 16 b, 22 pp 33-34)"
+    },
+    {
+     "name": "New main posn",
+     "st": "warn",
+     "reason": "26.6 km behind the old posn, 5.7 km beyond the intermediate posn: inside the reach of En field artillery (the En 105 mm IFG, 17.2 km (ORBAT weapons.json en-105-mm-ifg-lfg)) sited to engage the intermediate posn; IBB p 373 wants each posn far enough from the next that the En must move the guns first, space allowing; no posn is abandoned until the next is organised and at least partially manned (IBB s74 para 21 p 378)",
+     "detail": {
+      "head": "Hop of 5.7 km against En guns of 17.2 km",
+      "why": "The En guns that support the attack on the intermediate posn can range the new main posn without moving: the hop gains no delay from them (IBB s73 para 5 b (7) p 369).",
+      "fix": [
+       "Site the new main posn 17.2 km or more beyond the intermediate posn",
+       "Or hold a second intermediate posn between them (OOW3 Annex P draws two)",
+       "Where the space is not there (IBB p 373: depending on the ground and the space available), say so in the plan"
+      ]
+     }
+    },
+    {
+     "name": "Artillery",
+     "st": "pass",
+     "reason": "part of the artillery repositioned 5.5 km back from the old gun area (taken at the Bn's rear) to cover the last troops out (IBB s76 para 5 p 385: 5.0 km-6.0 km); the rest stays and increases its activity (para 6)"
+    },
+    {
+     "name": "Check points",
+     "st": "pass",
+     "reason": "A Coy: a check pt between the Coy and its RV; B Coy: a check pt between the Coy and its RV: OOW3 Annex Q (p 76) draws a Coy check pt behind the Coy, then the Coy RV, the Bn check pt and the Bn RV; IBB s75 para 14 b p 381 wants a Coy check pt where the Pl routes converge if the route is long"
+    },
+    {
+     "name": "Bomb line",
+     "st": "pass",
+     "reason": "the BL across the front (OOW3 Annex Q p 76 draws it at the Bn check pt): in a withdrawal it lies closer to own troops and is shifted more often (OOW3 p 67); the time all troops are clear of it is an essential timing, so the artillery and air know when to engage the abandoned posns (OOW3 s2 para 17 c p 19)"
+    },
+    {
+     "name": "Passage",
+     "st": "pass",
+     "reason": "2 passage lanes and a contact point through the intermediate posn: there should be more than one gap and lane through the troops being passed through, recce of them by all commanders, the control measures (report lines, routes, check points, RVs) used to the full (OOW3 s10 para 2 c, h pp 48-49); responsibility passes at a set place or time"
+    },
+    {
+     "name": "Coy RVs",
+     "st": "pass",
+     "reason": "A Coy RV 200 m behind A Coy; B Coy RV 200 m behind B Coy; C Coy RV 250 m behind C Coy; D Coy RV 250 m behind D Coy: a Coy RV probably 200-500 yd (180 m-460 m) in rear, where the Coy forms up for the move to the Bn RV; a Coy checkpoint where Pl routes converge if the route is long (IBB s75 para 14 a-b p 381)"
+    },
+    {
+     "name": "Rear parties",
+     "st": "pass",
+     "reason": "2 rear parties for 2 forward Coys: a platoon from each with part of the weapon section, under one commander, holding to the time of abandonment (IC s92 paras 13-14 p 488)"
+    },
+    {
+     "name": "Covering Pl",
+     "st": "pass",
+     "reason": "a platoon of the depth Coys covers the Bn embussing point and withdraws after the Bn has embussed (IBB s75 para 11 d, g pp 379-380); the depth Coys send troops back early to protect the Bn RV / embussing points, withdrawing after these close (IC s92 para 11 p 487)"
+    },
+    {
+     "name": "Rear party RV / EP",
+     "st": "warn",
+     "reason": "the rear party EP 420 m from their RV (near: 300 m or less, E), on a track, 980 m behind the rear parties, ahead of the Coy and Bn EPs: a separate embussing point for the rear parties near their own RV (IC s92 para 8 c p 487), well forward (para 14 p 488): they leave last, at the time of final abandonment, and are not to march back past the main body",
+     "detail": {
+      "head": "Rear party EP not near their RV and well forward",
+      "why": "The rear parties hold to the time of final abandonment; their vehicles must wait near their RV, well forward, so they break clean without a march past the Bn EP (IC s92 paras 8 c, 14 pp 487-488).",
+      "fix": [
+       "Move the EP within 300 m of the rear party RV",
+       "Keep it ahead of the Bn and Coy EPs, behind the rear parties"
+      ]
+     }
+    },
+    {
+     "name": "Rear parties per apch",
+     "st": "pass",
+     "reason": "approach 1 reaches the front 360 m from a rear party: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)"
+    },
+    {
+     "name": "Timings",
+     "st": "pass",
+     "reason": "the programme from last light: echelons L+15 min, control points manned L+105, depth Coys out L+135, rear parties in L+165, denial L+180; the forward Coys clear their EPs L+234 (IBB s75 para 11 pp 379-380: a guide; Bde lays down the denial time, the no-move-before time and the clear-line time, s74 para 17 p 377; IC s90 para 15 pp 478-479 the same essential timings); no rearward move before L+15 except by the recce parties (IC p 478); thinning out L+170, a few minutes before the time of denial (IC p 479; 10 min, E); a part of the mortars stays with the rear parties to the end (IC s92 paras 1, 13; IBB p 380 withdraws them with the CP at denial: the books differ)"
+    },
+    {
+     "name": "Before daylight",
+     "st": "pass",
+     "reason": "the rear parties leave at L+264 min (the time of final abandonment), then 18.8 km to Int Posn (Coy Gp) at 8 km/h by night, blacked out (IPB p 18): in at L+405; tonight (3 Dec) at the old posn last light 1722, first light 0620 (civil twilight, PKT): 12 h 58 min of darkness, 6 h 13 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null,
+   "withdrawal": {
+    "kind": "night",
+    "groups": [
+     {
+      "id": "g1",
+      "label": "A Coy",
+      "units": [
+       "u1"
+      ],
+      "to": "newMain",
+      "leave": "denial",
+      "foot": [
+       [
+        74.674636,
+        32.394904
+       ],
+       [
+        74.6743298,
+        32.3949647
+       ],
+       [
+        74.6739864,
+        32.3949647
+       ],
+       [
+        74.6736431,
+        32.3949647
+       ],
+       [
+        74.6732998,
+        32.3949647
+       ],
+       [
+        74.6729565,
+        32.3949647
+       ],
+       [
+        74.6726131,
+        32.3949647
+       ],
+       [
+        74.6722698,
+        32.3949647
+       ],
+       [
+        74.6719265,
+        32.3949647
+       ],
+       [
+        74.6715832,
+        32.3946748
+       ],
+       [
+        74.6712399,
+        32.3943849
+       ],
+       [
+        74.6708965,
+        32.394095
+       ],
+       [
+        74.6705532,
+        32.3938051
+       ],
+       [
+        74.670137,
+        32.393512
+       ],
+       [
+        74.6698666,
+        32.3933703
+       ],
+       [
+        74.6695232,
+        32.3932253
+       ],
+       [
+        74.6691799,
+        32.3932253
+       ],
+       [
+        74.6688366,
+        32.3932253
+       ],
+       [
+        74.6684933,
+        32.3932253
+       ],
+       [
+        74.6681499,
+        32.3932253
+       ],
+       [
+        74.6678066,
+        32.3932253
+       ],
+       [
+        74.6674633,
+        32.3930804
+       ],
+       [
+        74.66712,
+        32.3930804
+       ],
+       [
+        74.6667767,
+        32.3930804
+       ],
+       [
+        74.6664333,
+        32.3930804
+       ],
+       [
+        74.66609,
+        32.3930804
+       ],
+       [
+        74.6657467,
+        32.3930804
+       ],
+       [
+        74.6654034,
+        32.3930804
+       ],
+       [
+        74.66506,
+        32.3930804
+       ],
+       [
+        74.6647167,
+        32.3929354
+       ],
+       [
+        74.6643734,
+        32.3926455
+       ],
+       [
+        74.6640301,
+        32.3923556
+       ],
+       [
+        74.6636868,
+        32.3920657
+       ],
+       [
+        74.6633434,
+        32.3917758
+       ],
+       [
+        74.6630001,
+        32.3914859
+       ],
+       [
+        74.6626568,
+        32.391196
+       ],
+       [
+        74.6623135,
+        32.3909061
+       ],
+       [
+        74.6619701,
+        32.3906162
+       ],
+       [
+        74.6616268,
+        32.3903263
+       ],
+       [
+        74.6612835,
+        32.3900364
+       ],
+       [
+        74.6609402,
+        32.3900364
+       ],
+       [
+        74.6605968,
+        32.3900364
+       ],
+       [
+        74.6602535,
+        32.3900364
+       ],
+       [
+        74.6599102,
+        32.3900364
+       ],
+       [
+        74.6595669,
+        32.3900364
+       ],
+       [
+        74.6592236,
+        32.3900364
+       ],
+       [
+        74.6588802,
+        32.3900364
+       ],
+       [
+        74.65864,
+        32.389955
+       ]
+      ],
+      "ep": [
+       74.65814,
+       32.3898
+      ],
+      "via": [
+       "intPosn"
+      ]
+     },
+     {
+      "id": "g2",
+      "label": "B Coy",
+      "units": [
+       "u2"
+      ],
+      "to": "newMain",
+      "leave": "denial",
+      "foot": [
+       [
+        74.667359,
+        32.411901
+       ],
+       [
+        74.6669483,
+        32.4119218
+       ],
+       [
+        74.666605,
+        32.4119218
+       ],
+       [
+        74.6662617,
+        32.4117769
+       ],
+       [
+        74.6659184,
+        32.411632
+       ],
+       [
+        74.665575,
+        32.4114871
+       ],
+       [
+        74.6652317,
+        32.4113422
+       ],
+       [
+        74.6648884,
+        32.4113422
+       ],
+       [
+        74.6645451,
+        32.4111972
+       ],
+       [
+        74.6642017,
+        32.4110523
+       ],
+       [
+        74.6638584,
+        32.4109074
+       ],
+       [
+        74.6635151,
+        32.4107625
+       ],
+       [
+        74.6631718,
+        32.4106176
+       ],
+       [
+        74.66286,
+        32.410509
+       ],
+       [
+        74.6624851,
+        32.4104726
+       ],
+       [
+        74.6621418,
+        32.4104726
+       ],
+       [
+        74.6617985,
+        32.4104726
+       ],
+       [
+        74.6614552,
+        32.4104726
+       ],
+       [
+        74.6611118,
+        32.4104726
+       ],
+       [
+        74.6607685,
+        32.4104726
+       ],
+       [
+        74.6604252,
+        32.4104726
+       ],
+       [
+        74.6600819,
+        32.4104726
+       ],
+       [
+        74.6597385,
+        32.4104726
+       ],
+       [
+        74.6593952,
+        32.4104726
+       ],
+       [
+        74.6590519,
+        32.4104726
+       ],
+       [
+        74.6587086,
+        32.4104726
+       ],
+       [
+        74.6583652,
+        32.4104726
+       ],
+       [
+        74.6580219,
+        32.4104726
+       ],
+       [
+        74.6576786,
+        32.4104726
+       ],
+       [
+        74.6573353,
+        32.4103277
+       ],
+       [
+        74.656992,
+        32.4100379
+       ],
+       [
+        74.6566486,
+        32.409748
+       ],
+       [
+        74.6563053,
+        32.4094582
+       ],
+       [
+        74.655962,
+        32.4091683
+       ],
+       [
+        74.6556187,
+        32.4088785
+       ],
+       [
+        74.6552753,
+        32.4085886
+       ],
+       [
+        74.654932,
+        32.4082988
+       ],
+       [
+        74.6545887,
+        32.4080089
+       ],
+       [
+        74.6542454,
+        32.4080089
+       ],
+       [
+        74.6539021,
+        32.4080089
+       ],
+       [
+        74.6535587,
+        32.4080089
+       ],
+       [
+        74.6532154,
+        32.4080089
+       ],
+       [
+        74.6528721,
+        32.4080089
+       ],
+       [
+        74.6525288,
+        32.4080089
+       ],
+       [
+        74.6521854,
+        32.4080089
+       ],
+       [
+        74.6518421,
+        32.4080089
+       ],
+       [
+        74.6514988,
+        32.4080089
+       ],
+       [
+        74.6511555,
+        32.4080089
+       ],
+       [
+        74.6508121,
+        32.4080089
+       ],
+       [
+        74.6504688,
+        32.407864
+       ],
+       [
+        74.6501255,
+        32.407864
+       ],
+       [
+        74.6500238,
+        32.4076861
+       ]
+      ],
+      "ep": [
+       74.650862,
+       32.406797
+      ],
+      "via": [
+       "intPosn"
+      ]
+     },
+     {
+      "id": "g3",
+      "label": "C Coy, Bn HQ",
+      "units": [
+       "u3",
+       "u5"
+      ],
+      "to": "newMain",
+      "leave": "depthWithdraw",
+      "foot": [
+       [
+        74.656501,
+        32.398917
+       ],
+       [
+        74.6568203,
+        32.3988782
+       ],
+       [
+        74.6571636,
+        32.3990231
+       ],
+       [
+        74.6575069,
+        32.399168
+       ],
+       [
+        74.6578503,
+        32.399313
+       ],
+       [
+        74.6580219,
+        32.3996029
+       ],
+       [
+        74.6580219,
+        32.3998927
+       ],
+       [
+        74.6580219,
+        32.4001826
+       ],
+       [
+        74.6578503,
+        32.4004725
+       ],
+       [
+        74.6576786,
+        32.4007624
+       ],
+       [
+        74.6573353,
+        32.4007624
+       ],
+       [
+        74.656992,
+        32.4007624
+       ],
+       [
+        74.6566486,
+        32.4006174
+       ],
+       [
+        74.6563053,
+        32.4004725
+       ],
+       [
+        74.655962,
+        32.4003275
+       ],
+       [
+        74.6556187,
+        32.4001826
+       ],
+       [
+        74.6552753,
+        32.4001826
+       ],
+       [
+        74.654932,
+        32.4000377
+       ],
+       [
+        74.6545887,
+        32.4000377
+       ],
+       [
+        74.6542454,
+        32.3997478
+       ],
+       [
+        74.6539021,
+        32.3994579
+       ],
+       [
+        74.6535587,
+        32.399168
+       ],
+       [
+        74.6532154,
+        32.3988782
+       ],
+       [
+        74.6528721,
+        32.3985883
+       ],
+       [
+        74.6525288,
+        32.3982984
+       ],
+       [
+        74.6521854,
+        32.3980085
+       ],
+       [
+        74.6518421,
+        32.3977186
+       ],
+       [
+        74.651502,
+        32.397371
+       ],
+       [
+        74.6511555,
+        32.3972838
+       ],
+       [
+        74.6508121,
+        32.3971389
+       ],
+       [
+        74.6504688,
+        32.396849
+       ],
+       [
+        74.6501255,
+        32.396849
+       ],
+       [
+        74.6497822,
+        32.396849
+       ],
+       [
+        74.6494389,
+        32.396849
+       ],
+       [
+        74.6490955,
+        32.396704
+       ],
+       [
+        74.6487522,
+        32.396704
+       ],
+       [
+        74.6484089,
+        32.3965591
+       ],
+       [
+        74.6480656,
+        32.3964141
+       ],
+       [
+        74.6477222,
+        32.3962692
+       ],
+       [
+        74.6473789,
+        32.3961242
+       ],
+       [
+        74.647003,
+        32.395979
+       ],
+       [
+        74.6466923,
+        32.3958344
+       ],
+       [
+        74.646349,
+        32.3958344
+       ],
+       [
+        74.6460056,
+        32.3958344
+       ],
+       [
+        74.6456623,
+        32.3958344
+       ],
+       [
+        74.645319,
+        32.3958344
+       ],
+       [
+        74.6449757,
+        32.3958344
+       ],
+       [
+        74.6446323,
+        32.3958344
+       ],
+       [
+        74.644289,
+        32.3958344
+       ],
+       [
+        74.6439457,
+        32.3958344
+       ],
+       [
+        74.6436024,
+        32.3958344
+       ],
+       [
+        74.643259,
+        32.3958344
+       ],
+       [
+        74.6429157,
+        32.3958344
+       ],
+       [
+        74.6425724,
+        32.3958344
+       ],
+       [
+        74.6422291,
+        32.3958344
+       ],
+       [
+        74.6418858,
+        32.3958344
+       ],
+       [
+        74.6415424,
+        32.3958344
+       ],
+       [
+        74.6411991,
+        32.3955445
+       ],
+       [
+        74.6408558,
+        32.3952546
+       ],
+       [
+        74.6405125,
+        32.3949647
+       ],
+       [
+        74.6401691,
+        32.3946748
+       ],
+       [
+        74.6398258,
+        32.3943849
+       ],
+       [
+        74.6394825,
+        32.394095
+       ],
+       [
+        74.6391392,
+        32.3938051
+       ],
+       [
+        74.6387959,
+        32.3935152
+       ],
+       [
+        74.6384525,
+        32.3932253
+       ],
+       [
+        74.6381092,
+        32.3929354
+       ],
+       [
+        74.6377659,
+        32.3927905
+       ],
+       [
+        74.6374226,
+        32.3927905
+       ],
+       [
+        74.6370792,
+        32.3927905
+       ],
+       [
+        74.6367359,
+        32.3927905
+       ],
+       [
+        74.6363926,
+        32.3927905
+       ],
+       [
+        74.636005,
+        32.392576
+       ]
+      ],
+      "ep": [
+       74.633006,
+       32.391649
+      ],
+      "via": [
+       "intPosn"
+      ]
+     },
+     {
+      "id": "g4",
+      "label": "D Coy",
+      "units": [
+       "u4"
+      ],
+      "to": "newMain",
+      "leave": "depthWithdraw",
+      "foot": [
+       [
+        74.645503,
+        32.395515
+       ],
+       [
+        74.6451473,
+        32.3952546
+       ],
+       [
+        74.644804,
+        32.3949647
+       ],
+       [
+        74.6444607,
+        32.3946748
+       ],
+       [
+        74.6441174,
+        32.3943849
+       ],
+       [
+        74.643774,
+        32.3942399
+       ],
+       [
+        74.6434307,
+        32.394095
+       ],
+       [
+        74.6430874,
+        32.394095
+       ],
+       [
+        74.6427441,
+        32.394095
+       ],
+       [
+        74.6424007,
+        32.394095
+       ],
+       [
+        74.6420574,
+        32.394095
+       ],
+       [
+        74.6417141,
+        32.394095
+       ],
+       [
+        74.6413708,
+        32.394095
+       ],
+       [
+        74.6410275,
+        32.394095
+       ],
+       [
+        74.6406841,
+        32.394095
+       ],
+       [
+        74.640504,
+        32.393968
+       ],
+       [
+        74.6401691,
+        32.3938051
+       ],
+       [
+        74.6398258,
+        32.3936602
+       ],
+       [
+        74.6394825,
+        32.3933703
+       ],
+       [
+        74.6391392,
+        32.3933703
+       ],
+       [
+        74.6387959,
+        32.3933703
+       ],
+       [
+        74.6384525,
+        32.3933703
+       ],
+       [
+        74.6381092,
+        32.3932253
+       ],
+       [
+        74.6377659,
+        32.3932253
+       ],
+       [
+        74.6374226,
+        32.3932253
+       ],
+       [
+        74.6370792,
+        32.3930804
+       ],
+       [
+        74.6367359,
+        32.3929354
+       ],
+       [
+        74.6363926,
+        32.3927905
+       ],
+       [
+        74.636005,
+        32.392576
+       ]
+      ],
+      "ep": [
+       74.633006,
+       32.391649
+      ],
+      "via": [
+       "intPosn"
+      ]
+     },
+     {
+      "id": "g5",
+      "label": "Rear Party A",
+      "units": [
+       "u6"
+      ],
+      "leave": "finalAbandonment",
+      "foot": [
+       [
+        74.672907,
+        32.401587
+       ],
+       [
+        74.665999,
+        32.401856
+       ],
+       [
+        74.663999,
+        32.401237
+       ]
+      ],
+      "ep": [
+       74.663999,
+       32.401237
+      ],
+      "to": "newMain",
+      "via": [
+       "intPosn"
+      ]
+     },
+     {
+      "id": "g6",
+      "label": "Rear Party B",
+      "units": [
+       "u7"
+      ],
+      "leave": "finalAbandonment",
+      "foot": [
+       [
+        74.671088,
+        32.405836
+       ],
+       [
+        74.665999,
+        32.401856
+       ],
+       [
+        74.663999,
+        32.401237
+       ]
+      ],
+      "ep": [
+       74.663999,
+       32.401237
+      ],
+      "to": "newMain",
+      "via": [
+       "intPosn"
+      ]
+     },
+     {
+      "id": "g7",
+      "label": "Cov Pl (C Coy)",
+      "units": [
+       "u8"
+      ],
+      "leave": "fwdClear",
+      "to": "newMain",
+      "mounted": true,
+      "via": [
+       "intPosn"
+      ]
+     }
+    ],
+    "posns": [
+     {
+      "id": "intPosn",
+      "label": "Int Posn (Coy Gp)",
+      "ring": [
+       [
+        74.487269,
+        32.339342
+       ],
+       [
+        74.481811,
+        32.352089
+       ],
+       [
+        74.488809,
+        32.354254
+       ],
+       [
+        74.494267,
+        32.341507
+       ]
+      ],
+      "passage": [
+       [
+        74.492448,
+        32.345756
+       ],
+       [
+        74.490629,
+        32.350005
+       ]
+      ],
+      "contact": [
+       74.491538,
+       32.347881
+      ]
+     },
+     {
+      "id": "newMain",
+      "label": "New Main Posn (Bn)",
+      "ring": [
+       [
+        74.400748,
+        32.298137
+       ],
+       [
+        74.384373,
+        32.33638
+       ],
+       [
+        74.419365,
+        32.347206
+       ],
+       [
+        74.43574,
+        32.308963
+       ]
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "echelons",
+      "label": "A and B echelons withdraw; no rearward move before this except the recce parties",
+      "atMin": 15,
+      "ref": "IBB s75 para 11 p 379; IC s90 para 15 a (2) p 478"
+     },
+     {
+      "id": "controlPoints",
+      "label": "Checkpoints, RVs and EPs manned",
+      "atMin": 105,
+      "ref": "IBB s75 para 11 p 379"
+     },
+     {
+      "id": "depthWithdraw",
+      "label": "Depth Coys and HQ (less the CP) withdraw",
+      "atMin": 135,
+      "ref": "IBB s75 para 11 p 379"
+     },
+     {
+      "id": "rearPartyIn",
+      "label": "Rear parties in position",
+      "atMin": 165,
+      "ref": "IBB s75 para 11 p 380"
+     },
+     {
+      "id": "thinOut",
+      "label": "Forward Coys thin out",
+      "atMin": 170,
+      "ref": "IC s90 para 15 b (1) p 479 (a few minutes before the denial; 10 min, E)"
+     },
+     {
+      "id": "denial",
+      "label": "Time of denial",
+      "atMin": 180,
+      "ref": "IBB s75 para 11 p 380"
+     },
+     {
+      "id": "fwdClear",
+      "label": "Forward Coys clear of their EPs",
+      "atMin": 234,
+      "ref": "the walk to the EPs at the night foot rate (IBB p 18)"
+     },
+     {
+      "id": "finalAbandonment",
+      "label": "Final abandonment: the rear parties leave",
+      "atMin": 264,
+      "ref": "MIB s27 p 223 (thin out about 30 min before); IC s90 para 15 b (2) p 479"
+     }
+    ],
+    "bl": [
+     [
+      74.655008,
+      32.377283
+     ],
+     [
+      74.638997,
+      32.414675
+     ]
+    ],
+    "denyH": 3.5,
+    "noMoveBeforeH": 1
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Follow-up (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.721078,
+      32.416009
+     ],
+     [
+      74.700719,
+      32.410673
+     ],
+     [
+      74.679995,
+      32.406186
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "firstLight"
+   },
+   "prior": 0.6
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Armr (drawn)",
+   "force": [
+    "e1",
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.764517,
+      32.446772
+     ],
+     [
+      74.723434,
+      32.436949
+     ],
+     [
+      74.678628,
+      32.417312
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "firstLight"
+   },
+   "prior": 0.4
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "clearOfLineBy",
+   "line": [
+    [
+     74.655008,
+     32.377283
+    ],
+    [
+     74.638997,
+     32.414675
+    ]
+   ],
+   "byH": 6.5
+  }
+ ],
+ "inputs": []
+}

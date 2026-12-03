@@ -16,7 +16,7 @@ import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
 import { WargameAnalyst } from './WargameAnalyst';
 import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, exampleFileFor, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
-import { attackFiguresFrom, buildScenario, droneTypesFrom, planCentre, type AttackFigures, type Built, type DroneTypeInfo } from './WargameScenario';
+import { attackFiguresFrom, buildScenario, droneTypesFrom, planCentre, withdrawalFiguresFrom, type AttackFigures, type Built, type DroneTypeInfo, type WithdrawalFigures } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
 export interface WargameOptions {
@@ -56,6 +56,12 @@ export interface WargameOptions {
    * course with a failed row is stopped. Its Own moves are the terrain check's what-if either way.
    */
   exampleGates: 'geometry' | 'terrain';
+  /**
+   * Phase 10 (3 Dec 2026, the user: "make it an option, make 2nd default option"): when the En options set off after an
+   * Own withdrawal by night: at first light after the final abandonment (the default), at the final abandonment, or when
+   * the En first sees it (first light at the latest). A withdrawal by day and a delay: from H, whatever this says.
+   */
+  wdrFollowUp: 'firstLight' | 'abandon' | 'seen';
   /**
    * Phase 3: the user's own figures sent with every scenario (shown as "Your input" in every proof that uses one):
    * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>
@@ -123,6 +129,7 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   areaMarginM: 3000,
   local: { bundleUrl: '/terrain-bundle', orbatUrl: '/MS/Data/Orbat/PK', doctrineUrl: '/MS/Data', examplesUrl: '/MS/Data/Wargame/Examples' },
   exampleGates: 'geometry',
+  wdrFollowUp: 'firstLight',
   inputs: [],
   alarmMin: 30,
   reportErrorM: 500,
@@ -240,6 +247,7 @@ export default class Wargame {
   private _droneTypes: DroneTypeInfo[] | null = null;
   /** Phase 9: the attack figures Gather reads an Own attack with (PlanDoctrine.json), once read. */
   private _attackFig: AttackFigures | null = null;
+  private _wdrFig: WithdrawalFigures | null = null;
   private _match: DataMatch | null = null;
   private _built: Built | null = null;
   /** The examples folder's list (null until read; [] when there is none) and the example in play, if any. */
@@ -704,6 +712,7 @@ export default class Wargame {
     if (!this._draft.orders.length && !this._draft.at) this._draft.errorM = next.reportErrorM;
     next.bridgeClasses = cleanBridgeClasses(next.bridgeClasses);
     next.exampleGates = next.exampleGates === 'terrain' ? 'terrain' : 'geometry';
+    next.wdrFollowUp = next.wdrFollowUp === 'abandon' || next.wdrFollowUp === 'seen' ? next.wdrFollowUp : 'firstLight';
     next.inputs = Array.isArray(next.inputs) ? next.inputs.filter((i) => i && typeof i.path === 'string' && /^[A-Za-z0-9_.]+$/.test(i.path) && typeof i.value === 'number' && Number.isFinite(i.value)) : [];
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
@@ -1096,6 +1105,10 @@ export default class Wargame {
         const f = attackFiguresFrom(parse(await fetchBytes(`${o.local.doctrineUrl.replace(/\/+$/, '')}/PlanDoctrine.json`)));
         if (f.assyFromObjMaxM != null && f.counterFromM != null) this._attackFig = f;
       }
+      if (!this._wdrFig) {
+        const f = withdrawalFiguresFrom(parse(await fetchBytes(`${o.local.doctrineUrl.replace(/\/+$/, '')}/PlanDoctrine.json`)));
+        if (f.programmeMin != null) this._wdrFig = f;
+      }
       this._built = buildScenario({
         records,
         check,
@@ -1112,6 +1125,8 @@ export default class Wargame {
           bridgeClasses: [...o.bridgeClasses, ...this._bridgeAnswers],
           droneTypes: this._droneTypes,
           attack: this._attackFig,
+          withdrawal: this._wdrFig,
+          wdrFollowUp: o.wdrFollowUp,
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);

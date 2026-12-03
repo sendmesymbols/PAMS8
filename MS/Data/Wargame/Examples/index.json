@@ -49,7 +49,7 @@
    "courses": 2,
    "about": "Bn delay on the desert axis (MIB s28, OoW Vol III): successive against alternate delay positions, 12 h to win in front of an IAB.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-03",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex4-desert-delay.terrain.json"
@@ -141,6 +141,48 @@
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex11-own-div-def.terrain.json"
+  },
+  {
+   "id": "ex12-bn-wdr-night",
+   "file": "ex12-bn-wdr-night.json",
+   "plan": "ex12-bn-wdr-night.plan.json",
+   "name": "Example 12: Bn withdrawal by night (Sialkot sector, back toward Daska)",
+   "kind": "wdr",
+   "courses": 1,
+   "about": "Std Inf Bn breaks contact by night (OoW Vol III; IBB s75 pp 379-380): forward Coys at the time of denial, depth and reserve before them, rear parties and the covering troops last, back through an Int Posn to the new main posn about 25 km behind. An Inf Bn is in contact, an Armd Regt behind it.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex12-bn-wdr-night.terrain.json"
+  },
+  {
+   "id": "ex13-bde-wdr-night",
+   "file": "ex13-bde-wdr-night.json",
+   "plan": "ex13-bde-wdr-night.plan.json",
+   "name": "Example 13: Bde withdrawal by night, two Int Posns or one (Shakargarh, back toward Narowal)",
+   "kind": "wdr",
+   "courses": 2,
+   "about": "Inf Bde withdraws by night 60 km to a new posn (OoW Vol III Annex P): two intermediate posns as the annex draws them, against one (GSP-1947 s30 para 15 p 145: fewer to save infantry). An Inf Div is in contact, an Armd Regt behind it.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex13-bde-wdr-night.terrain.json"
+  },
+  {
+   "id": "ex14-bn-wdr-day",
+   "file": "ex14-bn-wdr-day.json",
+   "plan": "ex14-bn-wdr-day.plan.json",
+   "name": "Example 14: Bn withdrawal by day, the leap-frog (Kasur sector)",
+   "kind": "wdr",
+   "courses": 1,
+   "about": "Bn withdraws by day in contact (MIB s27 para 16 p 223; OoW Vol III s8 pp 40-43): the forward Coys back through the depth to fresh posns, then on through the Int Posn, each posn held until the En is within its reach. An Inf Bn is in contact, a Mech Inf Bn behind it. The delay gained is tested against 4 h.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex14-bn-wdr-day.terrain.json"
   }
  ]
 }

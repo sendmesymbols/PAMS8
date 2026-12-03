@@ -8,7 +8,10 @@ choice settled by the user 2 Dec 2026 (section 15); the board's Analyst view (ba
 the bundle's rain grid, and data gap 4 (bridge classes) the same day by every source on hand and asks; data gap 2 (drone
 figures) built 2 Dec 2026 from KYE-2019 and ATP 3-90.5, with the En's drones on the map (section 15).** Phases 1 to 8
 are built. **Phase 9 (the Own attack timed, the En counter-attack) planned 2 Dec 2026 after Example 7 was played
-through, its choices settled the same day (section 15), built 3 Dec 2026 (not committed); next part C, then Phase 10.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+through, its choices settled the same day (section 15), built 3 Dec 2026; part C (the defence examples' moves) built
+the same day; both committed 3 Dec 2026 (PAMS8 84d225c, GeoCore 22303c16). Phase 10 (the withdrawal timed) planned 3 Dec
+2026, its choices settled the same day (section 15), built 3 Dec 2026: the night withdrawal, the day withdrawal and the
+delay, examples 12-14 (see "Phase 10 as built"); not committed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1339,12 +1342,197 @@ Check my plan what-if and no Own move. Rebuild the scenarios in the harness with
 - Checks: `run.mjs` 354 (427 with the service), `doctrine.mjs` 603; both variants of ex1 played on the real bundle
   (geometry only: four move deadlines; with the terrain: both courses stopped with their failed rows).
 
-### Phase 10 (outline): the withdrawal timed
+### Phase 10: the withdrawal timed (planned 3 Dec 2026; its choices settled the same day, section 15)
 
-`clearOfLineBy`, deny until and no move before (the Aprc's Wdr limitations) from `PlanWithdrawal`'s programme: thin
-out from last light, rear parties, the intermediate posns, the routes back with their defiles, the passage lanes; the
-En's follow-up at KYE-2019's contested rate; finished before daylight (OoW Vol III p 44). Written in full once Phase 9
-is built.
+**Settled 3 Dec 2026** (section 15): the follow-up's start is a setting (`wargame.wdrFollowUp`: `firstLight`, the
+default; `abandon`; `seen`); the IPB book rates; the Aprc's denial anchors the programme, else last light; and all
+three now: the night withdrawal, the day withdrawal and the delay. What the day withdrawal and the delay add is under
+"The day withdrawal and the delay" below; where it and the text above differ, it wins.
+
+**Why.** A withdrawal course goes to the service today as a defence: Gather sets the kind from the check's task
+(`attack` or else `def`), the plan check's what-if is a defence's (a withdrawal check has none: `checkWithdrawal`
+returns `reading: { paths, times, routes, confirm }`, no `whatIf`), and the En options are attacks onto the old posn
+from H. So nothing times the move back, the aim lists "clear of a line by a time" as not judged ("needs the
+withdrawal's timing"), and the Aprc's Wdr limitations (posn denied until, no rearward move before, all troops clear of
+a line by: OoW Vol III p 19 para 17) reach the service only as `delayFor`. The plan check already works the programme
+out once, at book figures, with no spread: `PlanWithdrawal.findWithdrawal` gives the programme from last light (IBB s75
+para 11 pp 379-380: echelons L+15, control points L+105, depth Coys L+135, rear parties in L+165, denial L+180), the
+routes back on foot round NO-GO with their time at the night foot rate, the defiles on them, the passage points of the
+intermediate posns and the new posn, and a Before daylight row (the rear parties out at the time of final abandonment,
+then the drive to the next posn at 8 km/h blacked out, IPB p 18, against tonight's darkness: OoW Vol III p 44 para 1).
+No example is a withdrawal (ex4 is a delay, gated as a defence). (So it stood when planned; see "Phase 10 as built".)
+
+**What it answers** (times from H; the programme on the clock by last light on D Day from the light model):
+1. The programme on the clock: each step at its time, the Aprc's essential timings beside it, and a conflict named (a
+   rearward move before the no-move-before time or before last light, the denial after first light, the final
+   abandonment before the denial).
+2. Each group back (the depth Coys and Bn HQ, the forward Coys, the rear parties; in a formation each Bn or Bde and its
+   rear party): leave at its step, on foot along its route to its EP (the night foot rate on the ground, SLOW-GO, the
+   climb in mountains), embus, drive to its posn (by road where quicker, the night vehicle rate), through the passage
+   points of each posn it passes; when it is in, with 8-in-10 ranges. Where two groups' ways share a defile or a
+   passage point, the second waits (first come first served, the column's time past a point).
+3. Before daylight: the rear parties in before first light n in 10, and the dark left (the night finding of Phase 9).
+4. Clear of the line by (`clearOfLineBy`): the last group past the line by the time given, n in 10.
+5. The En's follow-up (choices 1 and 2): when it sets off and when it reaches the old FDL, each bridge on the routes
+   back, each intermediate posn and the new posn; the race at each (the rear parties past and the bridge blown before
+   the En arrives; the intermediate posn's troops through before the En closes): a race, not a fight, as Phase 9's.
+6. Time and space (`delayFor` as now, the follow-up's option ending at the new posn): the En at the new posn no sooner
+   than the delay given, against the new posn ready (prep from the Aprc: deny + delay − 36 h, OOW1 s8 para 7 p 39).
+
+**Contract** (additive; contract stays 1; each with a schema test; GeoCore `docs/wargame.md` updated):
+- `Course.withdrawal?: { night: boolean; steps: WdrStep[]; groups: WdrGroup[]; posns: WdrPosn[]; bl?: LonLat[];
+  denyH?: number; noMoveBeforeH?: number }`. `WdrStep { id; label; atMin; ref }`: minutes from last light on D Day
+  (the light model's), PlanWithdrawal's `times` with ids (`echelons`, `controlPoints`, `depthWithdraw`, `rearPartyIn`,
+  `thinOut`, `denial`, `finalAbandonment`). `WdrGroup { id; label; units: string[]; leave: string (a step id); foot:
+  LonLat[] (tail at the posn); ep?: LonLat; to: string (a posn id); mounted?: boolean }`. `WdrPosn { id; label; ring:
+  LonLat[]; passage: LonLat[]; contact?: LonLat; held?: string[] }` in order back, the new posn last. `denyH` /
+  `noMoveBeforeH`: the Aprc's times as hours from H. Validation names the path at fault: a step id twice, a group
+  leaving at no step, a unit not in the course, a posn named by no group, a foot route under 2 points.
+- `EnOption.followUp?: { from: 'abandon' | 'seen' | 'firstLight' }`: the option follows the withdrawal: it sets off
+  then (choice 1) and the service routes it on from its avenue's end through the intermediate posns to the new posn
+  for its lead's mover, as it routes a reacting option.
+- `clearOfLineBy {line, byH}` exists; Gather sends it. Kind `wdr` exists. No new finding shape. New model id
+  `withdraw`; the clock's Own moves lane carries its legs, the En lane the follow-up.
+
+**GeoCore**
+- Model `withdraw` (new; trust strong, book rates and arithmetic on the ground as timespace and assault; needs light,
+  weather, timespace, capacity). Prepare, per group: the foot route as drawn, read on the class grid for the dismounted
+  mover (SLOW-GO share, NO-GO crossed said, the climb in mountains); the drive EP → posn the least-cost way for its
+  mover, by road where quicker at book rates (timespace's rule); the defiles each way crosses (the bridge classes of
+  the class layer, a crossing of foot NO-GO water) and the passage points it passes. Figures from `PlanDoctrine.json`
+  with their proof, never copied: `withdrawal.programmeMin` (IBB pp 379-380), `withdrawal.thinOutBeforeDenialMin`;
+  the rates from `IpbDoctrine.json` as timespace reads them (foot by night, vehicles blacked out 8 km/h, IPB p 18); the
+  column time past a point from the capacity model (MoveDoctrine `road.tpp`). An embussing time: searched in IBB s75,
+  IC s91-92, MIB pp 223-231 and SO's Hbk Sec 9 before building; none printed: an E figure with `decided` and
+  `searched`.
+  Sample: one march quantile per group per run (as timespace); wet ground and visibility from weather. The programme's
+  minutes are the book's single figures (no spread), anchored as choice 3.
+  Evaluate, per run: L = last light on D Day; each step at L + its minutes (or on the denial, choice 3); each group
+  leaves at its step, foot leg, embus, drive leg; shared defiles and passage points queue (`Waits`, the queue model's
+  rule, Own columns); outcomes `wdr.<group>.leaveH`, `.epH`, `.inH`, `.past.<line>H`, `wdr.lastInH`.
+  Findings: (a) measure **The programme on the clock** (the steps with clock times, the Aprc's essential timings, each
+  conflict named with the rule: OoW Vol III p 19 para 17, p 13 para 10 c (2), IC s90 para 15 p 478); (b) measure per
+  group, **In at** with 8-in-10 ranges and where it waited; (c) **Done before first light** n in 10 and the dark left;
+  (d) per follow-up option, **Through before the En** at each bridge and intermediate posn n in 10 with its arrival
+  range (a bridge: the last group over it before the En reaches it; "blown after the last troops are over", OOW3 p 55
+  paras 2-3, p 64 para 10 b); (e) a decision only where one exists: **Thin out by** when the Aprc gives a clear-by time
+  (the latest denial that still clears the line by then, at `decide.inTimeAt`).
+  State: each group's legs on the Own moves lane and its place along its way at the clock time; the follow-up's lead
+  on the En lane.
+- `timespace`: an option with `followUp` sets off at the run's withdrawal time for its `from` (`abandon`: the final
+  abandonment; `seen`: the first time the exposure model gives an En observer sight of a withdrawal leg, needs
+  `detect.meanTimeMin`, else said and `abandon`; `firstLight`: the next first light after the final abandonment) and
+  moves on to the new posn at its book rates (choice 2). `Happened` holds the draw once the clock passes its start.
+- `exposure` reads the withdrawal's legs as Own moves (the En posns and drones as observers), so a leg seen is named.
+- `aim`: `clearOfLineBy` judged as the share of runs whose last group is past the line by `byH`, on a course with a
+  withdrawal; dropped from `notJudgedWords` there. Whether the intermediate posn holds the En is a fight: not judged
+  (said).
+- Tests on the synthetic bundle: hand-worked times on a straight route (the programme at its minutes from a known last
+  light, a 1.5 km walk at the night foot rate, the drive at 8 km/h); SLOW-GO slows the walk; two groups on one bridge
+  queue by the column time; the denial anchor moves every step by the same minutes; before first light flips when the
+  new posn is moved back; `clearOfLineBy` shares; a follow-up from abandonment reaches the bridge after the last group
+  only when the gap allows; same bytes at 1 and 8 workers; defence and attack scenarios' findings the same byte for byte
+  on the same seed.
+
+**PAMS8**
+- Gather (`WargameScenario.ts`): a course whose check is a night withdrawal (`checkWithdrawal`, or the built plan's
+  recipe `bn-wdr-night` / `bde-wdr-night` / `div-wdr-night`) gets kind `wdr` and `withdrawal` from the check's reading:
+  `times` to steps (their ids by the programme's keys), the groups by role (Bn: `depth` + `hq` at `depthWithdraw`, each
+  forward Coy at `denial` with its route `rtX` and EP `epX`, the rear parties `rpX` at `finalAbandonment` to `epRp`;
+  a formation: each Bn or Bde, its rear party, the reserve), the posns (`intPosn`, `intPosn2`, `newMain` with their
+  `pp*` and `ct*`), the BL; the units by the built role's unit symbol, else the Own unit inside the posn (said in Taken
+  as). A withdrawal drawn by hand with no check: Gather says the plan check is missing (as Phase 9).
+- The Aprc's Wdr limitations: `deny` and `noMovBefore` (D-times) to `denyH` / `noMoveBeforeH`; `clearLine` + `clearBy`
+  to `clearOfLineBy` with the line drawn on the map whose label is the name given (a phase line, the BL, `clrLine`),
+  else listed as missing ("draw the line named"); `delayH` to `delayFor` as now. Each said when D Day or H is not set.
+- En options: those read now (his arrows, the Ground Guide's approaches) carry `followUp` on a `wdr` course.
+- Board: Start counts the withdrawal's groups and posns; the battle clock draws the legs and the follow-up; map
+  styles for the legs, the EPs, the passage points and the race places; Copy for the Aprc and Send to the Aprc carry
+  the withdrawal findings (THE WITHDRAWAL in the Aprc text, as THE ATTACK).
+- Examples: choice 4. The new ones are doctrinal plans from `PlanSolve` at real places with the En drawn and the Aprc's
+  limitations in the example; written by `make-examples.mjs` (geometry and, with the harness, terrain gates as part C).
+- Agreement (`fixtures.mjs`, ruling 6): `PlanWithdrawal`'s routes back (`routes[].min`) and its Before daylight end
+  time on the invented grid against the service's book run, each within 1 min an hour (the IPB night foot rate set to
+  the plan check's, as Phase 9).
+- Docs: `23-wargame.md` "The withdrawal", the CLAUDE.md Wargame line.
+
+**Done when:** a Bn withdrawal by night on the real bundle gives the programme on the clock with the Aprc's essential
+timings, each group in at with ranges, the defile and passage waits, done before first light n in 10, `clearOfLineBy`
+judged when the Aprc gives a line and a time, and a race at each bridge and intermediate posn against at least one
+follow-up option; a follow-up option can be reported and branched; GeoCore passes with no PAMS8 file present;
+`run.mjs`, `doctrine.mjs` and `fixtures.mjs` pass; the harness shows no console error; the defence and attack
+examples' findings are the same as before on the same seed.
+
+**The day withdrawal and the delay** (choice 4: all three now). Neither has a programme: the books leave each posn's
+hold to the higher Comd (OOW3 s6 para 6 a p 29; MIB s28 para 13 d p 238: phase lines with a stated time; MIB s27 para 16
+p 223 and OOW3 s8 pp 40-43 for the day withdrawal's leap-frog, no times printed). The hold rule (E, `decided` and
+`searched` in WargameDoctrine): **a posn is held until the En's lead is within the reach of its own longest direct-fire
+weapon** (the ORBAT's planning range for the posn's unit; none: the En at the posn), then the group moves back; a time
+stated for the posn (a phase line's DTG, the Aprc's delay) holds it until then instead. No fighting is judged (a fight,
+not judged: Phase 6), so the delay gained is the En's march between the posns at the book rates, never more: the plan
+check's Time and space row keeps KYE-2019's contested rate beside it.
+- Contract: `Course.withdrawal.kind: 'night' | 'day' | 'delay'` (with `night` kept for the light); a group carries
+  `hold?: { posn: string; untilH?: number }` in place of `leave` for the day and delay kinds (the posn it holds before
+  moving, a stated time when given); `WdrPosn.reachM?` the reach the service is given (else its ORBAT unit's). A delay
+  on alternate posns: Gp 1 from DP 1 through DP 2 (held by Gp 2) to DP 3, Gp 2 then back from DP 2 (MIB s28 para 5 b
+  p 233; SZB p 15 para 27 b).
+- `EnOption.followUp.from` adds `'H'`: the option's own start; for the day withdrawal and the delay the En advances
+  through the posns as he comes, routed on to the last posn.
+- `withdraw` evaluates the hold kinds per run in order back: the En's lead along the option (timespace's profile) gives
+  the time it is within each posn's reach; the group leaves then (or at its stated time), moves by day (foot by day,
+  vehicles 16 km/h, IPB p 18; mounted where the group is) through the next posn's passage points; outcomes as above
+  plus `wdr.<group>.leftH`. Findings: per posn **Back before the En closes** (the group in, or through the next posn's
+  passage points, before the En's lead is within that posn's reach) n in 10 with the margin; the delay gained (the En
+  from the first posn's reach to past the last, ranges) against `delayFor`; by day the legs in the En's view (exposure).
+- Gather: `bn-wdr-day` (groups: each forward Coy holding its posn, back through `ppA` / `ppB` to `freshA` / `freshB`;
+  the depth Coys holding the fresh posns, back through the int posn's `ppI*` to `newMain`) and `bn-delay` (successive:
+  the Bn on DP 1, then DP 2, then DP 3; alternate: Gp 1 and Gp 2 as above); a phase line's DTG (`PL DP 2` 1400) to
+  `untilH` when H is set. ex4 keeps its course ids and gets `kind: 'delay'` with its withdrawal; a Bn withdrawal by day
+  example is added beside the night ones.
+
+**Phase 10 as built (3 Dec 2026).** Every "done when" item passes: GeoCore `go test ./internal/wargame/...` with no
+PAMS8 file present (`model/phase10_test.go`, `run/phase10_test.go` the same bytes at 1 and 8 workers,
+`contract/withdrawal_test.go`; `model/agree_withdraw_test.go` on the `fixtures.mjs` cases); ex12 on the real bundle
+gives the programme on the clock anchored on the Aprc's denial, each group in with ranges, the races at the Int Posn's
+passage points and the bridges against both follow-up options, done before first light 10 in 10 and clear of the BL
+judged; a follow-up option reported and branched (ex12, the second option confirmed at H+14: 115 of 299 runs agree);
+`run.mjs` 414 (487 with the service), `doctrine.mjs` 635; the board in the harness with no new console error; the
+defence and attack examples' findings the same on the same seed (only `f-aim-*` placed after `f-break-*` in ex1, ex3
+and ex5's geometry files: `aim` now needs `withdraw` and runs one wave later). Deviations, each for a reason:
+- **The contract.** `withdrawal.kind` replaces `night` (the kind says it); a posn's `held` became `units`; a group
+  carries `via` (the posns it passes through, in order), so the service routes it through their passage points as
+  the plan has it. Outcomes are per course: `wdr.<course>.g.<group>.{leaveH, epH, throughH, inH, waitMin, heldH}`,
+  `wdr.<course>.en.<option>.{startH, endH, reach.<posn>H, closeH}`, `wdr.<course>.lastInH`.
+- **`withdraw` needs** light, weather, timespace and assault (not capacity: the column's time past a point is read from
+  `MoveDoctrine road.tpp` directly). The embussing time is WargameDoctrine `withdrawal.embusMin` 10 min (E: IBB s75,
+  IC s91-92, MIB pp 223-231, SO's Hbk Sec 9 searched, none printed).
+- **`seen` with no En observer** falls back to first light, not to the final abandonment: the setting's default and
+  the safer reading (the En learns of it at first light at the latest), said in the finding.
+- **More findings** than listed: a race per passage point and per bridge on the ways back (`-race-<option>-pl<k>`) and
+  `-view` (the legs in the En's view, from `exposure`'s observers).
+- **The line run on** (E, 3 Dec 2026): ex12's BL is drawn across the Bn's front only, and A Coy's drive back by road
+  passes beyond its end, so "Never clear" was wrong. A `clearOfLineBy` line is read run on past its ends along its end
+  legs, as far as the area's diagonal; the map shows it as drawn.
+- **The En's infantry on foot** (E, 3 Dec 2026): in ex14 the En's tracked MIB has no way on over a canal whose bridge
+  has no class recorded, so nothing after the approach was timed. Where the lead's vehicles have no way on to a posn,
+  the option's first unit on foot goes on on foot from the last place the vehicles reached, at the En's foot rates;
+  with none, the follow-up is timed to where it stopped, said.
+- **ex4.** Its En was drawn behind the delay posns (the Own side); his units and arrows now come from the front, and
+  its terrain checks were made again. Its geometry gates were a defence's (Frontage failed): a withdrawal or delay has
+  no check without the ground (`PlanBuildTab._smallReport` reads one only with the terrain), so the geometry files of
+  ex4 and ex12-14 carry no gates; their terrain files carry the check's own rows (ex4 17 pass / 3 warn / 3 unchecked,
+  ex12 17 / 4, ex13 48 / 10, ex14 14 / 3; no fail).
+- **`checkWithdrawal` read as drawn** returned its routes in the plan frame, not world metres; Gather took them for
+  the wrong place. Fixed in `PlanWithdrawal.ts`.
+- **Examples** (seed 7): ex12 clears its BL at H+5:36 by H+6:30 (the programme 54 min to spare); ex13 at H+10:01
+  against H+8:00 on both courses, its denial 2 h 01 min too late (kept: the example shows a timing that does not work);
+  ex14 every group back before the En closes, 9-45 min to spare; ex4 the En's Recce Sqn from DP 1 to DP 3 in about
+  29 min against the 12 h ordered (the march only, as the hold rule says).
+- **Not changed: the ORBAT brief.** GeoCore `data/orbat` counts a unit's own weapons and vehicles when it lists either,
+  else its children's. A Mech Inf rifle Coy (and about 34 units in all) lists its vehicles but holds its weapons in its
+  Pls, so its brief has no weapon and a posn it holds is "held until the En is at it" (ex14). Counting weapons and
+  vehicles apart was measured on every example: only ex14 changes (its holds at the GL HMG's 1,750 m). Waits for the
+  user's word (section 15).
 
 ---
 
@@ -1507,6 +1695,38 @@ Phase 9 choices, **settled by the user on 2 Dec 2026: the proposed one in each o
 3. **Spread on the assault, the fighting and the reorganisation.** Proposed: the books' single figures, no spread
    (the march, the ground, wet ground and the light still spread the times). Else: a band (an E figure).
 4. **Order of work.** Proposed: Phase 9, then part C (the defence examples' moves), then Phase 10 (the withdrawal).
+
+Phase 10 choices (3 Dec 2026), **settled by the user the same day:** 1 "make it an option, make 2nd default option"
+(a setting `wargame.wdrFollowUp`, first light the default, at abandonment and seen-or-first-light offered); 2 the
+proposed (IPB book rates); 3 the proposed (the Aprc's denial, else last light); 4 the other: **all three now** (the
+day withdrawal and the delay with the hold rule, E). Build to them:
+
+1. **When the En follows up.** Proposed: at the time of final abandonment (the En learns at once: the case the plan
+   must survive, never overstating the time gained), or earlier where an En posn or drone sees a withdrawal leg (the
+   exposure model, with `detect.meanTimeMin` given). Else: at first light after the final abandonment (the rear
+   parties deny the En knowledge until then: OOW3 s9 para 5 p 45, IC s92 para 13 p 488), or the earlier of seen and
+   first light.
+2. **The follow-up's rate.** Proposed: the IPB book rates along the approaches (as every En option now); the
+   intermediate posns and covering troops are what slow it (a fight, not judged), KYE-2019's contested km a day kept
+   beside as the plan check's Time and space row. Else: KYE-2019's contested rate (Armd Div 24-30 km, Inf Div 25 km,
+   Mtn Div 8-10 km a day).
+3. **The programme's anchor.** Proposed: the Aprc's time of denial when given, every step kept at its minutes before
+   or after the denial; else last light on D Day plus the programme (IBB pp 379-380: denial L+180). Else: always last
+   light plus the programme, the Aprc's denial only checked against it.
+4. **What Phase 10 covers.** Proposed: the night withdrawal (Bn, Bde, Div) with two new examples, a Bn and a Bde
+   withdrawal by night at real places; the day withdrawal and the delay (ex4) in a Phase 11, since each posn's hold
+   needs a rule the books give no figure for. Else: all three now, each posn held until the En is within its weapons'
+   reach (an E rule).
+
+Open after Phase 10 (3 Dec 2026), **for the user:**
+
+5. **The ORBAT brief's roll-up** (GeoCore `internal/wargame/data/orbat`, `walkHolding`, older than Phase 10). A unit
+   counts its own weapons and vehicles when it lists either, else its children's. About 34 units list their vehicles
+   but hold their weapons in their children (the Mech Inf rifle Coy in its Pls), so their brief has no weapon: the hold
+   rule then holds the posn until the En is at it, and any other model reading weapons from such a unit sees none. Proposed: count weapons and vehicles apart (own when listed, else the children's, each on its
+   own). Measured on every example (seed 7): only ex14 changes, its holds at the GL HMG's 1,750 m (A Coy leaves at
+   H+0:08 instead of H+0:28, the last back with 1 h 11 min to spare instead of 9 min). Else: leave the brief as it is
+   and give a posn's reach in the scenario (`reachM`).
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 
