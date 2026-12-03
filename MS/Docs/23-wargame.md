@@ -713,7 +713,7 @@ to the Aprc carry THE WITHDRAWAL as its own heading; the thin-out goes with the 
 |---|---|---|
 | ex12 Bn wdr by night (Sialkot, back toward Daska) | `bn-wdr-night`: an Int Posn, the new posn about 25 km back | clear of the BL at H+5:36 by H+6:30, the programme 54 min to spare |
 | ex13 Bde wdr by night (Shakargarh, back toward Narowal) | `bde-wdr-night`: two Int Posns (OoW Vol III Annex P) against one | clear at H+10:01 against H+8:00: the denial 2 h 01 min too late on both courses |
-| ex14 Bn wdr by day (Kasur) | `bn-wdr-day`: the leap-frog, a 4 h delay ordered | every group back before the En closes, 9-45 min to spare; the En's MIB tracks are held at a canal and his Inf Bn goes on on foot |
+| ex14 Bn wdr by day (Kasur) | `bn-wdr-day`: the leap-frog, a 4 h delay ordered | every group back before the En closes, 20 min to 2 h 30 min to spare (9-45 min before the ORBAT fix below); the En's MIB tracks are held at a canal and the En's Inf Bn goes on on foot |
 | ex4 desert delay (Cholistan) | `bn-delay`, successive and alternate | the En's Recce Sqn from DP 1 to DP 3 in about 29 min against 12 h: the march only |
 
 **ex4 changed** (3 Dec 2026): its En was drawn behind the delay posns, on the Own side; his units and arrows now come
@@ -725,10 +725,14 @@ no gates and their terrain files the check's own rows.
 **Fixed on the way**: `checkWithdrawal` read as drawn returned its routes in the plan frame, not world metres, so Gather
 took them for the wrong place; they now go back in world metres (`PlanWithdrawal.ts`).
 
-**Known, not changed**: the service's ORBAT brief counts a unit's own weapons and vehicles when it lists either, else
-its children's. A Mech Inf rifle Coy lists its vehicles but holds its weapons in its Pls, so its brief has none and its
-posn is "held until the En is at it" (ex14). Counting each apart changes ex14's holds to the GL HMG's 1,750 m and no
-other example; it waits for the user's word.
+**Fixed 3 Dec 2026, the ORBAT brief** (made while the user was out, on the user's "take sensible decisions"; GeoCore
+`data/orbat`, `walkHolding`): the brief counted a unit's own weapons and vehicles when it listed either, else its
+children's. A Mech Inf rifle Coy lists its vehicles but holds its weapons in its Pls, so its brief had none and its posn
+was "held until the En is at it" (ex14). Weapons and vehicles now roll up apart: the unit's own of each when it lists
+any, else its children's; what it lists itself is never counted again, and a unit that lists both is as before. Played
+on every example (seed 7), only ex14 changes (both its files): its holds at the GL HMG's 1,750 m, A Coy leaving at H+0:08
+instead of H+0:28, B Coy's last leg back with 1 h 11 min to spare instead of 9 min. A group holding a posn of its own
+label now "holds its posn" (was "A Coy holds A Coy"). The example files are unchanged: the service reads the ORBAT.
 
 ## The plan file
 

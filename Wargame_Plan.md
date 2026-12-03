@@ -11,7 +11,9 @@ are built. **Phase 9 (the Own attack timed, the En counter-attack) planned 2 Dec
 through, its choices settled the same day (section 15), built 3 Dec 2026; part C (the defence examples' moves) built
 the same day; both committed 3 Dec 2026 (PAMS8 84d225c, GeoCore 22303c16). Phase 10 (the withdrawal timed) planned 3 Dec
 2026, its choices settled the same day (section 15), built 3 Dec 2026: the night withdrawal, the day withdrawal and the
-delay, examples 12-14 (see "Phase 10 as built"); not committed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+delay, examples 12-14 (see "Phase 10 as built"); committed 3 Dec 2026 (PAMS8 dcc4835, GeoCore fd6a4b8f). The ORBAT
+brief's roll-up (section 15 item 5) fixed the same day while the user was out, on "take sensible decisions": weapons and
+vehicles counted apart, only ex14 changes.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1526,13 +1528,18 @@ and ex5's geometry files: `aim` now needs `withdraw` and runs one wave later). D
   the wrong place. Fixed in `PlanWithdrawal.ts`.
 - **Examples** (seed 7): ex12 clears its BL at H+5:36 by H+6:30 (the programme 54 min to spare); ex13 at H+10:01
   against H+8:00 on both courses, its denial 2 h 01 min too late (kept: the example shows a timing that does not work);
-  ex14 every group back before the En closes, 9-45 min to spare; ex4 the En's Recce Sqn from DP 1 to DP 3 in about
+  ex14 every group back before the En closes, 9-45 min to spare (20 min to 2 h 30 min since the ORBAT fix below); ex4 the En's Recce Sqn from DP 1 to DP 3 in about
   29 min against the 12 h ordered (the march only, as the hold rule says).
-- **Not changed: the ORBAT brief.** GeoCore `data/orbat` counts a unit's own weapons and vehicles when it lists either,
-  else its children's. A Mech Inf rifle Coy (and about 34 units in all) lists its vehicles but holds its weapons in its
-  Pls, so its brief has no weapon and a posn it holds is "held until the En is at it" (ex14). Counting weapons and
-  vehicles apart was measured on every example: only ex14 changes (its holds at the GL HMG's 1,750 m). Waits for the
-  user's word (section 15).
+- **The ORBAT brief, fixed 3 Dec 2026** (after the Phase 10 commit, while the user was out, on the user's "take
+  sensible decisions"; section 15 item 5). GeoCore `data/orbat` counted a unit's own weapons and vehicles when it
+  listed either, else its children's. A Mech Inf rifle Coy (and about 34 units in all) lists its vehicles but holds its
+  weapons in its Pls, so its brief had no weapon and a posn it held was "held until the En is at it" (ex14). Weapons
+  and vehicles now roll up apart (`walkHolding`): the unit's own of each when it lists any, else its children's, never
+  counting again what it lists itself; a unit that lists both is as before. Played on every example (seed 7): only ex14
+  changes, both its files: its holds at the GL HMG's 1,750 m, A Coy leaves at H+0:08 instead of H+0:28, B Coy's last
+  leg back has 1 h 11 min to spare instead of 9 min (every group 20 min to 2 h 30 min). A group holding a posn of its
+  own label now "holds its posn", not "A Coy holds A Coy". Tests in `orbat_test.go` (invented data) and
+  `TestWdrHoldsItsPosn`.
 
 ---
 
@@ -1718,12 +1725,16 @@ day withdrawal and the delay with the hold rule, E). Build to them:
    needs a rule the books give no figure for. Else: all three now, each posn held until the En is within its weapons'
    reach (an E rule).
 
-Open after Phase 10 (3 Dec 2026), **for the user:**
+Open after Phase 10 (3 Dec 2026), **settled the same day:**
 
-5. **The ORBAT brief's roll-up** (GeoCore `internal/wargame/data/orbat`, `walkHolding`, older than Phase 10). A unit
-   counts its own weapons and vehicles when it lists either, else its children's. About 34 units list their vehicles
-   but hold their weapons in their children (the Mech Inf rifle Coy in its Pls), so their brief has no weapon: the hold
-   rule then holds the posn until the En is at it, and any other model reading weapons from such a unit sees none. Proposed: count weapons and vehicles apart (own when listed, else the children's, each on its
+5. **The ORBAT brief's roll-up** (GeoCore `internal/wargame/data/orbat`, `walkHolding`, older than Phase 10).
+   **Settled 3 Dec 2026: the proposal built** while the user was out, on the user's "commit it, start a new fresh
+   claude session and do what is left. I will be out, so take sensible decisions". Measured again after the fix: only
+   ex14 changes, as below; tests in `orbat_test.go` with invented data. Reverse it only at the user's word. The
+   question as it stood: a unit counted its own weapons and vehicles when it listed either, else its children's. About
+   34 units list their vehicles but hold their weapons in their children (the Mech Inf rifle Coy in its Pls), so their
+   brief had no weapon: the hold rule then held the posn until the En was at it, and any other model reading weapons
+   from such a unit saw none. Proposed: count weapons and vehicles apart (own when listed, else the children's, each on its
    own). Measured on every example (seed 7): only ex14 changes, its holds at the GL HMG's 1,750 m (A Coy leaves at
    H+0:08 instead of H+0:28, the last back with 1 h 11 min to spare instead of 9 min). Else: leave the brief as it is
    and give a posn's reach in the scenario (`reachM`).
