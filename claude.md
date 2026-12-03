@@ -719,7 +719,8 @@ MS/
   out of the En options' moving force). THE ADVANCE in the Aprc text; map `adv-*`. Examples ex17 (Armd Bde) and ex18 (Bn
   Adv Gd), fitted on the ground by the harness (`fitAdvances`, `/fits`, `terrain-checks/<id>.fit.json`, placed by
   `placerMerc`). Agreement `agree_adv_test.go` with `PlanAdvance.advanceSerial` (worst 0.11 min an hour). `run.mjs` 501
-  (587 with the service), `doctrine.mjs` 705.
+  (587 with the service), `doctrine.mjs` 705. When contact comes short of the axis's end the light finding races the
+  contact; a range whose ends print alike is one figure (`spanWords`, `spanText`).
   **Phase 13** (3 Dec 2026, the covering troops' battle in the SZ; `23-wargame.md` "Phase 13"; SZB): a built C Tps plan
   (`bg-ctps-*`, `cbtgp-ctps-*`) is gathered as a delay with an `sz` block (`readCtps`: the mask posn, DL 1-3 as lines, the
   BHOL with its passage points, the KGs; each CAT / BG every DL in turn from its own, or every other in the narrow sector,
@@ -732,7 +733,7 @@ MS/
   10's `-g<k>-back` (the mask race) and `-delay-<opt>`. THE C TPS BATTLE in the Aprc text; Start view chips; map `sz-*`.
   Examples ex19 (BG), ex20 (Cbt Gp, `max_area_km2` 4000+), ex21 (Div def in the desert with its SZ); agreement
   `agree_sz_test.go` with `PlanCtps.ctpsRows`. The ORBAT gives the CATs' unit types no weapons (each DL's reach the posn
-  itself). `run.mjs` 554 (653 with the service), `doctrine.mjs` 744.
+  itself). `run.mjs` 555 (656 with the service), `doctrine.mjs` 744.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

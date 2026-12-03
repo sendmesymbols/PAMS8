@@ -83,7 +83,8 @@ export function clockHtml(c: ClockView): string {
     const left = pct(moment ? it.fromH - span * 0.004 : it.fromH);
     const w = moment ? '6px' : wid(it.fromH, it.toH);
     const when = moment ? hClock(it.fromH) : `${hClock(it.fromH)} to ${hClock(it.toH)}`;
-    const title = `${it.text} (${when})${it.range ? `; 8 runs in 10 between ${hClock(it.range[0])} and ${hClock(it.range[1])}` : ''}`;
+    const lo = it.range ? hClock(it.range[0]) : null, hi = it.range ? hClock(it.range[1]) : null;
+    const title = `${it.text} (${when})${it.range ? `; 8 runs in 10 ${lo === hi ? `at ${lo}` : `between ${lo} and ${hi}`}` : ''}`;
     const rg = it.range ? `<div class="ms-wgc-rg" style="left:${pct(it.range[0])};width:${wid(it.range[0], it.range[1])}"></div>` : '';
     return `<div class="ms-wgc-it"${it.finding ? ` data-fid="${esc(it.finding)}" data-act="finding"` : ''} style="left:${left};width:${w};background:${fill};color:${fg}" title="${esc(title)}">${moment ? '' : esc(it.text)}</div>${rg}`;
   };

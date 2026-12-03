@@ -829,8 +829,9 @@ to contact"):
   long the C Tps hold it alone (OoW Vol II s4 p 10); a bridge a tracked column refuses (below Cl 50 or its class not
   recorded) holds the tracked echelons there and asks for its class (the Finding view's Give the class box).
 - **The light** (`-light`): the leading troops' last bound before the next change of light, else how far along they are.
-  When they never get there it says why (the crossing that holds them, else the book rates) and gives the contact's time
-  against the light; the runs' share is in words: in no run, in every run, else n runs in 10.
+  When contact comes short of it the race is the contact's (what happens at contact is not judged, so the leading troops
+  are not timed on through the En); when they never get there it says why (the crossing that holds them, else the book
+  rates); the runs' share is in words: in no run, in every run, else n runs in 10.
 
 **Gather** (`WargameScenario.ts`, `readAdvance`, `isAdvanceRecipe`): a course whose built recipe is an advance gets
 `advance` from its symbols' roles: each axis as the tab routed it (its CTRL_PTS, read from the end toward the leading
@@ -888,6 +889,19 @@ geometry gates (an advance is read with the terrain):
   `lightOddsWords`). ex17 now reads "C Tps does not reach the end of Axis: held at the canal 9.3 km past the SP (a bridge
   of unrecorded class). Contact 9.0 km past the SP at H+0:06, 10 h 21 min before last light (H+10:27). In no run is C
   Tps at the end of Axis before last light."; no other finding changes.
+- **Contact comes first; one figure; no blank rate** (3 Dec 2026, ex18 on the board): ex18's axis as drawn runs 3.5 km
+  on past the contact with the En Pl, and the light finding timed the Tks to its end at H+0:17, after contact at H+0:08:
+  through the En. When contact comes short of the end (or the last bound) the light finding now races the contact:
+  "Contact comes first: Tks (Van Gd) within reach of En Pl 3.2 km past the SP at H+0:08 at book rates, 10 h 15 min before
+  last light (H+10:23) (the same to the minute in 8 runs in 10). That is short of the end of Axis (6.7 km past the SP);
+  what happens at contact is not judged, so Tks (Van Gd) is not timed on to it. In every run contact comes before last
+  light." ex17 reads the same way, the canal beyond its contact still named ("Beyond the contact the canal 9.3 km past
+  the SP holds C Tps besides"). An 8-in-10 range whose ends print alike is one figure everywhere ("at H+0:13", "the same
+  to the minute", "H+0:17"; was "between H+0:13 and H+0:13", "H+0:13-H+0:13", "H+0:17 to H+0:17"): GeoCore `spanWords`
+  / `betweenWords` in the En's approach, force ratio, losses, obstacle, queue, salvo, withdrawal and Compare texts, and
+  the board's range tile, the battle clock's tooltip and the after-action table (`WargameFormat.spanText`). The losses
+  finding names no rate when no unit of either side is counted ("(LSF p 50)", was "(LSF p 50:  a day)"). All 33 example
+  files played at 300 runs: no doubled range is left.
 
 ## Phase 13: the covering troops' battle in the security zone (3 Dec 2026)
 
@@ -1091,7 +1105,8 @@ night and across last light). `advance.mjs` 60, `moveplan-test/run.mjs` 70 uncha
 (the march by hand on GO, a road stretch and SLOW-GO, the halts, contact with a posn at its reach and one of unknown
 reach, a moving En met, an unrecorded bridge holding the tracks, the bound halt input, by night, no advance drawing
 nothing; `TestAdvanceAloneWords`: one figure when the 8 in 10 is one minute; `TestAdvanceLightOddsWords`: the runs at the
-end before the light in words, never "in 0 in 10 runs"), `model/agree_adv_test.go` (the agreement: the head at each point within 1 min an hour; worst 0.11),
+end (or in contact) before the light in words, never "in 0 in 10 runs"; `TestSpanWords`: one figure for a one-minute
+range, no blank losses rate; the posn test also reads the light racing the contact), `model/agree_adv_test.go` (the agreement: the head at each point within 1 min an hour; worst 0.11),
 `run/phase12_test.go` (the same bytes at 1 and 8 workers), `contract/advance_test.go`. Every earlier example (29
 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7, one run).
 

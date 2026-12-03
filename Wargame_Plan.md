@@ -1828,6 +1828,12 @@ one run). What changed from the plan:
    are held at the canal. The finding now names the crossing that holds the leading troops (else the book rates), gives
    the contact's time against the light, and puts the runs' share in words (in no run / in every run / n runs in 10,
    GeoCore `lightOddsWords`). No other finding changes.
+9. **Contact comes first; one figure; no blank rate** (3 Dec 2026, ex18 on the board): when contact comes short of the
+   end of the axis (or the last bound) the light finding races the contact, the leading troops not timed on through the
+   En (ex18's Tks had been timed to the end at H+0:17 through the En Pl met at H+0:08). An 8-in-10 range whose ends print
+   alike is one figure in every finding and on the board (GeoCore `spanWords` / `betweenWords`, PAMS8
+   `WargameFormat.spanText`); the losses finding names no rate when no unit is counted (was "(LSF p 50:  a day)").
+   `run.mjs` 555 (656 with the service, after Phase 13).
 
 ### Phase 13: the covering troops (C Tps) / security zone battle timed (planned 3 Dec 2026)
 

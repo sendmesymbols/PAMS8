@@ -47,6 +47,11 @@ export function hClock(h: number | null | undefined): string | null {
   return `H${h < 0 ? '-' : '+'}${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 }
 
+/** An 8-in-10 range in words: one figure when both ends print alike ("H+0:17", never "H+0:17 to H+0:17"). */
+export function spanText(lo: string, hi: string, sep = ' to '): string {
+  return lo === hi ? lo : `${lo}${sep}${hi}`;
+}
+
 /** Hours from H as local time, given H as "HH:MM": 2.17 at 05:30 → "07:40" (next day marked "+1d"). */
 export function localClock(h: number | null | undefined, hLocal: string): string | null {
   if (h == null || !Number.isFinite(h) || !/^\d{2}:\d{2}$/.test(hLocal)) return null;
@@ -773,7 +778,7 @@ export function actualRows(set: Pick<FindingSet, 'findings'> | null, actuals: Ac
     const a = by.get(f.id) ?? null;
     const where = a ? (a.where === 'inside' ? 'inside' : a.where === 'below' ? 'below the range' : 'above the range') : '';
     return { finding: f.id, title: f.title, kind: `${f.model}/${f.kind}`, course: f.course, unit: f.answer.unit, range: r,
-      rangeText: `${unitValue(r[0], f.answer.unit, hLocal)} to ${unitValue(r[1], f.answer.unit, hLocal)}`,
+      rangeText: spanText(unitValue(r[0], f.answer.unit, hLocal), unitValue(r[1], f.answer.unit, hLocal)),
       actual: a, actualText: a ? `${unitValue(a.value, a.unit || f.answer.unit, hLocal)}, ${where}` : null };
   });
 }

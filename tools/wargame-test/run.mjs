@@ -1105,6 +1105,8 @@ const url = process.env.WARGAME_TEST_URL;
   check('Phase 8: the summary: the option and who set it, when each cell first had the other side, injects and rulings',
     sum[0] === 'The En was on Apch 2 (Red chose it); the truth was worked out 2 times (seed 7).' && sum[1] === 'Blue first had a report of the other side at H+1:40.' && sum[2] === 'Red had no report of the other side.' && sum[3] === 'White gave 1 inject and 0 rulings, each with its reason.', sum.join(' | '));
   check('Phase 8: no record, no table', F.afterAction(null, '05:30').length === 0 && F.afterActionSummary(null, []).length === 0);
+  check('a range whose ends print alike is one figure (the board\'s tile, the clock, the after-action table: never "H+0:17 to H+0:17")',
+    F.spanText('H+0:17', 'H+0:17') === 'H+0:17' && F.spanText('H+0:10', 'H+0:17') === 'H+0:10 to H+0:17' && F.spanText('3', '5', '-') === '3-5');
   // the controller against a fake client: the cell is the service's answer, a cell asks for its own picture only
   const fake = (cell, role, calls) => ({
     whoami: async () => ({ ok: true, data: { role, cell, by: `key:${role}`, restricted: true } }),
@@ -1734,6 +1736,8 @@ if (url) {
     check(`service: ${file}: the advance's findings (march, contact, closing up, water, light)`, stv?.status === 'done' && ['f-adv-a-a1', 'f-adv-a-a1-contact', 'f-adv-a-a1-up', 'f-adv-a-a1-light'].every((id) => byV[id]),
       (fv.findings ?? []).filter((f) => f.model === 'advance').map((f) => f.id).join(','));
     check(`service: ${file}: ${lead} makes contact with the ${contactWith} posn, which holds its ground`, byV['f-adv-a-a1-contact']?.kind === 'measure' && (byV['f-adv-a-a1-contact']?.answer.text ?? '').startsWith(`${lead} within reach of ${contactWith}`), byV['f-adv-a-a1-contact']?.answer.text);
+    // contact comes short of the end of the axis: the light races the contact, the leading troops not timed on through the En
+    check(`service: ${file}: the light races the contact, short of the end of the axis`, (byV['f-adv-a-a1-light']?.answer.text ?? '').startsWith(`Contact comes first: ${lead} within reach of ${contactWith}`) && (byV['f-adv-a-a1-light']?.answer.text ?? '').includes(`so ${lead} is not timed on to it`), byV['f-adv-a-a1-light']?.answer.text);
     if (file === 'ex17-armd-bde-advance') {
       const xv = byV['f-adv-a-a1-x'];
       check('service: ex17: the canal\'s bridge of unrecorded class holds the tracked column, its class asked for', /the canal [\d.]+ km past the SP \(a bridge of unrecorded class\)/.test(xv?.answer.text ?? '') && (xv?.asks ?? []).some((q) => q.kind === 'bridgeClass'), xv?.answer.text?.slice(0, 300));

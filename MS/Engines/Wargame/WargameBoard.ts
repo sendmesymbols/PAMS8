@@ -14,7 +14,7 @@ import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Picture
 import type { Built } from './WargameScenario';
 import type { CellsView } from './WargameCells';
 import type { AnalystView } from './WargameAnalyst';
-import { branchHead, cellWord, changeTone, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
+import { branchHead, cellWord, changeTone, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, spanText, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
 
 export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells' | 'analyst';
 export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air', 'cells', 'analyst'];
@@ -749,7 +749,7 @@ export class WargameBoard {
     const local = localClock(f.decideByH, s.hLocal);
     const odds = oddsText(f.answer.odds);
     const rg = f.answer.range
-      ? (f.answer.unit === 'h from H' ? `${hClock(f.answer.range[0])} to ${hClock(f.answer.range[1])}` : `${f.answer.range[0]} to ${f.answer.range[1]} ${f.answer.unit}`)
+      ? (f.answer.unit === 'h from H' ? spanText(hClock(f.answer.range[0]) ?? '', hClock(f.answer.range[1]) ?? '') : `${spanText(String(f.answer.range[0]), String(f.answer.range[1]))} ${f.answer.unit}`)
       : null;
     const nums = [
       by ? `<div class="ms-wg-num"><b>${esc(by)}</b>Decide by${local ? ` (${esc(local)})` : ''}</div>` : '',
