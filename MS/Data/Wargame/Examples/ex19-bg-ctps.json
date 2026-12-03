@@ -1,0 +1,745 @@
+{
+ "contract": 1,
+ "name": "Example 19: BG C Tps battle, two CATs up (Cholistan, opposite Khajuwala)",
+ "kind": "delay",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    71.937207,
+    28.359434
+   ],
+   [
+    72.402735,
+    28.359434
+   ],
+   [
+    72.402735,
+    28.633049
+   ],
+   [
+    71.937207,
+    28.633049
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "07:00",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 30,
+  "dDay": "2026-12-10"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "A CAT (Tk hy)",
+   "mover": "tracked",
+   "at": [
+    72.190076,
+    28.502108
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.17612,
+     28.492644
+    ],
+    [
+     72.173755,
+     28.473425
+    ],
+    [
+     72.188664,
+     28.472039
+    ],
+    [
+     72.199848,
+     28.499464
+    ],
+    [
+     72.207905,
+     28.527735
+    ],
+    [
+     72.194669,
+     28.533965
+    ],
+    [
+     72.184486,
+     28.51686
+    ]
+   ],
+   "role": "fwdLUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "B CAT (MIB hy)",
+   "mover": "tracked",
+   "at": [
+    72.163186,
+    28.424271
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.149231,
+     28.414807
+    ],
+    [
+     72.146866,
+     28.395588
+    ],
+    [
+     72.161775,
+     28.394202
+    ],
+    [
+     72.172959,
+     28.421627
+    ],
+    [
+     72.181015,
+     28.449898
+    ],
+    [
+     72.16778,
+     28.456128
+    ],
+    [
+     72.157597,
+     28.439023
+    ]
+   ],
+   "role": "fwdRUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "C CAT (depth)",
+   "mover": "tracked",
+   "at": [
+    72.137541,
+    28.473766
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "outline": [
+    [
+     72.123586,
+     28.464302
+    ],
+    [
+     72.121221,
+     28.445083
+    ],
+    [
+     72.13613,
+     28.443697
+    ],
+    [
+     72.147314,
+     28.471122
+    ],
+    [
+     72.155371,
+     28.499393
+    ],
+    [
+     72.142135,
+     28.505623
+    ],
+    [
+     72.131952,
+     28.488518
+    ]
+   ],
+   "role": "resUnit",
+   "orbatUnit": "inf-coy-mib-rifle"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "Mask posn (Tk Tp)",
+   "mover": "tracked",
+   "at": [
+    72.205948,
+    28.455257
+   ],
+   "sidc": "10031000141205000000",
+   "echelon": "14",
+   "role": "mask"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "BG HQ",
+   "mover": "dismounted",
+   "at": [
+    72.1522,
+    28.4698
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Armd Regt",
+   "mover": "tracked",
+   "at": [
+    72.326889,
+    28.46509
+   ],
+   "sidc": "10061010161205000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-armd-regt",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "MIB",
+   "mover": "tracked",
+   "at": [
+    72.3,
+    28.387253
+   ],
+   "sidc": "10061010161211020000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-mech-inf-bn",
+   "confidence": "templated"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "IAB",
+   "mover": "tracked",
+   "at": [
+    72.372079,
+    28.410307
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-iab",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "BG two up, one in depth",
+   "planId": "ex19-bg-ctps-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "gates": [],
+   "moves": [],
+   "obstacles": [
+    {
+     "id": "ob1",
+     "kind": "minefield",
+     "state": "built",
+     "ring": [
+      [
+       72.21226,
+       28.529205
+      ],
+      [
+       72.191346,
+       28.468665
+      ],
+      [
+       72.193789,
+       28.468004
+      ],
+      [
+       72.214703,
+       28.528544
+      ]
+     ]
+    },
+    {
+     "id": "ob2",
+     "kind": "minefield",
+     "state": "built",
+     "ring": [
+      [
+       72.18537,
+       28.451368
+      ],
+      [
+       72.164456,
+       28.390828
+      ],
+      [
+       72.166899,
+       28.390167
+      ],
+      [
+       72.187813,
+       28.450707
+      ]
+     ]
+    }
+   ],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [
+    {
+     "id": "f1",
+     "kind": "killingArea",
+     "ring": [
+      [
+       72.199163,
+       28.46655
+      ],
+      [
+       72.193188,
+       28.449253
+      ],
+      [
+       72.163871,
+       28.457185
+      ],
+      [
+       72.169846,
+       28.474482
+      ]
+     ],
+     "label": "KG 1"
+    }
+   ],
+   "supply": null,
+   "withdrawal": {
+    "kind": "delay",
+    "groups": [
+     {
+      "id": "g1",
+      "label": "Mask posn (Tk Tp)",
+      "role": "mask",
+      "units": [
+       "u4"
+      ],
+      "hold": {
+       "posn": "mask"
+      },
+      "to": "dl1",
+      "mounted": true
+     },
+     {
+      "id": "g2",
+      "label": "A CAT (Tk hy) from DL 1",
+      "role": "cat",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        72.190076,
+        28.502108
+       ],
+       [
+        72.180303,
+        28.504752
+       ],
+       [
+        72.121669,
+        28.520617
+       ]
+      ]
+     },
+     {
+      "id": "g3",
+      "label": "A CAT (Tk hy) from DL 2",
+      "role": "cat",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g4",
+      "label": "A CAT (Tk hy) from DL 3",
+      "role": "cat",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     },
+     {
+      "id": "g5",
+      "label": "B CAT (MIB hy) from DL 1",
+      "role": "cat",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        72.163186,
+        28.424271
+       ],
+       [
+        72.153414,
+        28.426915
+       ],
+       [
+        72.09478,
+        28.44278
+       ]
+      ]
+     },
+     {
+      "id": "g6",
+      "label": "B CAT (MIB hy) from DL 2",
+      "role": "cat",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g7",
+      "label": "B CAT (MIB hy) from DL 3",
+      "role": "cat",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     },
+     {
+      "id": "g8",
+      "label": "C CAT (depth), BG HQ from DL 1",
+      "role": "cat",
+      "units": [
+       "u3",
+       "u5"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        72.137541,
+        28.473766
+       ],
+       [
+        72.1082173,
+        28.4816797
+       ]
+      ]
+     },
+     {
+      "id": "g9",
+      "label": "C CAT (depth), BG HQ from DL 2",
+      "role": "cat",
+      "units": [
+       "u3",
+       "u5"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g10",
+      "label": "C CAT (depth), BG HQ from DL 3",
+      "role": "cat",
+      "units": [
+       "u3",
+       "u5"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     }
+    ],
+    "posns": [
+     {
+      "id": "mask",
+      "label": "Mask posn",
+      "kind": "mask",
+      "ring": [
+       [
+        72.205948,
+        28.455257
+       ]
+      ],
+      "units": [
+       "u4"
+      ]
+     },
+     {
+      "id": "dl1",
+      "label": "DL 1",
+      "kind": "dl",
+      "ring": [
+       [
+        72.1864035,
+        28.4605455
+       ]
+      ],
+      "line": [
+       [
+        72.210305,
+        28.529734
+       ],
+       [
+        72.189391,
+        28.469194
+       ],
+       [
+        72.183416,
+        28.451897
+       ],
+       [
+        72.162502,
+        28.391357
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "dl2",
+      "label": "DL 2",
+      "kind": "dl",
+      "ring": [
+       [
+        72.108224,
+        28.481699
+       ]
+      ],
+      "line": [
+       [
+        72.141089,
+        28.576833
+       ],
+       [
+        72.075359,
+        28.386565
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "dl3",
+      "label": "DL 3",
+      "kind": "dl",
+      "ring": [
+       [
+        72.039818,
+        28.5002075
+       ]
+      ],
+      "line": [
+       [
+        72.072683,
+        28.595342
+       ],
+       [
+        72.006953,
+        28.405073
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "bhol",
+      "label": "BHOL",
+      "kind": "bhol",
+      "ring": [
+       [
+        72.000728,
+        28.510784
+       ]
+      ],
+      "line": [
+       [
+        72.033593,
+        28.605918
+       ],
+       [
+        71.967863,
+        28.41565
+       ]
+      ],
+      "passage": [
+       [
+        72.009691,
+        28.53673
+       ],
+       [
+        71.991765,
+        28.484838
+       ]
+      ]
+     }
+    ],
+    "sz": {
+     "hold": "turn",
+     "level": "bg",
+     "technique": "successive",
+     "bhol": "bhol",
+     "kgs": [
+      {
+       "id": "kg1",
+       "label": "KG 1",
+       "ring": [
+        [
+         72.199163,
+         28.46655
+        ],
+        [
+         72.193188,
+         28.449253
+        ],
+        [
+         72.163871,
+         28.457185
+        ],
+        [
+         72.169846,
+         28.474482
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Main (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      72.322003,
+      28.466412
+     ],
+     [
+      72.27743,
+      28.476581
+     ],
+     [
+      72.23595,
+      28.480239
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "H"
+   },
+   "prior": 0.6
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Sp (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      72.295113,
+      28.388575
+     ],
+     [
+      72.251735,
+      28.402204
+     ],
+     [
+      72.215036,
+      28.419699
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "H"
+   },
+   "prior": 0.4
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "delayFor",
+   "forH": 12
+  }
+ ],
+ "inputs": []
+}

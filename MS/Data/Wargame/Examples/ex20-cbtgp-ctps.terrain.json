@@ -1,0 +1,845 @@
+{
+ "contract": 1,
+ "name": "Example 20: Cbt Gp C Tps battle, option 1 (Cholistan, south-east of Derawar Fort) (gates with the terrain)",
+ "kind": "delay",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    71.13248,
+    27.731842
+   ],
+   [
+    71.861712,
+    27.731842
+   ],
+   [
+    71.861712,
+    28.239144
+   ],
+   [
+    71.13248,
+    28.239144
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "07:00",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 30,
+  "dDay": "2026-12-10"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "Hy BG (main armr apch)",
+   "mover": "tracked",
+   "at": [
+    71.697712,
+    27.964909
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "outline": [
+    [
+     71.650538,
+     27.967713
+    ],
+    [
+     71.58728,
+     27.947023
+    ],
+    [
+     71.601611,
+     27.930214
+    ],
+    [
+     71.70166,
+     27.951805
+    ],
+    [
+     71.800446,
+     27.97759
+    ],
+    [
+     71.803406,
+     27.998518
+    ],
+    [
+     71.736988,
+     27.988311
+    ]
+   ],
+   "role": "fwdLUnit"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "BG (sdry effort)",
+   "mover": "tracked",
+   "at": [
+    71.383347,
+    27.890007
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "outline": [
+    [
+     71.336173,
+     27.892811
+    ],
+    [
+     71.272915,
+     27.872121
+    ],
+    [
+     71.287245,
+     27.855312
+    ],
+    [
+     71.387295,
+     27.876903
+    ],
+    [
+     71.486081,
+     27.902688
+    ],
+    [
+     71.489041,
+     27.923616
+    ],
+    [
+     71.422623,
+     27.913409
+    ]
+   ],
+   "role": "fwdRUnit"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "BG (Res)",
+   "mover": "tracked",
+   "at": [
+    71.519471,
+    27.997342
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "outline": [
+    [
+     71.486051,
+     28.003424
+    ],
+    [
+     71.443422,
+     27.987649
+    ],
+    [
+     71.455003,
+     27.970185
+    ],
+    [
+     71.523419,
+     27.984239
+    ],
+    [
+     71.590572,
+     28.002486
+    ],
+    [
+     71.590781,
+     28.022759
+    ],
+    [
+     71.544994,
+     28.017468
+    ]
+   ],
+   "role": "resUnit"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "Cbt Gp HQ",
+   "mover": "dismounted",
+   "at": [
+    71.53,
+    27.9624
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Armd Bde (L)",
+   "mover": "tracked",
+   "at": [
+    71.737196,
+    27.833875
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-armd-div-armd-bde-1",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "IAB (R)",
+   "mover": "tracked",
+   "at": [
+    71.422831,
+    27.758973
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-iab",
+   "confidence": "templated"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "Armd Div",
+   "mover": "tracked",
+   "at": [
+    71.590543,
+    27.761482
+   ],
+   "sidc": "10061010211205000000",
+   "echelon": "21",
+   "role": "en",
+   "orbatUnit": "en-armd-div",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Cbt Gp, option 1",
+   "planId": "ex20-cbtgp-ctps-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "gates": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Div (Armd), read from the enemy symbols: about 3 : 1, the attack this plan is laid to hold (the attacker wants 3 : 1, IBB p 248)"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Desert, read from the terrain: 100 % of the ground within 3.0 km is bare, sand or dunes"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "Hy BG (main armr apch) - BG (sdry effort) 10.0 km; each closed by a minefield or obstacle drawn across it (gaps between Bns and Bdes are accepted, OOW1 p82)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "BG (Res)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "BG (Res) to behind the farthest forward posn in 348 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); desert: reserves one third or more of the force, mainly armour, down to Bde (DW p 26); a Bde or Div reserve employed as early as possible, within 2-6 h (DW p 27); desert: the Div and Bde reserves counter-attack; their counter-penetration mode is less preferred, though not ruled out (DW p 27 para 10 h)"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "fail",
+     "reason": "A1 (main) NOT under direct fire within 1.2 km, takes an en Div, 99 % GO, narrowest 0 m; A2 NOT under direct fire within 1.2 km, takes an en Div, 99 % GO, narrowest 0 m (tracked going; an en Div attacks on 3.0 km corridors, IPB p 7)"
+    },
+    {
+     "name": "En FUP",
+     "st": "unchecked",
+     "reason": "the main approach does not run 2.5 km-3.0 km out from the FDL here: find the En FUP on the ground"
+    },
+    {
+     "name": "Flanks",
+     "st": "warn",
+     "reason": "Lt open to tanks; Rt open to tanks: cover the open flank with mines, fire and a patrol. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "pass",
+     "reason": "2 of 2 forward posns clear 270 m or more; about 28 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "pass",
+     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+    },
+    {
+     "name": "AT cover",
+     "st": "fail",
+     "reason": "A1 (main): no AT weapon in reach; A2: no AT weapon in reach (ATGM 3.0 km, RR 1189 m). The AT weapons should be more than the expected number of En tanks, without denuding the main defences (IBB p 294 para 18): count them against the threat; densest at the most vital area, never spread evenly (IBB p 73 para 12); in the Punjab plains few in the FDLs, in the desert some (p 73 para 13); ATGM 500-600 m behind the RR in the depth localities (p 295); tank-hunting parties at the hull-down sites (p 294 para 19); desert: the ATGMs kept able to concentrate on the most threatened tank approach, not dissipated (DW s16 para 4 b-c p 58); the defensive minefields channel the En armour into pre-selected areas (DW p 23 para 5 d)"
+    },
+    {
+     "name": "Moves in time",
+     "st": "fail",
+     "reason": "0 of 1 moves in time; BG (Res) to Sup 1, enemy on A2 (secondary): 280 min against En 22 min; En times from the threat marker (trigger table)",
+     "detail": {
+      "head": "0 of 1 in time",
+      "items": [
+       "BG (Res) to Sup 1, enemy on A2 (secondary): 280 min on foot, En lead tanks 22 min (too late)"
+      ],
+      "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "fix": [
+       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+       "J moves the reserve nearer the main approach",
+       "If the Threat marker only shows the En direction, drag it to where En starts"
+      ]
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "2 enemy axes read as the En approaches (Main, Sp)"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "the sector 64 km wide: a Cbt Gp may be deployed on 60 km-70 km, varying with the type of terrain (SZ Battle (C&SC) p 13 para 24)"
+    },
+    {
+     "name": "Option",
+     "st": "pass",
+     "reason": "Cbt Gp option 1: the heavy BG on the most likely approach of the En main armour threat, the second against the En secondary effort, the third in reserve for other eventualities or to reinforce (SZ Battle (C&SC) p 16 para 28 a (1))"
+    },
+    {
+     "name": "Killing ground",
+     "st": "pass",
+     "reason": "KG 1 astride, between the posns, 0.6 km behind DL 1: battle posns ahead and astride each KG lure the En before destroying the En (SZ Battle (C&SC) p 13 para 25 e); the forward CAT draws the En into it and all CATs with the reserve inflict max cas on the En trapped there (p 18 para 28 c (7)-(8)); in the desert round the dhars, open flat ground ringed by dominating dunes (p 13 para 25 c); the delaying posn ambushes at 1200-1500 m (p 12 para 22 b) or 800-1200 m (p 26 para 41 d)"
+    },
+    {
+     "name": "Behind mines",
+     "st": "pass",
+     "reason": "2 of 2 forward posns behind a minefield: battle posns rest preferably behind a minefield and along / on a ridge line, dominating, with clear fields of fire, flank observation, depth and good fall-back routes (SZ Battle (C&SC) p 14 para 26); minefields laid so that the En, trying to bypass them, is lured into the KG (p 18 para 30 b (2)), on the major thrust lines along the DLs, covering the gaps (p 25 para 40 a)"
+    },
+    {
+     "name": "Delaying lines",
+     "st": "pass",
+     "reason": "3 DLs, 11 km and 9.1 km apart: the C Tps achieve their mission by occupying a series of DLs, their number and the delay related to the mission, the ground, the En and own situation (SZ Battle (C&SC) pp 10-11 para 20 b); the En's shallow manoeuvre round a DL 10-15 km deep in 3 h, a deep one by a second Cbt Gp 20-25 km in 6 h, failing which penetration (p 19 para 31); the En bypasses and manoeuvres wide and deep to neutralise more than one DL (p 26 para 41 c)"
+    },
+    {
+     "name": "Delay",
+     "st": "unchecked",
+     "reason": "3 DLs give about 9-18 h if each holds until a shallow (3 h) or a deep (6 h) manoeuvre turns it (SZ Battle (C&SC) p 19 para 31): set the delay the higher Comd orders (the Delay chips) to judge it; the mission is a delay for a time, attrition, or a given % of cas, while remaining a viable force (p 4 para 8; pp 26-27 para 41 f-g)"
+    },
+    {
+     "name": "Fall-back routes",
+     "st": "warn",
+     "reason": "0 of 2 forward posns with a route back to the next DL: the routes should give cover from the En fire and concealment from the En observation, lead direct to the next posn, have good going and minefield gaps (SZ Battle (C&SC) pp 20-21 para 32 l); no element moves to the rear without specific orders (p 21 para 34 b); tank troops cover the withdrawal of the HAT and LAT elements (p 18 para 28 c (9))"
+    },
+    {
+     "name": "BHOL and passage",
+     "st": "pass",
+     "reason": "the BHOL behind the last DL, 2 passage points, an RV behind: the BHOL is the C Tps rear boundary, forward enough to let them get into column, close enough for the holding unit to help their final delay and passage (SZ Battle (C&SC) p 5 para 9 h); at the junction point the liaison parties meet, passage points manned, lanes marked and guides posted, the C Tps take bounds to the BHOL under the holding formation's screens, in column with guns toward the En, to the RV and then the concentration area (pp 21-22 para 35, Fig 4); in the desert they may keep supporting the main defences rather than hand over at the BHOL (p 22)"
+    },
+    {
+     "name": "Arty, AD and engrs",
+     "st": "unchecked",
+     "reason": "confirm: the arty deployed well forward with the affiliated BGs, 2/3 of its range toward own area of responsibility, wider frontages near the forward DL and compact near the BHOL, SP med / hy for close support, long-range towed med for depth (SZ Battle (C&SC) p 24 para 38 a-d); ammunition 2-2.5 second line lifts, dumped on gun posns along each DL (p 25 para 38 f); AD first over the mech elements on the DLs, then the fall back, the gun posns and the HQ (p 25 para 39); engrs lay mines on the thrust lines along the DLs, anti-trawl / tank ditches if time, tank and stay-behind posns, water, laterals (p 25 para 40)"
+    },
+    {
+     "name": "Night and security",
+     "st": "unchecked",
+     "reason": "confirm: by night the CAT frontages reduced and the gaps covered by surveillance, infantry protecting the tanks and patrolling as tank hunting parties, the HAT's night vision for observation (SZ Battle (C&SC) p 21 para 33); screens at CAT level, flank security by all round observation and patrols, a dedicated force at Div level for the C Tps flanks; rear and flank security on the fall back (p 23 para 36); stay-behind parties (p 27 para 41 j)"
+    },
+    {
+     "name": "Sited to deny",
+     "st": "unchecked",
+     "reason": "confirm on the map: in the desert the main defences are sited to deny communication centres, tactically significant BUAs and administrative areas, and the ground dominating the MSRs (DW s7 para 5 a p 22); the loss or capture of desert tracts remains tactically insignificant, and to be strong everywhere is imprudent (DW s4 para 2 p 7)"
+    },
+    {
+     "name": "Covering troops",
+     "st": "pass",
+     "reason": "desert: the covering troops occupy their prepared posns by night, recce and layout groups first; armour based (armour is ideally suited to the SZ battle); they engage at long range, force the En to deploy early, deflect the En off the axis or canalise the En into a killing ground, fight from successive delaying posns or leap-frog back; a handover line, once crossed by their last elements, passes the battle to the main defences (DW s7 para 9 pp 24-25; s15 para 6 a p 56). Beside DW (the books differ, none judged): SZ Battle (C&SC) has the C force organised in depth on the expected thrust lines, a line pattern rather than linear; the delaying posn ambushes the En at 1200-1500 m (p 11-12 para 22 a-b), or at 800-1200 m \"as against engaging at long ranges\" (p 26 para 41 d); the design is attraction (lure him into KGs) or deflection (no pen, deflect him into KGs and minefields) (p 11 para 22); successive DLs on a wide sector with too few troops for more than one line, alternate DLs on a narrow sector or when reinforced (pp 14-16 para 27)"
+    }
+   ],
+   "moves": [],
+   "obstacles": [
+    {
+     "id": "ob1",
+     "kind": "minefield",
+     "state": "built",
+     "ring": [
+      [
+       71.81025,
+       27.975806
+      ],
+      [
+       71.594124,
+       27.924311
+      ],
+      [
+       71.594782,
+       27.922127
+      ],
+      [
+       71.810908,
+       27.973622
+      ]
+     ]
+    },
+    {
+     "id": "ob2",
+     "kind": "minefield",
+     "state": "built",
+     "ring": [
+      [
+       71.495885,
+       27.900904
+      ],
+      [
+       71.279759,
+       27.849409
+      ],
+      [
+       71.280417,
+       27.847225
+      ],
+      [
+       71.496543,
+       27.89872
+      ]
+     ]
+    }
+   ],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [
+    {
+     "id": "f1",
+     "kind": "killingArea",
+     "ring": [
+      [
+       71.568074,
+       27.905932
+      ],
+      [
+       71.528778,
+       27.89657
+      ],
+      [
+       71.518249,
+       27.931512
+      ],
+      [
+       71.557545,
+       27.940875
+      ]
+     ],
+     "label": "KG 1"
+    }
+   ],
+   "supply": null,
+   "withdrawal": {
+    "kind": "delay",
+    "groups": [
+     {
+      "id": "g1",
+      "label": "Hy BG (main armr apch) from DL 1",
+      "role": "bg",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        71.697712,
+        27.964909
+       ],
+       [
+        71.693763,
+        27.978012
+       ],
+       [
+        71.674021,
+        28.043529
+       ]
+      ]
+     },
+     {
+      "id": "g2",
+      "label": "Hy BG (main armr apch) from DL 2",
+      "role": "bg",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g3",
+      "label": "Hy BG (main armr apch) from DL 3",
+      "role": "bg",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     },
+     {
+      "id": "g4",
+      "label": "BG (sdry effort) from DL 1",
+      "role": "bg",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        71.383347,
+        27.890007
+       ],
+       [
+        71.379398,
+        27.90311
+       ],
+       [
+        71.359656,
+        27.968627
+       ]
+      ]
+     },
+     {
+      "id": "g5",
+      "label": "BG (sdry effort) from DL 2",
+      "role": "bg",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g6",
+      "label": "BG (sdry effort) from DL 3",
+      "role": "bg",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     },
+     {
+      "id": "g7",
+      "label": "BG (Res), Cbt Gp HQ from DL 1",
+      "role": "bg",
+      "units": [
+       "u3",
+       "u4"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        71.519471,
+        27.997342
+       ],
+       [
+        71.5168271,
+        28.0060754
+       ]
+      ]
+     },
+     {
+      "id": "g8",
+      "label": "BG (Res), Cbt Gp HQ from DL 2",
+      "role": "bg",
+      "units": [
+       "u3",
+       "u4"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g9",
+      "label": "BG (Res), Cbt Gp HQ from DL 3",
+      "role": "bg",
+      "units": [
+       "u3",
+       "u4"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     }
+    ],
+    "posns": [
+     {
+      "id": "dl1",
+      "label": "DL 1",
+      "kind": "dl",
+      "ring": [
+       [
+        71.5444775,
+        27.9143545
+       ]
+      ],
+      "line": [
+       [
+        71.809723,
+        27.977553
+       ],
+       [
+        71.593597,
+        27.926058
+       ],
+       [
+        71.495358,
+        27.902651
+       ],
+       [
+        71.279232,
+        27.851156
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "dl2",
+      "label": "DL 2",
+      "kind": "dl",
+      "ring": [
+       [
+        71.516838,
+        28.006078
+       ]
+      ],
+      "line": [
+       [
+        71.831203,
+        28.08098
+       ],
+       [
+        71.202473,
+        27.931176
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "dl3",
+      "label": "DL 3",
+      "kind": "dl",
+      "ring": [
+       [
+        71.493148,
+        28.084698
+       ]
+      ],
+      "line": [
+       [
+        71.807513,
+        28.1596
+       ],
+       [
+        71.178783,
+        28.009796
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "bhol",
+      "label": "BHOL",
+      "kind": "bhol",
+      "ring": [
+       [
+        71.477354,
+        28.137111
+       ]
+      ],
+      "line": [
+       [
+        71.791719,
+        28.212013
+       ],
+       [
+        71.162989,
+        28.062209
+       ]
+      ],
+      "passage": [
+       [
+        71.634536,
+        28.174562
+       ],
+       [
+        71.320171,
+        28.09966
+       ]
+      ]
+     }
+    ],
+    "sz": {
+     "hold": "turn",
+     "level": "cbtgp",
+     "technique": "successive",
+     "bhol": "bhol",
+     "kgs": [
+      {
+       "id": "kg1",
+       "label": "KG 1",
+       "ring": [
+        [
+         71.568074,
+         27.905932
+        ],
+        [
+         71.528778,
+         27.89657
+        ],
+        [
+         71.518249,
+         27.931512
+        ],
+        [
+         71.557545,
+         27.940875
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Main (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      71.73588,
+      27.838243
+     ],
+     [
+      71.719123,
+      27.876383
+     ],
+     [
+      71.693858,
+      27.907814
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "H"
+   },
+   "prior": 0.6
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Sp (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      71.421515,
+      27.763341
+     ],
+     [
+      71.414582,
+      27.803822
+     ],
+     [
+      71.418788,
+      27.842275
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "H"
+   },
+   "prior": 0.4
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "delayFor",
+   "forH": 8
+  }
+ ],
+ "inputs": []
+}

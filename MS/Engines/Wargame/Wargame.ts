@@ -16,7 +16,7 @@ import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
 import { WargameAnalyst } from './WargameAnalyst';
 import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, exampleFileFor, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
-import { attackFiguresFrom, buildScenario, droneTypesFrom, planCentre, withdrawalFiguresFrom, type AttackFigures, type Built, type DroneTypeInfo, type WithdrawalFigures } from './WargameScenario';
+import { attackFiguresFrom, buildScenario, droneTypesFrom, holdSz, planCentre, withdrawalFiguresFrom, type AttackFigures, type Built, type DroneTypeInfo, type WithdrawalFigures } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
 export interface WargameOptions {
@@ -62,6 +62,12 @@ export interface WargameOptions {
    * the En first sees it (first light at the latest). A withdrawal by day and a delay: from H, whatever this says.
    */
   wdrFollowUp: 'firstLight' | 'abandon' | 'seen';
+  /**
+   * Phase 13 (3 Dec 2026, the user: "Default is 1, add all others in options"): how long a DL of the covering troops'
+   * battle holds the En: the book's 3 h from contact (SZB p 19 para 31 a, the default), until his follow-up gets round
+   * it, or until he is within its reach (march only). A DL's phase-line DTG overrides each.
+   */
+  szHold: 'turn' | 'outflank' | 'reach';
   /**
    * Phase 3: the user's own figures sent with every scenario (shown as "Your input" in every proof that uses one):
    * detect.meanTimeMin[.kind] (no book gives it), detect.nightRangeM.<kind>, detect.rangeM.<kind>, drone.<figure>
@@ -130,6 +136,7 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   local: { bundleUrl: '/terrain-bundle', orbatUrl: '/MS/Data/Orbat/PK', doctrineUrl: '/MS/Data', examplesUrl: '/MS/Data/Wargame/Examples' },
   exampleGates: 'geometry',
   wdrFollowUp: 'firstLight',
+  szHold: 'turn',
   inputs: [],
   alarmMin: 30,
   reportErrorM: 500,
@@ -343,6 +350,7 @@ export default class Wargame {
       guideOn: () => { this._host.turnOnGuide(); this._error = null; this._render(); },
       example: (id) => { if (id) void this.useExample(id); else { this.clearExample(); void this.gather(); } },
       exampleGates: (g) => { this._opts = { ...this._opts, exampleGates: g }; if (this._exampleId) void this.useExample(this._exampleId, g); else this._render(); },
+      szHold: (h) => this.setSzHold(h),
       showCourse: (planId, on) => this.showCourse(planId, on),
       openFinding: (id) => void this.openFinding(id),
       clockH: (h) => this.setClock(h),
@@ -713,6 +721,7 @@ export default class Wargame {
     next.bridgeClasses = cleanBridgeClasses(next.bridgeClasses);
     next.exampleGates = next.exampleGates === 'terrain' ? 'terrain' : 'geometry';
     next.wdrFollowUp = next.wdrFollowUp === 'abandon' || next.wdrFollowUp === 'seen' ? next.wdrFollowUp : 'firstLight';
+    next.szHold = next.szHold === 'outflank' || next.szHold === 'reach' ? next.szHold : 'turn';
     next.inputs = Array.isArray(next.inputs) ? next.inputs.filter((i) => i && typeof i.path === 'string' && /^[A-Za-z0-9_.]+$/.test(i.path) && typeof i.value === 'number' && Number.isFinite(i.value)) : [];
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
@@ -853,6 +862,8 @@ export default class Wargame {
     }
     const o = this._opts.dataset;
     sc.data = { bundle: o.bundle, ...(o.orbat ? { orbat: o.orbat } : {}), ...(o.doctrine ? { doctrine: o.doctrine } : {}) };
+    // phase 13: an example's covering troops' battle holds its DLs by the rule set now (wargame.szHold)
+    const szDls = holdSz(sc, this._opts.szHold);
     this.clearExample();
     const notes: string[] = [];
     if (planDoc) {
@@ -887,12 +898,25 @@ export default class Wargame {
         ...notes,
         'Gather again reads what is on the map then; "The plan on the map" takes the example\'s symbols off.',
       ],
-      counts: { own, en: sc.units.length - own, courses: sc.courses.length, options: sc.enOptions?.length ?? 0, gates: sc.courses.reduce((n, c) => n + (c.gates?.length ?? 0), 0) },
+      counts: { own, en: sc.units.length - own, courses: sc.courses.length, options: sc.enOptions?.length ?? 0, gates: sc.courses.reduce((n, c) => n + (c.gates?.length ?? 0), 0), ...(szDls != null ? { szDls } : {}) },
     };
     const ring = sc.area?.ring ?? [];
     if (ring.length >= 3) this._fit(ring);
     this._render();
     return this._built;
+  }
+
+  /**
+   * Phase 13: how long a DL of the covering troops' battle holds (wargame.szHold), set from the Start view: the plan on
+   * the map is gathered again; an example in play takes it on its scenario as it is.
+   */
+  setSzHold(h: 'turn' | 'outflank' | 'reach'): void {
+    if (h !== 'turn' && h !== 'outflank' && h !== 'reach') return;
+    this._opts = { ...this._opts, szHold: h };
+    if (this._exampleId && this._built?.scenario) {
+      holdSz(this._built.scenario, h);
+      this._render();
+    } else void this.gather();
   }
 
   /** Take the example's symbols off the map (one undo step), if one is placed. */
@@ -1127,6 +1151,7 @@ export default class Wargame {
           attack: this._attackFig,
           withdrawal: this._wdrFig,
           wdrFollowUp: o.wdrFollowUp,
+          szHold: o.szHold,
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);
@@ -1418,6 +1443,7 @@ export default class Wargame {
       examples: this._examples,
       exampleId: this._exampleId,
       exampleGates: this._exGates,
+      szHold: this._opts.szHold,
       exampleCourses: this._exGraphics.length
         ? [...this._exShown.entries()].map(([id, shown]) => ({ id, label: this._exNames.get(id) ?? id, shown, count: this._exGraphics.filter((g) => String(g?.attributes?.pbPlanId ?? '') === id).length }))
         : null,

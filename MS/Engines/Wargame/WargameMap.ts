@@ -50,6 +50,8 @@ const WATER = [60, 150, 200];
 // Phase 12 (the advance to contact): the axis (blue, long dash), a bound or report line across it (grey); where the
 // leading troops make contact (hollow red diamond), the En unit or posn met (red circle), a water feature on the axis
 // (blue-green square).
+// Phase 13 (the covering troops' battle): a DL (blue, thick, dash-dot), the BHOL (blue, thick), the En follow-up's way
+// round a DL's open end (red, dash-dot); a KG (orange area, dashed, as a killing area); a passage point as phase 10's.
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
   'wdr-foot': { c: OWN, width: 3, dash: 'dash' },
   'wdr-drive': { c: OWN, width: 4, dash: 'solid' },
@@ -61,6 +63,9 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'x-obstacle': { c: WATER, width: 6, dash: 'solid' },
   'adv-axis': { c: OWN, width: 4, dash: 'long-dash' },
   'adv-line': { c: GREY, width: 3, dash: 'solid' },
+  'sz-dl': { c: OWN, width: 4, dash: 'dash-dot' },
+  'sz-bhol': { c: OWN, width: 5, dash: 'solid' },
+  'sz-flank': { c: EN, width: 3, dash: 'dash-dot' },
   seen: { c: SEEN, width: 5, dash: 'solid' },
   exposed: { c: EXPOSED, width: 5, dash: 'dash' },
   'en-way-after': { c: EN, width: 3, dash: 'dot' },
@@ -112,6 +117,7 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
 const POLY_STYLE: Record<string, { c: number[]; fill: number; dash: string }> = {
   obstacle: { c: OBST, fill: 0.18, dash: 'solid' },
   'killing-area': { c: FIRE, fill: 0.14, dash: 'dash' },
+  'sz-kg': { c: FIRE, fill: 0.14, dash: 'dash' },
 };
 
 /** Label text in a map label: plain, short. */

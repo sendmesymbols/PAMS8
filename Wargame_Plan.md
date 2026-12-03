@@ -17,7 +17,9 @@ vehicles counted apart, only ex14 changes. Phases 11 to 14 (the operations still
 2026, one session each; Phase 11 (the water crossing and bridgehead) planned, its choices settled and built 3 Dec 2026
 (see "Phase 11 as built"), committed the same day in both repositories, not pushed; Phase 12 (the advance to
 contact) planned, its choices settled and built 3 Dec 2026 (see "Phase 12 as built"), committed the same day in both
-repositories, not pushed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+repositories, not pushed; Phase 13 (the C Tps / SZ battle) planned and its choices settled 3 Dec 2026
+while Phase 12 was being built, built the same day (see "Phase 13 as built"), committed in both repositories, not
+pushed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1827,6 +1829,138 @@ one run). What changed from the plan:
    the contact's time against the light, and puts the runs' share in words (in no run / in every run / n runs in 10,
    GeoCore `lightOddsWords`). No other finding changes.
 
+### Phase 13: the covering troops (C Tps) / security zone battle timed (planned 3 Dec 2026)
+
+**Why.** The Intelligent Deployment tab builds the C Tps battle at BG level (`bg-ctps-two-up`, `-three-up`, `-narrow`:
+SZB p 17 para 28 b options 1-3) and at Cbt Gp level (`cbtgp-ctps-opt1` / `-opt2` / `-opt3`: pp 16-17 para 28 a), and a
+Div defence lays its SZ in front of the FDL by the ground (`PlanSz`: the C Tps per forward Bde, in the desert DLs to a
+BHOL; `div-def-two-up`, `div-def-three-axes`). Gather reads every one of them as a defence (the recipes' task is
+`defence`): the CATs are "posns" the En attacks from H, the DLs, the mask posn, the fall-back routes, the BHOL and its
+passage points are not read, and nothing times the fall back. The plan check's own Delay row (`PlanCtps.ctpsRows`)
+counts DLs x 3 h / 6 h (SZB p 19 para 31) against the delay ordered, with no ground, no En and no light.
+
+**What it answers** (times from H; H is the En's lead at the start of his approach, as for a delay):
+1. **The mask posn**: the tk tp ambushes the En's leading Sqn gp and joins the CAT on DL 1 (SZB p 19 para 32 c): back
+   before the En is within DL 1's reach, n in 10, with the margin.
+2. **Each DL**: contact (the En's lead within the CATs' reach), held until it falls back (choice 1), each CAT back along
+   its fall-back route to the next DL (by day, mounted, the IPB rates on the ground, SZB pp 20-21 para 32 l: the route's
+   going and cover named) before the En's lead is within the next DL's reach, n in 10, with the margin; alternate DLs
+   (the narrow option, two BGs of a Cbt Gp) leap-frog as Phase 10's alternate delay.
+3. **The killing grounds**: the time the En's lead spends in each KG under the posns ahead and astride (the `fires`
+   model's killing-area time, SZB p 13 para 25 e).
+4. **The BHOL and the passage**: the last CAT through the passage points to the RV before the En's lead is within the
+   reach of the BHOL (the holding unit's screens, SZB pp 21-22 para 35, Fig 4), n in 10; two CATs at one passage point
+   queue (Phase 10's rule).
+5. **The delay gained**: the En's lead from DL 1 to the BHOL, ranges, against the delay ordered (the Aprc's Limitations,
+   `delayFor`; SZB p 26 para 41 f "delay the en for 48 hrs ..."), and the main defence's time to get ready.
+6. **Losses** (choice 3).
+
+**Choices, settled by the user on 3 Dec 2026** (build to them; do not reopen):
+1. **How long a DL holds: a setting with all three rules, the book's turn the default** (user: "Default is 1, add all
+   others in options. Make the description in options clear and crisp"). Setting `wargame.szHold`, offered in the
+   board's Start view and the Ctrl+K widget with one short line each:
+   - `turn` (default) **Book's turn: a DL holds 3 h from contact.** The time the En's shallow manoeuvre takes to turn
+     it (SZB p 19 para 31 a; the CATs fall back when outflanked by his follow-up Regt gp, p 20 para 32 f); the deep
+     manoeuvre's 6 h (para 31 b) given beside as the most a DL can give; the En's lead is held at the DL's reach
+     meanwhile (his frontal pressure, pp 7-8 para 15).
+   - `outflank` **Outflanking routed: a DL holds until the En gets round it.** His follow-up force is routed from his
+     lead at contact round the DL's nearer open end, outside the CATs' reach, on the class grid at his mover's rates, to
+     the shallow manoeuvre's depth behind the DL (10-15 km, SZB p 19 para 31 a); the DL falls back when it arrives (E:
+     the force, the flank and the depth are the service's reading, said in the finding).
+   - `reach` **March only: a DL holds until the En is within its reach.** Phase 10's hold rule; the delay is his march
+     between the DLs (ex4 gave 29 min against 12 h).
+   Under every rule a time stated for a DL (a phase line's DTG, the Aprc) overrides.
+2. **What is read as a C Tps battle: the C Tps plans and a Div defence's SZ.** The six BG / Cbt Gp recipes as their own
+   course (kind `delay`), and a Div defence's C Tps on its DLs to the BHOL (desert) or its screen ahead of the FDL
+   (plains), the En reaching the FDL later by the delay they gain.
+3. **Losses: own losses only.** The C Tps' losses over the hours each CAT is in contact at the attrition stand-in's
+   rates (LSF p 50, the owner's ruling of 1 Dec 2026) against "while remaining a viable force" (the breakpoint's 30 %,
+   TC 3-09.81 p 3-22; SZB p 4 para 8); the % of casualties inflicted on the En is a fight, not judged (data gap 3).
+
+**Contract** (additive; contract stays 1; schema tests; GeoCore `docs/wargame.md`):
+- `WdrHold.rule?: 'reach' | 'turn' | 'outflank'` (absent = `reach`, Phase 10 unchanged; Gather sends the setting
+  for a C Tps group); `turnH` from WargameDoctrine `sz.turnH.shallow` 3 / `.deep` 6 and `sz.shallowDepthM` 10-15 km
+  (SZB p 19 para 31, R).
+- `WdrPosn.line?: LonLat[]`: a DL or the BHOL as a line; a group taking post on it takes the point where its route
+  meets it (else its nearest point).
+- `WdrGroup.role?: 'mask' | 'cat' | 'ctps'`; `Withdrawal.technique?: 'successive' | 'alternate'`; `Withdrawal.sz?:
+  { bhol: string (a posn id); kgs?: string[] (killing areas by id) }`.
+- A defence course may carry `withdrawal` (kind `delay`) for its C Tps (choice 2): its En options are held at each DL
+  as the C Tps course's are, then go on to the FDL.
+- Outcomes as Phase 10's, plus `wdr.<course>.dl.<posn>.{contactH, fallH, turnedH}`, `wdr.<course>.gainedH`.
+
+**GeoCore**
+- `withdraw` (Phase 10's model): the `turn` and `outflank` holds; the En option's lead held at each held DL's reach
+  until it falls back (only under those two, so every Phase 10 test and example stays the same byte for byte); DL
+  lines; the mask
+  posn's race; BHOL passage; findings **Mask posn back** (`f-wdr-<c>-mask`), **DL n: held, fell back, back before
+  the En** (`-dl<k>`), **Through the BHOL** (`-bhol`), **Delay gained** (`-gained`, against `delayFor`).
+- `fires`: the C Tps' KGs as killing areas (time of the En's lead in each). `attrition` (choice 3): own losses over the
+  contact windows.
+- Tests on the synthetic bundle: hand-worked holds (3 h from contact), a fall-back route at the day rate, the mask posn
+  just in time and just late, alternate DLs, two CATs queuing at one passage point, the delay gained against
+  `delayFor`, a stated DL time overriding, each of the three hold rules on one scenario; the same bytes at 1 and 8
+  workers; every Phase 9-12 test unchanged.
+
+**PAMS8**
+- Gather (`readCtps` beside `readWithdrawal`): a course whose recipe is `bg-ctps-*` / `cbtgp-ctps-*` gets kind `delay`
+  and a withdrawal: posns DL 1 (round the forward CATs), DL 2, DL 3 (lines), the BHOL (line, its `pp*`, the `rv`);
+  groups the forward CATs (or BGs) holding DL 1 back along `rtA` / `rtB` to DL 2 and on, the depth / reserve CAT, the
+  mask tp (`mask`) holding its point to DL 1; KGs (`kg*`) to the fires model; units by role, else the Own unit inside.
+  A Div defence (choice 2): its `ctps` points, `dl` lines and `bhol` as the C Tps' withdrawal on the defence course.
+  The Aprc's `delayH`, `casPct`, `viable` as now. Setting `wargame.szHold` (`turn` default, `outflank`, `reach`) in
+  Settings.json, the manifest and the Start view's chips, each with its one-line description.
+- Board: Start counts DLs, CATs; the clock's Own lane the holds and fall backs, the En lane his lead held at each DL;
+  map styles `sz-dl`, `sz-mask`, `sz-bhol`; THE C TPS BATTLE in the Aprc text.
+- Examples (numbers after Phase 12's ex17 / ex18): ex19 a BG C Tps battle (two up, the desert), ex20 a Cbt Gp
+  option 1, ex21 a Div defence in the desert with its SZ; real places, the En drawn; geometry and terrain files as
+  part C.
+- Agreement (`fixtures.mjs`): `PlanCtps`'s Delay row (DLs x 3 h) against the service with the En's march set to nil.
+- Docs: `23-wargame.md` "Phase 13", the CLAUDE.md Wargame line.
+
+**Done when:** the BG example on the real bundle gives the mask posn's race, each DL held and fallen back with its
+margin, the KG times, the passage through the BHOL and the delay gained against the delay ordered; GeoCore passes with no
+PAMS8 file present; `run.mjs`, `doctrine.mjs`, `fixtures.mjs` pass; every earlier example gives the same findings, byte
+for byte, on the same seed.
+
+**Phase 13 as built (3 Dec 2026).** Built as planned, to the user's three choices; done when met: ex19 (a BG two up,
+Cholistan opposite Khajuwala) at book rates gives the mask posn back to DL 1 at H+0:37 with 0 min to spare, DL 1, 2 and
+3 each held 3 h from contact (H+0:37, H+3:59, H+7:17) with each CAT's margin back to the next (0-13 min to spare; two
+late, the posn's fire masked while they come through), the En 3 h 08 min in KG 1 on each option, the last CAT through
+the BHOL at H+10:43, 15 min after the En is at it, and 9 h 57 min gained, 1 h 32 min short of the 12 h ordered (the
+DLs' holds 9 h of it); ex20 (a Cbt Gp, option 1) meets its 8 h; ex21 (a Div defence in the Thar with its SZ) holds the
+En on three DLs, brings him on to the end of his approach 1.9 km past the BHOL at H+10:43, and times the defence's own
+move against him held (release by H+10:20). GeoCore `go test ./internal/wargame/...` passes on the synthetic bundle
+alone (TestSZAlternateDLs, TestSZQueueAtOnePassagePoint, TestSZMaskRace, TestCoveringTroopsDeterministic at 1 and 8
+workers), and TestAgreementCoveringTroops against `fixtures.mjs`'s 4 C Tps cases (to the minute); `run.mjs` 554 (653
+with the service: ex19 under each of the three rules, ex21), `doctrine.mjs` 744, aprc-test 427, `szb.mjs` 79; every
+earlier example (33 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7,
+one run and 20 runs). What changed from the plan:
+1. **The contract carries the rule once per course**: `Withdrawal.sz { hold, level, technique, bhol, kgs }` (kgs are
+   areas, not ids), not `WdrHold.rule`; `WdrPosn.kind` (dl, bhol, mask, screen, fdl) and `line`; `WdrGroup.role` (mask,
+   cat, bg, ctps) and `route`. A hold's `untilH` (a DL's DTG) overrides the rule. Outcomes `held.<posn>Min` and
+   `gainedH` per En option.
+2. **Findings by Phase 10's ids where they say the same**: the mask posn's race is its group's `-g<k>-back` (not
+   `-mask`); the delay gained is `-delay-<opt>`, with the DLs' share and the delay ordered (not `-gained`); new are
+   `-dl<k>`, `-kg-<opt>`, `-bhol` and `-losses`.
+3. **The KGs are timed in `withdraw`**, on the En's held way (the holds inside a KG counted), not in `fires`: the fires
+   model reads the approach unheld, and its "does not pass through it" for a KG on another approach stands beside.
+4. **The outflanking rule's figures**: the follow-up goes round the DL's nearer open end `sz.flankClearM` 500 m (M)
+   outside its reach, to the shallow manoeuvre's depth, `PlanDoctrine securityZone.ctps.enShallowDepthM` 10-15 km (D,
+   SZB p 19 para 31 a; added beside `enShallowH`, checked by `verify.py`). Each En option is held at a DL on its own; the
+   DL falls back at the soonest (`sz.eachOption`, E); the En's lead is held at the DL's reach (`sz.holdLead`, E).
+5. **A C Tps plan's what-if moves are left out, said**: the plan check reads the C Tps plan as a defence, so its Sup /
+   C Pen moves are a defence's, not the CATs'; a Div defence keeps its own and they are timed against the En held
+   (timespace `szHeld`).
+6. **Bodies of one name told apart**: a Div defence draws a C Tps per forward Bde; Gather names them (L) / (R) facing the
+   En (numbered from the left when more than two), the units too, so the losses and moves name each.
+7. **The En's approach on past the last posn**: drawn on to the FDL (ex21), its end is named in the follow-up finding,
+   later by the DLs' holds (`szPastLastM` 100 m, M: wording only).
+8. **No new clock lanes**: each body's legs and the En's lead held show on Phase 10's lanes (`currentGroups`).
+9. **Data gap, not fixed**: the ORBAT gives the MIB Coy and the Tk Sqn (the CATs' unit types) no weapons, so a DL's
+   reach is the posn itself and each race is tight (0-3 min); the ex19 delay misses 12 h by the march, not the holds.
+   The lead of both En options is the same unit in ex19 and ex21 (Gather's lead choice, as before Phase 13).
+
 ---
 
 ## 12. Testing
@@ -2031,6 +2165,15 @@ speeds on the road, the IPB rates across country, wet and light; the road rules'
 beside it); 2 contact with the En units and posns on the map (their longest direct-fire weapon's reach) and with the
 En options moving toward the advance (a meeting engagement); 3 the leading troops go on at a bound, a bound halt only
 as the user's input `advance.boundHaltMin`. See "Phase 12".
+
+Phase 13 choices (3 Dec 2026), **settled by the user the same day**: 1 how long a DL holds is a setting with all three
+rules, the book's turn the default (user: "Default is 1, add all others in options. Make the description in options
+clear and crisp"): `wargame.szHold` `turn` (a DL holds 3 h from contact, SZB p 19 para 31 a), `outflank` (until the
+En's follow-up force, routed round the DL on the ground, gets round it), `reach` (Phase 10's rule, his march only); a
+time stated for a DL overrides each; 2 the six BG / Cbt Gp C Tps plans as their own course and a Div defence's SZ (its
+C Tps on the DLs to the BHOL, its screen in the plains), the En reaching the FDL later by the delay they gain; 3 own
+losses only (the attrition stand-in over each CAT's hours in contact against "while remaining a viable force"), the
+casualties inflicted on the En not judged. See "Phase 13".
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 

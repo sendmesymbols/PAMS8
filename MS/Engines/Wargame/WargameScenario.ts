@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
+import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrArea, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -58,6 +58,11 @@ export interface ScenarioOptions {
    * withdrawal and a delay are made in contact: the En follows from H.
    */
   wdrFollowUp?: 'firstLight' | 'abandon' | 'seen' | null;
+  /**
+   * Phase 13 (wargame.szHold, 3 Dec 2026): how long a DL of the covering troops' battle holds: `turn` the book's 3 h
+   * from contact (the default), `outflank` until the En's follow-up gets round it, `reach` until he is within its reach.
+   */
+  szHold?: 'turn' | 'outflank' | 'reach' | null;
 }
 
 /** Phase 9: the figures Gather reads an Own attack and the En counter-attacks with. */
@@ -188,7 +193,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number; advAxes?: number; advEchelons?: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number; advAxes?: number; advEchelons?: number; szDls?: number };
 }
 
 const R = 6378137;
@@ -968,8 +973,11 @@ export function wdrKindOfRecipe(id: string | null | undefined): 'night' | 'day' 
   return null;
 }
 
-/** What Gather read of a course's withdrawal, for the follow-up, the area and the counts. */
-interface WdrRead { kind: 'night' | 'day' | 'delay'; pts: LonLat[]; groups: number; posns: number }
+/**
+ * What Gather read of a course's withdrawal, for the follow-up, the area and the counts. `divSz`: a Div defence's SZ
+ * (phase 13), its course still a defence.
+ */
+interface WdrRead { kind: 'night' | 'day' | 'delay'; pts: LonLat[]; groups: number; posns: number; divSz?: boolean; dls?: number }
 
 /**
  * Phase 10: a course's withdrawal from its built plan's symbols (pbRole: the posns, the routes back, the EPs, the
@@ -1286,6 +1294,234 @@ function readWithdrawal(
   return { kind, pts, groups: groups.length, posns: wp.length };
 
   function centreLL(r: LonLat[]): LonLat { return r7(midLL(r)); }
+}
+
+// ── Phase 13: the covering troops' battle in the SZ, from a built C Tps plan or a Div defence's SZ ─────────────────
+
+/**
+ * Phase 13: every covering troops' battle of a scenario held by `hold` (wargame.szHold, set from the Start view on an
+ * example already built); the number of DLs they hold, null when the scenario has none.
+ */
+export function holdSz(sc: Scenario, hold: 'turn' | 'outflank' | 'reach'): number | null {
+  let n: number | null = null;
+  for (const c of sc.courses ?? []) {
+    const sz = c.withdrawal?.sz;
+    if (!sz) continue;
+    sz.hold = hold;
+    n = (n ?? 0) + (c.withdrawal!.posns ?? []).filter((p) => p.kind === 'dl').length;
+  }
+  return n;
+}
+
+/** A built C Tps recipe's level (SZB: the BG options 1-3, the Cbt Gp options 1-3), null when it is not one. */
+export function ctpsLevelOfRecipe(id: string | null | undefined): 'bg' | 'cbtgp' | null {
+  const s = String(id ?? '');
+  if (/^bg-ctps-/.test(s)) return 'bg';
+  if (/^cbtgp-ctps-/.test(s)) return 'cbtgp';
+  return null;
+}
+/** The C Tps layout fought on alternate DLs: the BG's narrow sector, the forward CAT back through the one behind (SZB p 17 para 28 b (3), Fig 3 p 16). */
+const CTPS_ALTERNATE = /^bg-ctps-narrow(-|$)/;
+/** wargame.szHold in a line each (the setting's own options say the same). */
+export const SZ_HOLD_WORDS: Record<'turn' | 'outflank' | 'reach', string> = {
+  turn: "Book's turn: a DL holds 3 h from contact.",
+  outflank: 'Outflanking routed: a DL holds until the En gets round it.',
+  reach: 'March only: a DL holds until the En is within its reach.',
+};
+/** Killing ground / killing area / engagement area keys (as Gather reads killing areas for the fires). */
+const SZ_KG_KEYS = new Set(['25242300', '25242302', '25151300']);
+/** A body stands on a DL when it is no more than this far ahead of it (M: the plan lays a CAT's front edge on the DL). */
+const SZ_ON_DL_M = 500;
+/** A drawn fall-back route serves a body whose place its start lies within this distance of (M). */
+const SZ_ROUTE_FROM_M = 3000;
+/** A passage point serves the BHOL when it lies within this distance of it (M). */
+const SZ_PP_M = 3000;
+
+/**
+ * Phase 13: a course's covering troops' battle (SZB, C&SC 2010) as a delay with an sz block. A built C Tps plan (the
+ * Intelligent Deployment tab's `bg-ctps-*` / `cbtgp-ctps-*`): the mask posn (held until the En is within its reach, then
+ * back to DL 1, p 19 para 32 c), the DLs in order back (each held by wargame.szHold), the BHOL with its passage points
+ * (pp 21-22 para 35), the KGs; each CAT (a Cbt Gp's BGs) holds every DL from the one it stands on, in turn (successive,
+ * pp 14-15), or every other one in the narrow sector (alternate, p 16), along its fall-back route as drawn, then goes
+ * through the BHOL. A Div defence's SZ: in the desert the C Tps on DL 1 hold each DL to the BHOL; elsewhere (no DLs) they
+ * are a screen ahead of the FDL, held until the En is within its reach, then back through the FDL (SZB p 3 para 6).
+ * A DL's phase-line DTG holds it until then instead of the rule. No fighting is judged.
+ */
+function readCtps(
+  c: Course, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, units: ScenarioUnit[],
+  dtgOf: Map<string, string>, o: ScenarioOptions, notes: string[], missing: Missing[],
+): WdrRead | null {
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const mine = syms.filter((s) => s.pts.length && c.planId && planOf(s) === c.planId);
+  if (!mine.length) return null;
+  const recipeOf = (s: DrawnSymbol) => String(s.pbRecipe ?? attrsOf.get(String(s.id))?.pbRecipe ?? '');
+  const recipeId = mine.map(recipeOf).find((r) => ctpsLevelOfRecipe(r) || /^div-def-/.test(r)) ?? '';
+  const courseUnits = units.filter((u) => u.side === 'own' && c.units.includes(u.id));
+  const level: 'bg' | 'cbtgp' | 'div' | null = ctpsLevelOfRecipe(recipeId) ?? (/^div-def-/.test(recipeId) && courseUnits.some((u) => u.role === 'ctps') ? 'div' : null);
+  if (!level) return null;
+  const ll = (pts: { x: number; y: number }[]) => pts.map(toLonLat).map(r7);
+  const word = (s: DrawnSymbol | null | undefined, fb: string) => (s?.label || '').trim() || fb;
+  const plain = (s: string) => s.replace(/\s*\(\d+\)$/, '');
+  const roleIs = (re: RegExp) => mine.filter((s) => s.pbRole && re.test(String(s.pbRole)));
+  const numOf = (s: DrawnSymbol) => Number((String(s.pbRole).match(/\d+/) ?? word(s, '').match(/\d+/) ?? ['0'])[0]);
+  const dlSyms = roleIs(/^dl\d*$/).filter((s) => s.pts.length >= 2).sort((a, b) => numOf(a) - numOf(b));
+  const bholSym = roleIs(/^bhol$/).find((s) => s.pts.length >= 2) ?? null;
+  const fdlSym = level === 'div' ? roleIs(/^fdl$/).find((s) => s.pts.length >= 2) ?? null : null;
+  const bodiesU = level === 'div' ? courseUnits.filter((u) => u.role === 'ctps') : courseUnits.filter((u) => /^(fwd[LCR]|depth|res)Unit$/.test(u.role ?? ''));
+  const maskU = level === 'div' ? null : courseUnits.find((u) => u.role === 'mask') ?? null;
+  const hq = level === 'div' ? null : courseUnits.find((u) => u.role === 'hq') ?? null;
+  const endSym = bholSym ?? fdlSym;
+  const who = level === 'bg' ? 'CAT' : level === 'cbtgp' ? 'BG' : 'C Tps';
+  if (!bodiesU.length || !endSym) {
+    missing.push({ id: `sz-${c.id}`, text: `Course ${c.id} (${c.label}): ${!bodiesU.length ? `no ${who} unit on the map` : `no ${level === 'div' ? 'BHOL or FDL' : 'BHOL'} drawn`}, so its covering troops' battle is not timed.`, fix: 'Place the plan again.', blocking: false });
+    return null;
+  }
+  const lat0 = toLonLat(endSym.pts[0])[1];
+  const F = flatAt(lat0);
+  const back = (q: XYm): LonLat => r7([q.x / (111320 * Math.cos(lat0 / DEG)), q.y / 110574]);
+  const midXY = (pts: LonLat[]) => { const p = pts.map(F); return { x: p.reduce((a, q) => a + q.x, 0) / p.length, y: p.reduce((a, q) => a + q.y, 0) / p.length }; };
+  // the way back: from DL 1 (else the C Tps) to the BHOL (else the FDL)
+  const start = dlSyms.length ? midXY(ll(dlSyms[0].pts)) : midXY(bodiesU.map((u) => u.at));
+  const end = midXY(ll(endSym.pts));
+  const L = Math.hypot(end.x - start.x, end.y - start.y) || 1;
+  const ax = { x: (end.x - start.x) / L, y: (end.y - start.y) / L };
+  const backOf = (p: XYm) => (p.x - start.x) * ax.x + (p.y - start.y) * ax.y;
+  const acrossOf = (p: XYm) => (p.x - start.x) * -ax.y + (p.y - start.y) * ax.x;
+  /** The nearest point of a line (or a point) from a place. */
+  const nearestOn = (pts: LonLat[], from: LonLat): LonLat => {
+    const q = pts.map(F), p = F(from);
+    if (q.length === 1) return pts[0];
+    let best = q[0], bd = Infinity;
+    for (let j = 0; j + 1 < q.length; j++) {
+      const a = q[j], b = q[j + 1], dx = b.x - a.x, dy = b.y - a.y, LL = dx * dx + dy * dy;
+      const t = LL ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / LL)) : 0;
+      const x = { x: a.x + t * dx, y: a.y + t * dy }, d = Math.hypot(x.x - p.x, x.y - p.y);
+      if (d < bd) { bd = d; best = x; }
+    }
+    return back(best);
+  };
+
+  // ── the posns, in order back: the mask posn, the DLs (a screen off the desert), the BHOL (the FDL) ──
+  const posns: WdrPosn[] = [];
+  const dlIdx: number[] = []; // the posn index of each DL
+  if (maskU) posns.push({ id: 'mask', label: 'Mask posn', kind: 'mask', ring: [r7(maskU.at)], units: [maskU.id] });
+  dlSyms.forEach((s, i) => {
+    const line = ll(s.pts);
+    dlIdx.push(posns.length);
+    posns.push({ id: s.pbRole === 'dl' ? `dl${i + 1}` : String(s.pbRole), label: word(s, `DL ${i + 1}`), kind: 'dl', ring: [back(midXY(line))], line });
+  });
+  let screen = false;
+  if (!dlSyms.length && level === 'div') {
+    // off the desert the C Tps are a screen and adv posn ahead of the FDL (SZB p 3 para 6), no DLs
+    screen = true;
+    const across = [...bodiesU].sort((a, b) => acrossOf(F(a.at)) - acrossOf(F(b.at))).map((u) => r7(u.at));
+    posns.push({ id: 'screen', label: 'C Tps screen', kind: 'screen', ring: [back(midXY(across))], ...(across.length >= 2 ? { line: across } : {}), units: bodiesU.map((u) => u.id) });
+  }
+  const endLine = ll(endSym.pts);
+  const endPosn: WdrPosn = { id: bholSym ? 'bhol' : 'fdl', label: word(endSym, bholSym ? 'BHOL' : 'FDL'), kind: bholSym ? 'bhol' : 'fdl', ring: [back(midXY(endLine))], line: endLine };
+  const pps = mine.filter((s) => s.key === PP_KEY).map((s) => r7(toLonLat(s.pts[0]))).filter((p) => distTo(F(p), endLine.map(F)) <= SZ_PP_M);
+  if (pps.length) endPosn.passage = pps;
+  posns.push(endPosn);
+
+  // ── the bodies: each CAT (BG, the C Tps) from the DL it stands on, in turn (successive) or every other (alternate) ──
+  const alternate = level !== 'div' && CTPS_ALTERNATE.test(recipeId);
+  const dlBack = dlSyms.map((s) => backOf(midXY(ll(s.pts))));
+  const firstDl = (u: ScenarioUnit) => {
+    const b = backOf(F(u.at));
+    let k = 0;
+    dlBack.forEach((d, i) => { if (d <= b + SZ_ON_DL_M) k = i; });
+    return k;
+  };
+  const routes = roleIs(/^rt[A-Z]$/).filter((s) => s.pts.length >= 2).map((s) => ({ line: ll(s.pts), used: false }));
+  const routeFor = (u: ScenarioUnit) => {
+    const r = routes.filter((x) => !x.used).map((x) => ({ x, d: metres(u.at, x.line[0]) })).filter((x) => x.d <= SZ_ROUTE_FROM_M).sort((a, b) => a.d - b.d)[0]?.x;
+    if (r) r.used = true;
+    return r?.line ?? null;
+  };
+  // bodies of one name (a Div defence's C Tps, one per forward Bde) told apart by their side, facing the En: (L) / (R),
+  // or numbered from the left when more than two
+  const bodyName = new Map<string, string>();
+  const byName = new Map<string, ScenarioUnit[]>();
+  for (const u of bodiesU) { const n = plain(u.label ?? u.id); byName.set(n, [...(byName.get(n) ?? []), u]); }
+  for (const [n, us] of byName) {
+    // acrossOf grows to the left of the way back, so to the right facing the En
+    const sorted = [...us].sort((a, b) => acrossOf(F(a.at)) - acrossOf(F(b.at)));
+    sorted.forEach((u, i) => bodyName.set(u.id, sorted.length === 1 ? n : `${n} ${sorted.length === 2 ? (i ? '(R)' : '(L)') : i + 1}`));
+    // the unit takes the name too, so every finding that names it (its losses, its moves) tells them apart
+    if (sorted.length > 1) for (const u of sorted) u.label = bodyName.get(u.id)!;
+  }
+  // the C Tps are mobile troops, tank and mech heavy (SZB p 17 para 28 b-c): a body whose symbol shows it on foot rides
+  const movers = o.movers && o.movers.length ? o.movers : null;
+  const rode: string[] = [];
+  for (const u of bodiesU) {
+    if ((u.mover === 'dismounted' || u.mover === 'foot' || u.mover === 'generic') && (!movers || movers.includes('tracked'))) { u.mover = 'tracked'; rode.push(plain(u.label ?? u.id)); }
+  }
+  const groupRole: WdrGroup['role'] = level === 'bg' ? 'cat' : level === 'cbtgp' ? 'bg' : 'ctps';
+  const groups: WdrGroup[] = [];
+  const gid = () => `g${groups.length + 1}`;
+  const holdersOf = new Map<string, Set<string>>();
+  // the HQ goes back with the body nearest it
+  const hqWith = hq ? [...bodiesU].sort((a, b) => metres(hq.at, a.at) - metres(hq.at, b.at))[0] : null;
+  if (maskU) groups.push({ id: gid(), label: plain(maskU.label ?? 'Mask Tp'), role: 'mask', units: [maskU.id], hold: { posn: 'mask' }, to: dlSyms.length ? posns[dlIdx[0]].id : endPosn.id, mounted: true });
+  for (const u of bodiesU) {
+    const withHq = hqWith === u && !!hq;
+    const us = withHq ? [u.id, hq!.id] : [u.id];
+    const name = withHq ? `${bodyName.get(u.id)}, ${plain(hq!.label ?? 'HQ')}` : bodyName.get(u.id)!;
+    if (screen) {
+      groups.push({ id: gid(), label: name, role: groupRole, units: us, hold: { posn: 'screen' }, to: endPosn.id, mounted: true });
+      continue;
+    }
+    const k0 = firstDl(u);
+    const seq: number[] = [];
+    for (let k = k0; k < dlSyms.length; k += alternate ? 2 : 1) seq.push(k);
+    seq.forEach((k, i) => {
+      const from = posns[dlIdx[k]];
+      const to = i + 1 < seq.length ? posns[dlIdx[seq[i + 1]]] : endPosn;
+      if (!holdersOf.has(from.id)) holdersOf.set(from.id, new Set());
+      holdersOf.get(from.id)!.add(u.id);
+      const g: WdrGroup = { id: gid(), label: `${name} from ${from.label}`, role: groupRole, units: us, hold: { posn: from.id }, to: to.id, mounted: true };
+      if (i === 0) {
+        // its fall-back route as drawn from its posn, else straight from where it stands (the service goes round NO-GO)
+        const drawn = routeFor(u);
+        g.route = drawn ? [r7(u.at), ...drawn] : [r7(u.at), nearestOn(to.line ?? to.ring, u.at)];
+      }
+      groups.push(g);
+    });
+  }
+  for (const k of dlIdx) {
+    const h = holdersOf.get(posns[k].id);
+    if (h?.size) posns[k].units = [...h];
+  }
+  // a DL's phase-line DTG holds it until then (the rule overridden for that DL): hours from H on D Day
+  const hm = HHMM.test(o.hLocal ?? '') ? Number(o.hLocal.slice(0, 2)) * 60 + Number(o.hLocal.slice(3, 5)) : null;
+  const stated: string[] = [];
+  dlSyms.forEach((s, i) => {
+    const dtg = (dtgOf.get(String(s.id)) ?? '').trim();
+    if (!dtg) return;
+    const m = dTimeMin(dtg);
+    if (m == null || hm == null) { notes.push(`${word(s, 'A DL')} ${dtg}: not read (${m == null ? 'not a D-time' : 'H is not set'}); it holds by the rule set.`); return; }
+    const untilH = Math.round(((m - hm) / 60) * 1e4) / 1e4;
+    for (const g of groups) if (g.hold?.posn === posns[dlIdx[i]].id) g.hold.untilH = untilH;
+    stated.push(`${posns[dlIdx[i]].label} until ${dtg}`);
+  });
+  // the KGs: the plan's own (a C Tps plan), else (a Div defence) those ahead of the BHOL
+  const kgSyms = mine.filter((s) => SZ_KG_KEYS.has(s.key) && s.pts.length >= 3 && (level !== 'div' || backOf(midXY(ll(s.pts))) < backOf(end) - 1));
+  const kgs: WdrArea[] = kgSyms.map((s, i) => ({ id: /^kg\d+$/.test(String(s.pbRole)) ? String(s.pbRole) : `kg${i + 1}`, label: word(s, `KG ${i + 1}`), ring: ll(s.pts) }));
+  const hold = o.szHold ?? 'turn';
+  const w: Withdrawal = { kind: 'delay', groups, posns, sz: { hold, level, technique: alternate ? 'alternate' : 'successive', bhol: endPosn.id, ...(kgs.length ? { kgs } : {}) } };
+  c.withdrawal = w;
+  // what was read, said
+  const what = level === 'bg' ? "the BG's C Tps battle" : level === 'cbtgp' ? "the Cbt Gp's C Tps battle" : "the Div's SZ";
+  const rule = SZ_HOLD_WORDS[hold].replace(/^[^:]*: a DL holds /, '').replace(/\.$/, '');
+  const dlWords = dlSyms.length
+    ? `${dlSyms.length} DL${dlSyms.length > 1 ? 's' : ''} on ${alternate ? 'alternate lines (each body every other DL, SZB p 16)' : 'successive lines (each body every DL in turn, SZB pp 14-15)'}, each held ${rule} (wargame.szHold: ${hold})${stated.length ? `, ${stated.join(', ')} as its phase line's DTG says` : ''}`
+    : 'no DLs: the C Tps a screen ahead of the FDL, held until the En is within its reach (SZB p 3 para 6)';
+  notes.push(`Course ${c.id}: ${what}: ${maskU ? 'the mask posn held until the En is within its reach, then back to DL 1 (SZB p 19 para 32 c); ' : ''}${dlWords}; then through the ${endPosn.label}${pps.length ? ` at ${pps.length} passage point${pps.length > 1 ? 's' : ''}` : ''}${kgs.length ? `; ${kgs.length} KG${kgs.length > 1 ? 's' : ''} timed on the En's way` : ''}. No fighting is judged.`);
+  if (rode.length) notes.push(`Course ${c.id}: ${rode.join(', ')} taken as tracked: the C Tps are mobile troops, tank and mech heavy (SZB p 17 para 28 b-c), and the symbol${rode.length > 1 ? 's show' : ' shows'} none.`);
+  if (hq && hqWith) notes.push(`Course ${c.id}: ${plain(hq.label ?? 'the HQ')} goes back with ${plain(hqWith.label ?? hqWith.id)}.`);
+  if (level === 'div') notes.push(`Course ${c.id} stays a defence: its Own moves are timed against the En as the C Tps hold him${screen ? ' (a screen holds him nowhere: he comes on at his march)' : ''}.`);
+  const pts: LonLat[] = [...posns.flatMap((p) => [...p.ring, ...(p.line ?? []), ...(p.passage ?? [])]), ...groups.flatMap((g) => g.route ?? []), ...kgs.flatMap((k) => k.ring)];
+  return { kind: 'delay', pts, groups: groups.length, posns: posns.length, divSz: level === 'div' || undefined, dls: dlSyms.length };
 }
 
 // ── Phase 12: the Own advance to contact, read from a built advance plan's symbols ─────────────────────────────────
@@ -1819,6 +2055,19 @@ export function buildScenario(input: BuildInput): Built {
     const r = readWithdrawal(c, checkFor(c), syms, attrsOf, units, dtgOf, input.limits, o, notes, missing);
     if (r) wdrs.set(c, r);
   }
+  // ── Phase 13: the covering troops' battle: a built C Tps plan, or a Div defence's SZ ──
+  for (const c of courses) {
+    if (reads.has(c) || wdrs.has(c)) continue;
+    const r = readCtps(c, syms, attrsOf, units, dtgOf, o, notes, missing);
+    if (!r) continue;
+    wdrs.set(c, r);
+    // a C Tps plan's bodies move by its DLs, fall back by fall back: the plan check reads it as a defence, so its what-if
+    // Sup / C Pen moves are not theirs (a Div defence keeps its own: it stays a defence)
+    if (!r.divSz && c.moves.length) {
+      notes.push(`Course ${c.id}: ${c.moves.length} what-if move${c.moves.length > 1 ? 's' : ''} of the plan check left out (${c.moves.map((m) => m.label).join('; ')}): the C Tps move by their DLs, fall back by fall back.`);
+      c.moves = [];
+    }
+  }
   // ── Phase 12: each course's advance to contact, from its built plan's symbols ──
   const advs = new Map<Course, AdvRead>();
   for (const c of courses) {
@@ -1994,7 +2243,8 @@ export function buildScenario(input: BuildInput): Built {
   if (dDay && month && Number(dDay.slice(5, 7)) !== month) month = undefined; // the date decides
   if (!o.dataset?.bundle) missing.push({ id: 'dataset', text: 'No terrain bundle named.', fix: 'Set wargame.dataset.bundle to the key the service knows.', blocking: true });
 
-  const wdrKind = [...wdrs.values()].map((w) => w.kind);
+  // phase 13: a Div defence's SZ leaves its course a defence
+  const wdrKind = [...wdrs.values()].filter((w) => !w.divSz).map((w) => w.kind);
   const kind: ScenarioKind = o.kind ?? (wdrKind.length ? (wdrKind.every((k) => k === 'delay') ? 'delay' : 'wdr')
     : ['attack', 'crossing'].includes((input.check ?? courses.map(checkFor).find(Boolean))?.task) ? 'attk'
     : advs.size && !reads.size ? 'adv' : 'def');
@@ -2004,6 +2254,9 @@ export function buildScenario(input: BuildInput): Built {
   if (crossN) counts.crossings = crossN;
   if (wdrs.size) { counts.wdrGroups = [...wdrs.values()].reduce((a, w) => a + w.groups, 0); counts.wdrPosns = [...wdrs.values()].reduce((a, w) => a + w.posns, 0); }
   if (advs.size) { counts.advAxes = [...advs.values()].reduce((a, r) => a + r.axes, 0); counts.advEchelons = [...advs.values()].reduce((a, r) => a + r.echelons, 0); }
+  // phase 13: the DLs of the covering troops' battles read (0 for a screen)
+  const szReads = [...wdrs.values()].filter((w) => w.dls != null);
+  if (szReads.length) counts.szDls = szReads.reduce((a, w) => a + (w.dls ?? 0), 0);
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 
   const clock: Scenario['clock'] = { hLocal: o.hLocal, utcOffsetH: o.utcOffsetH, fromH: o.fromH, toH: o.toH };

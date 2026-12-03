@@ -1,0 +1,2294 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex19-bg-ctps",
+ "planSha": "dba121e6b9bd8230240f8a2a1de8f9c5f443caa549915262999d19b63abf646f",
+ "checked": "2026-12-03T14:25:31.477Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 25,
+ "reports": {
+  "ex19-bg-ctps-A": {
+   "task": "defence",
+   "title": "Bn defence: 2 forward, 0 in depth, 1 reserve",
+   "planEch": "16",
+   "read": [
+    "18 own, 5 enemy, 2 other symbols (freehand and unknown left out)",
+    "Posns: A CAT (Tk hy) fwd, B CAT (MIB hy) fwd, C CAT (depth) res; posns are Coys, so this is a Bn plan",
+    "Front: the 5 enemy symbols drawn",
+    "Built by the Intelligent Deployment tab (bg-ctps-two-up): read with its own roles, ground, enemy and threat, as it was built",
+    "Enemy: Bde Armd (3 enemy symbols, the biggest a Bde, 2 armour)",
+    "Ground: Desert (auto: 95 % of the ground within 3.0 km is bare, sand or dunes)"
+   ],
+   "unclear": [],
+   "posns": [
+    {
+     "id": "ex19-bg-ctps-A-pb-fwdL-1",
+     "label": "A CAT (Tk hy)",
+     "kind": "fwd",
+     "kindWhy": "built as fwdL",
+     "ech": "15",
+     "echBy": "sidc",
+     "echSize": "16",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8034608.925834072,
+       "y": 3311228.110054703
+      },
+      {
+       "x": 8034345.655238346,
+       "y": 3308794.036496332
+      },
+      {
+       "x": 8036005.317526585,
+       "y": 3308618.5176411304
+      },
+      {
+       "x": 8037250.314711617,
+       "y": 3312091.965037231
+      },
+      {
+       "x": 8038147.215848936,
+       "y": 3315673.5055547166
+      },
+      {
+       "x": 8036673.791068796,
+       "y": 3316462.8886082303
+      },
+      {
+       "x": 8035540.224694049,
+       "y": 3314295.681440535
+      }
+     ],
+     "units": [
+      "A CAT (Tk hy)"
+     ],
+     "c": {
+      "x": -4528.093533326823,
+      "y": 1389.0106239399674
+     },
+     "w": 7045.397026998066,
+     "h": 2006.6429496858816,
+     "faceDeg": -0.023264554350913402
+    },
+    {
+     "id": "ex19-bg-ctps-A-pb-fwdR-1",
+     "label": "B CAT (MIB hy)",
+     "kind": "fwd",
+     "kindWhy": "built as fwdR",
+     "ech": "15",
+     "echBy": "sidc",
+     "echSize": "16",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8031615.656046131,
+       "y": 3301372.838689278
+      },
+      {
+       "x": 8031352.385450406,
+       "y": 3298940.5556999175
+      },
+      {
+       "x": 8033012.047738643,
+       "y": 3298765.1659056214
+      },
+      {
+       "x": 8034257.044923676,
+       "y": 3302236.057852488
+      },
+      {
+       "x": 8035153.834741507,
+       "y": 3305814.9603380663
+      },
+      {
+       "x": 8033680.521280857,
+       "y": 3306603.7615432753
+      },
+      {
+       "x": 8032546.954906109,
+       "y": 3304438.151446253
+      }
+     ],
+     "units": [
+      "B CAT (MIB hy)"
+     ],
+     "c": {
+      "x": 4527.196009048316,
+      "y": 1422.708164370087
+     },
+     "w": 7040.6530028431,
+     "h": 2006.2233387296978,
+     "faceDeg": -0.027929249833120378
+    },
+    {
+     "id": "ex19-bg-ctps-A-pb-res-1",
+     "label": "C CAT (depth)",
+     "kind": "res",
+     "kindWhy": "built as res",
+     "ech": "15",
+     "echBy": "sidc",
+     "echSize": "16",
+     "planned": false,
+     "poly": [
+      {
+       "x": 8028760.86770474,
+       "y": 3307638.7696204293
+      },
+      {
+       "x": 8028497.597109013,
+       "y": 3305205.3488689247
+      },
+      {
+       "x": 8030157.259397249,
+       "y": 3305029.87706684
+      },
+      {
+       "x": 8031402.256582282,
+       "y": 3308502.3927955567
+      },
+      {
+       "x": 8032299.157719603,
+       "y": 3312082.971537981
+      },
+      {
+       "x": 8030825.732939463,
+       "y": 3312872.142460981
+      },
+      {
+       "x": 8029692.166564715,
+       "y": 3310705.5175540587
+      }
+     ],
+     "units": [
+      "C CAT (depth)"
+     ],
+     "c": {
+      "x": 0.14156973823355656,
+      "y": -2596.323588982397
+     },
+     "w": 7043.667447934509,
+     "h": 2006.4899676893863,
+     "faceDeg": -0.024965309393178394
+    }
+   ],
+   "slots": [
+    {
+     "role": "ex19-bg-ctps-A-pb-fwdL-1",
+     "label": "A CAT (Tk hy)",
+     "kind": "fwd",
+     "centre": {
+      "x": -4528.093533326823,
+      "y": 1389.0106239399674
+     },
+     "wM": 7045.397026998066,
+     "hM": 2006.6429496858816,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "fail",
+       "reason": "7.0 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455) (its size is a Bn's)"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 350 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex19-bg-ctps-A-pb-fwdR-1",
+     "label": "B CAT (MIB hy)",
+     "kind": "fwd",
+     "centre": {
+      "x": 4527.196009048316,
+      "y": 1422.708164370087
+     },
+     "wM": 7040.6530028431,
+     "hM": 2006.2233387296978,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "fail",
+       "reason": "7.0 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455) (its size is a Bn's)"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "fail"
+    },
+    {
+     "role": "ex19-bg-ctps-A-pb-res-1",
+     "label": "C CAT (depth)",
+     "kind": "res",
+     "centre": {
+      "x": 0.14156973823355656,
+      "y": -2596.323588982397
+     },
+     "wM": 7043.667447934509,
+     "hM": 2006.4899676893863,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "fail",
+       "reason": "7.0 km across; a Coy holds 1.5 km, and its frontage is not extended (IBB S59 para 6 b p 326; IC s84 para 6 b p 446); on a canal or ditch a Coy three Pls up may hold 1500-2000 m (IC s85 para 11 p 455) (its size is a Bn's)"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Moves in time",
+       "st": "fail",
+       "word": "Too late",
+       "reason": "Sup 1 85 against 22 min, C Pen posn - against - min: too far back for the En pace: J moves it nearer; where no spot is in time, mount it, pre-position it or occupy the C Pen posn before En commits",
+       "detail": {
+        "head": "C CAT (depth): 0 of 2 in time",
+        "items": [
+         "C CAT (depth) to Sup 1, enemy on A2 (secondary): 85 min on foot, En lead tanks 22 min (too late)",
+         "C CAT (depth) to the C Pen posn, penetration on A1 (main): not timed, En lead tanks - min (not timed)"
+        ],
+        "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+        "fix": [
+         "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+         "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+         "J moves the reserve nearer the main approach",
+         "If the Threat marker only shows the En direction, drag it to where En starts"
+        ],
+        "short": [
+         "C CAT (depth) → Sup 1: 85 vs 22 min",
+         "C CAT (depth) → C Pen: not timed"
+        ],
+        "whyShort": "En lead tanks (24 km/h) beat Own Coys on foot at 3 km/h"
+       }
+      }
+     ],
+     "st": "fail"
+    }
+   ],
+   "rows": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Bde (Armd), read from the enemy symbols: about 4 : 1, the attack this plan is laid to hold (the attacker wants 3 : 1, IBB p 248)"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Desert, read from the terrain: 95 % of the ground within 3.0 km is bare, sand or dunes"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "A CAT (Tk hy) - B CAT (MIB hy) 2.0 km; each closed by a minefield or obstacle drawn across it (gaps between localities are accepted, OOW1 s22 p68)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "C CAT (depth)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "warn",
+     "reason": "C CAT (depth) to behind the farthest forward posn in 110 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); desert: reserves one third or more of the force, mainly armour, down to Bde (DW p 26); a Bde or Div reserve employed as early as possible, within 2-6 h (DW p 27)"
+    },
+    {
+     "name": "Alternates",
+     "st": "warn",
+     "reason": "none drawn: each forward posn wants one, outside its beaten zone, with a covered route"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "fail",
+     "reason": "A1 (main) NOT under direct fire within 1.2 km, takes an en Bde, 98 % GO, narrowest 0 m; A2 NOT under direct fire within 1.2 km, takes an en Bde, 99 % GO, narrowest 0 m (tracked going; an en Bde attacks on 1.5 km corridors, IPB p 7)"
+    },
+    {
+     "name": "En FUP",
+     "st": "unchecked",
+     "reason": "the main approach does not run 2.5 km-3.0 km out from the FDL here: find the En FUP on the ground"
+    },
+    {
+     "name": "Flanks",
+     "st": "warn",
+     "reason": "Lt open to tanks; Rt open to tanks: cover the open flank with mines, fire and a patrol. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "warn",
+     "reason": "2 of 2 forward posns clear 270 m or more; about 72 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "pass",
+     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+    },
+    {
+     "name": "AT cover",
+     "st": "fail",
+     "reason": "A1 (main): no AT weapon in reach; A2: no AT weapon in reach (ATGM 3.0 km, RR 1189 m). The AT weapons should be more than the expected number of En tanks, without denuding the main defences (IBB p 294 para 18): count them against the threat; densest at the most vital area, never spread evenly (IBB p 73 para 12); in the Punjab plains few in the FDLs, in the desert some (p 73 para 13); ATGM 500-600 m behind the RR in the depth localities (p 295); tank-hunting parties at the hull-down sites (p 294 para 19); desert: the ATGMs kept able to concentrate on the most threatened tank approach, not dissipated (DW s16 para 4 b-c p 58); the defensive minefields channel the En armour into pre-selected areas (DW p 23 para 5 d)"
+    },
+    {
+     "name": "Moves in time",
+     "st": "fail",
+     "word": "Too late",
+     "reason": "0 of 2 moves in time; C CAT (depth) to Sup 1, enemy on A2 (secondary): 85 min against En 22 min; En times from the threat marker (trigger table)",
+     "detail": {
+      "head": "0 of 2 in time",
+      "items": [
+       "C CAT (depth) to Sup 1, enemy on A2 (secondary): 85 min on foot, En lead tanks 22 min (too late)",
+       "C CAT (depth) to the C Pen posn, penetration on A1 (main): not timed, En lead tanks - min (not timed)"
+      ],
+      "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "fix": [
+       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+       "J moves the reserve nearer the main approach",
+       "If the Threat marker only shows the En direction, drag it to where En starts"
+      ],
+      "short": [
+       "C CAT (depth) → Sup 1: 85 vs 22 min",
+       "C CAT (depth) → C Pen: not timed"
+      ],
+      "whyShort": "En lead tanks (24 km/h) beat Own Coys on foot at 3 km/h"
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "2 enemy axes read as the En approaches (Main, Sp)"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "m": 22142.07419472917,
+     "reason": "the sector 22 km wide: a BG may be deployed on 20 km-25 km, varying with the type of terrain (SZ Battle (C&SC) p 13 para 24)"
+    },
+    {
+     "name": "CAT frontage",
+     "st": "pass",
+     "reason": "A CAT (Tk hy) 7.0 km, B CAT (MIB hy) 7.0 km: a CAT 8-10 km (SZ Battle (C&SC) p 13 para 24 c), each 6.0 km-8.0 km within a DL (p 17 para 28 c (1)); a tk tp / HAT pl on 1200-1500 m with 600-700 m between tanks / weapons, 500-1000 m between tps / pls, or as the ground allows (paras 28 c (2)-(3))"
+    },
+    {
+     "name": "Option",
+     "st": "pass",
+     "reason": "BG option 1, preferable: more than one approach for the BG, two CATs in front and one in depth cover the axes and stay balanced against unforeseen and outflanking manoeuvres (SZ Battle (C&SC) p 17 para 28 b (1)); the same BG fights back on each DL to the BHOL (successive, pp 14-15, Fig 2)"
+    },
+    {
+     "name": "Mask posn",
+     "st": "pass",
+     "m": 1984.6571028864246,
+     "reason": "Mask posn (Tk Tp) 2.0 km ahead of DL 1: one tk tp with or without HAT elements in a mask posn ahead of the DL (SZ Battle (C&SC) p 17 para 28 c (4)); it ambushes the En leading Sqn gp, gains the information and joins the CAT on the DL, in depth or reserve (p 19 para 32 c)"
+    },
+    {
+     "name": "Killing ground",
+     "st": "pass",
+     "reason": "KG 1 astride, between the posns, 0.5 km behind DL 1: battle posns ahead and astride each KG lure the En before destroying the En (SZ Battle (C&SC) p 13 para 25 e); the forward CAT draws the En into it and all CATs with the reserve inflict max cas on the En trapped there (p 18 para 28 c (7)-(8)); in the desert round the dhars, open flat ground ringed by dominating dunes (p 13 para 25 c); the delaying posn ambushes at 1200-1500 m (p 12 para 22 b) or 800-1200 m (p 26 para 41 d)"
+    },
+    {
+     "name": "Behind mines",
+     "st": "pass",
+     "reason": "2 of 2 forward posns behind a minefield: battle posns rest preferably behind a minefield and along / on a ridge line, dominating, with clear fields of fire, flank observation, depth and good fall-back routes (SZ Battle (C&SC) p 14 para 26); minefields laid so that the En, trying to bypass them, is lured into the KG (p 18 para 30 b (2)), on the major thrust lines along the DLs, covering the gaps (p 25 para 40 a)"
+    },
+    {
+     "name": "Delaying lines",
+     "st": "pass",
+     "m": 3,
+     "reason": "3 DLs, 8.0 km and 7.0 km apart: the C Tps achieve their mission by occupying a series of DLs, their number and the delay related to the mission, the ground, the En and own situation (SZ Battle (C&SC) pp 10-11 para 20 b); the En's shallow manoeuvre round a DL 10-15 km deep in 3 h, a deep one by a second Cbt Gp 20-25 km in 6 h, failing which penetration (p 19 para 31); the En bypasses and manoeuvres wide and deep to neutralise more than one DL (p 26 para 41 c)"
+    },
+    {
+     "name": "Delay",
+     "st": "unchecked",
+     "m": 9,
+     "reason": "3 DLs give about 9-18 h if each holds until a shallow (3 h) or a deep (6 h) manoeuvre turns it (SZ Battle (C&SC) p 19 para 31): set the delay the higher Comd orders (the Delay chips) to judge it; the mission is a delay for a time, attrition, or a given % of cas, while remaining a viable force (p 4 para 8; pp 26-27 para 41 f-g)"
+    },
+    {
+     "name": "Fall-back routes",
+     "st": "warn",
+     "reason": "0 of 2 forward posns with a route back to the next DL: the routes should give cover from the En fire and concealment from the En observation, lead direct to the next posn, have good going and minefield gaps (SZ Battle (C&SC) pp 20-21 para 32 l); no element moves to the rear without specific orders (p 21 para 34 b); tank troops cover the withdrawal of the HAT and LAT elements (p 18 para 28 c (9))"
+    },
+    {
+     "name": "BHOL and passage",
+     "st": "pass",
+     "reason": "the BHOL behind the last DL, 2 passage points, an RV behind: the BHOL is the C Tps rear boundary, forward enough to let them get into column, close enough for the holding unit to help their final delay and passage (SZ Battle (C&SC) p 5 para 9 h); at the junction point the liaison parties meet, passage points manned, lanes marked and guides posted, the C Tps take bounds to the BHOL under the holding formation's screens, in column with guns toward the En, to the RV and then the concentration area (pp 21-22 para 35, Fig 4); in the desert they may keep supporting the main defences rather than hand over at the BHOL (p 22)"
+    },
+    {
+     "name": "Arty, AD and engrs",
+     "st": "unchecked",
+     "reason": "confirm: the arty deployed well forward with the affiliated BGs, 2/3 of its range toward own area of responsibility, wider frontages near the forward DL and compact near the BHOL, SP med / hy for close support, long-range towed med for depth (SZ Battle (C&SC) p 24 para 38 a-d); ammunition 2-2.5 second line lifts, dumped on gun posns along each DL (p 25 para 38 f); AD first over the mech elements on the DLs, then the fall back, the gun posns and the HQ (p 25 para 39); engrs lay mines on the thrust lines along the DLs, anti-trawl / tank ditches if time, tank and stay-behind posns, water, laterals (p 25 para 40)"
+    },
+    {
+     "name": "Night and security",
+     "st": "unchecked",
+     "reason": "confirm: by night the CAT frontages reduced and the gaps covered by surveillance, infantry protecting the tanks and patrolling as tank hunting parties, the HAT's night vision for observation (SZ Battle (C&SC) p 21 para 33); screens at CAT level, flank security by all round observation and patrols, a dedicated force at Div level for the C Tps flanks; rear and flank security on the fall back (p 23 para 36); stay-behind parties (p 27 para 41 j)"
+    },
+    {
+     "name": "Sited to deny",
+     "st": "unchecked",
+     "reason": "confirm on the map: in the desert the main defences are sited to deny communication centres, tactically significant BUAs and administrative areas, and the ground dominating the MSRs (DW s7 para 5 a p 22); the loss or capture of desert tracts remains tactically insignificant, and to be strong everywhere is imprudent (DW s4 para 2 p 7)"
+    },
+    {
+     "name": "Strong points",
+     "st": "pass",
+     "reason": "desert: strong points in concentric circles round a strongly prepared and held inner core, reinforced with mines, at communication centres and ITG, in depth to canalise the En into the killing zones, the pivots for own counter-attacks (DW s7 para 11 pp 27-28); administratively self-sufficient, stocked with ammunition to fight on when bypassed (pp 28, 85); the defender prepared to fight the battle outflanked (p 13)"
+    },
+    {
+     "name": "Desert prep",
+     "st": "pass",
+     "reason": "desert: trenches crumble in loose sand: revetted with frames of local wood, grass and shrub, 6 h a weapon crew with the frames ready, 4-6 h more to make them (DW Annex B paras 4-5 pp 96-97); a Bn's main defence on a forward slope takes 114,994 sandbags, double for forward and reverse slopes, half with a single wall (Annex A pp 93-95); the revetting material of a Coy on 1, of a Bn on 5 x 2½-ton vehicles (Annex B para 7 p 97): a major lift (DW p 9 para 11)"
+    }
+   ],
+   "groups": [],
+   "enemy": {
+    "echelon": "18",
+    "type": "armd",
+    "source": "symbols",
+    "note": "3 enemy symbols, the biggest a Bde, 2 armour"
+   },
+   "terrain": {
+    "kind": "desert",
+    "source": "auto",
+    "why": "95 % of the ground within 3.0 km is bare, sand or dunes"
+   },
+   "threat": {
+    "at": {
+     "x": 8047115.7324688565,
+     "y": 3303667.476318637
+    },
+    "from": "enemy",
+    "why": "the 5 enemy symbols drawn"
+   },
+   "frame": {
+    "anchor": {
+     "x": 8033134.520382228,
+     "y": 3307970.1531529785
+    },
+    "bearing": 1.8693452693210935,
+    "k": 1.137536766844062,
+    "pivot": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "fit": {
+    "nudges": {},
+    "slides": [],
+    "killingGr": null,
+    "slots": {
+     "ex19-bg-ctps-A-pb-fwdL-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 350 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex19-bg-ctps-A-pb-fwdR-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex19-bg-ctps-A-pb-res-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      }
+     ]
+    },
+    "rows": [
+     {
+      "name": "Approaches covered",
+      "st": "fail",
+      "reason": "A1 (main) NOT under direct fire within 1.2 km, takes an en Bde, 98 % GO, narrowest 0 m; A2 NOT under direct fire within 1.2 km, takes an en Bde, 99 % GO, narrowest 0 m (tracked going; an en Bde attacks on 1.5 km corridors, IPB p 7)"
+     },
+     {
+      "name": "Approach responsibility",
+      "st": "pass",
+      "reason": "A1 (main) comes in on A CAT (Tk hy)'s front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+     },
+     {
+      "name": "En FUP",
+      "st": "unchecked",
+      "reason": "the main approach does not run 2.5 km-3.0 km out from the FDL here: find the En FUP on the ground"
+     },
+     {
+      "name": "Flanks",
+      "st": "warn",
+      "reason": "Lt open to tanks; Rt open to tanks: cover the open flank with mines, fire and a patrol. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns"
+     },
+     {
+      "name": "Fields of fire",
+      "st": "warn",
+      "reason": "2 of 2 forward posns clear 270 m or more; about 72 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     },
+     {
+      "name": "Exposure",
+      "st": "pass",
+      "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     }
+    ],
+    "approaches": [
+     {
+      "id": "A1",
+      "main": true,
+      "path": [
+       {
+        "x": 8050848.547109466,
+        "y": 3307905.9549999465
+       },
+       {
+        "x": 8050740.680942876,
+        "y": 3307933.9497042797
+       },
+       {
+        "x": 8050632.8147762865,
+        "y": 3307961.944408613
+       },
+       {
+        "x": 8050524.948609697,
+        "y": 3307989.939112946
+       },
+       {
+        "x": 8050417.082443107,
+        "y": 3308017.933817279
+       },
+       {
+        "x": 8050309.216276517,
+        "y": 3308045.9285216117
+       },
+       {
+        "x": 8050201.350109927,
+        "y": 3308073.923225945
+       },
+       {
+        "x": 8050093.483943338,
+        "y": 3308101.917930278
+       },
+       {
+        "x": 8049985.617776748,
+        "y": 3308129.912634611
+       },
+       {
+        "x": 8049877.751610158,
+        "y": 3308157.9073389443
+       },
+       {
+        "x": 8049769.885443568,
+        "y": 3308185.9020432774
+       },
+       {
+        "x": 8049662.019276978,
+        "y": 3308213.8967476105
+       },
+       {
+        "x": 8049554.15311039,
+        "y": 3308241.8914519437
+       },
+       {
+        "x": 8049446.2869438,
+        "y": 3308269.886156277
+       },
+       {
+        "x": 8049338.42077721,
+        "y": 3308297.8808606095
+       },
+       {
+        "x": 8049230.55461062,
+        "y": 3308325.8755649426
+       },
+       {
+        "x": 8049122.6884440305,
+        "y": 3308353.8702692757
+       },
+       {
+        "x": 8049014.822277441,
+        "y": 3308381.864973609
+       },
+       {
+        "x": 8048906.956110851,
+        "y": 3308409.859677942
+       },
+       {
+        "x": 8048799.089944261,
+        "y": 3308437.854382275
+       },
+       {
+        "x": 8048691.223777671,
+        "y": 3308465.8490866083
+       },
+       {
+        "x": 8048583.357611082,
+        "y": 3308493.8437909414
+       },
+       {
+        "x": 8048475.491444492,
+        "y": 3308521.8384952745
+       },
+       {
+        "x": 8048367.625277902,
+        "y": 3308549.833199607
+       },
+       {
+        "x": 8048259.759111312,
+        "y": 3308577.8279039403
+       },
+       {
+        "x": 8048151.892944722,
+        "y": 3308605.8226082735
+       },
+       {
+        "x": 8048044.026778133,
+        "y": 3308633.8173126066
+       },
+       {
+        "x": 8047936.160611543,
+        "y": 3308661.8120169397
+       },
+       {
+        "x": 8047828.294444953,
+        "y": 3308689.806721273
+       },
+       {
+        "x": 8047720.428278363,
+        "y": 3308717.801425606
+       },
+       {
+        "x": 8047612.5621117735,
+        "y": 3308745.796129939
+       },
+       {
+        "x": 8047504.695945184,
+        "y": 3308773.7908342723
+       },
+       {
+        "x": 8047396.829778594,
+        "y": 3308801.7855386054
+       },
+       {
+        "x": 8047288.963612004,
+        "y": 3308829.780242938
+       },
+       {
+        "x": 8047181.097445414,
+        "y": 3308857.774947271
+       },
+       {
+        "x": 8047073.231278826,
+        "y": 3308885.7696516044
+       },
+       {
+        "x": 8046965.365112236,
+        "y": 3308913.7643559375
+       },
+       {
+        "x": 8046857.498945646,
+        "y": 3308941.7590602706
+       },
+       {
+        "x": 8046749.632779056,
+        "y": 3308969.7537646038
+       },
+       {
+        "x": 8046641.766612466,
+        "y": 3308997.748468937
+       },
+       {
+        "x": 8046533.900445877,
+        "y": 3309025.74317327
+       },
+       {
+        "x": 8046426.034279287,
+        "y": 3309053.737877603
+       },
+       {
+        "x": 8046318.168112697,
+        "y": 3309081.732581936
+       },
+       {
+        "x": 8046210.301946107,
+        "y": 3309109.727286269
+       },
+       {
+        "x": 8046102.4357795175,
+        "y": 3309137.721990602
+       },
+       {
+        "x": 8045994.569612928,
+        "y": 3309165.716694935
+       },
+       {
+        "x": 8045886.703446338,
+        "y": 3309193.7113992684
+       },
+       {
+        "x": 8045774.08070297,
+        "y": 3309205.0104962457
+       },
+       {
+        "x": 8045661.457959601,
+        "y": 3309216.309593223
+       },
+       {
+        "x": 8045548.835216233,
+        "y": 3309227.6086902004
+       },
+       {
+        "x": 8045436.212472864,
+        "y": 3309238.9077871777
+       },
+       {
+        "x": 8045323.589729496,
+        "y": 3309250.206884155
+       },
+       {
+        "x": 8045210.966986127,
+        "y": 3309261.5059811324
+       },
+       {
+        "x": 8045098.344242759,
+        "y": 3309272.8050781097
+       },
+       {
+        "x": 8044985.721499391,
+        "y": 3309284.104175087
+       },
+       {
+        "x": 8044873.098756023,
+        "y": 3309295.4032720644
+       },
+       {
+        "x": 8044760.476012654,
+        "y": 3309306.7023690417
+       },
+       {
+        "x": 8044647.8532692855,
+        "y": 3309318.001466019
+       },
+       {
+        "x": 8044535.230525917,
+        "y": 3309329.3005629964
+       },
+       {
+        "x": 8044422.607782549,
+        "y": 3309340.5996599738
+       },
+       {
+        "x": 8044309.98503918,
+        "y": 3309351.898756951
+       },
+       {
+        "x": 8044197.362295812,
+        "y": 3309363.1978539284
+       },
+       {
+        "x": 8044084.739552444,
+        "y": 3309374.496950906
+       },
+       {
+        "x": 8043972.116809075,
+        "y": 3309385.796047883
+       },
+       {
+        "x": 8043859.494065707,
+        "y": 3309397.0951448604
+       },
+       {
+        "x": 8043746.8713223385,
+        "y": 3309408.394241838
+       },
+       {
+        "x": 8043634.24857897,
+        "y": 3309419.693338815
+       },
+       {
+        "x": 8043521.625835601,
+        "y": 3309430.992435793
+       },
+       {
+        "x": 8043409.003092233,
+        "y": 3309442.2915327703
+       },
+       {
+        "x": 8043296.380348865,
+        "y": 3309453.5906297476
+       },
+       {
+        "x": 8043183.757605497,
+        "y": 3309464.889726725
+       },
+       {
+        "x": 8043071.134862128,
+        "y": 3309476.1888237023
+       },
+       {
+        "x": 8042958.51211876,
+        "y": 3309487.4879206796
+       },
+       {
+        "x": 8042845.889375391,
+        "y": 3309498.787017657
+       },
+       {
+        "x": 8042733.266632022,
+        "y": 3309510.0861146343
+       },
+       {
+        "x": 8042620.643888654,
+        "y": 3309521.3852116116
+       },
+       {
+        "x": 8042508.021145286,
+        "y": 3309532.684308589
+       },
+       {
+        "x": 8042395.398401918,
+        "y": 3309543.9834055663
+       },
+       {
+        "x": 8042282.775658549,
+        "y": 3309555.2825025436
+       },
+       {
+        "x": 8042170.152915181,
+        "y": 3309566.581599521
+       },
+       {
+        "x": 8042057.5301718125,
+        "y": 3309577.8806964983
+       },
+       {
+        "x": 8041944.907428444,
+        "y": 3309589.1797934757
+       },
+       {
+        "x": 8041832.284685075,
+        "y": 3309600.478890453
+       },
+       {
+        "x": 8041719.661941707,
+        "y": 3309611.7779874303
+       },
+       {
+        "x": 8041607.039198339,
+        "y": 3309623.0770844077
+       },
+       {
+        "x": 8041494.416454971,
+        "y": 3309634.376181385
+       },
+       {
+        "x": 8041381.793711602,
+        "y": 3309645.6752783624
+       },
+       {
+        "x": 8041269.170968234,
+        "y": 3309656.9743753397
+       }
+      ],
+      "lengthM": 8586.044009982792,
+      "goPct": 97.72727272727273,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [],
+      "carries": "18",
+      "full": true
+     },
+     {
+      "id": "A2",
+      "main": false,
+      "path": [
+       {
+        "x": 8047855.166002036,
+        "y": 3298053.1271428866
+       },
+       {
+        "x": 8047750.191722218,
+        "y": 3298090.620063835
+       },
+       {
+        "x": 8047645.2174424,
+        "y": 3298128.112984783
+       },
+       {
+        "x": 8047540.243162582,
+        "y": 3298165.6059057317
+       },
+       {
+        "x": 8047435.268882764,
+        "y": 3298203.09882668
+       },
+       {
+        "x": 8047330.294602945,
+        "y": 3298240.591747628
+       },
+       {
+        "x": 8047225.320323127,
+        "y": 3298278.0846685763
+       },
+       {
+        "x": 8047120.346043309,
+        "y": 3298315.577589525
+       },
+       {
+        "x": 8047015.371763492,
+        "y": 3298353.070510473
+       },
+       {
+        "x": 8046910.397483674,
+        "y": 3298390.5634314213
+       },
+       {
+        "x": 8046805.423203856,
+        "y": 3298428.0563523695
+       },
+       {
+        "x": 8046700.448924038,
+        "y": 3298465.5492733177
+       },
+       {
+        "x": 8046595.4746442195,
+        "y": 3298503.0421942663
+       },
+       {
+        "x": 8046490.500364401,
+        "y": 3298540.5351152145
+       },
+       {
+        "x": 8046385.526084583,
+        "y": 3298578.0280361627
+       },
+       {
+        "x": 8046280.551804765,
+        "y": 3298615.520957111
+       },
+       {
+        "x": 8046175.577524947,
+        "y": 3298653.013878059
+       },
+       {
+        "x": 8046070.603245129,
+        "y": 3298690.5067990078
+       },
+       {
+        "x": 8045965.628965311,
+        "y": 3298727.999719956
+       },
+       {
+        "x": 8045860.654685493,
+        "y": 3298765.492640904
+       },
+       {
+        "x": 8045755.6804056745,
+        "y": 3298802.9855618523
+       },
+       {
+        "x": 8045650.706125856,
+        "y": 3298840.478482801
+       },
+       {
+        "x": 8045545.731846038,
+        "y": 3298877.971403749
+       },
+       {
+        "x": 8045440.757566221,
+        "y": 3298915.4643246974
+       },
+       {
+        "x": 8045335.783286403,
+        "y": 3298952.9572456456
+       },
+       {
+        "x": 8045230.809006585,
+        "y": 3298990.450166594
+       },
+       {
+        "x": 8045125.834726767,
+        "y": 3299027.9430875424
+       },
+       {
+        "x": 8045020.860446949,
+        "y": 3299065.4360084906
+       },
+       {
+        "x": 8044915.88616713,
+        "y": 3299102.928929439
+       },
+       {
+        "x": 8044810.911887312,
+        "y": 3299140.421850387
+       },
+       {
+        "x": 8044705.937607494,
+        "y": 3299177.9147713357
+       },
+       {
+        "x": 8044600.963327676,
+        "y": 3299215.407692284
+       },
+       {
+        "x": 8044495.989047858,
+        "y": 3299252.900613232
+       },
+       {
+        "x": 8044391.01476804,
+        "y": 3299290.3935341802
+       },
+       {
+        "x": 8044286.040488222,
+        "y": 3299327.8864551284
+       },
+       {
+        "x": 8044181.066208404,
+        "y": 3299365.379376077
+       },
+       {
+        "x": 8044076.091928585,
+        "y": 3299402.8722970253
+       },
+       {
+        "x": 8043971.117648767,
+        "y": 3299440.3652179735
+       },
+       {
+        "x": 8043866.143368949,
+        "y": 3299477.8581389217
+       },
+       {
+        "x": 8043761.169089132,
+        "y": 3299515.35105987
+       },
+       {
+        "x": 8043656.194809314,
+        "y": 3299552.8439808185
+       },
+       {
+        "x": 8043551.220529496,
+        "y": 3299590.3369017667
+       },
+       {
+        "x": 8043446.246249678,
+        "y": 3299627.829822715
+       },
+       {
+        "x": 8043341.2719698595,
+        "y": 3299665.322743663
+       },
+       {
+        "x": 8043236.297690041,
+        "y": 3299702.8156646118
+       },
+       {
+        "x": 8043131.323410223,
+        "y": 3299740.30858556
+       },
+       {
+        "x": 8043026.349130405,
+        "y": 3299777.801506508
+       },
+       {
+        "x": 8042926.707325707,
+        "y": 3299831.806882684
+       },
+       {
+        "x": 8042827.065521009,
+        "y": 3299885.81225886
+       },
+       {
+        "x": 8042727.42371631,
+        "y": 3299939.817635036
+       },
+       {
+        "x": 8042627.7819116125,
+        "y": 3299993.823011212
+       },
+       {
+        "x": 8042528.140106915,
+        "y": 3300047.828387388
+       },
+       {
+        "x": 8042428.498302217,
+        "y": 3300101.833763564
+       },
+       {
+        "x": 8042328.856497519,
+        "y": 3300155.83913974
+       },
+       {
+        "x": 8042229.21469282,
+        "y": 3300209.844515916
+       },
+       {
+        "x": 8042129.572888122,
+        "y": 3300263.849892092
+       },
+       {
+        "x": 8042029.931083424,
+        "y": 3300317.855268268
+       },
+       {
+        "x": 8041930.289278726,
+        "y": 3300371.860644444
+       },
+       {
+        "x": 8041830.647474028,
+        "y": 3300425.86602062
+       },
+       {
+        "x": 8041731.005669329,
+        "y": 3300479.871396796
+       },
+       {
+        "x": 8041631.363864631,
+        "y": 3300533.876772972
+       },
+       {
+        "x": 8041531.7220599335,
+        "y": 3300587.882149148
+       },
+       {
+        "x": 8041432.080255236,
+        "y": 3300641.887525324
+       },
+       {
+        "x": 8041332.438450538,
+        "y": 3300695.8929014998
+       },
+       {
+        "x": 8041232.796645839,
+        "y": 3300749.8982776757
+       },
+       {
+        "x": 8041133.154841141,
+        "y": 3300803.9036538517
+       },
+       {
+        "x": 8041033.513036443,
+        "y": 3300857.9090300277
+       },
+       {
+        "x": 8040933.871231745,
+        "y": 3300911.914406203
+       },
+       {
+        "x": 8040834.229427047,
+        "y": 3300965.919782379
+       },
+       {
+        "x": 8040734.587622349,
+        "y": 3301019.925158555
+       },
+       {
+        "x": 8040634.94581765,
+        "y": 3301073.930534731
+       },
+       {
+        "x": 8040535.304012952,
+        "y": 3301127.935910907
+       },
+       {
+        "x": 8040435.662208254,
+        "y": 3301181.941287083
+       },
+       {
+        "x": 8040336.0204035565,
+        "y": 3301235.946663259
+       },
+       {
+        "x": 8040236.378598859,
+        "y": 3301289.952039435
+       },
+       {
+        "x": 8040136.73679416,
+        "y": 3301343.957415611
+       },
+       {
+        "x": 8040037.094989462,
+        "y": 3301397.962791787
+       },
+       {
+        "x": 8039937.453184764,
+        "y": 3301451.968167963
+       },
+       {
+        "x": 8039837.811380066,
+        "y": 3301505.973544139
+       },
+       {
+        "x": 8039738.169575368,
+        "y": 3301559.978920315
+       },
+       {
+        "x": 8039638.527770669,
+        "y": 3301613.984296491
+       },
+       {
+        "x": 8039538.885965971,
+        "y": 3301667.989672667
+       },
+       {
+        "x": 8039439.244161273,
+        "y": 3301721.995048843
+       },
+       {
+        "x": 8039339.602356575,
+        "y": 3301776.000425019
+       },
+       {
+        "x": 8039239.9605518775,
+        "y": 3301830.005801195
+       },
+       {
+        "x": 8039140.318747179,
+        "y": 3301884.011177371
+       },
+       {
+        "x": 8039040.676942481,
+        "y": 3301938.016553547
+       },
+       {
+        "x": 8038941.035137783,
+        "y": 3301992.0219297227
+       }
+      ],
+      "lengthM": 8592.557249705831,
+      "goPct": 98.86363636363636,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [],
+      "carries": "18",
+      "full": true
+     }
+    ],
+    "score": 54,
+    "fails": 1,
+    "warns": 2,
+    "pending": false,
+    "data": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+    "from": {
+     "x": 8047115.7324688565,
+     "y": 3303667.476318637
+    },
+    "fromAssumed": false,
+    "itg": {},
+    "outlines": {},
+    "enFup": null
+   },
+   "whatIf": {
+    "triggers": [
+     {
+      "id": "sup-A2",
+      "trigger": "Enemy on A2 (secondary)",
+      "who": "C CAT (depth)",
+      "from": "C CAT (depth)",
+      "to": "Sup 1",
+      "route": {
+       "pts": [
+        {
+         "x": 0.14156973823355656,
+         "y": -2596.323588982397
+        },
+        {
+         "x": 2993.2431031006336,
+         "y": 23.54834504365067
+        }
+       ],
+       "lengthM": 3977.736258189289,
+       "min": 85,
+       "slowPct": 0,
+       "coveredPct": null,
+       "detour": false,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 85,
+      "enemyMin": 22,
+      "st": "fail",
+      "reason": "85 min, but the En lead tanks are there in 22 min: the move must start before En does",
+      "coveredBy": "DF on the approach meanwhile: no posn covers it yet"
+     },
+     {
+      "id": "cpen-main",
+      "trigger": "Penetration on A1 (main)",
+      "who": "C CAT (depth)",
+      "from": "C CAT (depth)",
+      "to": "C Pen posn",
+      "route": null,
+      "min": null,
+      "enemyMin": null,
+      "st": "unchecked",
+      "reason": "the main approach does not run through the plan's depth here: site the C Pen posn on the ground",
+      "coveredBy": ""
+     }
+    ],
+    "sups": [
+     {
+      "apch": "A2",
+      "label": "Sup 1",
+      "centre": {
+       "x": 2993.2431031006336,
+       "y": 23.54834504365067
+      },
+      "w": 4930.567213554156,
+      "h": 1404.5429773825704,
+      "turnDeg": 6
+     }
+    ],
+    "cpen": null,
+    "enemyToFdlMin": 22,
+    "enemyStartAssumed": false,
+    "enemyStartAssumedM": null,
+    "enemyFromFup": null,
+    "enemyClimbs": false,
+    "mover": "lead tanks",
+    "enemyInfo": {
+     "type": "armd",
+     "source": "symbols",
+     "go": 24,
+     "slow": 16,
+     "goSrc": "IPB p 18",
+     "tracked": true,
+     "assaultMin": 2,
+     "assaultPreparedMin": 4,
+     "fupM": 2500
+    },
+    "ownGo": 3,
+    "ownMounted": false
+   },
+   "confirm": [
+    "C CAT (depth): walk (or drive) the routes to the counter-attack and C Pen posns and time them",
+    "A CAT (Tk hy): the ground, fields of fire and dead ground in front",
+    "B CAT (MIB hy): the ground, fields of fire and dead ground in front",
+    "C CAT (depth): the ground, fields of fire and dead ground in front",
+    "The enemy approaches, and that each is covered by fire"
+   ],
+   "assumptions": [
+    "Read as drawn: nothing was moved.",
+    "The threat is read from the 5 enemy symbols drawn.",
+    "Frontages from the own rows (IBB Annex U / V, OOW1; the Foxland rows of IC s113-114 are the En's); the en force from the En echelon (about three of the level below each level up, E)."
+   ],
+   "mapped": {
+    "task": "defence",
+    "syms": [
+     {
+      "id": "ex19-bg-ctps-A-pb-fwdL-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A CAT (Tk hy)",
+      "pts": [
+       {
+        "x": 8034608.925834072,
+        "y": 3311228.110054703
+       },
+       {
+        "x": 8034345.655238346,
+        "y": 3308794.036496332
+       },
+       {
+        "x": 8036005.317526585,
+        "y": 3308618.5176411304
+       },
+       {
+        "x": 8037250.314711617,
+        "y": 3312091.965037231
+       },
+       {
+        "x": 8038147.215848936,
+        "y": 3315673.5055547166
+       },
+       {
+        "x": 8036673.791068796,
+        "y": 3316462.8886082303
+       },
+       {
+        "x": 8035540.224694049,
+        "y": 3314295.681440535
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdL",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-fwdR-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B CAT (MIB hy)",
+      "pts": [
+       {
+        "x": 8031615.656046131,
+        "y": 3301372.838689278
+       },
+       {
+        "x": 8031352.385450406,
+        "y": 3298940.5556999175
+       },
+       {
+        "x": 8033012.047738643,
+        "y": 3298765.1659056214
+       },
+       {
+        "x": 8034257.044923676,
+        "y": 3302236.057852488
+       },
+       {
+        "x": 8035153.834741507,
+        "y": 3305814.9603380663
+       },
+       {
+        "x": 8033680.521280857,
+        "y": 3306603.7615432753
+       },
+       {
+        "x": 8032546.954906109,
+        "y": 3304438.151446253
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdR",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-res-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500151512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "C CAT (depth)",
+      "pts": [
+       {
+        "x": 8028760.86770474,
+        "y": 3307638.7696204293
+       },
+       {
+        "x": 8028497.597109013,
+        "y": 3305205.3488689247
+       },
+       {
+        "x": 8030157.259397249,
+        "y": 3305029.87706684
+       },
+       {
+        "x": 8031402.256582282,
+        "y": 3308502.3927955567
+       },
+       {
+        "x": 8032299.157719603,
+        "y": 3312082.971537981
+       },
+       {
+        "x": 8030825.732939463,
+        "y": 3312872.142460981
+       },
+       {
+        "x": 8029692.166564715,
+        "y": 3310705.5175540587
+       }
+      ],
+      "base": null,
+      "pbRole": "res",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-kg1-1",
+      "key": "25242300",
+      "name": "Killing Gr",
+      "geo": "Area",
+      "sidc": "10032500002423000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "KG 1",
+      "pts": [
+       {
+        "x": 8037174.0608604215,
+        "y": 3307923.429869402
+       },
+       {
+        "x": 8036508.926902933,
+        "y": 3305733.2973786104
+       },
+       {
+        "x": 8033245.373391346,
+        "y": 3306737.596472188
+       },
+       {
+        "x": 8033910.507348838,
+        "y": 3308927.89333261
+       }
+      ],
+      "base": null,
+      "pbRole": "kg1",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-mfL-1",
+      "key": "25270703",
+      "name": "Minefield - Antitank Mine",
+      "geo": "Area",
+      "sidc": "10032500002707030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8038632.012231342,
+        "y": 3315859.760271339
+       },
+       {
+        "x": 8036303.876400892,
+        "y": 3308191.2540933723
+       },
+       {
+        "x": 8036575.829916898,
+        "y": 3308107.550533071
+       },
+       {
+        "x": 8038903.965747351,
+        "y": 3315776.0086793886
+       }
+      ],
+      "base": null,
+      "pbRole": "mfL",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-mfR-1",
+      "key": "25270703",
+      "name": "Minefield - Antitank Mine",
+      "geo": "Area",
+      "sidc": "10032500002707030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8035638.6311239125,
+        "y": 3306001.077781341
+       },
+       {
+        "x": 8033310.49529346,
+        "y": 3298338.216498207
+       },
+       {
+        "x": 8033582.448809467,
+        "y": 3298254.574474761
+       },
+       {
+        "x": 8035910.584639919,
+        "y": 3305917.387916982
+       }
+      ],
+      "base": null,
+      "pbRole": "mfR",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-rtA-1",
+      "key": "00000007",
+      "name": "Freehand - Dotted Arrow",
+      "geo": "Line",
+      "sidc": "10030000000000070000",
+      "side": "other",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8035074.575264062,
+        "y": 3312761.8077370636
+       },
+       {
+        "x": 8028547.468240888,
+        "y": 3314771.664011183
+       }
+      ],
+      "base": null,
+      "pbRole": "rtA",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-rtB-1",
+      "key": "00000007",
+      "name": "Freehand - Dotted Arrow",
+      "geo": "Line",
+      "sidc": "10030000000000070000",
+      "side": "other",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8032081.30547612,
+        "y": 3302905.4074066877
+       },
+       {
+        "x": 8025554.198452949,
+        "y": 3304913.7833505394
+       }
+      ],
+      "base": null,
+      "pbRole": "rtB",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-dl1-1",
+      "key": "25140300",
+      "name": "Phase Line",
+      "geo": "Line",
+      "sidc": "10032500001403000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "DL 1",
+      "pts": [
+       {
+        "x": 8038414.382626841,
+        "y": 3315926.787264162
+       },
+       {
+        "x": 8036086.246796389,
+        "y": 3308258.242645172
+       },
+       {
+        "x": 8035421.1128389,
+        "y": 3306068.0553719094
+       },
+       {
+        "x": 8033092.977008452,
+        "y": 3298405.155800406
+       }
+      ],
+      "base": null,
+      "pbRole": "dl1",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-dl2-1",
+      "key": "25140300",
+      "name": "Phase Line",
+      "geo": "Line",
+      "sidc": "10032500001403000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "DL 2",
+      "pts": [
+       {
+        "x": 8030709.292752093,
+        "y": 3321895.8197851
+       },
+       {
+        "x": 8023392.262622253,
+        "y": 3297798.7915532994
+       }
+      ],
+      "base": null,
+      "pbRole": "dl2",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-dl3-1",
+      "key": "25140300",
+      "name": "Phase Line",
+      "geo": "Line",
+      "sidc": "10032500001403000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "DL 3",
+      "pts": [
+       {
+        "x": 8023094.37166489,
+        "y": 3324242.265954954
+       },
+       {
+        "x": 8015777.341535045,
+        "y": 3300140.8858065517
+       }
+      ],
+      "base": null,
+      "pbRole": "dl3",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-bhol-1",
+      "key": "25141902",
+      "name": "Battle Handover Line (BHOL)",
+      "geo": "Line",
+      "sidc": "10032500001419020000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "BHOL",
+      "pts": [
+       {
+        "x": 8018742.89276978,
+        "y": 3325583.205390388
+       },
+       {
+        "x": 8011425.862639938,
+        "y": 3301479.5356419454
+       }
+      ],
+      "base": null,
+      "pbRole": "bhol",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-en-en-ax-main",
+      "key": "25151403",
+      "name": "Main Attk",
+      "geo": "Area",
+      "sidc": "10062500001514030000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Main",
+      "pts": [
+       {
+        "x": 8050848.547109466,
+        "y": 3307905.9549999465
+       },
+       {
+        "x": 8045886.703446338,
+        "y": 3309193.7113992684
+       },
+       {
+        "x": 8041269.170968234,
+        "y": 3309656.9743753397
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex19-bg-ctps-en-en-ax-sp",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Sp",
+      "pts": [
+       {
+        "x": 8047855.166002036,
+        "y": 3298053.1271428866
+       },
+       {
+        "x": 8043026.349130405,
+        "y": 3299777.801506508
+       },
+       {
+        "x": 8038941.035137783,
+        "y": 3301992.0219297227
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-ppA-1",
+      "key": "25131200",
+      "name": "Passage Pt",
+      "geo": "Point",
+      "sidc": "10032500001312000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "PP 1",
+      "pts": [
+       {
+        "x": 8016082.134300841,
+        "y": 3316813.247724752
+       }
+      ],
+      "base": null,
+      "pbRole": "ppA",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-ppB-1",
+      "key": "25131200",
+      "name": "Passage Pt",
+      "geo": "Point",
+      "sidc": "10032500001312000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "PP 2",
+      "pts": [
+       {
+        "x": 8014086.62110888,
+        "y": 3310239.4319245294
+       }
+      ],
+      "base": null,
+      "pbRole": "ppB",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-rv-1",
+      "key": "25131400",
+      "name": "Rally Pt",
+      "geo": "Point",
+      "sidc": "10032500001314000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "BG RV",
+      "pts": [
+       {
+        "x": 8012364.731225289,
+        "y": 3314363.3340378855
+       }
+      ],
+      "base": null,
+      "pbRole": "rv",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-fwdLUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "A CAT (Tk hy)",
+      "pts": [
+       {
+        "x": 8036162.500647583,
+        "y": 3312426.8821909674
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdLUnit",
+      "pbRecipe": "bg-ctps-two-up",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mib-rifle"
+      }
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-fwdRUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "B CAT (MIB hy)",
+      "pts": [
+       {
+        "x": 8033169.119540152,
+        "y": 3302570.72845007
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdRUnit",
+      "pbRecipe": "bg-ctps-two-up",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mib-rifle"
+      }
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-resUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000151211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "15",
+      "label": "C CAT (depth)",
+      "pts": [
+       {
+        "x": 8030314.331198758,
+        "y": 3308837.2200597054
+       }
+      ],
+      "base": null,
+      "pbRole": "resUnit",
+      "pbRecipe": "bg-ctps-two-up",
+      "pbMeta": {
+       "orbatUnit": "inf-coy-mib-rifle"
+      }
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-mask-1",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10031000141205000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "14",
+      "label": "Mask posn (Tk Tp)",
+      "pts": [
+       {
+        "x": 8037929.3636054555,
+        "y": 3306493.478515712
+       }
+      ],
+      "base": null,
+      "pbRole": "mask",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-hq-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031002001211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "2",
+      "ech": null,
+      "label": "BG HQ",
+      "pts": [
+       {
+        "x": 8031946.163614297,
+        "y": 3308334.9823057116
+       }
+      ],
+      "base": null,
+      "pbRole": "hq",
+      "pbRecipe": "bg-ctps-two-up"
+     },
+     {
+      "id": "ex19-bg-ctps-en-en-armd-regt",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10061010161205000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "Armd Regt",
+      "pts": [
+       {
+        "x": 8051392.454141482,
+        "y": 3307738.5519721606
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-armd-regt"
+      }
+     },
+     {
+      "id": "ex19-bg-ctps-en-en-mib",
+      "key": "10121102",
+      "name": "Inf - MIB",
+      "geo": "FPoint",
+      "sidc": "10061010161211020000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "MIB",
+      "pts": [
+       {
+        "x": 8048399.1843535425,
+        "y": 3297885.8471725495
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-mech-inf-bn"
+      }
+     },
+     {
+      "id": "ex19-bg-ctps-en-en-iab",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10061010181205000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "IAB",
+      "pts": [
+       {
+        "x": 8056422.981930431,
+        "y": 3300803.296369347
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-iab"
+      }
+     }
+    ],
+    "posns": [
+     {
+      "id": "ex19-bg-ctps-A-pb-fwdL-1",
+      "label": "A CAT (Tk hy)",
+      "kind": "fwd",
+      "kindWhy": "built as fwdL",
+      "ech": "15",
+      "echBy": "sidc",
+      "echSize": "16",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8034608.925834072,
+        "y": 3311228.110054703
+       },
+       {
+        "x": 8034345.655238346,
+        "y": 3308794.036496332
+       },
+       {
+        "x": 8036005.317526585,
+        "y": 3308618.5176411304
+       },
+       {
+        "x": 8037250.314711617,
+        "y": 3312091.965037231
+       },
+       {
+        "x": 8038147.215848936,
+        "y": 3315673.5055547166
+       },
+       {
+        "x": 8036673.791068796,
+        "y": 3316462.8886082303
+       },
+       {
+        "x": 8035540.224694049,
+        "y": 3314295.681440535
+       }
+      ],
+      "units": [
+       "A CAT (Tk hy)"
+      ],
+      "c": {
+       "x": -4528.093533326823,
+       "y": 1389.0106239399674
+      },
+      "w": 7045.397026998066,
+      "h": 2006.6429496858816,
+      "faceDeg": -0.023264554350913402
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-fwdR-1",
+      "label": "B CAT (MIB hy)",
+      "kind": "fwd",
+      "kindWhy": "built as fwdR",
+      "ech": "15",
+      "echBy": "sidc",
+      "echSize": "16",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8031615.656046131,
+        "y": 3301372.838689278
+       },
+       {
+        "x": 8031352.385450406,
+        "y": 3298940.5556999175
+       },
+       {
+        "x": 8033012.047738643,
+        "y": 3298765.1659056214
+       },
+       {
+        "x": 8034257.044923676,
+        "y": 3302236.057852488
+       },
+       {
+        "x": 8035153.834741507,
+        "y": 3305814.9603380663
+       },
+       {
+        "x": 8033680.521280857,
+        "y": 3306603.7615432753
+       },
+       {
+        "x": 8032546.954906109,
+        "y": 3304438.151446253
+       }
+      ],
+      "units": [
+       "B CAT (MIB hy)"
+      ],
+      "c": {
+       "x": 4527.196009048316,
+       "y": 1422.708164370087
+      },
+      "w": 7040.6530028431,
+      "h": 2006.2233387296978,
+      "faceDeg": -0.027929249833120378
+     },
+     {
+      "id": "ex19-bg-ctps-A-pb-res-1",
+      "label": "C CAT (depth)",
+      "kind": "res",
+      "kindWhy": "built as res",
+      "ech": "15",
+      "echBy": "sidc",
+      "echSize": "16",
+      "planned": false,
+      "poly": [
+       {
+        "x": 8028760.86770474,
+        "y": 3307638.7696204293
+       },
+       {
+        "x": 8028497.597109013,
+        "y": 3305205.3488689247
+       },
+       {
+        "x": 8030157.259397249,
+        "y": 3305029.87706684
+       },
+       {
+        "x": 8031402.256582282,
+        "y": 3308502.3927955567
+       },
+       {
+        "x": 8032299.157719603,
+        "y": 3312082.971537981
+       },
+       {
+        "x": 8030825.732939463,
+        "y": 3312872.142460981
+       },
+       {
+        "x": 8029692.166564715,
+        "y": 3310705.5175540587
+       }
+      ],
+      "units": [
+       "C CAT (depth)"
+      ],
+      "c": {
+       "x": 0.14156973823355656,
+       "y": -2596.323588982397
+      },
+      "w": 7043.667447934509,
+      "h": 2006.4899676893863,
+      "faceDeg": -0.024965309393178394
+     }
+    ],
+    "posnEch": "15",
+    "planEch": "16",
+    "threat": {
+     "at": {
+      "x": 8047115.7324688565,
+      "y": 3303667.476318637
+     },
+     "from": "enemy",
+     "why": "the 5 enemy symbols drawn"
+    },
+    "frame": {
+     "anchor": {
+      "x": 8033134.520382228,
+      "y": 3307970.1531529785
+     },
+     "bearing": 1.8693452693210935,
+     "k": 1.137536766844062,
+     "pivot": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "unclear": [],
+    "built": {
+     "recipe": "bg-ctps-two-up",
+     "meta": {
+      "orbatUnit": "inf-coy-mib-rifle"
+     },
+     "allRound": false
+    },
+    "front": null
+   }
+  }
+ }
+}

@@ -247,7 +247,13 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   // phase 10: the withdrawal or the delay (the Aprc's Withdrawal kind holds both): the programme on the clock, each group
   // in, the En follow-up, the races at the bridges and passage points, before first light, clear of the line, the delay
   // gained; the thin-out decision goes with the decisions above
-  const wdr = set.findings.filter((f) => f.model === 'withdraw' && f.kind === 'measure');
+  // phase 13: a course with a covering troops' battle (its DL, KG, BHOL or losses findings) has its own block: each DL
+  // held and when it falls back, the En's time in each KG, the C Tps through the BHOL, their own losses, their groups
+  const szCourses = new Set(set.findings.filter((f) => f.model === 'withdraw' && SZ_FINDING.test(f.id)).map((f) => f.course ?? ''));
+  const wdrAll = set.findings.filter((f) => f.model === 'withdraw' && f.kind === 'measure');
+  const sz = wdrAll.filter((f) => szCourses.has(f.course ?? ''));
+  const wdr = wdrAll.filter((f) => !szCourses.has(f.course ?? ''));
+  if (sz.length) blocks.push({ key: 'ctps', title: 'THE C TPS BATTLE', head: 'The C Tps Battle', lettered: true, lines: sz.map(line) });
   if (wdr.length) blocks.push({ key: 'withdrawal', title: 'THE WITHDRAWAL', head: 'The Withdrawal', lettered: true, lines: wdr.map(line) });
   // phase 12: the advance to contact: the march on each axis (each echelon at each bound and report line), the contact,
   // the rear elements up, the water crossed, the leading troops before the light changes
@@ -265,6 +271,9 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   }
   return { rest, forecast, branch: head ? `${head}.` : '', after, blocks };
 }
+
+/** Phase 13: the findings of a covering troops' battle (f-wdr-<course>-dl<k>, -kg-<option>, -bhol, -losses). */
+const SZ_FINDING = /^f-wdr-.+-(dl\d+|kg-.+|bhol|losses)$/;
 
 const RUNS_NOT_BATTLES = "Runs, not battles: times and odds are forecasts from the books' rates over the ground, not results.";
 

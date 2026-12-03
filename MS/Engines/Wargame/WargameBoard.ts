@@ -84,6 +84,8 @@ export interface BoardState {
   exampleId: string | null;
   /** Part C: the gates the example in play was loaded with, where it has both; null: it has only one. */
   exampleGates?: 'geometry' | 'terrain' | null;
+  /** Phase 13: how long a DL of the covering troops' battle holds (wargame.szHold). */
+  szHold?: 'turn' | 'outflank' | 'reach';
   /** The example's courses on the map (its plan placed as ordinary symbols), each shown or hidden; null when none. */
   exampleCourses: Array<{ id: string; label: string; shown: boolean; count: number }> | null;
   problems: Problem[] | null;
@@ -141,6 +143,8 @@ export interface BoardActions {
   example(id: string | null): void;
   /** Part C: play the example's courses with the geometry-only gates or the terrain check's. */
   exampleGates(g: 'geometry' | 'terrain'): void;
+  /** Phase 13: how long a DL of the covering troops' battle holds. */
+  szHold(h: 'turn' | 'outflank' | 'reach'): void;
   /** Show or hide one of the example's courses on the map. */
   showCourse(planId: string, on: boolean): void;
   /** Open a finding in the Finding view. */
@@ -429,6 +433,7 @@ export class WargameBoard {
       case 'guide': this._act.guideOn(); break;
       case 'course': this._act.showCourse(t.dataset.plan ?? '', t.getAttribute('aria-pressed') !== 'true'); break;
       case 'ex-gates': this._act.exampleGates(t.dataset.gates === 'terrain' ? 'terrain' : 'geometry'); break;
+      case 'sz-hold': { const h = t.dataset.hold; if (h === 'turn' || h === 'outflank' || h === 'reach') this._act.szHold(h); break; }
       case 'finding': if (t.dataset.fid) this._act.openFinding(t.dataset.fid); break;
       case 'map': this._act.toggleMap(); break;
       case 'compare': this._act.compare(); break;
@@ -1200,7 +1205,17 @@ export class WargameBoard {
           + `<div class="ms-wg-num" title="Posns gone back through or held: the intermediate posns, the new posn, the delay posns"><b>${c.wdrPosns ?? 0}</b>Wdr posns</div>` : '')
         + (c.advAxes != null ? `<div class="ms-wg-num" title="Axes of an advance to contact: each timed on the ground from H until contact"><b>${c.advAxes}</b>Advance axes</div>`
           + `<div class="ms-wg-num" title="Echelons timed on the axes, front first: the C Tps, the Van Gd, the Main Gd, the Main Body ... (the flank guards are not timed)"><b>${c.advEchelons ?? 0}</b>Echelons</div>` : '')
+        + (c.szDls != null ? `<div class="ms-wg-num" title="Delaying lines of the covering troops' battle, each held by the rule below; 0: the C Tps are a screen"><b>${c.szDls}</b>DLs</div>` : '')
         + `</div>`);
+      // phase 13: how long each DL holds, in a line each (wargame.szHold)
+      if (c.szDls != null && s.szHold) {
+        const chip = (h: 'turn' | 'outflank' | 'reach', label: string, tip: string) => `<button class="ms-wg-crs" data-act="sz-hold" data-hold="${h}" aria-pressed="${s.szHold === h}"${s.busy ? ' disabled' : ''} title="${esc(tip)}">${label}</button>`;
+        parts.push(`<div class="ms-wg-runs"><b>DL holds</b>`
+          + chip('turn', "Book's turn", "Book's turn: a DL holds 3 h from contact.")
+          + chip('outflank', 'Outflanking routed', 'Outflanking routed: a DL holds until the En gets round it.')
+          + chip('reach', 'March only', 'March only: a DL holds until the En is within its reach.')
+          + `<span class="ms-wg-meta">${esc({ turn: "Book's turn: a DL holds 3 h from contact.", outflank: 'Outflanking routed: a DL holds until the En gets round it.', reach: 'March only: a DL holds until the En is within its reach.' }[s.szHold])} A DL's phase-line DTG overrides it.</span></div>`);
+      }
       const block = b.missing.filter((m) => m.blocking), soft = b.missing.filter((m) => !m.blocking);
       if (block.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>Needed before a run</b><ul class="ms-wg-ul">${block.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}</li>`).join('')}</ul></div>`);
       // 2 Dec 2026: with the guide's button the item says what to do once (it repeated "or draw an approach")

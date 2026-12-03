@@ -1,0 +1,701 @@
+{
+ "contract": 1,
+ "name": "Example 20: Cbt Gp C Tps battle, option 1 (Cholistan, south-east of Derawar Fort)",
+ "kind": "delay",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    71.13248,
+    27.731842
+   ],
+   [
+    71.861712,
+    27.731842
+   ],
+   [
+    71.861712,
+    28.239144
+   ],
+   [
+    71.13248,
+    28.239144
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "07:00",
+  "utcOffsetH": 5,
+  "fromH": -6,
+  "toH": 30,
+  "dDay": "2026-12-10"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "Hy BG (main armr apch)",
+   "mover": "tracked",
+   "at": [
+    71.697712,
+    27.964909
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "outline": [
+    [
+     71.650538,
+     27.967713
+    ],
+    [
+     71.58728,
+     27.947023
+    ],
+    [
+     71.601611,
+     27.930214
+    ],
+    [
+     71.70166,
+     27.951805
+    ],
+    [
+     71.800446,
+     27.97759
+    ],
+    [
+     71.803406,
+     27.998518
+    ],
+    [
+     71.736988,
+     27.988311
+    ]
+   ],
+   "role": "fwdLUnit"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "BG (sdry effort)",
+   "mover": "tracked",
+   "at": [
+    71.383347,
+    27.890007
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "outline": [
+    [
+     71.336173,
+     27.892811
+    ],
+    [
+     71.272915,
+     27.872121
+    ],
+    [
+     71.287245,
+     27.855312
+    ],
+    [
+     71.387295,
+     27.876903
+    ],
+    [
+     71.486081,
+     27.902688
+    ],
+    [
+     71.489041,
+     27.923616
+    ],
+    [
+     71.422623,
+     27.913409
+    ]
+   ],
+   "role": "fwdRUnit"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "BG (Res)",
+   "mover": "tracked",
+   "at": [
+    71.519471,
+    27.997342
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "outline": [
+    [
+     71.486051,
+     28.003424
+    ],
+    [
+     71.443422,
+     27.987649
+    ],
+    [
+     71.455003,
+     27.970185
+    ],
+    [
+     71.523419,
+     27.984239
+    ],
+    [
+     71.590572,
+     28.002486
+    ],
+    [
+     71.590781,
+     28.022759
+    ],
+    [
+     71.544994,
+     28.017468
+    ]
+   ],
+   "role": "resUnit"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "Cbt Gp HQ",
+   "mover": "dismounted",
+   "at": [
+    71.53,
+    27.9624
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "Armd Bde (L)",
+   "mover": "tracked",
+   "at": [
+    71.737196,
+    27.833875
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-armd-div-armd-bde-1",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "IAB (R)",
+   "mover": "tracked",
+   "at": [
+    71.422831,
+    27.758973
+   ],
+   "sidc": "10061010181205000000",
+   "echelon": "18",
+   "role": "en",
+   "orbatUnit": "en-iab",
+   "confidence": "templated"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "Armd Div",
+   "mover": "tracked",
+   "at": [
+    71.590543,
+    27.761482
+   ],
+   "sidc": "10061010211205000000",
+   "echelon": "21",
+   "role": "en",
+   "orbatUnit": "en-armd-div",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Cbt Gp, option 1",
+   "planId": "ex20-cbtgp-ctps-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "gates": [],
+   "moves": [],
+   "obstacles": [
+    {
+     "id": "ob1",
+     "kind": "minefield",
+     "state": "built",
+     "ring": [
+      [
+       71.81025,
+       27.975806
+      ],
+      [
+       71.594124,
+       27.924311
+      ],
+      [
+       71.594782,
+       27.922127
+      ],
+      [
+       71.810908,
+       27.973622
+      ]
+     ]
+    },
+    {
+     "id": "ob2",
+     "kind": "minefield",
+     "state": "built",
+     "ring": [
+      [
+       71.495885,
+       27.900904
+      ],
+      [
+       71.279759,
+       27.849409
+      ],
+      [
+       71.280417,
+       27.847225
+      ],
+      [
+       71.496543,
+       27.89872
+      ]
+     ]
+    }
+   ],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [
+    {
+     "id": "f1",
+     "kind": "killingArea",
+     "ring": [
+      [
+       71.568074,
+       27.905932
+      ],
+      [
+       71.528778,
+       27.89657
+      ],
+      [
+       71.518249,
+       27.931512
+      ],
+      [
+       71.557545,
+       27.940875
+      ]
+     ],
+     "label": "KG 1"
+    }
+   ],
+   "supply": null,
+   "withdrawal": {
+    "kind": "delay",
+    "groups": [
+     {
+      "id": "g1",
+      "label": "Hy BG (main armr apch) from DL 1",
+      "role": "bg",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        71.697712,
+        27.964909
+       ],
+       [
+        71.693763,
+        27.978012
+       ],
+       [
+        71.674021,
+        28.043529
+       ]
+      ]
+     },
+     {
+      "id": "g2",
+      "label": "Hy BG (main armr apch) from DL 2",
+      "role": "bg",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g3",
+      "label": "Hy BG (main armr apch) from DL 3",
+      "role": "bg",
+      "units": [
+       "u1"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     },
+     {
+      "id": "g4",
+      "label": "BG (sdry effort) from DL 1",
+      "role": "bg",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        71.383347,
+        27.890007
+       ],
+       [
+        71.379398,
+        27.90311
+       ],
+       [
+        71.359656,
+        27.968627
+       ]
+      ]
+     },
+     {
+      "id": "g5",
+      "label": "BG (sdry effort) from DL 2",
+      "role": "bg",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g6",
+      "label": "BG (sdry effort) from DL 3",
+      "role": "bg",
+      "units": [
+       "u2"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     },
+     {
+      "id": "g7",
+      "label": "BG (Res), Cbt Gp HQ from DL 1",
+      "role": "bg",
+      "units": [
+       "u3",
+       "u4"
+      ],
+      "hold": {
+       "posn": "dl1"
+      },
+      "to": "dl2",
+      "mounted": true,
+      "route": [
+       [
+        71.519471,
+        27.997342
+       ],
+       [
+        71.5168271,
+        28.0060754
+       ]
+      ]
+     },
+     {
+      "id": "g8",
+      "label": "BG (Res), Cbt Gp HQ from DL 2",
+      "role": "bg",
+      "units": [
+       "u3",
+       "u4"
+      ],
+      "hold": {
+       "posn": "dl2"
+      },
+      "to": "dl3",
+      "mounted": true
+     },
+     {
+      "id": "g9",
+      "label": "BG (Res), Cbt Gp HQ from DL 3",
+      "role": "bg",
+      "units": [
+       "u3",
+       "u4"
+      ],
+      "hold": {
+       "posn": "dl3"
+      },
+      "to": "bhol",
+      "mounted": true
+     }
+    ],
+    "posns": [
+     {
+      "id": "dl1",
+      "label": "DL 1",
+      "kind": "dl",
+      "ring": [
+       [
+        71.5444775,
+        27.9143545
+       ]
+      ],
+      "line": [
+       [
+        71.809723,
+        27.977553
+       ],
+       [
+        71.593597,
+        27.926058
+       ],
+       [
+        71.495358,
+        27.902651
+       ],
+       [
+        71.279232,
+        27.851156
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "dl2",
+      "label": "DL 2",
+      "kind": "dl",
+      "ring": [
+       [
+        71.516838,
+        28.006078
+       ]
+      ],
+      "line": [
+       [
+        71.831203,
+        28.08098
+       ],
+       [
+        71.202473,
+        27.931176
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "dl3",
+      "label": "DL 3",
+      "kind": "dl",
+      "ring": [
+       [
+        71.493148,
+        28.084698
+       ]
+      ],
+      "line": [
+       [
+        71.807513,
+        28.1596
+       ],
+       [
+        71.178783,
+        28.009796
+       ]
+      ],
+      "units": [
+       "u1",
+       "u2",
+       "u3"
+      ]
+     },
+     {
+      "id": "bhol",
+      "label": "BHOL",
+      "kind": "bhol",
+      "ring": [
+       [
+        71.477354,
+        28.137111
+       ]
+      ],
+      "line": [
+       [
+        71.791719,
+        28.212013
+       ],
+       [
+        71.162989,
+        28.062209
+       ]
+      ],
+      "passage": [
+       [
+        71.634536,
+        28.174562
+       ],
+       [
+        71.320171,
+        28.09966
+       ]
+      ]
+     }
+    ],
+    "sz": {
+     "hold": "turn",
+     "level": "cbtgp",
+     "technique": "successive",
+     "bhol": "bhol",
+     "kgs": [
+      {
+       "id": "kg1",
+       "label": "KG 1",
+       "ring": [
+        [
+         71.568074,
+         27.905932
+        ],
+        [
+         71.528778,
+         27.89657
+        ],
+        [
+         71.518249,
+         27.931512
+        ],
+        [
+         71.557545,
+         27.940875
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Main (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      71.73588,
+      27.838243
+     ],
+     [
+      71.719123,
+      27.876383
+     ],
+     [
+      71.693858,
+      27.907814
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "H"
+   },
+   "prior": 0.6
+  },
+  {
+   "id": "o2",
+   "label": "Sp Attk Sp (drawn)",
+   "force": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "avenue": {
+    "line": [
+     [
+      71.421515,
+      27.763341
+     ],
+     [
+      71.414582,
+      27.803822
+     ],
+     [
+      71.418788,
+      27.842275
+     ]
+    ]
+   },
+   "followUp": {
+    "from": "H"
+   },
+   "prior": 0.4
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "delayFor",
+   "forH": 8
+  }
+ ],
+ "inputs": []
+}

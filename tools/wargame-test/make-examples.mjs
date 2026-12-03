@@ -25,6 +25,11 @@
 // fitAdvances, from the request this script writes to terrain-checks/<id>.fit-request.json) and kept in
 // terrain-checks/<id>.fit.json; this script places it in the tab's own frame. Without it the advance is laid straight
 // from PlanSolve (said). Their gates are the terrain check's (an advance is read by the tab only with the terrain).
+// Phase 13 (3 Dec 2026): the covering troops' battles at real places in the desert, the En drawn on his ways in: ex19 a
+// BG's (`bg-ctps-two-up`), ex20 a Cbt Gp's (`cbtgp-ctps-opt1`), each a delay tested against its delay ordered (12 h, 8 h:
+// judgements), and ex21 a Div defence (`div-def-two-up`, solved with the tab's Ground chip on Desert and the IB 35 km
+// ahead, `szBorderM`) whose SZ Gather reads beside the defence, the En's arrows drawn on to its FDL. Laid y toward the
+// En (the C Tps recipes are task defence); their gates and the Div defence's moves come from their terrain checks.
 
 import { register } from 'node:module';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -393,6 +398,65 @@ const ADV = [
   },
 ];
 
+// Phase 13: the covering troops' battle in the desert at real places (doctrinal plans from PlanSolve, as ex1-ex5): a C
+// Tps plan faces the En (frame y toward him, `brg` toward the IB), DL 1 about 4 km inside the IB from the bundle's
+// boundary; the En drawn beyond it, his arrows ending at the IB, so his follow-up comes on through the DLs to the BHOL.
+// A Div defence's SZ is laid by its ground (`ground`, the tab's Ground chip; `szBorderM` the FDL to the IB, as the
+// Ground Guide's borders give it): in the desert the C Tps on DL 1 and three DLs to a BHOL (PlanSz).
+const CTPS = [
+  {
+    id: 'ex19-bg-ctps', kind: 'delay', at: [72.1522, 28.4698], brg: 107,
+    name: 'Example 19: BG C Tps battle, two CATs up (Cholistan, opposite Khajuwala)',
+    about: 'An Armr Regt BG fights the C Tps battle in the desert SZ (SZB pp 14-22; option 1, p 17 para 28 b (1)): a Tk Tp in the mask posn ahead of DL 1, A and B CATs on DL 1, C CAT in depth, each DL held and the CATs back along their routes to the next, then through the BHOL at its two passage points. DL 1 is about 4 km inside the IB. An Armd Regt (the main effort, on the left: a judgement of the example) and an MIB lead an IAB. The delay gained is tested against 12 h (a judgement: first light to last light).',
+    courses: [{ label: 'BG two up, one in depth', r: () => recipe('bg-ctps-two-up') }],
+    own: 'inf-coy-mib-rifle',
+    en: [
+      enUnit('Armd Regt', 'armd', '16', P(-4500, 14000), 'likely', 'en-armd-regt'),
+      enUnit('MIB', 'mech', '16', P(4500, 14000), 'likely', 'en-mech-inf-bn'),
+      enUnit('IAB', 'armd', '18', P(0, 20000), 'templated', 'en-iab'),
+      enArrow('Main', 'main', [P(-4500, 13500), P(-4300, 9000), P(-3500, 5000)], 1500),
+      enArrow('Sp', 'sp', [P(4500, 13500), P(4300, 9000), P(3500, 5000)], 1500),
+    ],
+    priors: [0.6, 0.4],
+    clock: { hLocal: '07:00', dDay: '2026-12-10' },
+    success: [{ id: 's1', kind: 'delayFor', forH: 12 }],
+  },
+  {
+    id: 'ex20-cbtgp-ctps', kind: 'delay', at: [71.53, 27.9624], brg: 165,
+    name: 'Example 20: Cbt Gp C Tps battle, option 1 (Cholistan, south-east of Derawar Fort)',
+    about: 'An Armd Bde Cbt Gp fights the C Tps battle on 60-70 km of desert (SZB p 16 para 28 a (1)): the heavy BG on the main armour approach (the left: a judgement of the example), a BG against the secondary effort, a BG in reserve, three DLs 9 km apart to the BHOL. DL 1 is about 4 km inside the IB. Two Armd Bdes lead an Armd Div. The delay gained is tested against 8 h (a judgement). The area is about 3,600 km2: the service\'s max_area_km2 must be 4000 or more.',
+    courses: [{ label: 'Cbt Gp, option 1', r: () => recipe('cbtgp-ctps-opt1') }],
+    own: 'inf-coy-mib-rifle',
+    en: [
+      enUnit('Armd Bde (L)', 'armd', '18', P(-16000, 15000), 'likely', 'en-armd-div-armd-bde-1'),
+      enUnit('IAB (R)', 'armd', '18', P(16000, 15000), 'likely', 'en-iab'),
+      enUnit('Armd Div', 'armd', '21', P(0, 19000), 'templated', 'en-armd-div'),
+      enArrow('Main', 'main', [P(-16000, 14500), P(-15500, 10000), P(-14000, 6000)], 3000),
+      enArrow('Sp', 'sp', [P(16000, 14500), P(15500, 10000), P(14000, 6000)], 3000),
+    ],
+    priors: [0.6, 0.4],
+    clock: { hLocal: '07:00', dDay: '2026-12-10' },
+    success: [{ id: 's1', kind: 'delayFor', forH: 8 }],
+  },
+  {
+    id: 'ex21-div-def-desert-sz', kind: 'def', at: [70.3712, 25.0128], brg: 61.5, ground: 'desert', szBorderM: 35000,
+    name: 'Example 21: Div defence in the desert with its SZ (Thar, east of Chachro)',
+    about: 'An Inf Div defends two Bdes up 35 km behind the IB (OoW Vol I), its SZ laid by the ground (SZB p 3: the desert gives 20-50 km): the C Tps on DL 1 by the IB fight back on three DLs to the BHOL, then the En comes on to the FDL later by the delay they gain. A RAPID (the main effort, on the left: a judgement of the example) and an IAB lead an Armd Div.',
+    courses: [{ label: 'Div two up, SZ by the ground', r: () => recipe('div-def-two-up') }],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enUnit('RAPID (L)', 'inf', '21', P(-7000, 47000), 'likely', 'en-rapid-strike'),
+      enUnit('IAB (R)', 'armd', '18', P(7000, 47000), 'likely', 'en-iab'),
+      enUnit('Armd Div', 'armd', '21', P(0, 50000), 'templated', 'en-armd-div'),
+      // his ways in run on through the SZ to the FDL (as ex8, ex10, ex11 draw them): the C Tps hold him on them
+      enArrow('Main', 'main', [P(-7000, 46500), P(-6800, 30000), P(-6000, 6100)], 3000),
+      enArrow('Sp', 'sp', [P(7000, 46500), P(6800, 30000), P(6000, 6100)], 3000),
+    ],
+    priors: [0.6, 0.4],
+    clock: { hLocal: '07:00', dDay: '2026-12-10' },
+  },
+];
+
 const OPTS = (e) => ({
   name: e.name, kind: e.kind, dataset: { bundle: 'pk', orbat: 'pk', doctrine: 'pams' },
   hLocal: e.clock?.hLocal ?? '05:30', dDay: e.clock?.dDay, utcOffsetH: 5, fromH: e.kind === 'delay' ? -6 : -8, toH: e.kind === 'def' ? 24 : 30,
@@ -433,7 +497,8 @@ function buildInvented(e) {
   e.courses.forEach((c, k) => {
     const rec = c.r();
     const planId = `${e.id}-${'ABCDEFG'[k]}`;
-    const res0 = S.solveRecipe(rec, ctx, { detail: 'coy', alternates: 'visible' });
+    // Phase 13: a Div defence's SZ is laid by its ground (the tab's Ground chip; the IB from the Ground Guide's borders)
+    const res0 = S.solveRecipe(rec, ctx, { detail: 'coy', alternates: 'visible', ...(e.ground ? { ground: e.ground, szBorderM: e.szBorderM ?? null } : {}) });
     // Phase 12: an advance as the tab fitted it on the ground (its items in place of the solve's), when there is a fit
     const fitted = e.kind === 'adv' ? fitOf(e, planId, rec.id) : null;
     const res = fitted ? { ...res0, items: fitted.items, pivotId: fitted.pivotId } : res0;
@@ -694,7 +759,7 @@ function terrainChecksOf(e, planText) {
 }
 
 const index = [];
-for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS, ...ADV]) {
+for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS, ...ADV, ...CTPS]) {
   const built = e.file ? buildOwnPlan(e) : buildInvented(e);
   const planText = JSON.stringify(built.planDoc);
   const terrain = terrainChecksOf(e, planText);

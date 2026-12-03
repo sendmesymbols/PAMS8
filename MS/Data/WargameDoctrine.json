@@ -115,6 +115,14 @@
       "short": "OoW Vol II",
       "file": "Material/Literature/1. Books/3. Operations of War (Volume-II) Offensive Operations.pdf",
       "cite": "printed page (PDF page = printed + 6)"
+    },
+    {
+      "id": "szb",
+      "name": "Concept and Conduct of SZ Battle, Command and Staff College Quetta handout (2010): the covering troops' battle",
+      "dataDate": "in Material/Literature",
+      "short": "SZB",
+      "file": "Material/Literature/1. Books/10. Concept and Conduct of Security Zone Battle.pdf",
+      "cite": "printed page (= PDF page); its own text layer; the highlights are a reader's"
     }
   ],
   "stream": {
@@ -265,6 +273,60 @@
         { "book": "ic", "page": "612", "quote": "destruction of a bridge immediately after our own troops have withdrawn across it", "role": "rule", "checked": { "status": "ok", "pdfPage": 612, "on": "2026-12-03", "how": "pdftotext of Material/IC.pdf" } },
         { "book": "oow3", "page": "55", "quote": "Sites must be kept open to traffic", "role": "context", "checked": { "status": "ok", "pdfPage": 57, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/Misc/Operations of War (Volume-III) Withdrawal.pdf" } }
       ]
+    }
+  },
+  "sz": {
+    "note": "Phase 13 (Wargame_Plan.md, 3 Dec 2026): the covering troops' (C Tps) battle in the security zone timed, a delay (phase 10's withdraw model) whose delay lines are held by the rule the user sets (wargame.szHold: turn, the default; outflank; reach). The En's shallow and deep manoeuvres round a DL and the shallow one's depth are read from PlanDoctrine.json securityZone.ctps (SZB p 19 para 31); the casualty rates from casevac.battlePctPerDay and the ineffective mark from combat.breakpoint.ineffectivePct. The figures below are the ones only the wargame adds.",
+    "fallBack": {
+      "value": "A CAT falls back from its DL when the En's follow-up is about to outflank it; under the book's turn that is the time his shallow manoeuvre takes, under the outflanking rule when his follow-up force, routed round the DL's nearer open end, is the shallow manoeuvre's depth behind it.",
+      "basis": "R",
+      "src": "SZB p 20 para 32 f: the CATs are normally ordered to fall back from the DL when there are no reserves left or there is a threat that the CAT will be outflanked by the En's follow-up Regt Gp; p 19 para 31 a: his shallow manoeuvre round the flanks, 10-15 km deep, likely in 3 h.",
+      "refs": [
+        { "book": "szb", "page": "20", "quote": "there is a threat that the CAT will be out flanked by the en's fol up regt gp", "role": "rule", "checked": { "status": "ok", "pdfPage": 20, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/10. Concept and Conduct of Security Zone Battle.pdf" } },
+        { "book": "szb", "page": "19", "quote": "This mnvr may be 10-15 Kms deep and likely to be exec in 3 hrs", "role": "rule", "checked": { "status": "ok", "pdfPage": 19, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/10. Concept and Conduct of Security Zone Battle.pdf" } }
+      ]
+    },
+    "holdLead": {
+      "value": "While a DL holds, the En option's lead is held where it is first within the DL's reach; it comes on when the DL falls back.",
+      "basis": "E",
+      "src": "The books make the C Tps fight from each DL until they fall back (SZB p 14 para 27 a (1): each line held as long as possible or for a specified period; p 20 para 32 f) and the En lean on the DL with his direct pressure force while his manoeuvre force goes round (SZB p 8, the Dir Pressure Force; p 19 para 31). None says where his lead stands meanwhile. The wargame holds it where the DL's own weapons first reach it, the place the CATs engage it from, so the En's time to the next DL counts from the fall back. A hold by the rule set, not a fight.",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 13 (\"Default is 1, add all others in options\": the book's turn holds the En's lead at the DL's reach)",
+      "searched": "SZB pp 7-8 paras 15-16, pp 14-22 paras 27-35 (3 Dec 2026: 'pressure', 'lean on', 'contact', 'held', 'check', 'fixing'); OoW Vol III s6 pp 28-29; MIB s28 pp 231-246: the books say the DL holds and the En presses it, never where his lead stands"
+    },
+    "eachOption": {
+      "value": "Each En option is held at a DL on its own; the DL falls back at the soonest any of them turns it.",
+      "basis": "E",
+      "src": "A DL faces every En option on its front at once; the CATs fall back when the first threat to outflank them is made good (SZB p 20 para 32 f-g: the fall back ordered before a CAT or the whole BG is outflanked). So the soonest option decides, and the others come on from the fall back.",
+      "decided": "2026-12-03, made in building Phase 13 on the user's choices (the book's turn the default)",
+      "searched": "SZB pp 17-22 paras 28-35 (3 Dec 2026: 'adjacent', 'first', 'before', 'out flanked'): one DL, one fall back; nothing on two En options at once"
+    },
+    "outflank": {
+      "value": "Under the outflanking rule a DL falls back when the En's follow-up force, routed from where his lead is held round the DL's nearer open end (outside its reach and flankClearM beyond), at his own book rates for his mover on the ground, reaches his own axis the shallow manoeuvre's depth behind the DL.",
+      "basis": "E",
+      "src": "SZB p 19 para 31 a gives the shallow manoeuvre round a DL its depth (10-15 km) and its time (3 h) but not its route. The wargame routes it on the ground: the En's force is his option's own lead, the flank the nearer of the DL's ends as drawn, the depth the middle of the book's 10-15 km. What the force, the flank and the depth are is said in each DL's finding.",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 13 (the second hold rule, offered as an option: \"add all others in options\")",
+      "searched": "SZB pp 17-22 (3 Dec 2026: 'flank', 'shallow', 'deep', 'mnvr', 'regt gp', 'encircling'); KYE-2019 (the En's follow-up regiment group: no route rule); OoW Vol II s6 (envelopment: no depth or time): the books give the manoeuvre's depth and time, not its route"
+    },
+    "flankClearM": {
+      "value": 500,
+      "basis": "M",
+      "src": "How far beyond a DL's reach the En's follow-up goes round its open end under the outflanking rule: a method setting, so the way round keeps clear of the CATs' fire, not a military rule. A scenario input sz.flankClearM replaces it."
+    },
+    "passage": {
+      "value": "The C Tps hand the battle over at the BHOL: they come back through the holding unit's screens and adv posns at the passage points, by lanes marked and guided, to their RV; the last of them is through before the En's lead is within the BHOL's reach.",
+      "basis": "R",
+      "src": "SZB p 21 para 35: after inflicting casualties and imposing the delay required the C Tps pass through own troops holding the FDLs and hand over the battle to the holding unit or formation; p 22 para 35 b-e: both parties deploy on the passage points, lanes marked and guides stationed, the C Tps covered by the holding unit's screens and adv posns, keep moving to the designated passage point, then to a pre-designated point.",
+      "refs": [
+        { "book": "szb", "page": "21", "quote": "C tps are req to pass through own tps, holding the FDLs and hand over the battle to the holding unit", "role": "rule", "checked": { "status": "ok", "pdfPage": 21, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/10. Concept and Conduct of Security Zone Battle.pdf" } },
+        { "book": "szb", "page": "22", "quote": "keep mov towards the designated passage pt", "role": "rule", "checked": { "status": "ok", "pdfPage": 22, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/10. Concept and Conduct of Security Zone Battle.pdf" } }
+      ]
+    },
+    "losses": {
+      "value": "The C Tps' own losses are each body's hours in contact (from the En within the reach of the posn it holds to its fall back) at the book's planning casualty rate for its arm at the intensity in contact, against the ineffective mark (the aim's own casualty limit when it gives one). The casualties inflicted on the En are a fight: not judged.",
+      "basis": "E",
+      "src": "SZB p 4 para 8: in the C Tps battle the force causes the most attrition and delay to the En without getting inextricably involved and remains viable for the later battle. No book gives the C Tps' own losses by the hour; the wargame takes LSF p 50's planning casualty rates (casevac.battlePctPerDay, the owner's ruling of 1 Dec 2026: \"use whatever you have now\") over the hours in contact and judges 'viable' at TC 3-09.81 p 3-22's ineffective mark (combat.breakpoint.ineffectivePct).",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 13 (\"own losses only\"), on the owner's ruling of 1 Dec 2026",
+      "searched": "SZB pp 4, 15 (para 27 a (5) (d): a higher percentage of casualties to own troops on successive DLs, no figure), 17-22; LSF pp 47-50; OoW Vol III; MIB s28 (3 Dec 2026: 'cas', 'casualties', 'attrition', 'viable', '%'): no loss rate for the C Tps or for a delay"
     }
   },
   "advance": {

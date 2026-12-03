@@ -126,6 +126,19 @@ export const wargameSettingsManifest: SettingDescriptor[] = [
     keywords: ['withdrawal', 'wdr', 'follow', 'follow-up', 'first light', 'abandonment'],
   },
   {
+    path: ['wargame', 'szHold'],
+    label: 'DL holds (C Tps battle)',
+    group: 'Conditions',
+    type: 'enum',
+    options: [
+      { value: 'turn', label: "Book's turn: a DL holds 3 h from contact." },
+      { value: 'outflank', label: 'Outflanking routed: a DL holds until the En gets round it.' },
+      { value: 'reach', label: 'March only: a DL holds until the En is within its reach.' },
+    ],
+    help: "How long each delaying line of the covering troops' battle holds the En (SZ Battle p 19 para 31 a: his shallow manoeuvre turns a DL in about 3 h). A time stated for a DL (its phase line's DTG) overrides every rule. No fighting is judged.",
+    keywords: ['security zone', 'sz', 'covering troops', 'c tps', 'delaying line', 'dl', 'hold', 'outflank'],
+  },
+  {
     path: ['wargame', 'exampleGates'],
     label: 'Example gates',
     group: 'Runs',

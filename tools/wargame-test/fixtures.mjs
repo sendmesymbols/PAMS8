@@ -14,6 +14,9 @@
 //           from H, by day, moonlight and dark night (GeoCore's TestAgreementCrossing in internal/wargame/model)
 //   advances PlanAdvance.advanceSerial through MoveRoad.simulate (Phase 12): the advance's march, the head at each point
 //           and the end within 1 min an hour (GeoCore's TestAgreementAdvance in internal/wargame/model)
+//   ctps    PlanCtps.ctpsRows (Phase 13): the plan check's Delay row (each DL held for the En's shallow manoeuvre) against
+//           the covering troops' battle's delay gained with the En's own march netted out, to the minute
+//           (GeoCore's TestAgreementCoveringTroops in internal/wargame/model)
 // Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
 //   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
 //   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/... -run Agreement
@@ -419,6 +422,23 @@ const advances = [];
   });
 });
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings, advances }));
+// ── Phase 13: the covering troops' battle. PlanCtps.ctpsRows (the plan check's C Tps rows) on a BG layout with 1 to 4
+// DLs, an invented shallow manoeuvre time each: its Delay row gives each DL held until the En's shallow manoeuvre turns
+// it (SZB p 19 para 31), the En's march not counted. TestAgreementCoveringTroops lays the same number of DLs across the
+// En's approach on the test bundle, holds each by the book's turn with the same time (a scenario input) and requires the
+// delay gained (the En at the BHOL held less the same march unheld) to equal the row to the minute. ──
+const CT = await import('../../MS/Engines/DeploymentBuilder/PlanCtps.ts');
+const ctps = [];
+[[1, 3], [2, 2.5], [3, 3.5], [4, 2]].forEach(([n, sh]) => {
+  const items = [{ role: 'catA', label: 'A CAT', pts: [{ x: -4000, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 1500 }, { x: -4000, y: 1500 }] }];
+  for (let k = 1; k <= n; k++) items.push({ role: `dl${k}`, label: `DL ${k}`, pts: [{ x: -11000, y: 1500 - (k - 1) * 8000 }, { x: 11000, y: 1500 - (k - 1) * 8000 }] });
+  const recipe = { id: 'bg-ctps-two-up', layout: 'ctps-two-up', echelon: '17', slots: [{ role: 'catA', kind: 'fwd' }], wdrDelayH: 6 };
+  const doc = { plan: { securityZone: { ctps: { enShallowH: { value: sh, basis: 'D', src: 'Invented Book p 19' }, enDeepH: { value: 2 * sh, basis: 'D', src: 'Invented Book p 19' } } } }, ocoka: {} };
+  const row = CT.ctpsRows(items, recipe, doc).find((r) => r.name === 'Delay');
+  if (!row || typeof row.m !== 'number') throw new Error(`no Delay row for ${n} DLs`);
+  ctps.push({ name: `${n} DL${n > 1 ? 's' : ''}, shallow manoeuvre ${sh} h`, dls: n, shallowH: sh, out: { delayH: row.m } });
+});
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings, advances, ctps }));
 const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
-console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals, ${crossings.length} crossings and ${advances.length} advances written to ${out}`);
+console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals, ${crossings.length} crossings, ${advances.length} advances and ${ctps.length} C Tps battles written to ${out}`);

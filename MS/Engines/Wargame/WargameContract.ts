@@ -317,7 +317,25 @@ export interface Withdrawal {
   /** The higher Comd's essential timings (OoW Vol III p 19 para 17), hours from H. */
   denyH?: number;
   noMoveBeforeH?: number;
+  /** Phase 13 (additive): the covering troops' battle in the SZ (a delay): each DL held by the rule set. */
+  sz?: WdrSZ;
 }
+
+/**
+ * Phase 13: the covering troops' battle (SZB, C&SC 2010). Each posn of kind `dl` is held by `hold`: `turn` the book's
+ * 3 h from contact (SZB p 19 para 31 a), `outflank` until the En's follow-up gets round it, `reach` until the En is
+ * within its reach (march only); a time stated for a DL overrides each.
+ */
+export interface WdrSZ {
+  hold: 'turn' | 'outflank' | 'reach';
+  level?: 'bg' | 'cbtgp' | 'div';
+  technique?: 'successive' | 'alternate';
+  /** The posn the C Tps hand the battle over at (kind bhol). */
+  bhol?: string;
+  kgs?: WdrArea[];
+}
+
+export interface WdrArea { id: string; label: string; ring: LonLat[] }
 
 export interface WdrStep { id: string; label: string; atMin: number; ref?: string }
 
@@ -335,6 +353,10 @@ export interface WdrGroup {
   to: string;
   via?: string[];
   mounted?: boolean;
+  /** Phase 13: what the group is in the covering troops' battle. */
+  role?: 'mask' | 'cat' | 'bg' | 'ctps';
+  /** Phase 13: its fall-back route as drawn (the service cuts it to the stretch from the posn held to the next). */
+  route?: LonLat[];
 }
 
 export interface WdrPosn {
@@ -347,6 +369,10 @@ export interface WdrPosn {
   units?: string[];
   /** The reach a hold is judged on (the posn's longest direct-fire weapon); absent: read from its units' ORBAT. */
   reachM?: number;
+  /** Phase 13: what the posn is (a DL is held by the sz rule). */
+  kind?: 'dl' | 'bhol' | 'mask' | 'screen' | 'fdl' | 'rv';
+  /** Phase 13: a DL, the BHOL or a screen drawn as a line (`ring` then holds its middle). */
+  line?: LonLat[];
 }
 
 /**

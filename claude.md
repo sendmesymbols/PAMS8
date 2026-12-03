@@ -720,6 +720,19 @@ MS/
   Adv Gd), fitted on the ground by the harness (`fitAdvances`, `/fits`, `terrain-checks/<id>.fit.json`, placed by
   `placerMerc`). Agreement `agree_adv_test.go` with `PlanAdvance.advanceSerial` (worst 0.11 min an hour). `run.mjs` 501
   (587 with the service), `doctrine.mjs` 705.
+  **Phase 13** (3 Dec 2026, the covering troops' battle in the SZ; `23-wargame.md` "Phase 13"; SZB): a built C Tps plan
+  (`bg-ctps-*`, `cbtgp-ctps-*`) is gathered as a delay with an `sz` block (`readCtps`: the mask posn, DL 1-3 as lines, the
+  BHOL with its passage points, the KGs; each CAT / BG every DL in turn from its own, or every other in the narrow sector,
+  its first leg on its drawn route; the plan check's what-if moves left out, said), a Div defence's SZ as its C Tps'
+  delay beside the defence (named (L) / (R) facing the En; its Own moves timed against the En held, GeoCore timespace
+  `szHeld`). GeoCore `withdraw` holds each DL by **`wargame.szHold`**: `turn` (default, 3 h from contact, SZB p 19 para
+  31 a), `outflank` (his follow-up routed round the DL's nearer end to PlanDoctrine `securityZone.ctps.enShallowDepthM`
+  10-15 km, `sz.flankClearM` 500 m M), `reach` (Phase 10's); a DL's DTG overrides; the En's lead held at the DL's reach
+  meanwhile (`sz.holdLead` E); findings `-dl<k>`, `-kg-<opt>`, `-bhol`, `-losses` (own only, LSF p 50) beside Phase
+  10's `-g<k>-back` (the mask race) and `-delay-<opt>`. THE C TPS BATTLE in the Aprc text; Start view chips; map `sz-*`.
+  Examples ex19 (BG), ex20 (Cbt Gp, `max_area_km2` 4000+), ex21 (Div def in the desert with its SZ); agreement
+  `agree_sz_test.go` with `PlanCtps.ctpsRows`. The ORBAT gives the CATs' unit types no weapons (each DL's reach the posn
+  itself). `run.mjs` 554 (653 with the service), `doctrine.mjs` 744.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

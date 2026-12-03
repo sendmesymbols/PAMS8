@@ -255,9 +255,10 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const doc = { plan: json('MS/Data/PlanDoctrine.json'), ocoka: json('MS/Data/OcokaDoctrine.json') };
   const withT = idx.examples.filter((e) => e.terrain);
   // Phase 10: the delay (ex4) and the withdrawals (ex12-ex14) too; Phase 11: the crossings (ex15, ex16), attacks read
-  // only with the terrain; Phase 12: the advances (ex17, ex18)
+  // only with the terrain; Phase 12: the advances (ex17, ex18); Phase 13: the C Tps battles (ex19, ex20) and the Div
+  // defence with its SZ (ex21)
   const dry = (e) => e.kind === 'attk' && !e.crossing;
-  check('part C: every example that is not a dry-ground attack was checked with the terrain, no such attack was', idx.examples.every((e) => dry(e) === !e.terrain) && withT.length === 15, withT.map((e) => e.id).join(','));
+  check('part C: every example that is not a dry-ground attack was checked with the terrain, no such attack was', idx.examples.every((e) => dry(e) === !e.terrain) && withT.length === 18, withT.map((e) => e.id).join(','));
   check('part C: a dry-ground attack has one file, every other example a terrain file beside it', idx.examples.every((e) => (dry(e) ? !e.terrainFile : e.terrainFile === e.file.replace(/\.json$/, '.terrain.json'))));
   check('part C: the file by the gates (geometry: file; terrain: terrainFile where there is one)', F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'terrain') === 'a.terrain.json'
     && F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'geometry') === 'a.json' && F.exampleFileFor({ file: 'b.json', terrainFile: null }, 'terrain') === 'b.json' && F.exampleFileFor({ file: 'b.json' }, 'terrain') === 'b.json');
@@ -280,6 +281,8 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     // a withdrawal or delay: none (the tab reads one only with the terrain; PlanCheck alone would read it as a defence);
     // a crossing: none (PlanCheck alone would read it as an attack without the water); an advance: none (Phase 12)
     const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing || e.kind === 'adv';
+    // Phase 13: a built C Tps plan (a BG's, a Cbt Gp's) is a delay with its sz block; a Div defence's SZ stays a defence
+    const ctps = geo.courses.some((c) => c.withdrawal?.sz && c.withdrawal.sz.level !== 'div');
     const geoOk = geo.courses.every((c) => {
       if (wdrKind) return Array.isArray(c.gates) && c.gates.length === 0;
       const own = c.planId ? recs.filter((r) => r.attrs.pbPlanId === c.planId) : recs.filter((r) => !enIds.has(String(r.id)));
@@ -288,10 +291,13 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course${wdrKind ? (e.crossing ? ' (a crossing: none)' : e.kind === 'adv' ? ' (an advance: none)' : ' (a withdrawal or delay: none)') : ''}`, geoOk);
     if (e.kind === 'adv') check(`part C ${e.id}: the terrain check read it as an advance (the axis route, its going and crossings)`, ter.courses.every((c) => ['Axis route', 'Going on the axis', 'Crossings on the axis'].every((n) => c.gates.some((g) => g.name === n && g.st === 'pass'))), ter.courses.map((c) => c.gates.map((g) => `${g.name}:${g.st}`).join(' | ')).join(' / '));
     if (e.crossing) check(`part C ${e.id}: the terrain check read it as a crossing (the water, the bridge, the tanks across)`, ter.courses.every((c) => ['Obstacle', 'Bridge', 'Tanks across'].every((n) => c.gates.some((g) => g.name === n)) && !c.gates.some((g) => g.name === 'Obstacle' && g.st === 'fail')), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 5).join('/')).join(' | '));
+    else if (ctps) check(`part C ${e.id}: the terrain check read it as a C Tps battle (the DLs, the delay, the BHOL and its passage or the Cbt Gp's C Tps)`, ter.courses.every((c) => ['Delaying lines', 'Delay', 'Fall-back routes'].every((n) => c.gates.some((g) => g.name === n)) && c.gates.some((g) => /^(BHOL and passage|Covering troops)$/.test(g.name) && g.st === 'pass')), ter.courses.map((c) => c.gates.map((g) => g.name).slice(-8).join('/')).join(' | '));
     else if (wdrKind && e.kind !== 'adv') check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
     check(`part C ${e.id}: the terrain gates are its terrain check's rows`, !!ter && ter.courses.every((c) => JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(tc.reports[c.planId || 'own']))));
-    // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends
+    // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends;
+    // a C Tps plan none (Phase 13: its bodies move by its DLs, the check's Sup / C Pen moves are a defence's)
     const movesOk = geo.courses.every((c) => {
+      if (c.withdrawal?.sz && c.withdrawal.sz.level !== 'div') return (c.moves ?? []).length === 0;
       const rep = tc.reports[c.planId || 'own'];
       const trig = (rep.whatIf?.triggers ?? []).filter((t) => !String(t.id ?? '').startsWith('shell-') && t.route?.pts?.length && !t.route.blocked);
       const ms = c.moves ?? [];
@@ -300,7 +306,7 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
         return Math.abs(m.to[0] - end[0]) < 1e-9 && Math.abs(m.to[1] - end[1]) < 1e-9 && m.route.length === Math.max(2, trig[k].route.pts.length) && m.mounted === !!trig[k].route.mounted && m.trigger?.kind === 'decision';
       });
     });
-    check(`part C ${e.id}: the Own moves are the terrain check's what-if (routes on the ground)`, movesOk, geo.courses.map((c) => (c.moves ?? []).length).join(','));
+    check(`part C ${e.id}: the Own moves are the terrain check's what-if (routes on the ground)${ctps ? ' (a C Tps plan: none)' : ''}`, movesOk, geo.courses.map((c) => (c.moves ?? []).length).join(','));
     movesAll += geo.courses.reduce((n, c) => n + (c.moves ?? []).length, 0);
     if (/^ex(1|3|5|6|10)-/.test(e.id)) check(`part C ${e.id}: every course has Own moves to time`, geo.courses.every((c) => (c.moves ?? []).length > 0));
   }
@@ -476,10 +482,12 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('Phase 10 Bde night: five groups through two Int Posns to the new posn; EPs at the routes\' ends, said', wb?.groups.length === 5 && wb.groups.every((g) => (g.via ?? []).join() === 'intPosn,intPosn2' && g.ep) && bd.notes.some((n) => n.includes('no EP drawn near the end of their routes')));
   check('Phase 10 Bde night: final abandonment after the longest walk back (the routes as drawn at the night rate) and 30 min', (() => { const s = Object.fromEntries(wb.steps.map((x) => [x.id, x.atMin])); return s.finalAbandonment === s.fwdClear + 30 && s.fwdClear > s.denial; })());
 
-  // a defence or an attack is not a withdrawal
+  // a defence or an attack is not a withdrawal (Phase 13: a Div defence's SZ is its C Tps' delay, the defence kept)
   const idx10 = json('MS/Data/Wargame/Examples/index.json');
   const exs = idx10.examples.filter((e) => !['wdr', 'delay'].includes(e.kind)).map((e) => json(`MS/Data/Wargame/Examples/${e.file}`));
-  check('Phase 10: the defence and attack examples carry no withdrawal and no follow-up', exs.every((d) => d.courses.every((c) => !c.withdrawal) && d.enOptions.every((o) => !o.followUp)));
+  const divSz = (d) => d.courses.some((c) => c.withdrawal?.sz?.level === 'div');
+  check('Phase 10: the defence and attack examples carry no withdrawal and no follow-up (a Div defence\'s SZ apart: the En follows its C Tps from H)', exs.every((d) => d.courses.every((c) => !c.withdrawal || (c.withdrawal.kind === 'delay' && c.withdrawal.sz?.level === 'div'))
+    && d.enOptions.every((o) => !o.followUp || (divSz(d) && o.followUp.from === 'H'))) && exs.filter(divSz).length === 1);
 
   // the Aprc text: THE WITHDRAWAL after THE ATTACK's place, a paragraph per finding
   const wf = (o) => ({ id: 'f', kind: 'measure', model: 'withdraw', trust: 'strong', course: 'A', title: 'x', decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 1, seed: 7, sample: [0] }, answer: { text: 'x', odds: null, range: null, unit: '' }, ...o });
@@ -688,6 +696,130 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('Phase 12: no advance findings, no advance block', !F.aprcText({ ...aset, findings: [aset.findings[2]] }, null, null, '06:00').includes('THE ADVANCE'));
   const da = F.aprcDrafts(aset, { run: 'r-1', seed: 7 }, null, '06:00');
   check('Phase 12: Send to the Aprc carries the advance as its own heading', da.items.some((x) => x.head === 'The Advance' && x.children.length === 2), JSON.stringify(da.items.map((x) => x.head)));
+}
+
+// ── Phase 13: the covering troops' battle (SZB, C&SC 2010), read from a built C Tps plan (a BG's, a Cbt Gp's: a delay
+//    with its sz block) or a Div defence's SZ (the defence kept, its C Tps' delay beside it); the hold rule
+//    (wargame.szHold); a DL's DTG; the C Tps plan's what-if moves left out ──
+{
+  const PS = await import('../../MS/Engines/DeploymentBuilder/PlanSolve.ts');
+  const PM = await import('../../MS/Engines/ImportExport/Plan.ts');
+  const Plan = PM.default ?? PM.Plan;
+  const planDoc13 = json('MS/Data/PlanDoctrine.json');
+  const ctx13 = { doc: { plan: planDoc13, ocoka: json('MS/Data/OcokaDoctrine.json') }, symbols: json('MS/Data/Symbols.json') };
+  check('Phase 13: the level from the recipe id (BG options 1-3, Cbt Gp options 1-3; a Div defence is not one)', S.ctpsLevelOfRecipe('bg-ctps-two-up') === 'bg' && S.ctpsLevelOfRecipe('bg-ctps-narrow') === 'bg'
+    && S.ctpsLevelOfRecipe('cbtgp-ctps-opt3') === 'cbtgp' && S.ctpsLevelOfRecipe('div-def-two-up') === null && S.ctpsLevelOfRecipe('bn-delay') === null && S.ctpsLevelOfRecipe(null) === null);
+  const man = readFileSync(resolve(repo, 'MS/Engines/WargameSettingsManifest.ts'), 'utf8');
+  const quoted = (v) => (v.includes("'") ? JSON.stringify(v) : `'${v}'`);
+  check("Phase 13: wargame.szHold: the book's turn by default, outflank and reach beside it, worded as the setting words them", json('MS/Data/Settings.json').wargame?.szHold === 'turn' && Object.keys(S.SZ_HOLD_WORDS).join() === 'turn,outflank,reach'
+    && Object.entries(S.SZ_HOLD_WORDS).every(([k, v]) => man.includes(`{ value: '${k}', label: ${quoted(v)} }`)));
+  // a recipe laid as the Mgr places it: the solver's y (toward the En) to the east, the En drawn to the east of it
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const rawToM = (p) => ({ x: (p.x * Math.PI * R) / 180, y: R * Math.log(Math.tan(Math.PI / 4 + (p.y * Math.PI) / 360)) });
+  const refs = (de) => { const out = []; const add = (p) => { if (p && p.x != null && p.y != null) out.push(p); }; add(de.GEOM); add(de.OPTIONS?.GEOM); if (Array.isArray(de.CTRL_PTS)) de.CTRL_PTS.forEach(add); if (de.BASE_LN_PTS) { add(de.BASE_LN_PTS.startPt); add(de.BASE_LN_PTS.midPt); add(de.BASE_LN_PTS.endPt); } return [...new Set(out)]; };
+  const AT = [72.15, 28.47];
+  const lay = (id, { dtg = {}, solve = {} } = {}) => {
+    const rec = json(`MS/Data/Deployments/Recipes/${id}.json`);
+    const res = PS.solveRecipe(rec, ctx13, { detail: 'coy', alternates: 'visible', ...solve });
+    const pivot = res.items.find((i) => i.role === 'hq')?.pts[0] ?? res.items[0].pts[0];
+    const kx = 111320 * Math.cos((AT[1] * Math.PI) / 180), ky = 110574;
+    const move = (p) => { const x = p.x - pivot.x, y = p.y - pivot.y; return { x: r6(AT[0] + y / kx), y: r6(AT[1] - x / ky) }; };
+    const out = PS.toPlanDocument(res, Plan.createSymbol, Plan.createOverlay, 1000, { labelSize: 7 });
+    for (const o of out.doc.poObj.plnOrdrOverlay) for (const sym of o.plnOrdrSymbolSet) {
+      const de = JSON.parse(sym.drawEss);
+      for (const ref of refs(de)) { const q = move(rawToM(ref)); ref.x = q.x; ref.y = q.y; }
+      const role = out.roles[sym.plnOrdrSymbolPK.plnOrdrSymbolId];
+      if (role) de.PB = { role, recipe: rec.id, planId: 'P1', name: rec.name };
+      if (role && dtg[role]) de.AMPLIFIER = { ...(de.AMPLIFIER ?? {}), DTG: dtg[role] };
+      sym.drawEss = JSON.stringify(de);
+    }
+    return K.recordsFromPlanDoc(out.doc).map((r) => ({ id: r.id, drawEss: r.drawEss, attrs: r.drawEss.PB ? { pbRole: r.drawEss.PB.role, pbRecipe: r.drawEss.PB.recipe, pbPlanId: 'P1', deploymentName: rec.name } : {} }));
+  };
+  const enRecs = [
+    { id: 'en-a', drawEss: { SIDC: '10062500001514030000', SYM_GEO_TYPE: 'Area', CTRL_PTS: [[72.40, 28.47], [72.30, 28.47], [72.22, 28.47]].map(([x, y]) => merc(x, y)), AMPLIFIER: { SIDC: '10062500001514030000', UNIQUE_DESIG: 'Main' } } },
+    { id: 'en-u', drawEss: { SIDC: '10061000161211000000', SYM_GEO_TYPE: 'FPoint', CTRL_PTS: [merc(72.42, 28.47)], AMPLIFIER: { SIDC: '10061000161211000000', UNIQUE_DESIG: 'En Bn' } } },
+  ];
+  const O13 = { ...OPTS, hLocal: '07:00', dDay: '2026-12-10', fromH: -2, toH: 30 };
+  const build = (records, o = {}) => S.buildScenario({ records: [...records, ...enRecs], check: null, apchs: null, limits: {}, options: { ...O13, ...o } });
+  const chain = (w, unit) => w.groups.filter((g) => g.units[0] === unit).map((g) => `${g.hold.posn}>${g.to}`).join(' ');
+
+  // a BG's C Tps battle, two CATs up and one in depth (SZB p 17 para 28 b (1))
+  const two = build(lay('bg-ctps-two-up'));
+  const w2 = two.scenario?.courses[0]?.withdrawal;
+  const u2 = (role) => two.scenario?.units.find((u) => u.role === role);
+  check("Phase 13 BG two up: a delay with its sz block (the BG's, successive, held by the book's turn by default, the BHOL its end, a KG)", w2?.kind === 'delay' && w2.sz?.level === 'bg' && w2.sz.technique === 'successive' && w2.sz.hold === 'turn' && w2.sz.bhol === 'bhol' && w2.sz.kgs?.length === 1, JSON.stringify(w2?.sz));
+  check('Phase 13 BG two up: the posns in order back: the mask posn, DL 1-3, the BHOL with its two passage points (SZB pp 21-22 para 35)', w2?.posns.map((p) => `${p.id}/${p.kind}`).join() === 'mask/mask,dl1/dl,dl2/dl,dl3/dl,bhol/bhol' && w2.posns[4].passage?.length === 2 && w2.posns[4].line?.length >= 2,
+    w2?.posns.map((p) => `${p.id}/${p.kind}`).join());
+  check('Phase 13 BG two up: the mask Tp back to DL 1 (p 19 para 32 c); each CAT holds DL 1, 2 and 3 in turn, then the BHOL (pp 14-15)', w2 && chain(w2, u2('mask')?.id) === 'mask>dl1'
+    && ['fwdLUnit', 'fwdRUnit', 'resUnit'].every((r) => chain(w2, u2(r)?.id) === 'dl1>dl2 dl2>dl3 dl3>bhol') && w2.groups.every((g) => g.mounted) && w2.groups.filter((g) => g.role === 'cat').length === 9,
+    w2?.groups.map((g) => `${g.label}: ${g.hold.posn}>${g.to}`).join(' | '));
+  check("Phase 13 BG two up: each CAT's first leg on its drawn fall-back route; the BG HQ back with the CAT nearest it", w2 && w2.groups.filter((g) => g.role === 'cat' && g.hold.posn === 'dl1').every((g) => g.route?.length >= 2) && w2.groups.filter((g) => g.units.includes(u2('hq')?.id)).length === 3
+    && two.notes.some((n) => /BG HQ goes back with/.test(n)));
+  check('Phase 13 BG two up: what was read said (the mask, the DLs held by the rule, the passage points), the bodies taken as tracked', two.notes.some((n) => /the BG's C Tps battle: the mask posn held until the En is within its reach[\s\S]*3 DLs on successive lines[\s\S]*each held 3 h from contact \(wargame\.szHold: turn\)[\s\S]*at 2 passage points/.test(n))
+    && two.notes.some((n) => /taken as tracked: the C Tps are mobile troops/.test(n)) && two.counts.szDls === 3, two.notes.join(' | '));
+  // the narrow sector: alternate DLs, the forward CAT back through the one behind (p 17 para 28 b (3), Fig 3 p 16)
+  const nar = build(lay('bg-ctps-narrow'));
+  const wn = nar.scenario?.courses[0]?.withdrawal;
+  const un = (role) => nar.scenario?.units.find((u) => u.role === role)?.id;
+  check('Phase 13 BG narrow: alternate DLs: the CATs on DL 1 go to DL 3, the CAT on DL 2 to the BHOL', wn?.sz?.technique === 'alternate' && chain(wn, un('fwdCUnit')) === 'dl1>dl3 dl3>bhol' && chain(wn, un('depthUnit')) === 'dl2>bhol' && chain(wn, un('resUnit')) === 'dl1>dl3 dl3>bhol',
+    wn?.groups.map((g) => `${g.label}: ${g.hold.posn}>${g.to}`).join(' | '));
+  // a Cbt Gp's: three BGs, no mask
+  const cg = build(lay('cbtgp-ctps-opt1'));
+  const wc = cg.scenario?.courses[0]?.withdrawal;
+  check('Phase 13 Cbt Gp: its BGs hold every DL in turn (no mask posn), the BHOL with two passage points', wc?.sz?.level === 'cbtgp' && !wc.posns.some((p) => p.kind === 'mask') && wc.groups.length === 9 && wc.groups.every((g) => g.role === 'bg') && wc.posns.find((p) => p.id === 'bhol')?.passage?.length === 2
+    && cg.notes.some((n) => /the Cbt Gp's C Tps battle: 3 DLs/.test(n)), wc?.groups.map((g) => g.label).join(' | '));
+  // a DL's phase-line DTG overrides the rule for that DL
+  const dt = build(lay('bg-ctps-two-up', { dtg: { dl2: '1300 D Day' } }));
+  const wd = dt.scenario?.courses[0]?.withdrawal;
+  check("Phase 13: a DL's DTG (1300 D Day, H 07:00) holds it until H+6:00, the other DLs by the rule, said", wd && wd.groups.filter((g) => g.hold.posn === 'dl2').every((g) => g.hold.untilH === 6) && wd.groups.filter((g) => g.hold.posn !== 'dl2').every((g) => g.hold.untilH == null)
+    && dt.notes.some((n) => n.includes("DL 2 until 1300 D Day as its phase line's DTG says")));
+  const dtBad = build(lay('bg-ctps-two-up', { dtg: { dl2: '1300 D Day' } }), { hLocal: '' });
+  check("Phase 13: a DL's DTG with no H is said, not read (and H missing stops the scenario)", !dtBad.scenario && dtBad.missing.some((m) => m.id === 'clock' && m.blocking) && dtBad.notes.some((n) => /DL 2 1300 D Day: not read \(H is not set\)/.test(n)), dtBad.notes.filter((n) => /DL 2/.test(n)).join(' | '));
+  // the hold rule set on an example already built (the Start view's chips)
+  const sc2 = structuredClone(two.scenario);
+  check('Phase 13: holdSz sets the rule on every C Tps battle and counts its DLs; none on a scenario without one', S.holdSz(sc2, 'outflank') === 3 && sc2.courses[0].withdrawal.sz.hold === 'outflank'
+    && S.holdSz(json('MS/Data/Wargame/Examples/ex1-bn-def-plains.json'), 'reach') === null && S.holdSz(json('MS/Data/Wargame/Examples/ex12-bn-wdr-night.json'), 'reach') === null);
+  const rch = build(lay('bg-ctps-two-up'), { szHold: 'reach' });
+  check('Phase 13: wargame.szHold reach read into the sz block and the note', rch.scenario?.courses[0]?.withdrawal?.sz?.hold === 'reach' && rch.notes.some((n) => /each held until the En is within its reach \(wargame\.szHold: reach\)/.test(n)));
+
+  // a Div defence's SZ in the desert (SZB p 3: 20-50 km): its C Tps on DL 1 back on three DLs to the BHOL, the defence kept
+  const dd = build(lay('div-def-two-up', { solve: { ground: 'desert', szBorderM: 35000 } }));
+  const wv = dd.scenario?.courses[0]?.withdrawal;
+  const ct = dd.scenario?.units.filter((u) => u.role === 'ctps') ?? [];
+  const cL = ct.find((u) => u.label === 'C Tps (L)'), cR = ct.find((u) => u.label === 'C Tps (R)');
+  check("Phase 13 Div def (desert): the SZ as the Div's, three DLs to the BHOL, each C Tps every DL in turn", wv?.kind === 'delay' && wv.sz?.level === 'div' && wv.posns.map((p) => p.kind).join() === 'dl,dl,dl,bhol' && wv.groups.length === 6 && wv.groups.every((g) => g.role === 'ctps'),
+    JSON.stringify(wv?.sz) + ' ' + wv?.posns.map((p) => p.kind).join());
+  check('Phase 13 Div def (desert): the two C Tps told apart by their side facing the En (the En to the east: (L) to the north), the units renamed too', ct.length === 2 && !!cL && !!cR && cL.at[1] > cR.at[1]
+    && wv.groups.filter((g) => g.units[0] === cL.id).every((g) => g.label.startsWith('C Tps (L) from')), ct.map((u) => `${u.label} ${u.at[1]}`).join(' | '));
+  check('Phase 13 Div def (desert): it stays a defence, said', dd.notes.some((n) => /stays a defence: its Own moves are timed against the En as the C Tps hold him/.test(n)));
+
+  // the examples: a C Tps plan's what-if moves are left out (the check reads it as a defence), the Div defence keeps its own
+  const recsOf = (pd) => K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
+  for (const [id, kind] of [['ex19-bg-ctps', 'delay'], ['ex21-div-def-desert-sz', 'def']]) {
+    const tc = json(`tools/wargame-test/terrain-checks/${id}.json`);
+    const b = S.buildScenario({ records: recsOf(json(`MS/Data/Wargame/Examples/${id}.plan.json`)), checks: tc.reports, apchs: null, limits: {}, options: { ...O13, kind, withdrawal: S.withdrawalFiguresFrom(planDoc13) } });
+    const c = b.scenario?.courses[0];
+    const trig = (tc.reports[c?.planId || 'own']?.whatIf?.triggers ?? []).filter((t) => !String(t.id ?? '').startsWith('shell-') && t.route?.pts?.length && !t.route.blocked);
+    if (kind === 'delay') check(`Phase 13 ${id}: the plan check's what-if moves left out (the C Tps move by their DLs), said`, trig.length > 0 && (c?.moves ?? []).length === 0 && b.notes.some((n) => new RegExp(`Course ${c.id}: ${trig.length} what-if moves? of the plan check left out`).test(n)), `${trig.length} triggers, ${(c?.moves ?? []).length} moves`);
+    else check(`Phase 13 ${id}: the Div defence keeps its what-if moves beside its SZ`, trig.length > 0 && c?.moves?.length === trig.length && c.withdrawal?.sz?.level === 'div', `${trig.length} triggers, ${(c?.moves ?? []).length} moves`);
+  }
+  const ex19 = json('MS/Data/Wargame/Examples/ex19-bg-ctps.json'), ex20 = json('MS/Data/Wargame/Examples/ex20-cbtgp-ctps.json'), ex21 = json('MS/Data/Wargame/Examples/ex21-div-def-desert-sz.json');
+  check("Phase 13 examples: ex19 a BG's battle (mask, DLs, BHOL), ex20 a Cbt Gp's, ex21 a Div defence's SZ; each C Tps plan tested on its delay", ex19.courses[0].withdrawal?.sz?.level === 'bg' && ex19.courses[0].withdrawal.posns[0].kind === 'mask' && ex19.success.some((s) => s.kind === 'delayFor' && s.forH === 12)
+    && ex20.courses[0].withdrawal?.sz?.level === 'cbtgp' && ex20.success.some((s) => s.kind === 'delayFor' && s.forH === 8) && ex21.kind === 'def' && ex21.courses[0].withdrawal?.sz?.level === 'div' && ex21.courses[0].withdrawal.posns.some((p) => p.kind === 'dl'));
+
+  // the Aprc text: a course with a C Tps battle has its own block, a plain withdrawal keeps THE WITHDRAWAL
+  const zf = (o) => ({ id: 'f', kind: 'measure', model: 'withdraw', trust: 'strong', course: 'A', title: 'x', decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 1, seed: 7, sample: [0] }, answer: { text: 'x', odds: null, range: null, unit: '' }, ...o });
+  const zset = { rev: 1, basedOn: 1, steady: false, book: true, courses: [], findings: [
+    zf({ id: 'f-wdr-a-dl1', title: 'DL 1: held, then falls back', answer: { text: 'Held from H+1:10 to H+4:10.', odds: null, range: null, unit: 'h from H' } }),
+    zf({ id: 'f-wdr-a-kg-o1', title: 'The killing grounds: Main', answer: { text: 'In KG 1 for 25 min.', odds: null, range: null, unit: 'min' } }),
+    zf({ id: 'f-wdr-a-bhol', title: 'Through BHOL before the En closes', answer: { text: 'Through at H+11:00.', odds: null, range: null, unit: 'h from H' } }),
+    zf({ id: 'f-wdr-a-delay-o1', title: 'The delay gained: Main', answer: { text: '10.5 h gained.', odds: null, range: null, unit: 'h' } }),
+    zf({ id: 'f-wdr-b-g1', course: 'B', title: 'A Coy: in at New Main Posn', answer: { text: 'In at H+5:40.', odds: null, range: null, unit: 'h from H' } }),
+  ] };
+  const tz = F.aprcText(zset, { run: 'r-1', seed: 7 }, null, '07:00');
+  check('Phase 13: the C Tps battle goes to the Aprc as THE C TPS BATTLE (its DLs, KGs, BHOL and the delay gained), a plain withdrawal as THE WITHDRAWAL', /THE C TPS BATTLE\s+a\. DL 1: held, then falls back \(Course A\)[\s\S]*b\. The killing grounds: Main[\s\S]*c\. Through BHOL[\s\S]*d\. The delay gained: Main[\s\S]*THE WITHDRAWAL\s+a\. A Coy: in at New Main Posn \(Course B\)/.test(tz) && !/THE WITHDRAWAL[\s\S]*DL 1: held/.test(tz), tz);
+  const dz = F.aprcDrafts(zset, { run: 'r-1', seed: 7 }, null, '07:00');
+  check('Phase 13: Send to the Aprc carries the C Tps battle as its own heading', dz.items.some((x) => x.head === 'The C Tps Battle' && x.children.length === 4) && dz.items.some((x) => x.head === 'The Withdrawal' && x.children.length === 1), JSON.stringify(dz.items.map((x) => x.head)));
 }
 
 // ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──
@@ -1610,6 +1742,50 @@ if (url) {
       check('service: ex17: the water listed lies short of the En Coy posn (none beyond it, where the leading troops never go)', pastSp.length >= 2 && pastSp.every((km) => km <= 11.2), pastSp.join(', '));
     }
     if (!quiet) console.log(`INFO  phase 12 advance (${file}, book run): ${((Date.now() - tv) / 1000).toFixed(1)} s`);
+  }
+
+  // Phase 13: the C Tps battle (ex19, the BG's, geometry gates) and the Div defence with its SZ (ex21) played as the
+  // book run: the mask posn's race, each DL held and fallen back with its margin, the KG times, the passage through the
+  // BHOL, the delay gained against the delay ordered; then ex19 held by each rule of wargame.szHold
+  {
+    const tz = Date.now();
+    const playZ = async (scZ) => {
+      const r = await post('/runs', { scenario: scZ, options: { runs: 1, seed: 7 } });
+      let st = null;
+      for (let i = 0; i < 3000; i++) {
+        st = (await get(`/runs/${r.body.run}`)).body;
+        if (st.status !== 'queued' && st.status !== 'running') break;
+        await new Promise((res) => setTimeout(res, 100));
+      }
+      const fz = (await get(`/runs/${r.body.run}/findings`)).body;
+      return { status: st?.status, byId: Object.fromEntries((fz.findings ?? []).map((f) => [f.id, f])) };
+    };
+    const s19 = json('MS/Data/Wargame/Examples/ex19-bg-ctps.json');
+    const v19 = await post('/scenarios/validate', s19);
+    check('service: ex19-bg-ctps is valid', v19.status === 200 && v19.body.valid, JSON.stringify(v19.body.problems ?? []).slice(0, 300));
+    const p19 = await playZ(s19);
+    const z = (id) => p19.byId[id]?.answer.text ?? '';
+    check('service: ex19: the mask posn\'s race back to DL 1 (to spare or late, a race not a fight)', p19.status === 'done' && /^Mask posn/.test(p19.byId['f-wdr-a-g1-back']?.title ?? '') && /min (to spare|late)[\s\S]*A race, not a fight/.test(z('f-wdr-a-g1-back')), z('f-wdr-a-g1-back'));
+    check('service: ex19: each DL held 3 h from contact by the book\'s turn, then falls back', ['dl1', 'dl2', 'dl3'].every((d) => /falls back at H\+\d+:\d\d at book rates: 3 h 00 min in contact, the time the book gives the En's shallow manoeuvre/.test(z(`f-wdr-a-${d}`))), z('f-wdr-a-dl1'));
+    check('service: ex19: the margin of each CAT back to the next DL', Object.keys(p19.byId).filter((id) => /^f-wdr-a-g\d+-back$/.test(id)).length === 10);
+    check('service: ex19: the En\'s time in the KG on each option (SZB p 13 para 25 e)', ['o1', 'o2'].every((o) => /KG 1: \d+ h \d\d min in it/.test(z(`f-wdr-a-kg-${o}`))), z('f-wdr-a-kg-o1'));
+    check('service: ex19: the C Tps through the BHOL, the handover (SZB pp 21-22 para 35)', /the last through at H\+\d+:\d\d[\s\S]*The handover of the battle/.test(z('f-wdr-a-bhol')), z('f-wdr-a-bhol'));
+    check('service: ex19: the delay gained against the delay ordered (12 h), the DLs\' share said', ['o1', 'o2'].every((o) => /At BHOL [\s\S]*H\+12:00, the delay ordered\. The DLs' holds give \d+ h \d\d min of it/.test(z(`f-wdr-a-delay-${o}`))), z('f-wdr-a-delay-o1'));
+    check('service: ex19: the C Tps\' own losses and the aim judged', p19.byId['f-wdr-a-losses']?.kind === 'measure' && /casualties/.test(z('f-wdr-a-losses')) && !!p19.byId['f-aim-a']);
+    for (const hold of ['outflank', 'reach']) {
+      const sh = structuredClone(s19);
+      const nDl = S.holdSz(sh, hold);
+      const ph = await playZ(sh);
+      const t = ph.byId['f-wdr-a-dl1']?.answer.text ?? '';
+      check(`service: ex19 held by ${hold} (wargame.szHold): DL 1 held by that rule, not the book's turn`, nDl === 3 && ph.status === 'done' && (hold === 'outflank' ? /the time the En's follow-up takes to get round its nearer open end/.test(t) : /held only until the En is within its reach \(march only\)/.test(t)), t.slice(0, 240));
+    }
+    const s21 = json('MS/Data/Wargame/Examples/ex21-div-def-desert-sz.json');
+    const p21 = await playZ(s21);
+    const y = (id) => p21.byId[id]?.answer.text ?? '';
+    check('service: ex21: the Div\'s C Tps hold each DL and come back through the BHOL', p21.status === 'done' && ['dl1', 'dl2', 'dl3'].every((d) => /3 h 00 min in contact/.test(y(`f-wdr-a-${d}`))) && !!p21.byId['f-wdr-a-bhol'], y('f-wdr-a-dl1'));
+    check('service: ex21: the En on to the end of his approach (the FDL), later by the DLs\' holds', /On to the end of his approach, [\d.]+ km beyond BHOL, at H\+\d+:\d\d, held by the DLs/.test(y('f-wdr-a-en-o1')), y('f-wdr-a-en-o1'));
+    check('service: ex21: the defence\'s own move timed against the En as the C Tps hold him', p21.byId['f-move-a-m1']?.kind === 'decision' && /Release by H\+\d+:\d\d[\s\S]*reaches the place at H\+([5-9]|\d\d):\d\d/.test(y('f-move-a-m1')), y('f-move-a-m1'));
+    if (!quiet) console.log(`INFO  phase 13 C Tps battle (ex19 x3, ex21, book runs): ${((Date.now() - tz) / 1000).toFixed(1)} s`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

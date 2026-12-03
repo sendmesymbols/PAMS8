@@ -999,6 +999,7 @@
     "pWet": null,
     "visibility": "odds",
     "wdrFollowUp": "firstLight",
+    "szHold": "turn",
     "exampleGates": "geometry",
     "areaMarginM": 3000,
     "inputs": [],

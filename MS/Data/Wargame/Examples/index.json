@@ -241,6 +241,48 @@
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex18-bn-adv-gd.terrain.json"
+  },
+  {
+   "id": "ex19-bg-ctps",
+   "file": "ex19-bg-ctps.json",
+   "plan": "ex19-bg-ctps.plan.json",
+   "name": "Example 19: BG C Tps battle, two CATs up (Cholistan, opposite Khajuwala)",
+   "kind": "delay",
+   "courses": 1,
+   "about": "An Armr Regt BG fights the C Tps battle in the desert SZ (SZB pp 14-22; option 1, p 17 para 28 b (1)): a Tk Tp in the mask posn ahead of DL 1, A and B CATs on DL 1, C CAT in depth, each DL held and the CATs back along their routes to the next, then through the BHOL at its two passage points. DL 1 is about 4 km inside the IB. An Armd Regt (the main effort, on the left: a judgement of the example) and an MIB lead an IAB. The delay gained is tested against 12 h (a judgement: first light to last light).",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex19-bg-ctps.terrain.json"
+  },
+  {
+   "id": "ex20-cbtgp-ctps",
+   "file": "ex20-cbtgp-ctps.json",
+   "plan": "ex20-cbtgp-ctps.plan.json",
+   "name": "Example 20: Cbt Gp C Tps battle, option 1 (Cholistan, south-east of Derawar Fort)",
+   "kind": "delay",
+   "courses": 1,
+   "about": "An Armd Bde Cbt Gp fights the C Tps battle on 60-70 km of desert (SZB p 16 para 28 a (1)): the heavy BG on the main armour approach (the left: a judgement of the example), a BG against the secondary effort, a BG in reserve, three DLs 9 km apart to the BHOL. DL 1 is about 4 km inside the IB. Two Armd Bdes lead an Armd Div. The delay gained is tested against 8 h (a judgement). The area is about 3,600 km2: the service's max_area_km2 must be 4000 or more.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex20-cbtgp-ctps.terrain.json"
+  },
+  {
+   "id": "ex21-div-def-desert-sz",
+   "file": "ex21-div-def-desert-sz.json",
+   "plan": "ex21-div-def-desert-sz.plan.json",
+   "name": "Example 21: Div defence in the desert with its SZ (Thar, east of Chachro)",
+   "kind": "def",
+   "courses": 1,
+   "about": "An Inf Div defends two Bdes up 35 km behind the IB (OoW Vol I), its SZ laid by the ground (SZB p 3: the desert gives 20-50 km): the C Tps on DL 1 by the IB fight back on three DLs to the BHOL, then the En comes on to the FDL later by the delay they gain. A RAPID (the main effort, on the left: a judgement of the example) and an IAB lead an Armd Div.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex21-div-def-desert-sz.terrain.json"
   }
  ]
 }

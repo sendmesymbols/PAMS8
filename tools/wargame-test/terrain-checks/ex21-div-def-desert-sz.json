@@ -1,0 +1,5191 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex21-div-def-desert-sz",
+ "planSha": "b1a80a1b90dc06d7cfe6f397e03f49d76c8e81355574d6572241d81e08ea51b4",
+ "checked": "2026-12-03T14:25:35.122Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 33,
+ "reports": {
+  "ex21-div-def-desert-sz-A": {
+   "task": "defence",
+   "title": "Div defence: 2 forward, 0 in depth, 1 reserve",
+   "planEch": "21",
+   "read": [
+    "27 own, 5 enemy, 1 other symbols (freehand and unknown left out)",
+    "Posns: Left Bde fwd, Right Bde fwd, Depth Bde (Res) res, C Pen 1 cpen, C Pen 2 cpen; posns are Bdes, so this is a Div plan",
+    "Front: the 5 enemy symbols drawn",
+    "Built by the Intelligent Deployment tab (div-def-two-up): read with its own roles, ground, enemy and threat, as it was built",
+    "Enemy: Div Armd (3 enemy symbols, the biggest a Div, 2 armour)",
+    "Ground: Desert (auto: 64 % of the ground within 3.0 km is bare, sand or dunes)"
+   ],
+   "unclear": [],
+   "posns": [
+    {
+     "id": "ex21-div-def-desert-sz-A-pb-fwdL-1",
+     "label": "Left Bde",
+     "kind": "fwd",
+     "kindWhy": "built as fwdL",
+     "ech": "18",
+     "echBy": "label",
+     "echSize": "18",
+     "planned": false,
+     "poly": [
+      {
+       "x": 7839969.91312778,
+       "y": 2884292.890836167
+      },
+      {
+       "x": 7842677.314463362,
+       "y": 2881600.2092848266
+      },
+      {
+       "x": 7845936.74915379,
+       "y": 2883938.9512069663
+      },
+      {
+       "x": 7843660.376886559,
+       "y": 2889094.265321887
+      },
+      {
+       "x": 7840608.219087987,
+       "y": 2893826.709109561
+      },
+      {
+       "x": 7836885.361357388,
+       "y": 2892346.4075461137
+      },
+      {
+       "x": 7837653.131885388,
+       "y": 2888591.2180534545
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": -8042.093851595136,
+      "y": 2063.8157162485895
+     },
+     "w": 11061.398297768194,
+     "h": 5021.715824688956,
+     "faceDeg": -0.01297159092057055
+    },
+    {
+     "id": "ex21-div-def-desert-sz-A-pb-fwdR-1",
+     "label": "Right Bde",
+     "kind": "fwd",
+     "kindWhy": "built as fwdR",
+     "ech": "18",
+     "echBy": "label",
+     "echSize": "18",
+     "planned": false,
+     "poly": [
+      {
+       "x": 7848394.572191015,
+       "y": 2868672.8920104913
+      },
+      {
+       "x": 7851101.973526598,
+       "y": 2865982.8723984067
+      },
+      {
+       "x": 7854361.408217025,
+       "y": 2868319.195806174
+      },
+      {
+       "x": 7852085.035949792,
+       "y": 2873469.171357752
+      },
+      {
+       "x": 7849032.766831731,
+       "y": 2878196.828358669
+      },
+      {
+       "x": 7845310.020420623,
+       "y": 2876718.063432906
+      },
+      {
+       "x": 7846077.790948626,
+       "y": 2872966.7682713177
+      }
+     ],
+     "units": [],
+     "c": {
+      "x": 8040.858523103532,
+      "y": 1967.0392937123947
+     },
+     "w": 11052.648187178696,
+     "h": 5019.500063393792,
+     "faceDeg": -0.0017322889028199724
+    },
+    {
+     "id": "ex21-div-def-desert-sz-A-pb-res-1",
+     "label": "Depth Bde (Res)",
+     "kind": "res",
+     "kindWhy": "built as res",
+     "ech": "18",
+     "echBy": "label",
+     "echSize": "18",
+     "planned": false,
+     "poly": [
+      {
+       "x": 7838848.591897019,
+       "y": 2873565.8223161013
+      },
+      {
+       "x": 7841555.881913111,
+       "y": 2870874.932102689
+      },
+      {
+       "x": 7844815.42792303,
+       "y": 2873212.0115913837
+      },
+      {
+       "x": 7842538.944336308,
+       "y": 2878363.6560977427
+      },
+      {
+       "x": 7839486.786537738,
+       "y": 2883092.848003054
+      },
+      {
+       "x": 7835763.928807138,
+       "y": 2881613.6026849807
+      },
+      {
+       "x": 7836531.81065463,
+       "y": 2877861.0900568063
+      }
+     ],
+     "units": [
+      "Armd Regt (Div Res)",
+      "AT Res (LAT Bn)"
+     ],
+     "c": {
+      "x": -0.8107369032099996,
+      "y": -3493.34533630179
+     },
+     "w": 11055.414227032426,
+     "h": 5020.0875594239815,
+     "faceDeg": -0.006006734034975856
+    },
+    {
+     "id": "ex21-div-def-desert-sz-A-pb-cpenL-1",
+     "label": "C Pen 1",
+     "kind": "cpen",
+     "kindWhy": "C Pen posn",
+     "ech": "16",
+     "echBy": "sidc",
+     "echSize": "16",
+     "planned": true,
+     "poly": [
+      {
+       "x": 7834394.921709362,
+       "y": 2884152.911633866
+      },
+      {
+       "x": 7835784.634232424,
+       "y": 2883205.536128238
+      },
+      {
+       "x": 7838133.698127144,
+       "y": 2884717.7522775996
+      },
+      {
+       "x": 7837315.277230833,
+       "y": 2886888.45666089
+      },
+      {
+       "x": 7835953.8398584295,
+       "y": 2888762.217814482
+      },
+      {
+       "x": 7833415.198870889,
+       "y": 2887601.277069451
+      },
+      {
+       "x": 7833447.258884238,
+       "y": 2885911.164600861
+      }
+     ],
+     "units": [
+      "C Pen 1"
+     ],
+     "c": {
+      "x": -9047.39622107226,
+      "y": -3184.142044346657
+     },
+     "w": 4524.774805867133,
+     "h": 3511.1413436329553,
+     "faceDeg": -0.00033511036732010246
+    },
+    {
+     "id": "ex21-div-def-desert-sz-A-pb-cpenR-1",
+     "label": "C Pen 2",
+     "kind": "cpen",
+     "kindWhy": "C Pen posn",
+     "ech": "16",
+     "echBy": "sidc",
+     "echSize": "16",
+     "planned": true,
+     "poly": [
+      {
+       "x": 7843872.6631555,
+       "y": 2866581.649790252
+      },
+      {
+       "x": 7845262.3756785635,
+       "y": 2865635.3763321866
+      },
+      {
+       "x": 7847611.328253793,
+       "y": 2867145.9559488064
+      },
+      {
+       "x": 7846793.018676971,
+       "y": 2869314.0104848584
+      },
+      {
+       "x": 7845431.469985078,
+       "y": 2871185.5886099557
+      },
+      {
+       "x": 7842892.940317029,
+       "y": 2870026.000599287
+      },
+      {
+       "x": 7842924.889010887,
+       "y": 2868337.856419728
+      }
+     ],
+     "units": [
+      "C Pen 2"
+     ],
+     "c": {
+      "x": 9043.558315949782,
+      "y": -3291.92367941742
+     },
+     "w": 4520.707344988496,
+     "h": 3509.756548976261,
+     "faceDeg": 0.011731975639655777
+    }
+   ],
+   "slots": [
+    {
+     "role": "ex21-div-def-desert-sz-A-pb-fwdL-1",
+     "label": "Left Bde",
+     "kind": "fwd",
+     "centre": {
+      "x": -8042.093851595136,
+      "y": 2063.8157162485895
+     },
+     "wM": 11061.398297768194,
+     "hM": 5021.715824688956,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "11.1 km across; a Bde holds up to 12.0 km"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Cropland"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      },
+      {
+       "name": "Overlooked",
+       "st": "warn",
+       "reason": "ground in front is 47 m higher"
+      }
+     ],
+     "st": "warn"
+    },
+    {
+     "role": "ex21-div-def-desert-sz-A-pb-fwdR-1",
+     "label": "Right Bde",
+     "kind": "fwd",
+     "centre": {
+      "x": 8040.858523103532,
+      "y": 1967.0392937123947
+     },
+     "wM": 11052.648187178696,
+     "hM": 5019.500063393792,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "11.1 km across; a Bde holds up to 12.0 km"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 500 m or more clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "st": "pass"
+    },
+    {
+     "role": "ex21-div-def-desert-sz-A-pb-res-1",
+     "label": "Depth Bde (Res)",
+     "kind": "res",
+     "centre": {
+      "x": -0.8107369032099996,
+      "y": -3493.34533630179
+     },
+     "wM": 11055.414227032426,
+     "hM": 5020.0875594239815,
+     "turnDeg": 0,
+     "checks": [
+      {
+       "name": "Size",
+       "st": "pass",
+       "reason": "11.1 km across; a Bde holds up to 12.0 km"
+      },
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Moves in time",
+       "st": "fail",
+       "word": "Too late",
+       "reason": "Sup 1 143 against 104 min: too far back for the En pace: J moves it nearer; where no spot is in time, mount it, pre-position it or occupy the C Pen posn before En commits",
+       "detail": {
+        "head": "Depth Bde (Res): 0 of 1 in time",
+        "items": [
+         "Depth Bde (Res) to Sup 1, enemy on A2 (secondary): 143 min on foot, En lead tanks 104 min (too late)"
+        ],
+        "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+        "fix": [
+         "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+         "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+         "J moves the reserve nearer the main approach"
+        ],
+        "short": [
+         "Depth Bde (Res) → Sup 1: 143 vs 104 min"
+        ],
+        "whyShort": "En lead tanks (24 km/h) beat Own Coys on foot at 3 km/h"
+       }
+      }
+     ],
+     "st": "fail"
+    }
+   ],
+   "rows": [
+    {
+     "name": "En force",
+     "st": "pass",
+     "reason": "en Div (Armd), read from the enemy symbols: about 1 : 1, short of the 3 : 1 a deliberate attack wants: expect a probe, raid or infiltration"
+    },
+    {
+     "name": "Terrain",
+     "st": "pass",
+     "reason": "Desert, read from the terrain: 64 % of the ground within 3.0 km is bare, sand or dunes"
+    },
+    {
+     "name": "Frontage",
+     "st": "pass",
+     "reason": "27.1 km held by 2 forward posns; Inf Div (OOW1 Annexes C-D pp 104-105: a Bde of 10-12 km on each axis, calc) allows 36.0 km"
+    },
+    {
+     "name": "Depth",
+     "st": "warn",
+     "reason": "10.6 km from the FDL to the rear of the posns held; a Div wants 4.0 km-8.0 km"
+    },
+    {
+     "name": "Gaps",
+     "st": "pass",
+     "reason": "Left Bde - Right Bde 5.0 km; each closed by a minefield or obstacle drawn across it (gaps between Bns and Bdes are accepted, OOW1 p82)"
+    },
+    {
+     "name": "Facing the threat",
+     "st": "pass",
+     "reason": "the forward posns face the threat (echelon marks on their rear sides)"
+    },
+    {
+     "name": "Posns in depth",
+     "st": "pass",
+     "reason": "Depth Bde (Res)"
+    },
+    {
+     "name": "Reserve reach",
+     "st": "pass",
+     "reason": "Depth Bde (Res) to behind the farthest forward posn in 26 min mounted, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); desert: reserves one third or more of the force, mainly armour, down to Bde (DW p 26); a Bde or Div reserve employed as early as possible, within 2-6 h (DW p 27); desert: the Div and Bde reserves counter-attack; their counter-penetration mode is less preferred, though not ruled out (DW p 27 para 10 h)"
+    },
+    {
+     "name": "Approaches covered",
+     "st": "pass",
+     "reason": "A1 (main) under fire from Left Bde, takes an en Div, 94 % GO, narrowest 0 m; A2 under fire from Right Bde, takes an en Div, 94 % GO, narrowest 0 m (tracked going; an en Div attacks on 3.0 km corridors, IPB p 7)"
+    },
+    {
+     "name": "KG at a dhar",
+     "st": "unchecked",
+     "reason": "no dhar (open flat ground ringed by dunes) read on the main approach in the killing ground's band: in the desert KGs are normally selected round the dhars (SZ Battle (C&SC) p 13 para 25 c); confirm one on the ground, or deflect the En into one with mines (p 11 para 22)"
+    },
+    {
+     "name": "Approach responsibility",
+     "st": "pass",
+     "reason": "A1 (main) comes in on Left Bde's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+    },
+    {
+     "name": "En FUP",
+     "st": "warn",
+     "reason": "The likely en FUP on A1, about 2.8 km out (tank FUP 2500-3000 m, IBB p214), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+    },
+    {
+     "name": "Flanks",
+     "st": "warn",
+     "reason": "Lt open to tanks; Rt open to tanks: cover the open flank with mines, fire and a patrol. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns"
+    },
+    {
+     "name": "Fields of fire",
+     "st": "pass",
+     "reason": "2 of 2 forward posns clear 270 m or more; about 39 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+    },
+    {
+     "name": "Exposure",
+     "st": "warn",
+     "reason": "Left Bde overlooked from the front"
+    },
+    {
+     "name": "AT cover",
+     "st": "warn",
+     "reason": "A1 (main): RR of Left Bde only (1189 m); A2: RR of Right Bde only (1189 m) (ATGM 3.0 km, RR 1189 m). The AT weapons should be more than the expected number of En tanks, without denuding the main defences (IBB p 294 para 18): count them against the threat; densest at the most vital area, never spread evenly (IBB p 73 para 12); in the Punjab plains few in the FDLs, in the desert some (p 73 para 13); ATGM 500-600 m behind the RR in the depth localities (p 295); tank-hunting parties at the hull-down sites (p 294 para 19); desert: the ATGMs kept able to concentrate on the most threatened tank approach, not dissipated (DW s16 para 4 b-c p 58); the defensive minefields channel the En armour into pre-selected areas (DW p 23 para 5 d)"
+    },
+    {
+     "name": "Moves in time",
+     "st": "fail",
+     "word": "Too late",
+     "reason": "0 of 1 moves in time; Depth Bde (Res) to Sup 1, enemy on A2 (secondary): 143 min against En 104 min; En times from the threat marker (trigger table)",
+     "detail": {
+      "head": "0 of 1 in time",
+      "items": [
+       "Depth Bde (Res) to Sup 1, enemy on A2 (secondary): 143 min on foot, En lead tanks 104 min (too late)"
+      ],
+      "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "fix": [
+       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+       "J moves the reserve nearer the main approach"
+      ],
+      "short": [
+       "Depth Bde (Res) → Sup 1: 143 vs 104 min"
+      ],
+      "whyShort": "En lead tanks (24 km/h) beat Own Coys on foot at 3 km/h"
+     }
+    },
+    {
+     "name": "Drawn en axes",
+     "st": "pass",
+     "reason": "2 enemy axes read as the En approaches (Main, Sp)"
+    },
+    {
+     "name": "Mines in time",
+     "st": "warn",
+     "reason": "protective minefield along 27.1 km of front, about 27,140 mixed clusters: one Engr Fd Coy (3 Pls at 780 in 24 h, SO's Hbk p 439) about 278 h; the 12 rifle Pls alone, at half that, about 139 h; posns ready in 36 h at the least (a Bn, OOW1 p 39): ask for more engineers or the MML (a Fd Coy with 6 MMLs lays 9000 m of ATMs in 24 h, p 439); desert: mechanical mine laying fails in loose sand: lay by MML on the dhars and by hand on soft sand; the wind shifts and uncovers mines (DW p 65)"
+    },
+    {
+     "name": "Sited to deny",
+     "st": "unchecked",
+     "reason": "confirm on the map: in the desert the main defences are sited to deny communication centres, tactically significant BUAs and administrative areas, and the ground dominating the MSRs (DW s7 para 5 a p 22); the loss or capture of desert tracts remains tactically insignificant, and to be strong everywhere is imprudent (DW s4 para 2 p 7)"
+    },
+    {
+     "name": "Covering troops",
+     "st": "pass",
+     "reason": "desert: the covering troops occupy their prepared posns by night, recce and layout groups first; armour based (armour is ideally suited to the SZ battle); they engage at long range, force the En to deploy early, deflect the En off the axis or canalise the En into a killing ground, fight from successive delaying posns or leap-frog back; a handover line, once crossed by their last elements, passes the battle to the main defences (DW s7 para 9 pp 24-25; s15 para 6 a p 56). Beside DW (the books differ, none judged): SZ Battle (C&SC) has the C force organised in depth on the expected thrust lines, a line pattern rather than linear; the delaying posn ambushes the En at 1200-1500 m (p 11-12 para 22 a-b), or at 800-1200 m \"as against engaging at long ranges\" (p 26 para 41 d); the design is attraction (lure him into KGs) or deflection (no pen, deflect him into KGs and minefields) (p 11 para 22); successive DLs on a wide sector with too few troops for more than one line, alternate DLs on a narrow sector or when reinforced (pp 14-16 para 27)"
+    }
+   ],
+   "groups": [],
+   "enemy": {
+    "echelon": "21",
+    "type": "armd",
+    "source": "symbols",
+    "note": "3 enemy symbols, the biggest a Div, 2 armour"
+   },
+   "terrain": {
+    "kind": "desert",
+    "source": "auto",
+    "why": "64 % of the ground within 3.0 km is bare, sand or dunes"
+   },
+   "threat": {
+    "at": {
+     "x": 7875855.779473488,
+     "y": 2896591.4534004047
+    },
+    "from": "enemy",
+    "why": "the 5 enemy symbols drawn"
+   },
+   "frame": {
+    "anchor": {
+     "x": 7843490.286005556,
+     "y": 2878885.733611783
+    },
+    "bearing": 1.0702166127393256,
+    "k": 1.1036077002903872,
+    "pivot": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "fit": {
+    "nudges": {},
+    "slides": [],
+    "killingGr": {
+     "x": -6043.303177298246,
+     "y": 5562.073919662676
+    },
+    "slots": {
+     "ex21-div-def-desert-sz-A-pb-fwdL-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Cropland"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 270 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      },
+      {
+       "name": "Overlooked",
+       "st": "warn",
+       "reason": "ground in front is 47 m higher"
+      }
+     ],
+     "ex21-div-def-desert-sz-A-pb-fwdR-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      },
+      {
+       "name": "Fd of fire",
+       "st": "pass",
+       "reason": "about 500 m or more clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
+      }
+     ],
+     "ex21-div-def-desert-sz-A-pb-res-1": [
+      {
+       "name": "Ground",
+       "st": "pass",
+       "reason": "mostly Sand"
+      }
+     ]
+    },
+    "rows": [
+     {
+      "name": "Approaches covered",
+      "st": "pass",
+      "reason": "A1 (main) under fire from Left Bde, takes an en Div, 94 % GO, narrowest 0 m; A2 under fire from Right Bde, takes an en Div, 94 % GO, narrowest 0 m (tracked going; an en Div attacks on 3.0 km corridors, IPB p 7)"
+     },
+     {
+      "name": "KG at a dhar",
+      "st": "unchecked",
+      "reason": "no dhar (open flat ground ringed by dunes) read on the main approach in the killing ground's band: in the desert KGs are normally selected round the dhars (SZ Battle (C&SC) p 13 para 25 c); confirm one on the ground, or deflect the En into one with mines (p 11 para 22)"
+     },
+     {
+      "name": "Approach responsibility",
+      "st": "pass",
+      "reason": "A1 (main) comes in on Left Bde's front: one posn holds it (IC s74 para 4 a (1) p 382; MIB p 171 para 23 c)"
+     },
+     {
+      "name": "En FUP",
+      "st": "warn",
+      "reason": "The likely en FUP on A1, about 2.8 km out (tank FUP 2500-3000 m, IBB p214), is likely dead ground to the forward posns: watch it with an OP, LP or standing patrol and put a DF target on it"
+     },
+     {
+      "name": "Flanks",
+      "st": "warn",
+      "reason": "Lt open to tanks; Rt open to tanks: cover the open flank with mines, fire and a patrol. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns"
+     },
+     {
+      "name": "Fields of fire",
+      "st": "pass",
+      "reason": "2 of 2 forward posns clear 270 m or more; about 39 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     },
+     {
+      "name": "Exposure",
+      "st": "warn",
+      "reason": "Left Bde overlooked from the front"
+     }
+    ],
+    "approaches": [
+     {
+      "id": "A1",
+      "main": true,
+      "path": [
+       {
+        "x": 7883947.234563115,
+        "y": 2909882.3313732375
+       },
+       {
+        "x": 7883851.477000656,
+        "y": 2909828.364357191
+       },
+       {
+        "x": 7883755.719438195,
+        "y": 2909774.3973411447
+       },
+       {
+        "x": 7883659.961875736,
+        "y": 2909720.430325098
+       },
+       {
+        "x": 7883564.204313275,
+        "y": 2909666.4633090515
+       },
+       {
+        "x": 7883468.446750816,
+        "y": 2909612.496293005
+       },
+       {
+        "x": 7883372.689188356,
+        "y": 2909558.5292769587
+       },
+       {
+        "x": 7883276.931625896,
+        "y": 2909504.562260912
+       },
+       {
+        "x": 7883181.174063437,
+        "y": 2909450.5952448654
+       },
+       {
+        "x": 7883085.416500976,
+        "y": 2909396.628228819
+       },
+       {
+        "x": 7882989.658938517,
+        "y": 2909342.6612127726
+       },
+       {
+        "x": 7882893.9013760565,
+        "y": 2909288.6941967257
+       },
+       {
+        "x": 7882798.143813597,
+        "y": 2909234.7271806793
+       },
+       {
+        "x": 7882702.386251137,
+        "y": 2909180.760164633
+       },
+       {
+        "x": 7882606.628688677,
+        "y": 2909126.7931485865
+       },
+       {
+        "x": 7882510.871126217,
+        "y": 2909072.8261325397
+       },
+       {
+        "x": 7882415.113563757,
+        "y": 2909018.8591164933
+       },
+       {
+        "x": 7882319.356001298,
+        "y": 2908964.892100447
+       },
+       {
+        "x": 7882223.598438838,
+        "y": 2908910.9250844005
+       },
+       {
+        "x": 7882127.840876378,
+        "y": 2908856.9580683536
+       },
+       {
+        "x": 7882032.083313918,
+        "y": 2908802.991052307
+       },
+       {
+        "x": 7881936.325751458,
+        "y": 2908749.024036261
+       },
+       {
+        "x": 7881840.568188998,
+        "y": 2908695.0570202144
+       },
+       {
+        "x": 7881744.8106265385,
+        "y": 2908641.0900041675
+       },
+       {
+        "x": 7881649.053064079,
+        "y": 2908587.122988121
+       },
+       {
+        "x": 7881553.295501619,
+        "y": 2908533.1559720747
+       },
+       {
+        "x": 7881457.537939159,
+        "y": 2908479.1889560283
+       },
+       {
+        "x": 7881361.780376699,
+        "y": 2908425.2219399814
+       },
+       {
+        "x": 7881266.022814239,
+        "y": 2908371.254923935
+       },
+       {
+        "x": 7881170.265251779,
+        "y": 2908317.2879078886
+       },
+       {
+        "x": 7881074.50768932,
+        "y": 2908263.3208918422
+       },
+       {
+        "x": 7880978.75012686,
+        "y": 2908209.3538757954
+       },
+       {
+        "x": 7880882.9925644,
+        "y": 2908155.386859749
+       },
+       {
+        "x": 7880787.23500194,
+        "y": 2908101.4198437026
+       },
+       {
+        "x": 7880691.47743948,
+        "y": 2908047.452827656
+       },
+       {
+        "x": 7880595.71987702,
+        "y": 2907993.4858116093
+       },
+       {
+        "x": 7880499.96231456,
+        "y": 2907939.518795563
+       },
+       {
+        "x": 7880404.204752101,
+        "y": 2907885.5517795165
+       },
+       {
+        "x": 7880308.447189641,
+        "y": 2907831.58476347
+       },
+       {
+        "x": 7880212.689627181,
+        "y": 2907777.6177474232
+       },
+       {
+        "x": 7880116.932064721,
+        "y": 2907723.650731377
+       },
+       {
+        "x": 7880021.174502261,
+        "y": 2907669.6837153304
+       },
+       {
+        "x": 7879925.416939802,
+        "y": 2907615.716699284
+       },
+       {
+        "x": 7879829.659377341,
+        "y": 2907561.749683237
+       },
+       {
+        "x": 7879733.901814882,
+        "y": 2907507.782667191
+       },
+       {
+        "x": 7879638.144252421,
+        "y": 2907453.8156511444
+       },
+       {
+        "x": 7879542.386689962,
+        "y": 2907399.848635098
+       },
+       {
+        "x": 7879446.629127502,
+        "y": 2907345.881619051
+       },
+       {
+        "x": 7879350.871565042,
+        "y": 2907291.9146030047
+       },
+       {
+        "x": 7879255.114002583,
+        "y": 2907237.9475869583
+       },
+       {
+        "x": 7879159.356440122,
+        "y": 2907183.980570912
+       },
+       {
+        "x": 7879063.598877663,
+        "y": 2907130.013554865
+       },
+       {
+        "x": 7878967.841315202,
+        "y": 2907076.0465388186
+       },
+       {
+        "x": 7878872.083752743,
+        "y": 2907022.079522772
+       },
+       {
+        "x": 7878776.3261902835,
+        "y": 2906968.112506726
+       },
+       {
+        "x": 7878680.568627823,
+        "y": 2906914.145490679
+       },
+       {
+        "x": 7878584.811065364,
+        "y": 2906860.1784746326
+       },
+       {
+        "x": 7878489.053502903,
+        "y": 2906806.211458586
+       },
+       {
+        "x": 7878393.295940444,
+        "y": 2906752.2444425398
+       },
+       {
+        "x": 7878297.5383779835,
+        "y": 2906698.277426493
+       },
+       {
+        "x": 7878201.780815524,
+        "y": 2906644.3104104465
+       },
+       {
+        "x": 7878106.023253065,
+        "y": 2906590.3433944
+       },
+       {
+        "x": 7878010.265690604,
+        "y": 2906536.3763783537
+       },
+       {
+        "x": 7877914.508128145,
+        "y": 2906482.409362307
+       },
+       {
+        "x": 7877818.750565684,
+        "y": 2906428.4423462604
+       },
+       {
+        "x": 7877722.993003225,
+        "y": 2906374.475330214
+       },
+       {
+        "x": 7877627.235440765,
+        "y": 2906320.5083141676
+       },
+       {
+        "x": 7877531.477878305,
+        "y": 2906266.5412981207
+       },
+       {
+        "x": 7877435.720315846,
+        "y": 2906212.5742820743
+       },
+       {
+        "x": 7877339.962753385,
+        "y": 2906158.607266028
+       },
+       {
+        "x": 7877244.205190926,
+        "y": 2906104.6402499815
+       },
+       {
+        "x": 7877148.4476284655,
+        "y": 2906050.6732339347
+       },
+       {
+        "x": 7877052.690066006,
+        "y": 2905996.7062178883
+       },
+       {
+        "x": 7876956.932503546,
+        "y": 2905942.739201842
+       },
+       {
+        "x": 7876861.174941086,
+        "y": 2905888.7721857955
+       },
+       {
+        "x": 7876765.417378626,
+        "y": 2905834.8051697486
+       },
+       {
+        "x": 7876669.659816166,
+        "y": 2905780.838153702
+       },
+       {
+        "x": 7876573.902253707,
+        "y": 2905726.871137656
+       },
+       {
+        "x": 7876478.144691247,
+        "y": 2905672.9041216094
+       },
+       {
+        "x": 7876382.387128787,
+        "y": 2905618.9371055625
+       },
+       {
+        "x": 7876286.629566327,
+        "y": 2905564.970089516
+       },
+       {
+        "x": 7876190.872003867,
+        "y": 2905511.0030734697
+       },
+       {
+        "x": 7876095.114441407,
+        "y": 2905457.0360574233
+       },
+       {
+        "x": 7875999.3568789475,
+        "y": 2905403.069041377
+       },
+       {
+        "x": 7875903.599316488,
+        "y": 2905349.10202533
+       },
+       {
+        "x": 7875807.841754028,
+        "y": 2905295.1350092837
+       },
+       {
+        "x": 7875712.084191568,
+        "y": 2905241.1679932373
+       },
+       {
+        "x": 7875616.326629108,
+        "y": 2905187.200977191
+       },
+       {
+        "x": 7875520.569066648,
+        "y": 2905133.233961144
+       },
+       {
+        "x": 7875424.811504188,
+        "y": 2905079.2669450976
+       },
+       {
+        "x": 7875329.053941729,
+        "y": 2905025.299929051
+       },
+       {
+        "x": 7875233.296379269,
+        "y": 2904971.332913005
+       },
+       {
+        "x": 7875137.538816809,
+        "y": 2904917.365896958
+       },
+       {
+        "x": 7875041.781254349,
+        "y": 2904863.3988809115
+       },
+       {
+        "x": 7874946.023691889,
+        "y": 2904809.431864865
+       },
+       {
+        "x": 7874850.266129429,
+        "y": 2904755.4648488187
+       },
+       {
+        "x": 7874754.508566969,
+        "y": 2904701.497832772
+       },
+       {
+        "x": 7874658.75100451,
+        "y": 2904647.5308167255
+       },
+       {
+        "x": 7874562.993442049,
+        "y": 2904593.563800679
+       },
+       {
+        "x": 7874467.23587959,
+        "y": 2904539.5967846327
+       },
+       {
+        "x": 7874371.47831713,
+        "y": 2904485.629768586
+       },
+       {
+        "x": 7874275.72075467,
+        "y": 2904431.6627525394
+       },
+       {
+        "x": 7874179.9631922105,
+        "y": 2904377.695736493
+       },
+       {
+        "x": 7874084.20562975,
+        "y": 2904323.7287204466
+       },
+       {
+        "x": 7873988.448067291,
+        "y": 2904269.7617043997
+       },
+       {
+        "x": 7873892.69050483,
+        "y": 2904215.7946883533
+       },
+       {
+        "x": 7873796.932942371,
+        "y": 2904161.827672307
+       },
+       {
+        "x": 7873701.175379911,
+        "y": 2904107.8606562605
+       },
+       {
+        "x": 7873605.417817451,
+        "y": 2904053.8936402136
+       },
+       {
+        "x": 7873509.660254992,
+        "y": 2903999.9266241672
+       },
+       {
+        "x": 7873413.902692531,
+        "y": 2903945.959608121
+       },
+       {
+        "x": 7873318.145130072,
+        "y": 2903891.9925920744
+       },
+       {
+        "x": 7873222.387567611,
+        "y": 2903838.0255760276
+       },
+       {
+        "x": 7873126.630005152,
+        "y": 2903784.058559981
+       },
+       {
+        "x": 7873030.8724426925,
+        "y": 2903730.091543935
+       },
+       {
+        "x": 7872935.114880232,
+        "y": 2903676.1245278884
+       },
+       {
+        "x": 7872839.357317773,
+        "y": 2903622.1575118415
+       },
+       {
+        "x": 7872743.599755312,
+        "y": 2903568.190495795
+       },
+       {
+        "x": 7872647.842192853,
+        "y": 2903514.2234797487
+       },
+       {
+        "x": 7872552.0846303925,
+        "y": 2903460.2564637023
+       },
+       {
+        "x": 7872456.327067933,
+        "y": 2903406.2894476554
+       },
+       {
+        "x": 7872360.569505474,
+        "y": 2903352.322431609
+       },
+       {
+        "x": 7872264.811943013,
+        "y": 2903298.3554155626
+       },
+       {
+        "x": 7872169.054380554,
+        "y": 2903244.388399516
+       },
+       {
+        "x": 7872073.296818093,
+        "y": 2903190.4213834694
+       },
+       {
+        "x": 7871977.539255634,
+        "y": 2903136.454367423
+       },
+       {
+        "x": 7871881.781693174,
+        "y": 2903082.4873513766
+       },
+       {
+        "x": 7871786.024130714,
+        "y": 2903028.52033533
+       },
+       {
+        "x": 7871690.266568254,
+        "y": 2902974.5533192833
+       },
+       {
+        "x": 7871594.509005794,
+        "y": 2902920.586303237
+       },
+       {
+        "x": 7871498.751443335,
+        "y": 2902866.6192871905
+       },
+       {
+        "x": 7871402.9938808745,
+        "y": 2902812.652271144
+       },
+       {
+        "x": 7871307.236318415,
+        "y": 2902758.685255097
+       },
+       {
+        "x": 7871211.478755955,
+        "y": 2902704.718239051
+       },
+       {
+        "x": 7871115.721193495,
+        "y": 2902650.7512230044
+       },
+       {
+        "x": 7871019.963631035,
+        "y": 2902596.784206958
+       },
+       {
+        "x": 7870924.206068575,
+        "y": 2902542.817190911
+       },
+       {
+        "x": 7870828.448506116,
+        "y": 2902488.8501748648
+       },
+       {
+        "x": 7870732.690943656,
+        "y": 2902434.8831588184
+       },
+       {
+        "x": 7870636.933381196,
+        "y": 2902380.916142772
+       },
+       {
+        "x": 7870541.175818736,
+        "y": 2902326.949126725
+       },
+       {
+        "x": 7870445.418256276,
+        "y": 2902272.9821106787
+       },
+       {
+        "x": 7870349.660693816,
+        "y": 2902219.0150946323
+       },
+       {
+        "x": 7870253.903131356,
+        "y": 2902165.048078586
+       },
+       {
+        "x": 7870158.145568897,
+        "y": 2902111.081062539
+       },
+       {
+        "x": 7870062.388006437,
+        "y": 2902057.1140464926
+       },
+       {
+        "x": 7869966.630443977,
+        "y": 2902003.147030446
+       },
+       {
+        "x": 7869870.872881517,
+        "y": 2901949.1800144
+       },
+       {
+        "x": 7869775.115319057,
+        "y": 2901895.212998353
+       },
+       {
+        "x": 7869679.357756597,
+        "y": 2901841.2459823065
+       },
+       {
+        "x": 7869583.600194138,
+        "y": 2901787.27896626
+       },
+       {
+        "x": 7869487.842631678,
+        "y": 2901733.3119502137
+       },
+       {
+        "x": 7869392.085069218,
+        "y": 2901679.344934167
+       },
+       {
+        "x": 7869296.327506758,
+        "y": 2901625.3779181205
+       },
+       {
+        "x": 7869200.569944298,
+        "y": 2901571.410902074
+       },
+       {
+        "x": 7869104.812381838,
+        "y": 2901517.4438860277
+       },
+       {
+        "x": 7869009.054819378,
+        "y": 2901463.476869981
+       },
+       {
+        "x": 7868913.297256919,
+        "y": 2901409.5098539344
+       },
+       {
+        "x": 7868817.539694458,
+        "y": 2901355.542837888
+       },
+       {
+        "x": 7868721.782131999,
+        "y": 2901301.5758218416
+       },
+       {
+        "x": 7868626.024569539,
+        "y": 2901247.6088057947
+       },
+       {
+        "x": 7868530.267007079,
+        "y": 2901193.6417897483
+       },
+       {
+        "x": 7868434.5094446195,
+        "y": 2901139.674773702
+       },
+       {
+        "x": 7868338.751882159,
+        "y": 2901085.7077576555
+       },
+       {
+        "x": 7868242.9943197,
+        "y": 2901031.7407416087
+       },
+       {
+        "x": 7868147.236757239,
+        "y": 2900977.7737255623
+       },
+       {
+        "x": 7868051.47919478,
+        "y": 2900923.806709516
+       },
+       {
+        "x": 7867956.661890835,
+        "y": 2900867.7010142854
+       },
+       {
+        "x": 7867861.844586888,
+        "y": 2900811.5953190546
+       },
+       {
+        "x": 7867767.027282943,
+        "y": 2900755.489623824
+       },
+       {
+        "x": 7867672.209978998,
+        "y": 2900699.3839285937
+       },
+       {
+        "x": 7867577.392675051,
+        "y": 2900643.278233363
+       },
+       {
+        "x": 7867482.575371106,
+        "y": 2900587.1725381324
+       },
+       {
+        "x": 7867387.758067161,
+        "y": 2900531.0668429015
+       },
+       {
+        "x": 7867292.940763216,
+        "y": 2900474.961147671
+       },
+       {
+        "x": 7867198.123459269,
+        "y": 2900418.8554524407
+       },
+       {
+        "x": 7867103.306155324,
+        "y": 2900362.74975721
+       },
+       {
+        "x": 7867008.488851379,
+        "y": 2900306.6440619794
+       },
+       {
+        "x": 7866913.671547432,
+        "y": 2900250.538366749
+       },
+       {
+        "x": 7866818.854243487,
+        "y": 2900194.432671518
+       },
+       {
+        "x": 7866724.036939542,
+        "y": 2900138.3269762876
+       },
+       {
+        "x": 7866629.219635596,
+        "y": 2900082.221281057
+       },
+       {
+        "x": 7866534.40233165,
+        "y": 2900026.1155858263
+       },
+       {
+        "x": 7866439.585027705,
+        "y": 2899970.009890596
+       },
+       {
+        "x": 7866344.76772376,
+        "y": 2899913.904195365
+       },
+       {
+        "x": 7866249.950419813,
+        "y": 2899857.7985001346
+       },
+       {
+        "x": 7866155.133115868,
+        "y": 2899801.692804904
+       },
+       {
+        "x": 7866060.315811923,
+        "y": 2899745.5871096733
+       },
+       {
+        "x": 7865965.4985079765,
+        "y": 2899689.481414443
+       },
+       {
+        "x": 7865870.681204031,
+        "y": 2899633.3757192125
+       },
+       {
+        "x": 7865775.863900086,
+        "y": 2899577.2700239816
+       },
+       {
+        "x": 7865681.04659614,
+        "y": 2899521.164328751
+       },
+       {
+        "x": 7865586.229292194,
+        "y": 2899465.0586335207
+       },
+       {
+        "x": 7865491.411988249,
+        "y": 2899408.95293829
+       },
+       {
+        "x": 7865396.594684303,
+        "y": 2899352.8472430594
+       },
+       {
+        "x": 7865301.7773803575,
+        "y": 2899296.7415478285
+       },
+       {
+        "x": 7865206.960076412,
+        "y": 2899240.635852598
+       },
+       {
+        "x": 7865112.142772467,
+        "y": 2899184.5301573677
+       },
+       {
+        "x": 7865017.325468521,
+        "y": 2899128.424462137
+       },
+       {
+        "x": 7864922.508164575,
+        "y": 2899072.3187669064
+       },
+       {
+        "x": 7864827.69086063,
+        "y": 2899016.213071676
+       },
+       {
+        "x": 7864732.873556684,
+        "y": 2898960.107376445
+       },
+       {
+        "x": 7864638.056252738,
+        "y": 2898904.0016812147
+       },
+       {
+        "x": 7864543.238948793,
+        "y": 2898847.8959859842
+       },
+       {
+        "x": 7864448.421644847,
+        "y": 2898791.7902907534
+       },
+       {
+        "x": 7864353.604340902,
+        "y": 2898735.684595523
+       },
+       {
+        "x": 7864258.787036956,
+        "y": 2898679.5789002925
+       },
+       {
+        "x": 7864163.969733011,
+        "y": 2898623.4732050616
+       },
+       {
+        "x": 7864069.152429065,
+        "y": 2898567.367509831
+       },
+       {
+        "x": 7863974.335125119,
+        "y": 2898511.2618146003
+       },
+       {
+        "x": 7863879.517821174,
+        "y": 2898455.15611937
+       },
+       {
+        "x": 7863784.700517228,
+        "y": 2898399.0504241395
+       },
+       {
+        "x": 7863689.883213283,
+        "y": 2898342.9447289086
+       },
+       {
+        "x": 7863595.065909337,
+        "y": 2898286.839033678
+       },
+       {
+        "x": 7863500.248605391,
+        "y": 2898230.7333384478
+       },
+       {
+        "x": 7863405.431301446,
+        "y": 2898174.627643217
+       },
+       {
+        "x": 7863310.6139975,
+        "y": 2898118.5219479864
+       },
+       {
+        "x": 7863215.796693554,
+        "y": 2898062.416252756
+       },
+       {
+        "x": 7863120.979389609,
+        "y": 2898006.310557525
+       },
+       {
+        "x": 7863026.1620856635,
+        "y": 2897950.2048622947
+       },
+       {
+        "x": 7862931.344781718,
+        "y": 2897894.099167064
+       },
+       {
+        "x": 7862836.527477772,
+        "y": 2897837.9934718334
+       },
+       {
+        "x": 7862741.710173827,
+        "y": 2897781.887776603
+       },
+       {
+        "x": 7862646.892869881,
+        "y": 2897725.782081372
+       },
+       {
+        "x": 7862552.075565935,
+        "y": 2897669.6763861417
+       },
+       {
+        "x": 7862457.25826199,
+        "y": 2897613.5706909113
+       },
+       {
+        "x": 7862362.4409580445,
+        "y": 2897557.4649956804
+       },
+       {
+        "x": 7862267.623654098,
+        "y": 2897501.35930045
+       },
+       {
+        "x": 7862172.806350153,
+        "y": 2897445.2536052195
+       },
+       {
+        "x": 7862077.989046208,
+        "y": 2897389.1479099886
+       },
+       {
+        "x": 7861983.171742262,
+        "y": 2897333.042214758
+       },
+       {
+        "x": 7861888.354438316,
+        "y": 2897276.9365195273
+       },
+       {
+        "x": 7861793.537134371,
+        "y": 2897220.830824297
+       },
+       {
+        "x": 7861698.719830425,
+        "y": 2897164.7251290665
+       },
+       {
+        "x": 7861603.902526479,
+        "y": 2897108.6194338356
+       },
+       {
+        "x": 7861509.085222534,
+        "y": 2897052.513738605
+       },
+       {
+        "x": 7861414.267918589,
+        "y": 2896996.408043375
+       },
+       {
+        "x": 7861319.450614642,
+        "y": 2896940.302348144
+       },
+       {
+        "x": 7861224.633310697,
+        "y": 2896884.1966529135
+       },
+       {
+        "x": 7861129.816006752,
+        "y": 2896828.090957683
+       },
+       {
+        "x": 7861034.9987028055,
+        "y": 2896771.985262452
+       },
+       {
+        "x": 7860940.18139886,
+        "y": 2896715.8795672217
+       },
+       {
+        "x": 7860845.364094915,
+        "y": 2896659.773871991
+       },
+       {
+        "x": 7860750.54679097,
+        "y": 2896603.6681767604
+       },
+       {
+        "x": 7860655.729487023,
+        "y": 2896547.56248153
+       },
+       {
+        "x": 7860560.912183078,
+        "y": 2896491.456786299
+       },
+       {
+        "x": 7860466.094879133,
+        "y": 2896435.3510910687
+       },
+       {
+        "x": 7860371.277575186,
+        "y": 2896379.2453958383
+       },
+       {
+        "x": 7860276.460271241,
+        "y": 2896323.1397006074
+       },
+       {
+        "x": 7860181.642967296,
+        "y": 2896267.034005377
+       },
+       {
+        "x": 7860086.82566335,
+        "y": 2896210.9283101466
+       },
+       {
+        "x": 7859992.008359404,
+        "y": 2896154.8226149157
+       },
+       {
+        "x": 7859897.191055459,
+        "y": 2896098.7169196852
+       },
+       {
+        "x": 7859802.373751514,
+        "y": 2896042.6112244544
+       },
+       {
+        "x": 7859707.556447567,
+        "y": 2895986.505529224
+       },
+       {
+        "x": 7859612.739143622,
+        "y": 2895930.3998339935
+       },
+       {
+        "x": 7859517.921839677,
+        "y": 2895874.2941387626
+       },
+       {
+        "x": 7859423.104535731,
+        "y": 2895818.188443532
+       },
+       {
+        "x": 7859328.287231785,
+        "y": 2895762.082748302
+       },
+       {
+        "x": 7859233.46992784,
+        "y": 2895705.977053071
+       },
+       {
+        "x": 7859138.652623894,
+        "y": 2895649.8713578405
+       },
+       {
+        "x": 7859043.835319948,
+        "y": 2895593.76566261
+       },
+       {
+        "x": 7858949.018016003,
+        "y": 2895537.659967379
+       },
+       {
+        "x": 7858854.200712057,
+        "y": 2895481.5542721488
+       },
+       {
+        "x": 7858759.3834081115,
+        "y": 2895425.448576918
+       },
+       {
+        "x": 7858664.566104166,
+        "y": 2895369.3428816875
+       },
+       {
+        "x": 7858569.748800221,
+        "y": 2895313.237186457
+       },
+       {
+        "x": 7858474.931496275,
+        "y": 2895257.131491226
+       },
+       {
+        "x": 7858380.114192329,
+        "y": 2895201.0257959957
+       },
+       {
+        "x": 7858285.296888384,
+        "y": 2895144.9201007653
+       },
+       {
+        "x": 7858190.479584438,
+        "y": 2895088.8144055344
+       },
+       {
+        "x": 7858095.6622804925,
+        "y": 2895032.708710304
+       },
+       {
+        "x": 7858000.844976547,
+        "y": 2894976.6030150736
+       },
+       {
+        "x": 7857906.027672601,
+        "y": 2894920.4973198427
+       },
+       {
+        "x": 7857811.210368656,
+        "y": 2894864.3916246123
+       },
+       {
+        "x": 7857716.39306471,
+        "y": 2894808.2859293814
+       },
+       {
+        "x": 7857621.575760765,
+        "y": 2894752.180234151
+       },
+       {
+        "x": 7857526.758456819,
+        "y": 2894696.0745389205
+       },
+       {
+        "x": 7857431.941152873,
+        "y": 2894639.9688436897
+       },
+       {
+        "x": 7857337.123848928,
+        "y": 2894583.8631484592
+       },
+       {
+        "x": 7857242.306544982,
+        "y": 2894527.757453229
+       },
+       {
+        "x": 7857147.489241037,
+        "y": 2894471.651757998
+       },
+       {
+        "x": 7857052.671937091,
+        "y": 2894415.5460627675
+       },
+       {
+        "x": 7856957.854633145,
+        "y": 2894359.440367537
+       },
+       {
+        "x": 7856863.0373292,
+        "y": 2894303.334672306
+       },
+       {
+        "x": 7856768.220025254,
+        "y": 2894247.228977076
+       },
+       {
+        "x": 7856673.402721308,
+        "y": 2894191.123281845
+       },
+       {
+        "x": 7856578.585417363,
+        "y": 2894135.0175866145
+       },
+       {
+        "x": 7856483.768113418,
+        "y": 2894078.911891384
+       },
+       {
+        "x": 7856388.950809472,
+        "y": 2894022.806196153
+       },
+       {
+        "x": 7856294.133505526,
+        "y": 2893966.7005009227
+       },
+       {
+        "x": 7856199.316201581,
+        "y": 2893910.5948056923
+       },
+       {
+        "x": 7856104.498897635,
+        "y": 2893854.4891104614
+       },
+       {
+        "x": 7856009.681593689,
+        "y": 2893798.383415231
+       },
+       {
+        "x": 7855914.864289744,
+        "y": 2893742.2777200006
+       },
+       {
+        "x": 7855820.0469857985,
+        "y": 2893686.1720247697
+       },
+       {
+        "x": 7855725.229681852,
+        "y": 2893630.0663295393
+       },
+       {
+        "x": 7855630.412377907,
+        "y": 2893573.960634309
+       },
+       {
+        "x": 7855535.595073962,
+        "y": 2893517.854939078
+       },
+       {
+        "x": 7855440.777770016,
+        "y": 2893461.7492438476
+       },
+       {
+        "x": 7855345.96046607,
+        "y": 2893405.6435486167
+       },
+       {
+        "x": 7855251.143162125,
+        "y": 2893349.5378533863
+       },
+       {
+        "x": 7855156.3258581795,
+        "y": 2893293.432158156
+       },
+       {
+        "x": 7855061.508554233,
+        "y": 2893237.326462925
+       },
+       {
+        "x": 7854966.691250288,
+        "y": 2893181.2207676945
+       },
+       {
+        "x": 7854871.873946343,
+        "y": 2893125.115072464
+       },
+       {
+        "x": 7854777.056642396,
+        "y": 2893069.009377233
+       },
+       {
+        "x": 7854682.239338451,
+        "y": 2893012.903682003
+       },
+       {
+        "x": 7854587.422034506,
+        "y": 2892956.7979867724
+       },
+       {
+        "x": 7854492.60473056,
+        "y": 2892900.6922915415
+       },
+       {
+        "x": 7854397.787426614,
+        "y": 2892844.586596311
+       },
+       {
+        "x": 7854302.970122669,
+        "y": 2892788.48090108
+       },
+       {
+        "x": 7854208.152818724,
+        "y": 2892732.3752058498
+       },
+       {
+        "x": 7854113.335514777,
+        "y": 2892676.2695106193
+       },
+       {
+        "x": 7854018.518210832,
+        "y": 2892620.1638153885
+       },
+       {
+        "x": 7853923.700906887,
+        "y": 2892564.058120158
+       },
+       {
+        "x": 7853828.8836029405,
+        "y": 2892507.9524249276
+       },
+       {
+        "x": 7853734.066298995,
+        "y": 2892451.8467296967
+       },
+       {
+        "x": 7853639.24899505,
+        "y": 2892395.7410344663
+       },
+       {
+        "x": 7853544.431691104,
+        "y": 2892339.635339236
+       },
+       {
+        "x": 7853449.614387158,
+        "y": 2892283.529644005
+       },
+       {
+        "x": 7853354.797083213,
+        "y": 2892227.4239487746
+       },
+       {
+        "x": 7853259.979779268,
+        "y": 2892171.3182535437
+       },
+       {
+        "x": 7853165.162475321,
+        "y": 2892115.2125583133
+       },
+       {
+        "x": 7853070.345171376,
+        "y": 2892059.106863083
+       },
+       {
+        "x": 7852975.527867431,
+        "y": 2892003.001167852
+       },
+       {
+        "x": 7852880.710563485,
+        "y": 2891946.8954726215
+       },
+       {
+        "x": 7852785.893259539,
+        "y": 2891890.789777391
+       },
+       {
+        "x": 7852691.075955594,
+        "y": 2891834.6840821602
+       },
+       {
+        "x": 7852596.258651648,
+        "y": 2891778.57838693
+       },
+       {
+        "x": 7852501.441347702,
+        "y": 2891722.4726916994
+       },
+       {
+        "x": 7852406.624043757,
+        "y": 2891666.3669964685
+       },
+       {
+        "x": 7852311.806739812,
+        "y": 2891610.261301238
+       },
+       {
+        "x": 7852216.989435866,
+        "y": 2891554.155606007
+       },
+       {
+        "x": 7852122.17213192,
+        "y": 2891498.049910777
+       },
+       {
+        "x": 7852027.354827975,
+        "y": 2891441.9442155464
+       },
+       {
+        "x": 7851932.537524029,
+        "y": 2891385.8385203155
+       },
+       {
+        "x": 7851837.720220083,
+        "y": 2891329.732825085
+       },
+       {
+        "x": 7851742.902916138,
+        "y": 2891273.6271298546
+       },
+       {
+        "x": 7851648.085612192,
+        "y": 2891217.5214346237
+       },
+       {
+        "x": 7851553.2683082465,
+        "y": 2891161.4157393933
+       },
+       {
+        "x": 7851458.451004301,
+        "y": 2891105.310044163
+       },
+       {
+        "x": 7851363.633700355,
+        "y": 2891049.204348932
+       },
+       {
+        "x": 7851268.81639641,
+        "y": 2890993.0986537016
+       },
+       {
+        "x": 7851173.999092464,
+        "y": 2890936.9929584707
+       },
+       {
+        "x": 7851079.181788519,
+        "y": 2890880.8872632403
+       },
+       {
+        "x": 7850984.364484573,
+        "y": 2890824.78156801
+       },
+       {
+        "x": 7850889.5471806275,
+        "y": 2890768.675872779
+       },
+       {
+        "x": 7850794.729876682,
+        "y": 2890712.5701775486
+       },
+       {
+        "x": 7850699.912572736,
+        "y": 2890656.464482318
+       },
+       {
+        "x": 7850605.095268791,
+        "y": 2890600.3587870873
+       },
+       {
+        "x": 7850510.277964845,
+        "y": 2890544.253091857
+       },
+       {
+        "x": 7850415.460660899,
+        "y": 2890488.1473966264
+       },
+       {
+        "x": 7850320.643356954,
+        "y": 2890432.0417013955
+       },
+       {
+        "x": 7850225.826053008,
+        "y": 2890375.936006165
+       },
+       {
+        "x": 7850131.008749063,
+        "y": 2890319.830310934
+       },
+       {
+        "x": 7850036.191445117,
+        "y": 2890263.724615704
+       },
+       {
+        "x": 7849941.374141172,
+        "y": 2890207.6189204734
+       },
+       {
+        "x": 7849846.556837226,
+        "y": 2890151.5132252425
+       },
+       {
+        "x": 7849751.73953328,
+        "y": 2890095.407530012
+       },
+       {
+        "x": 7849656.922229335,
+        "y": 2890039.3018347817
+       },
+       {
+        "x": 7849562.104925389,
+        "y": 2889983.196139551
+       },
+       {
+        "x": 7849467.287621443,
+        "y": 2889927.0904443203
+       },
+       {
+        "x": 7849372.470317498,
+        "y": 2889870.98474909
+       },
+       {
+        "x": 7849277.653013553,
+        "y": 2889814.879053859
+       },
+       {
+        "x": 7849182.835709606,
+        "y": 2889758.7733586286
+       },
+       {
+        "x": 7849088.018405661,
+        "y": 2889702.667663398
+       },
+       {
+        "x": 7848993.201101716,
+        "y": 2889646.5619681673
+       },
+       {
+        "x": 7848898.38379777,
+        "y": 2889590.456272937
+       },
+       {
+        "x": 7848803.566493824,
+        "y": 2889534.350577706
+       },
+       {
+        "x": 7848708.749189879,
+        "y": 2889478.2448824756
+       },
+       {
+        "x": 7848613.9318859335,
+        "y": 2889422.139187245
+       },
+       {
+        "x": 7848519.114581987,
+        "y": 2889366.0334920143
+       },
+       {
+        "x": 7848424.297278042,
+        "y": 2889309.927796784
+       },
+       {
+        "x": 7848329.479974097,
+        "y": 2889253.8221015534
+       },
+       {
+        "x": 7848234.66267015,
+        "y": 2889197.7164063226
+       },
+       {
+        "x": 7848139.845366205,
+        "y": 2889141.610711092
+       },
+       {
+        "x": 7848045.02806226,
+        "y": 2889085.5050158617
+       },
+       {
+        "x": 7847950.2107583145,
+        "y": 2889029.399320631
+       },
+       {
+        "x": 7847855.393454368,
+        "y": 2888973.2936254004
+       },
+       {
+        "x": 7847760.576150423,
+        "y": 2888917.1879301695
+       },
+       {
+        "x": 7847665.758846478,
+        "y": 2888861.082234939
+       },
+       {
+        "x": 7847570.941542531,
+        "y": 2888804.9765397087
+       },
+       {
+        "x": 7847476.124238586,
+        "y": 2888748.870844478
+       },
+       {
+        "x": 7847381.306934641,
+        "y": 2888692.7651492474
+       },
+       {
+        "x": 7847286.4896306945,
+        "y": 2888636.659454017
+       },
+       {
+        "x": 7847191.672326749,
+        "y": 2888580.553758786
+       },
+       {
+        "x": 7847096.855022804,
+        "y": 2888524.4480635556
+       },
+       {
+        "x": 7847002.037718858,
+        "y": 2888468.342368325
+       },
+       {
+        "x": 7846907.220414912,
+        "y": 2888412.2366730943
+       },
+       {
+        "x": 7846812.403110967,
+        "y": 2888356.130977864
+       },
+       {
+        "x": 7846717.585807022,
+        "y": 2888300.025282633
+       },
+       {
+        "x": 7846622.768503075,
+        "y": 2888243.9195874026
+       },
+       {
+        "x": 7846527.95119913,
+        "y": 2888187.813892172
+       },
+       {
+        "x": 7846433.133895185,
+        "y": 2888131.7081969413
+       },
+       {
+        "x": 7846338.316591239,
+        "y": 2888075.602501711
+       },
+       {
+        "x": 7846243.499287293,
+        "y": 2888019.4968064805
+       },
+       {
+        "x": 7846148.681983348,
+        "y": 2887963.3911112496
+       },
+       {
+        "x": 7846053.864679402,
+        "y": 2887907.285416019
+       },
+       {
+        "x": 7845959.047375456,
+        "y": 2887851.1797207887
+       },
+       {
+        "x": 7845864.230071511,
+        "y": 2887795.074025558
+       },
+       {
+        "x": 7845769.412767566,
+        "y": 2887738.9683303274
+       },
+       {
+        "x": 7845674.59546362,
+        "y": 2887682.8626350965
+       },
+       {
+        "x": 7845579.778159674,
+        "y": 2887626.756939866
+       },
+       {
+        "x": 7845484.960855729,
+        "y": 2887570.6512446357
+       },
+       {
+        "x": 7845390.143551783,
+        "y": 2887514.545549405
+       },
+       {
+        "x": 7845295.326247837,
+        "y": 2887458.4398541744
+       }
+      ],
+      "lengthM": 40492.63378826935,
+      "goPct": 93.61179361179362,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex21-div-def-desert-sz-A-pb-fwdL-1"
+      ],
+      "carries": "21",
+      "full": true
+     },
+     {
+      "id": "A2",
+      "main": false,
+      "path": [
+       {
+        "x": 7891318.811243447,
+        "y": 2896190.6001681453
+       },
+       {
+        "x": 7891221.784236432,
+        "y": 2896139.036460805
+       },
+       {
+        "x": 7891124.757229418,
+        "y": 2896087.472753465
+       },
+       {
+        "x": 7891027.730222403,
+        "y": 2896035.909046125
+       },
+       {
+        "x": 7890930.703215389,
+        "y": 2895984.345338785
+       },
+       {
+        "x": 7890833.676208374,
+        "y": 2895932.781631445
+       },
+       {
+        "x": 7890736.64920136,
+        "y": 2895881.217924105
+       },
+       {
+        "x": 7890639.622194345,
+        "y": 2895829.654216765
+       },
+       {
+        "x": 7890542.595187331,
+        "y": 2895778.090509425
+       },
+       {
+        "x": 7890445.568180316,
+        "y": 2895726.526802085
+       },
+       {
+        "x": 7890348.541173302,
+        "y": 2895674.963094745
+       },
+       {
+        "x": 7890251.514166287,
+        "y": 2895623.399387405
+       },
+       {
+        "x": 7890154.487159273,
+        "y": 2895571.8356800647
+       },
+       {
+        "x": 7890057.460152258,
+        "y": 2895520.2719727247
+       },
+       {
+        "x": 7889960.433145244,
+        "y": 2895468.7082653847
+       },
+       {
+        "x": 7889863.406138229,
+        "y": 2895417.1445580446
+       },
+       {
+        "x": 7889766.379131215,
+        "y": 2895365.5808507046
+       },
+       {
+        "x": 7889669.3521242,
+        "y": 2895314.0171433645
+       },
+       {
+        "x": 7889572.325117186,
+        "y": 2895262.4534360245
+       },
+       {
+        "x": 7889475.298110171,
+        "y": 2895210.8897286844
+       },
+       {
+        "x": 7889378.271103157,
+        "y": 2895159.3260213444
+       },
+       {
+        "x": 7889281.244096142,
+        "y": 2895107.7623140044
+       },
+       {
+        "x": 7889184.217089128,
+        "y": 2895056.1986066643
+       },
+       {
+        "x": 7889087.190082113,
+        "y": 2895004.6348993243
+       },
+       {
+        "x": 7888990.163075099,
+        "y": 2894953.071191984
+       },
+       {
+        "x": 7888893.136068084,
+        "y": 2894901.507484644
+       },
+       {
+        "x": 7888796.10906107,
+        "y": 2894849.943777304
+       },
+       {
+        "x": 7888699.082054055,
+        "y": 2894798.380069964
+       },
+       {
+        "x": 7888602.055047041,
+        "y": 2894746.816362624
+       },
+       {
+        "x": 7888505.028040026,
+        "y": 2894695.252655284
+       },
+       {
+        "x": 7888408.001033012,
+        "y": 2894643.688947944
+       },
+       {
+        "x": 7888310.974025997,
+        "y": 2894592.125240604
+       },
+       {
+        "x": 7888213.947018983,
+        "y": 2894540.561533264
+       },
+       {
+        "x": 7888116.920011968,
+        "y": 2894488.997825924
+       },
+       {
+        "x": 7888019.893004954,
+        "y": 2894437.434118584
+       },
+       {
+        "x": 7887922.865997939,
+        "y": 2894385.8704112438
+       },
+       {
+        "x": 7887825.838990925,
+        "y": 2894334.3067039037
+       },
+       {
+        "x": 7887728.81198391,
+        "y": 2894282.7429965637
+       },
+       {
+        "x": 7887631.784976896,
+        "y": 2894231.1792892236
+       },
+       {
+        "x": 7887534.757969881,
+        "y": 2894179.6155818836
+       },
+       {
+        "x": 7887437.730962867,
+        "y": 2894128.0518745435
+       },
+       {
+        "x": 7887340.703955852,
+        "y": 2894076.4881672035
+       },
+       {
+        "x": 7887243.676948837,
+        "y": 2894024.9244598635
+       },
+       {
+        "x": 7887146.6499418225,
+        "y": 2893973.3607525234
+       },
+       {
+        "x": 7887049.622934808,
+        "y": 2893921.7970451834
+       },
+       {
+        "x": 7886952.5959277935,
+        "y": 2893870.2333378433
+       },
+       {
+        "x": 7886855.568920779,
+        "y": 2893818.6696305033
+       },
+       {
+        "x": 7886758.541913765,
+        "y": 2893767.1059231632
+       },
+       {
+        "x": 7886661.51490675,
+        "y": 2893715.542215823
+       },
+       {
+        "x": 7886564.487899736,
+        "y": 2893663.978508483
+       },
+       {
+        "x": 7886467.460892721,
+        "y": 2893612.414801143
+       },
+       {
+        "x": 7886370.433885707,
+        "y": 2893560.851093803
+       },
+       {
+        "x": 7886273.406878692,
+        "y": 2893509.287386463
+       },
+       {
+        "x": 7886176.379871678,
+        "y": 2893457.723679123
+       },
+       {
+        "x": 7886079.352864663,
+        "y": 2893406.159971783
+       },
+       {
+        "x": 7885982.325857649,
+        "y": 2893354.596264443
+       },
+       {
+        "x": 7885885.298850634,
+        "y": 2893303.032557103
+       },
+       {
+        "x": 7885788.27184362,
+        "y": 2893251.468849763
+       },
+       {
+        "x": 7885691.244836605,
+        "y": 2893199.9051424228
+       },
+       {
+        "x": 7885594.217829591,
+        "y": 2893148.3414350827
+       },
+       {
+        "x": 7885497.190822576,
+        "y": 2893096.7777277427
+       },
+       {
+        "x": 7885400.163815562,
+        "y": 2893045.2140204026
+       },
+       {
+        "x": 7885303.136808547,
+        "y": 2892993.6503130626
+       },
+       {
+        "x": 7885206.109801533,
+        "y": 2892942.0866057226
+       },
+       {
+        "x": 7885109.082794518,
+        "y": 2892890.5228983825
+       },
+       {
+        "x": 7885012.055787504,
+        "y": 2892838.9591910425
+       },
+       {
+        "x": 7884915.028780489,
+        "y": 2892787.3954837024
+       },
+       {
+        "x": 7884818.001773475,
+        "y": 2892735.8317763624
+       },
+       {
+        "x": 7884720.97476646,
+        "y": 2892684.2680690223
+       },
+       {
+        "x": 7884623.947759446,
+        "y": 2892632.7043616823
+       },
+       {
+        "x": 7884526.920752431,
+        "y": 2892581.1406543422
+       },
+       {
+        "x": 7884429.893745417,
+        "y": 2892529.576947002
+       },
+       {
+        "x": 7884332.866738402,
+        "y": 2892478.013239662
+       },
+       {
+        "x": 7884235.839731388,
+        "y": 2892426.449532322
+       },
+       {
+        "x": 7884138.812724373,
+        "y": 2892374.885824982
+       },
+       {
+        "x": 7884041.785717359,
+        "y": 2892323.322117642
+       },
+       {
+        "x": 7883944.758710344,
+        "y": 2892271.758410302
+       },
+       {
+        "x": 7883847.73170333,
+        "y": 2892220.194702962
+       },
+       {
+        "x": 7883750.704696315,
+        "y": 2892168.630995622
+       },
+       {
+        "x": 7883653.677689301,
+        "y": 2892117.067288282
+       },
+       {
+        "x": 7883556.650682286,
+        "y": 2892065.503580942
+       },
+       {
+        "x": 7883459.623675272,
+        "y": 2892013.939873602
+       },
+       {
+        "x": 7883362.596668257,
+        "y": 2891962.3761662617
+       },
+       {
+        "x": 7883265.569661243,
+        "y": 2891910.8124589217
+       },
+       {
+        "x": 7883168.542654228,
+        "y": 2891859.2487515816
+       },
+       {
+        "x": 7883071.515647214,
+        "y": 2891807.6850442416
+       },
+       {
+        "x": 7882974.488640199,
+        "y": 2891756.1213369016
+       },
+       {
+        "x": 7882877.461633185,
+        "y": 2891704.5576295615
+       },
+       {
+        "x": 7882780.43462617,
+        "y": 2891652.9939222215
+       },
+       {
+        "x": 7882683.407619156,
+        "y": 2891601.4302148814
+       },
+       {
+        "x": 7882586.380612141,
+        "y": 2891549.8665075414
+       },
+       {
+        "x": 7882489.353605127,
+        "y": 2891498.3028002013
+       },
+       {
+        "x": 7882392.3265981125,
+        "y": 2891446.7390928613
+       },
+       {
+        "x": 7882295.299591098,
+        "y": 2891395.1753855213
+       },
+       {
+        "x": 7882198.2725840835,
+        "y": 2891343.611678181
+       },
+       {
+        "x": 7882101.245577069,
+        "y": 2891292.047970841
+       },
+       {
+        "x": 7882004.2185700545,
+        "y": 2891240.484263501
+       },
+       {
+        "x": 7881907.19156304,
+        "y": 2891188.920556161
+       },
+       {
+        "x": 7881810.1645560255,
+        "y": 2891137.356848821
+       },
+       {
+        "x": 7881713.137549011,
+        "y": 2891085.793141481
+       },
+       {
+        "x": 7881616.110541997,
+        "y": 2891034.229434141
+       },
+       {
+        "x": 7881519.083534982,
+        "y": 2890982.665726801
+       },
+       {
+        "x": 7881422.056527968,
+        "y": 2890931.102019461
+       },
+       {
+        "x": 7881325.029520953,
+        "y": 2890879.538312121
+       },
+       {
+        "x": 7881228.002513939,
+        "y": 2890827.974604781
+       },
+       {
+        "x": 7881130.975506924,
+        "y": 2890776.4108974407
+       },
+       {
+        "x": 7881033.94849991,
+        "y": 2890724.8471901007
+       },
+       {
+        "x": 7880936.921492895,
+        "y": 2890673.2834827607
+       },
+       {
+        "x": 7880839.894485881,
+        "y": 2890621.7197754206
+       },
+       {
+        "x": 7880742.867478866,
+        "y": 2890570.1560680806
+       },
+       {
+        "x": 7880645.840471852,
+        "y": 2890518.5923607405
+       },
+       {
+        "x": 7880548.813464837,
+        "y": 2890467.0286534005
+       },
+       {
+        "x": 7880451.786457823,
+        "y": 2890415.4649460604
+       },
+       {
+        "x": 7880354.759450808,
+        "y": 2890363.9012387204
+       },
+       {
+        "x": 7880257.732443794,
+        "y": 2890312.3375313804
+       },
+       {
+        "x": 7880160.705436779,
+        "y": 2890260.7738240403
+       },
+       {
+        "x": 7880063.678429765,
+        "y": 2890209.2101167003
+       },
+       {
+        "x": 7879966.65142275,
+        "y": 2890157.64640936
+       },
+       {
+        "x": 7879869.624415736,
+        "y": 2890106.08270202
+       },
+       {
+        "x": 7879772.597408721,
+        "y": 2890054.51899468
+       },
+       {
+        "x": 7879675.570401707,
+        "y": 2890002.95528734
+       },
+       {
+        "x": 7879578.543394692,
+        "y": 2889951.39158
+       },
+       {
+        "x": 7879481.516387678,
+        "y": 2889899.82787266
+       },
+       {
+        "x": 7879384.489380663,
+        "y": 2889848.26416532
+       },
+       {
+        "x": 7879287.462373649,
+        "y": 2889796.70045798
+       },
+       {
+        "x": 7879190.435366633,
+        "y": 2889745.13675064
+       },
+       {
+        "x": 7879093.408359619,
+        "y": 2889693.5730433
+       },
+       {
+        "x": 7878996.381352604,
+        "y": 2889642.00933596
+       },
+       {
+        "x": 7878899.35434559,
+        "y": 2889590.4456286198
+       },
+       {
+        "x": 7878802.327338575,
+        "y": 2889538.8819212797
+       },
+       {
+        "x": 7878705.300331561,
+        "y": 2889487.3182139397
+       },
+       {
+        "x": 7878608.273324546,
+        "y": 2889435.7545065996
+       },
+       {
+        "x": 7878511.246317532,
+        "y": 2889384.1907992596
+       },
+       {
+        "x": 7878414.219310517,
+        "y": 2889332.6270919195
+       },
+       {
+        "x": 7878317.192303503,
+        "y": 2889281.0633845795
+       },
+       {
+        "x": 7878220.165296488,
+        "y": 2889229.4996772395
+       },
+       {
+        "x": 7878123.138289474,
+        "y": 2889177.9359698994
+       },
+       {
+        "x": 7878026.111282459,
+        "y": 2889126.3722625594
+       },
+       {
+        "x": 7877929.084275445,
+        "y": 2889074.8085552193
+       },
+       {
+        "x": 7877832.0572684305,
+        "y": 2889023.2448478793
+       },
+       {
+        "x": 7877735.030261416,
+        "y": 2888971.6811405392
+       },
+       {
+        "x": 7877638.0032544015,
+        "y": 2888920.117433199
+       },
+       {
+        "x": 7877540.976247387,
+        "y": 2888868.553725859
+       },
+       {
+        "x": 7877443.9492403725,
+        "y": 2888816.990018519
+       },
+       {
+        "x": 7877346.922233358,
+        "y": 2888765.426311179
+       },
+       {
+        "x": 7877249.895226344,
+        "y": 2888713.862603839
+       },
+       {
+        "x": 7877152.868219329,
+        "y": 2888662.298896499
+       },
+       {
+        "x": 7877055.841212315,
+        "y": 2888610.735189159
+       },
+       {
+        "x": 7876958.8142053,
+        "y": 2888559.171481819
+       },
+       {
+        "x": 7876861.787198286,
+        "y": 2888507.607774479
+       },
+       {
+        "x": 7876764.760191271,
+        "y": 2888456.044067139
+       },
+       {
+        "x": 7876667.733184257,
+        "y": 2888404.4803597988
+       },
+       {
+        "x": 7876570.706177242,
+        "y": 2888352.9166524587
+       },
+       {
+        "x": 7876473.679170228,
+        "y": 2888301.3529451187
+       },
+       {
+        "x": 7876376.652163213,
+        "y": 2888249.7892377786
+       },
+       {
+        "x": 7876279.625156199,
+        "y": 2888198.2255304386
+       },
+       {
+        "x": 7876182.598149184,
+        "y": 2888146.6618230985
+       },
+       {
+        "x": 7876085.57114217,
+        "y": 2888095.0981157585
+       },
+       {
+        "x": 7875988.544135155,
+        "y": 2888043.5344084185
+       },
+       {
+        "x": 7875891.517128141,
+        "y": 2887991.9707010784
+       },
+       {
+        "x": 7875794.490121126,
+        "y": 2887940.4069937384
+       },
+       {
+        "x": 7875697.463114112,
+        "y": 2887888.8432863983
+       },
+       {
+        "x": 7875600.436107097,
+        "y": 2887837.2795790583
+       },
+       {
+        "x": 7875503.409100083,
+        "y": 2887785.7158717182
+       },
+       {
+        "x": 7875406.382093068,
+        "y": 2887734.152164378
+       },
+       {
+        "x": 7875309.355086054,
+        "y": 2887682.588457038
+       },
+       {
+        "x": 7875212.328079039,
+        "y": 2887631.024749698
+       },
+       {
+        "x": 7875114.000964316,
+        "y": 2887581.476586572
+       },
+       {
+        "x": 7875015.673849591,
+        "y": 2887531.9284234457
+       },
+       {
+        "x": 7874917.346734867,
+        "y": 2887482.3802603194
+       },
+       {
+        "x": 7874819.019620143,
+        "y": 2887432.832097193
+       },
+       {
+        "x": 7874720.692505419,
+        "y": 2887383.283934067
+       },
+       {
+        "x": 7874622.365390695,
+        "y": 2887333.735770941
+       },
+       {
+        "x": 7874524.038275971,
+        "y": 2887284.1876078146
+       },
+       {
+        "x": 7874425.7111612465,
+        "y": 2887234.639444689
+       },
+       {
+        "x": 7874327.384046523,
+        "y": 2887185.0912815626
+       },
+       {
+        "x": 7874229.056931798,
+        "y": 2887135.5431184364
+       },
+       {
+        "x": 7874130.729817075,
+        "y": 2887085.99495531
+       },
+       {
+        "x": 7874032.40270235,
+        "y": 2887036.446792184
+       },
+       {
+        "x": 7873934.075587627,
+        "y": 2886986.8986290577
+       },
+       {
+        "x": 7873835.748472902,
+        "y": 2886937.3504659315
+       },
+       {
+        "x": 7873737.421358178,
+        "y": 2886887.8023028052
+       },
+       {
+        "x": 7873639.094243454,
+        "y": 2886838.254139679
+       },
+       {
+        "x": 7873540.76712873,
+        "y": 2886788.705976553
+       },
+       {
+        "x": 7873442.440014007,
+        "y": 2886739.1578134266
+       },
+       {
+        "x": 7873344.112899282,
+        "y": 2886689.6096503004
+       },
+       {
+        "x": 7873245.785784558,
+        "y": 2886640.061487174
+       },
+       {
+        "x": 7873147.458669834,
+        "y": 2886590.513324048
+       },
+       {
+        "x": 7873049.13155511,
+        "y": 2886540.965160922
+       },
+       {
+        "x": 7872950.804440386,
+        "y": 2886491.416997796
+       },
+       {
+        "x": 7872852.477325662,
+        "y": 2886441.8688346697
+       },
+       {
+        "x": 7872754.1502109375,
+        "y": 2886392.3206715435
+       },
+       {
+        "x": 7872655.823096214,
+        "y": 2886342.7725084173
+       },
+       {
+        "x": 7872557.495981489,
+        "y": 2886293.224345291
+       },
+       {
+        "x": 7872459.168866766,
+        "y": 2886243.676182165
+       },
+       {
+        "x": 7872360.841752041,
+        "y": 2886194.1280190386
+       },
+       {
+        "x": 7872262.5146373175,
+        "y": 2886144.5798559124
+       },
+       {
+        "x": 7872164.187522593,
+        "y": 2886095.031692786
+       },
+       {
+        "x": 7872065.860407869,
+        "y": 2886045.48352966
+       },
+       {
+        "x": 7871967.533293145,
+        "y": 2885995.9353665337
+       },
+       {
+        "x": 7871869.206178421,
+        "y": 2885946.3872034075
+       },
+       {
+        "x": 7871770.8790636975,
+        "y": 2885896.8390402813
+       },
+       {
+        "x": 7871672.551948973,
+        "y": 2885847.2908771555
+       },
+       {
+        "x": 7871574.224834249,
+        "y": 2885797.7427140293
+       },
+       {
+        "x": 7871475.897719525,
+        "y": 2885748.194550903
+       },
+       {
+        "x": 7871377.570604801,
+        "y": 2885698.646387777
+       },
+       {
+        "x": 7871279.243490077,
+        "y": 2885649.0982246506
+       },
+       {
+        "x": 7871180.916375353,
+        "y": 2885599.5500615244
+       },
+       {
+        "x": 7871082.589260628,
+        "y": 2885550.001898398
+       },
+       {
+        "x": 7870984.262145905,
+        "y": 2885500.453735272
+       },
+       {
+        "x": 7870885.93503118,
+        "y": 2885450.9055721457
+       },
+       {
+        "x": 7870787.607916457,
+        "y": 2885401.3574090195
+       },
+       {
+        "x": 7870689.280801732,
+        "y": 2885351.8092458933
+       },
+       {
+        "x": 7870590.9536870085,
+        "y": 2885302.261082767
+       },
+       {
+        "x": 7870492.626572284,
+        "y": 2885252.712919641
+       },
+       {
+        "x": 7870394.29945756,
+        "y": 2885203.1647565146
+       },
+       {
+        "x": 7870295.972342836,
+        "y": 2885153.616593389
+       },
+       {
+        "x": 7870197.645228112,
+        "y": 2885104.0684302626
+       },
+       {
+        "x": 7870099.3181133885,
+        "y": 2885054.5202671364
+       },
+       {
+        "x": 7870000.990998664,
+        "y": 2885004.97210401
+       },
+       {
+        "x": 7869902.66388394,
+        "y": 2884955.423940884
+       },
+       {
+        "x": 7869804.336769216,
+        "y": 2884905.8757777577
+       },
+       {
+        "x": 7869706.009654492,
+        "y": 2884856.3276146315
+       },
+       {
+        "x": 7869607.682539768,
+        "y": 2884806.7794515053
+       },
+       {
+        "x": 7869509.355425044,
+        "y": 2884757.231288379
+       },
+       {
+        "x": 7869411.028310319,
+        "y": 2884707.683125253
+       },
+       {
+        "x": 7869312.701195596,
+        "y": 2884658.1349621266
+       },
+       {
+        "x": 7869214.374080871,
+        "y": 2884608.5867990004
+       },
+       {
+        "x": 7869116.046966148,
+        "y": 2884559.038635874
+       },
+       {
+        "x": 7869017.719851423,
+        "y": 2884509.490472748
+       },
+       {
+        "x": 7868919.392736699,
+        "y": 2884459.942309622
+       },
+       {
+        "x": 7868821.065621975,
+        "y": 2884410.394146496
+       },
+       {
+        "x": 7868722.738507251,
+        "y": 2884360.8459833697
+       },
+       {
+        "x": 7868624.411392527,
+        "y": 2884311.2978202435
+       },
+       {
+        "x": 7868526.084277803,
+        "y": 2884261.7496571173
+       },
+       {
+        "x": 7868427.757163079,
+        "y": 2884212.201493991
+       },
+       {
+        "x": 7868329.430048355,
+        "y": 2884162.653330865
+       },
+       {
+        "x": 7868231.102933631,
+        "y": 2884113.1051677386
+       },
+       {
+        "x": 7868132.775818907,
+        "y": 2884063.5570046124
+       },
+       {
+        "x": 7868034.448704183,
+        "y": 2884014.008841486
+       },
+       {
+        "x": 7867936.121589459,
+        "y": 2883964.46067836
+       },
+       {
+        "x": 7867837.794474735,
+        "y": 2883914.9125152337
+       },
+       {
+        "x": 7867739.46736001,
+        "y": 2883865.3643521075
+       },
+       {
+        "x": 7867641.140245287,
+        "y": 2883815.8161889813
+       },
+       {
+        "x": 7867542.813130562,
+        "y": 2883766.2680258555
+       },
+       {
+        "x": 7867444.486015839,
+        "y": 2883716.7198627293
+       },
+       {
+        "x": 7867346.158901114,
+        "y": 2883667.171699603
+       },
+       {
+        "x": 7867247.83178639,
+        "y": 2883617.623536477
+       },
+       {
+        "x": 7867149.504671666,
+        "y": 2883568.0753733506
+       },
+       {
+        "x": 7867051.177556942,
+        "y": 2883518.5272102244
+       },
+       {
+        "x": 7866952.850442218,
+        "y": 2883468.979047098
+       },
+       {
+        "x": 7866854.523327494,
+        "y": 2883419.430883972
+       },
+       {
+        "x": 7866756.19621277,
+        "y": 2883369.8827208458
+       },
+       {
+        "x": 7866657.869098046,
+        "y": 2883320.3345577195
+       },
+       {
+        "x": 7866559.541983322,
+        "y": 2883270.7863945933
+       },
+       {
+        "x": 7866461.214868598,
+        "y": 2883221.238231467
+       },
+       {
+        "x": 7866362.887753874,
+        "y": 2883171.690068341
+       },
+       {
+        "x": 7866264.5606391495,
+        "y": 2883122.1419052146
+       },
+       {
+        "x": 7866166.233524426,
+        "y": 2883072.593742089
+       },
+       {
+        "x": 7866067.906409701,
+        "y": 2883023.0455789627
+       },
+       {
+        "x": 7865969.579294978,
+        "y": 2882973.4974158364
+       },
+       {
+        "x": 7865871.252180253,
+        "y": 2882923.94925271
+       },
+       {
+        "x": 7865772.9250655295,
+        "y": 2882874.401089584
+       },
+       {
+        "x": 7865674.597950805,
+        "y": 2882824.8529264578
+       },
+       {
+        "x": 7865576.270836081,
+        "y": 2882775.3047633315
+       },
+       {
+        "x": 7865477.943721357,
+        "y": 2882725.7566002053
+       },
+       {
+        "x": 7865379.616606633,
+        "y": 2882676.208437079
+       },
+       {
+        "x": 7865281.289491909,
+        "y": 2882626.660273953
+       },
+       {
+        "x": 7865182.962377185,
+        "y": 2882577.1121108267
+       },
+       {
+        "x": 7865084.635262461,
+        "y": 2882527.5639477004
+       },
+       {
+        "x": 7864986.308147737,
+        "y": 2882478.015784574
+       },
+       {
+        "x": 7864887.981033013,
+        "y": 2882428.467621448
+       },
+       {
+        "x": 7864789.653918289,
+        "y": 2882378.919458322
+       },
+       {
+        "x": 7864691.326803565,
+        "y": 2882329.371295196
+       },
+       {
+        "x": 7864592.9996888405,
+        "y": 2882279.82313207
+       },
+       {
+        "x": 7864494.672574117,
+        "y": 2882230.2749689436
+       },
+       {
+        "x": 7864396.345459392,
+        "y": 2882180.7268058173
+       },
+       {
+        "x": 7864298.018344669,
+        "y": 2882131.178642691
+       },
+       {
+        "x": 7864199.691229944,
+        "y": 2882081.630479565
+       },
+       {
+        "x": 7864101.3641152205,
+        "y": 2882032.0823164387
+       },
+       {
+        "x": 7864003.037000496,
+        "y": 2881982.5341533124
+       },
+       {
+        "x": 7863904.709885772,
+        "y": 2881932.985990186
+       },
+       {
+        "x": 7863806.382771048,
+        "y": 2881883.43782706
+       },
+       {
+        "x": 7863708.055656324,
+        "y": 2881833.889663934
+       },
+       {
+        "x": 7863609.7285416,
+        "y": 2881784.3415008076
+       },
+       {
+        "x": 7863511.401426876,
+        "y": 2881734.7933376813
+       },
+       {
+        "x": 7863413.074312152,
+        "y": 2881685.245174555
+       },
+       {
+        "x": 7863314.747197428,
+        "y": 2881635.6970114294
+       },
+       {
+        "x": 7863216.420082704,
+        "y": 2881586.148848303
+       },
+       {
+        "x": 7863118.09296798,
+        "y": 2881536.600685177
+       },
+       {
+        "x": 7863019.765853256,
+        "y": 2881487.0525220507
+       },
+       {
+        "x": 7862921.438738531,
+        "y": 2881437.5043589245
+       },
+       {
+        "x": 7862823.111623808,
+        "y": 2881387.9561957982
+       },
+       {
+        "x": 7862724.784509083,
+        "y": 2881338.408032672
+       },
+       {
+        "x": 7862626.45739436,
+        "y": 2881288.859869546
+       },
+       {
+        "x": 7862528.130279635,
+        "y": 2881239.3117064196
+       },
+       {
+        "x": 7862429.803164911,
+        "y": 2881189.7635432933
+       },
+       {
+        "x": 7862331.476050187,
+        "y": 2881140.215380167
+       },
+       {
+        "x": 7862233.148935463,
+        "y": 2881090.667217041
+       },
+       {
+        "x": 7862134.821820739,
+        "y": 2881041.1190539147
+       },
+       {
+        "x": 7862036.494706015,
+        "y": 2880991.5708907885
+       },
+       {
+        "x": 7861938.167591291,
+        "y": 2880942.0227276627
+       },
+       {
+        "x": 7861839.840476567,
+        "y": 2880892.4745645365
+       },
+       {
+        "x": 7861741.513361842,
+        "y": 2880842.9264014103
+       },
+       {
+        "x": 7861643.186247119,
+        "y": 2880793.378238284
+       },
+       {
+        "x": 7861544.859132395,
+        "y": 2880743.830075158
+       },
+       {
+        "x": 7861446.532017671,
+        "y": 2880694.2819120316
+       },
+       {
+        "x": 7861348.204902947,
+        "y": 2880644.7337489054
+       },
+       {
+        "x": 7861249.877788222,
+        "y": 2880595.185585779
+       },
+       {
+        "x": 7861151.550673499,
+        "y": 2880545.637422653
+       },
+       {
+        "x": 7861053.223558774,
+        "y": 2880496.0892595267
+       },
+       {
+        "x": 7860954.896444051,
+        "y": 2880446.5410964005
+       },
+       {
+        "x": 7860856.569329326,
+        "y": 2880396.9929332742
+       },
+       {
+        "x": 7860758.242214602,
+        "y": 2880347.444770148
+       },
+       {
+        "x": 7860659.915099878,
+        "y": 2880297.896607022
+       },
+       {
+        "x": 7860561.587985154,
+        "y": 2880248.348443896
+       },
+       {
+        "x": 7860463.26087043,
+        "y": 2880198.80028077
+       },
+       {
+        "x": 7860364.933755706,
+        "y": 2880149.2521176436
+       },
+       {
+        "x": 7860266.6066409815,
+        "y": 2880099.7039545174
+       },
+       {
+        "x": 7860168.279526258,
+        "y": 2880050.155791391
+       },
+       {
+        "x": 7860069.952411533,
+        "y": 2880000.607628265
+       },
+       {
+        "x": 7859971.62529681,
+        "y": 2879951.0594651387
+       },
+       {
+        "x": 7859873.298182086,
+        "y": 2879901.5113020125
+       },
+       {
+        "x": 7859774.9710673615,
+        "y": 2879851.9631388863
+       },
+       {
+        "x": 7859676.643952638,
+        "y": 2879802.41497576
+       },
+       {
+        "x": 7859578.316837913,
+        "y": 2879752.866812634
+       },
+       {
+        "x": 7859479.98972319,
+        "y": 2879703.3186495076
+       },
+       {
+        "x": 7859381.662608465,
+        "y": 2879653.7704863814
+       },
+       {
+        "x": 7859283.335493742,
+        "y": 2879604.222323255
+       },
+       {
+        "x": 7859185.008379017,
+        "y": 2879554.6741601294
+       },
+       {
+        "x": 7859086.681264293,
+        "y": 2879505.125997003
+       },
+       {
+        "x": 7858988.354149569,
+        "y": 2879455.577833877
+       },
+       {
+        "x": 7858890.027034845,
+        "y": 2879406.0296707507
+       },
+       {
+        "x": 7858791.699920121,
+        "y": 2879356.4815076245
+       },
+       {
+        "x": 7858693.372805397,
+        "y": 2879306.9333444983
+       },
+       {
+        "x": 7858595.0456906725,
+        "y": 2879257.385181372
+       },
+       {
+        "x": 7858496.718575949,
+        "y": 2879207.837018246
+       },
+       {
+        "x": 7858398.391461224,
+        "y": 2879158.2888551196
+       },
+       {
+        "x": 7858300.064346501,
+        "y": 2879108.7406919934
+       },
+       {
+        "x": 7858201.737231777,
+        "y": 2879059.192528867
+       },
+       {
+        "x": 7858103.4101170525,
+        "y": 2879009.644365741
+       },
+       {
+        "x": 7858005.083002329,
+        "y": 2878960.0962026147
+       },
+       {
+        "x": 7857906.755887604,
+        "y": 2878910.5480394885
+       },
+       {
+        "x": 7857808.428772881,
+        "y": 2878860.9998763627
+       },
+       {
+        "x": 7857710.101658156,
+        "y": 2878811.4517132365
+       },
+       {
+        "x": 7857611.7745434325,
+        "y": 2878761.9035501103
+       },
+       {
+        "x": 7857513.447428708,
+        "y": 2878712.355386984
+       },
+       {
+        "x": 7857415.120313984,
+        "y": 2878662.807223858
+       },
+       {
+        "x": 7857316.79319926,
+        "y": 2878613.2590607316
+       },
+       {
+        "x": 7857218.466084536,
+        "y": 2878563.7108976054
+       },
+       {
+        "x": 7857120.138969812,
+        "y": 2878514.162734479
+       },
+       {
+        "x": 7857021.811855088,
+        "y": 2878464.614571353
+       },
+       {
+        "x": 7856923.484740363,
+        "y": 2878415.0664082267
+       },
+       {
+        "x": 7856825.15762564,
+        "y": 2878365.5182451005
+       },
+       {
+        "x": 7856726.830510915,
+        "y": 2878315.9700819743
+       },
+       {
+        "x": 7856628.503396192,
+        "y": 2878266.421918848
+       },
+       {
+        "x": 7856530.176281468,
+        "y": 2878216.873755722
+       },
+       {
+        "x": 7856431.849166743,
+        "y": 2878167.325592596
+       },
+       {
+        "x": 7856333.52205202,
+        "y": 2878117.77742947
+       },
+       {
+        "x": 7856235.194937295,
+        "y": 2878068.2292663436
+       },
+       {
+        "x": 7856136.867822572,
+        "y": 2878018.6811032174
+       },
+       {
+        "x": 7856038.540707847,
+        "y": 2877969.132940091
+       },
+       {
+        "x": 7855940.2135931235,
+        "y": 2877919.584776965
+       },
+       {
+        "x": 7855841.886478399,
+        "y": 2877870.0366138387
+       },
+       {
+        "x": 7855743.559363675,
+        "y": 2877820.4884507125
+       },
+       {
+        "x": 7855645.232248951,
+        "y": 2877770.9402875863
+       },
+       {
+        "x": 7855546.905134227,
+        "y": 2877721.39212446
+       },
+       {
+        "x": 7855448.578019503,
+        "y": 2877671.843961334
+       },
+       {
+        "x": 7855350.250904779,
+        "y": 2877622.2957982076
+       },
+       {
+        "x": 7855251.923790054,
+        "y": 2877572.7476350814
+       },
+       {
+        "x": 7855153.596675331,
+        "y": 2877523.199471955
+       },
+       {
+        "x": 7855055.269560606,
+        "y": 2877473.6513088294
+       },
+       {
+        "x": 7854956.942445883,
+        "y": 2877424.103145703
+       },
+       {
+        "x": 7854858.615331159,
+        "y": 2877374.554982577
+       },
+       {
+        "x": 7854760.288216434,
+        "y": 2877325.0068194508
+       },
+       {
+        "x": 7854661.961101711,
+        "y": 2877275.4586563245
+       },
+       {
+        "x": 7854563.633986986,
+        "y": 2877225.9104931983
+       },
+       {
+        "x": 7854465.306872263,
+        "y": 2877176.362330072
+       },
+       {
+        "x": 7854366.979757538,
+        "y": 2877126.814166946
+       },
+       {
+        "x": 7854268.652642814,
+        "y": 2877077.2660038196
+       },
+       {
+        "x": 7854170.32552809,
+        "y": 2877027.7178406934
+       },
+       {
+        "x": 7854071.998413366,
+        "y": 2876978.169677567
+       },
+       {
+        "x": 7853973.671298642,
+        "y": 2876928.621514441
+       },
+       {
+        "x": 7853875.344183918,
+        "y": 2876879.0733513148
+       },
+       {
+        "x": 7853777.017069194,
+        "y": 2876829.5251881885
+       },
+       {
+        "x": 7853678.68995447,
+        "y": 2876779.977025063
+       },
+       {
+        "x": 7853580.362839745,
+        "y": 2876730.4288619366
+       },
+       {
+        "x": 7853482.035725022,
+        "y": 2876680.8806988103
+       },
+       {
+        "x": 7853383.708610297,
+        "y": 2876631.332535684
+       },
+       {
+        "x": 7853285.381495574,
+        "y": 2876581.784372558
+       },
+       {
+        "x": 7853187.05438085,
+        "y": 2876532.2362094317
+       },
+       {
+        "x": 7853088.727266125,
+        "y": 2876482.6880463054
+       },
+       {
+        "x": 7852990.400151402,
+        "y": 2876433.139883179
+       },
+       {
+        "x": 7852892.073036677,
+        "y": 2876383.591720053
+       },
+       {
+        "x": 7852793.745921954,
+        "y": 2876334.043556927
+       },
+       {
+        "x": 7852695.418807229,
+        "y": 2876284.4953938005
+       },
+       {
+        "x": 7852597.091692505,
+        "y": 2876234.9472306743
+       },
+       {
+        "x": 7852498.764577781,
+        "y": 2876185.399067548
+       },
+       {
+        "x": 7852400.437463057,
+        "y": 2876135.850904422
+       },
+       {
+        "x": 7852302.110348333,
+        "y": 2876086.302741296
+       },
+       {
+        "x": 7852203.783233609,
+        "y": 2876036.75457817
+       },
+       {
+        "x": 7852105.4561188845,
+        "y": 2875987.2064150437
+       },
+       {
+        "x": 7852007.129004161,
+        "y": 2875937.6582519175
+       },
+       {
+        "x": 7851908.801889436,
+        "y": 2875888.110088791
+       },
+       {
+        "x": 7851810.474774713,
+        "y": 2875838.561925665
+       },
+       {
+        "x": 7851712.147659988,
+        "y": 2875789.013762539
+       },
+       {
+        "x": 7851613.8205452645,
+        "y": 2875739.4655994126
+       }
+      ],
+      "lengthM": 40471.809764777856,
+      "goPct": 93.85749385749386,
+      "minWidthM": 0,
+      "chokes": [],
+      "coveredBy": [
+       "ex21-div-def-desert-sz-A-pb-fwdR-1"
+      ],
+      "carries": "21",
+      "full": true
+     }
+    ],
+    "score": 78,
+    "fails": 0,
+    "warns": 4,
+    "pending": false,
+    "data": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+    "from": {
+     "x": 7875855.779473488,
+     "y": 2896591.4534004047
+    },
+    "fromAssumed": false,
+    "itg": {},
+    "outlines": {},
+    "enFup": {
+     "x": -6103.906951476144,
+     "y": 7357.995049375943
+    }
+   },
+   "whatIf": {
+    "triggers": [
+     {
+      "id": "sup-A2",
+      "trigger": "Enemy on A2 (secondary)",
+      "who": "Depth Bde (Res)",
+      "from": "Depth Bde (Res)",
+      "to": "Sup 1",
+      "route": {
+       "pts": [
+        {
+         "x": -0.8107369032099996,
+         "y": -3493.34533630179
+        },
+        {
+         "x": 5128.767729202705,
+         "y": 1117.642982794674
+        }
+       ],
+       "lengthM": 6897.3754804839855,
+       "min": 143,
+       "slowPct": 0,
+       "coveredPct": null,
+       "detour": false,
+       "blocked": false,
+       "mounted": false
+      },
+      "min": 143,
+      "enemyMin": 104,
+      "st": "fail",
+      "reason": "143 min, but the En lead tanks are there in 104 min: the move must start before En does",
+      "coveredBy": "Right Bde meanwhile"
+     }
+    ],
+    "sups": [
+     {
+      "apch": "A2",
+      "label": "Sup 1",
+      "centre": {
+       "x": 5128.767729202705,
+       "y": 1117.642982794674
+      },
+      "w": 7738.789958922698,
+      "h": 3514.0612915967868,
+      "turnDeg": 2
+     }
+    ],
+    "cpen": {
+     "x": -9047.39622107226,
+     "y": -3184.142044346657
+    },
+    "enemyToFdlMin": 104,
+    "enemyStartAssumed": false,
+    "enemyStartAssumedM": null,
+    "enemyFromFup": null,
+    "enemyClimbs": false,
+    "mover": "lead tanks",
+    "enemyInfo": {
+     "type": "armd",
+     "source": "symbols",
+     "go": 24,
+     "slow": 16,
+     "goSrc": "IPB p 18",
+     "tracked": true,
+     "assaultMin": 2,
+     "assaultPreparedMin": 4,
+     "fupM": 2500
+    },
+    "ownGo": 3,
+    "ownMounted": false
+   },
+   "confirm": [
+    "Depth Bde (Res): walk (or drive) the routes to the counter-attack and C Pen posns and time them",
+    "Left Bde: the ground, fields of fire and dead ground in front",
+    "Right Bde: the ground, fields of fire and dead ground in front",
+    "Depth Bde (Res): the ground, fields of fire and dead ground in front",
+    "The enemy approaches, and that each is covered by fire"
+   ],
+   "assumptions": [
+    "Read as drawn: nothing was moved.",
+    "The threat is read from the 5 enemy symbols drawn.",
+    "Frontages from the own rows (IBB Annex U / V, OOW1; the Foxland rows of IC s113-114 are the En's); the en force from the En echelon (about three of the level below each level up, E)."
+   ],
+   "mapped": {
+    "task": "defence",
+    "syms": [
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-fwdL-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500181512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "Left Bde",
+      "pts": [
+       {
+        "x": 7839969.91312778,
+        "y": 2884292.890836167
+       },
+       {
+        "x": 7842677.314463362,
+        "y": 2881600.2092848266
+       },
+       {
+        "x": 7845936.74915379,
+        "y": 2883938.9512069663
+       },
+       {
+        "x": 7843660.376886559,
+        "y": 2889094.265321887
+       },
+       {
+        "x": 7840608.219087987,
+        "y": 2893826.709109561
+       },
+       {
+        "x": 7836885.361357388,
+        "y": 2892346.4075461137
+       },
+       {
+        "x": 7837653.131885388,
+        "y": 2888591.2180534545
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdL",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-fwdR-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500181512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "Right Bde",
+      "pts": [
+       {
+        "x": 7848394.572191015,
+        "y": 2868672.8920104913
+       },
+       {
+        "x": 7851101.973526598,
+        "y": 2865982.8723984067
+       },
+       {
+        "x": 7854361.408217025,
+        "y": 2868319.195806174
+       },
+       {
+        "x": 7852085.035949792,
+        "y": 2873469.171357752
+       },
+       {
+        "x": 7849032.766831731,
+        "y": 2878196.828358669
+       },
+       {
+        "x": 7845310.020420623,
+        "y": 2876718.063432906
+       },
+       {
+        "x": 7846077.790948626,
+        "y": 2872966.7682713177
+       }
+      ],
+      "base": null,
+      "pbRole": "fwdR",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-res-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032500181512000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "Depth Bde (Res)",
+      "pts": [
+       {
+        "x": 7838848.591897019,
+        "y": 2873565.8223161013
+       },
+       {
+        "x": 7841555.881913111,
+        "y": 2870874.932102689
+       },
+       {
+        "x": 7844815.42792303,
+        "y": 2873212.0115913837
+       },
+       {
+        "x": 7842538.944336308,
+        "y": 2878363.6560977427
+       },
+       {
+        "x": 7839486.786537738,
+        "y": 2883092.848003054
+       },
+       {
+        "x": 7835763.928807138,
+        "y": 2881613.6026849807
+       },
+       {
+        "x": 7836531.81065463,
+        "y": 2877861.0900568063
+       }
+      ],
+      "base": null,
+      "pbRole": "res",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-sz-1",
+      "key": "00000161",
+      "name": "Security Zone",
+      "geo": "Area",
+      "sidc": "10030000000001610000",
+      "side": "other",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "SZ",
+      "pts": [
+       {
+        "x": 7874706.1583544025,
+        "y": 2913054.891151867
+       },
+       {
+        "x": 7888922.65920412,
+        "y": 2886655.1594402543
+       },
+       {
+        "x": 7855465.808885186,
+        "y": 2868366.7067557247
+       },
+       {
+        "x": 7841249.308035467,
+        "y": 2894734.415955054
+       }
+      ],
+      "base": null,
+      "pbRole": "sz",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dl-1",
+      "key": "25140300",
+      "name": "Phase Line",
+      "geo": "Line",
+      "sidc": "10032500001403000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "DL 1",
+      "pts": [
+       {
+        "x": 7873251.5465682065,
+        "y": 2912257.9941971805
+       },
+       {
+        "x": 7887468.047417924,
+        "y": 2885859.5423358683
+       }
+      ],
+      "base": null,
+      "pbRole": "dl",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dl-2",
+      "key": "25140300",
+      "name": "Phase Line",
+      "geo": "Line",
+      "sidc": "10032500001403000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "DL 2",
+      "pts": [
+       {
+        "x": 7858947.548598726,
+        "y": 2904422.914916107
+       },
+       {
+        "x": 7873164.049448443,
+        "y": 2878038.233154404
+       }
+      ],
+      "base": null,
+      "pbRole": "dl",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dl-3",
+      "key": "25140300",
+      "name": "Phase Line",
+      "geo": "Line",
+      "sidc": "10032500001403000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "DL 3",
+      "pts": [
+       {
+        "x": 7844643.4393097535,
+        "y": 2896592.0595929422
+       },
+       {
+        "x": 7858860.051478962,
+        "y": 2870221.100828792
+       }
+      ],
+      "base": null,
+      "pbRole": "dl",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-bhol-1",
+      "key": "25141902",
+      "name": "Battle Handover Line (BHOL)",
+      "geo": "Line",
+      "sidc": "10032500001419020000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "BHOL",
+      "pts": [
+       {
+        "x": 7843188.8275235575,
+        "y": 2895795.91600672
+       },
+       {
+        "x": 7857405.439692767,
+        "y": 2869426.35020493
+       }
+      ],
+      "base": null,
+      "pbRole": "bhol",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-atMines-1",
+      "key": "25270703",
+      "name": "Minefield - Antitank Mine",
+      "geo": "Area",
+      "sidc": "10032500002707030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 7840958.430206023,
+        "y": 2894575.15438099
+       },
+       {
+        "x": 7855174.931055741,
+        "y": 2868207.8464393574
+       },
+       {
+        "x": 7855417.38490669,
+        "y": 2868340.1889980407
+       },
+       {
+        "x": 7841200.772737479,
+        "y": 2894707.8517449363
+       }
+      ],
+      "base": null,
+      "pbRole": "atMines",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-fdl-1",
+      "key": "25140400",
+      "name": "FEBA",
+      "geo": "Line",
+      "sidc": "10032500001404000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 7840764.400333571,
+        "y": 2894469.021930785
+       },
+       {
+        "x": 7846556.353439547,
+        "y": 2883721.307045989
+       },
+       {
+        "x": 7849189.059396804,
+        "y": 2878838.474160949
+       },
+       {
+        "x": 7854981.012502779,
+        "y": 2868101.776801495
+       }
+      ],
+      "base": null,
+      "pbRole": "fdl",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-cpenL-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032510161512000000",
+      "side": "own",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "C Pen 1",
+      "pts": [
+       {
+        "x": 7834394.921709362,
+        "y": 2884152.911633866
+       },
+       {
+        "x": 7835784.634232424,
+        "y": 2883205.536128238
+       },
+       {
+        "x": 7838133.698127144,
+        "y": 2884717.7522775996
+       },
+       {
+        "x": 7837315.277230833,
+        "y": 2886888.45666089
+       },
+       {
+        "x": 7835953.8398584295,
+        "y": 2888762.217814482
+       },
+       {
+        "x": 7833415.198870889,
+        "y": 2887601.277069451
+       },
+       {
+        "x": 7833447.258884238,
+        "y": 2885911.164600861
+       }
+      ],
+      "base": null,
+      "pbRole": "cpenL",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-cpenR-1",
+      "key": "25151200",
+      "name": "Battle Posn",
+      "geo": "Area",
+      "sidc": "10032510161512000000",
+      "side": "own",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "C Pen 2",
+      "pts": [
+       {
+        "x": 7843872.6631555,
+        "y": 2866581.649790252
+       },
+       {
+        "x": 7845262.3756785635,
+        "y": 2865635.3763321866
+       },
+       {
+        "x": 7847611.328253793,
+        "y": 2867145.9559488064
+       },
+       {
+        "x": 7846793.018676971,
+        "y": 2869314.0104848584
+       },
+       {
+        "x": 7845431.469985078,
+        "y": 2871185.5886099557
+       },
+       {
+        "x": 7842892.940317029,
+        "y": 2870026.000599287
+       },
+       {
+        "x": 7842924.889010887,
+        "y": 2868337.856419728
+       }
+      ],
+      "base": null,
+      "pbRole": "cpenR",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-en-en-ax-main",
+      "key": "25151403",
+      "name": "Main Attk",
+      "geo": "Area",
+      "sidc": "10062500001514030000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Main",
+      "pts": [
+       {
+        "x": 7883947.234563115,
+        "y": 2909882.3313732375
+       },
+       {
+        "x": 7868051.47919478,
+        "y": 2900923.806709516
+       },
+       {
+        "x": 7845295.326247837,
+        "y": 2887458.4398541744
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex21-div-def-desert-sz-en-en-ax-sp",
+      "key": "25151404",
+      "name": "Sp Attk",
+      "geo": "Area",
+      "sidc": "10062500001514040000",
+      "side": "enemy",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "Sp",
+      "pts": [
+       {
+        "x": 7891318.811243447,
+        "y": 2896190.6001681453
+       },
+       {
+        "x": 7875212.328079039,
+        "y": 2887631.024749698
+       },
+       {
+        "x": 7851613.8205452645,
+        "y": 2875739.4655994126
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-1",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T1",
+      "pts": [
+       {
+        "x": 7844145.284588452,
+        "y": 2889359.441442763
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-2",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T2",
+      "pts": [
+       {
+        "x": 7852569.943651688,
+        "y": 2873734.195412164
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-3",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T3",
+      "pts": [
+       {
+        "x": 7848357.614120072,
+        "y": 2881544.792682305
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-4",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T4",
+      "pts": [
+       {
+        "x": 7845114.988672753,
+        "y": 2889890.053607013
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-5",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T5",
+      "pts": [
+       {
+        "x": 7853539.647735989,
+        "y": 2874264.134659751
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-6",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T6",
+      "pts": [
+       {
+        "x": 7841276.915269184,
+        "y": 2895382.302085244
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-7",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T7",
+      "pts": [
+       {
+        "x": 7856020.068629842,
+        "y": 2868037.8161872006
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-8",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T8",
+      "pts": [
+       {
+        "x": 7846742.924906113,
+        "y": 2889199.1304238
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-dfTgt-9",
+      "key": "25160303",
+      "name": "Tgt",
+      "geo": "Point",
+      "sidc": "10032500001603030000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "T9",
+      "pts": [
+       {
+        "x": 7853851.230990718,
+        "y": 2876014.355882563
+       }
+      ],
+      "base": null,
+      "pbRole": "dfTgt",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-cpenLUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000161211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "C Pen 1",
+      "pts": [
+       {
+        "x": 7835618.2115936875,
+        "y": 2885960.2059166655
+       }
+      ],
+      "base": null,
+      "pbRole": "cpenLUnit",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-cpenRUnit-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031000161211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "C Pen 2",
+      "pts": [
+       {
+        "x": 7845095.841720337,
+        "y": 2868386.840639832
+       }
+      ],
+      "base": null,
+      "pbRole": "cpenRUnit",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-armrRes-1",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10031000171205000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "17",
+      "label": "Armd Regt (Div Res)",
+      "pts": [
+       {
+        "x": 7838535.004891455,
+        "y": 2879967.532403307
+       }
+      ],
+      "base": null,
+      "pbRole": "armrRes",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-ctps-1",
+      "key": "10121300",
+      "name": "Land Unit - Recce/Cavalry/Scout",
+      "geo": "FPoint",
+      "sidc": "10031000161213000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "C Tps",
+      "pts": [
+       {
+        "x": 7876147.523121193,
+        "y": 2906876.7285621827
+       }
+      ],
+      "base": null,
+      "pbRole": "ctps",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-ctps-2",
+      "key": "10121300",
+      "name": "Land Unit - Recce/Cavalry/Scout",
+      "geo": "FPoint",
+      "sidc": "10031000161213000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": "16",
+      "label": "C Tps",
+      "pts": [
+       {
+        "x": 7884572.070864938,
+        "y": 2891233.1418112577
+       }
+      ],
+      "base": null,
+      "pbRole": "ctps",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-hq-1",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10031002001211000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "2",
+      "ech": null,
+      "label": "Div HQ",
+      "pts": [
+       {
+        "x": 7833686.150511482,
+        "y": 2877316.8978533726
+       }
+      ],
+      "base": null,
+      "pbRole": "hq",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-atRes-1",
+      "key": "15111200",
+      "name": "Anti Tank Msl Launcher",
+      "geo": "FPoint",
+      "sidc": "10031500001112000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "AT Res (LAT Bn)",
+      "pts": [
+       {
+        "x": 7841694.252040166,
+        "y": 2874109.879277321
+       }
+      ],
+      "base": null,
+      "pbRole": "atRes",
+      "pbRecipe": "div-def-two-up"
+     },
+     {
+      "id": "ex21-div-def-desert-sz-en-en-rapid-l-",
+      "key": "10121100",
+      "name": "Inf",
+      "geo": "FPoint",
+      "sidc": "10061010211211000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "21",
+      "label": "RAPID (L)",
+      "pts": [
+       {
+        "x": 7884432.142265012,
+        "y": 2910147.875666463
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-rapid-strike"
+      }
+     },
+     {
+      "id": "ex21-div-def-desert-sz-en-en-iab-r-",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10061010181205000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "18",
+      "label": "IAB (R)",
+      "pts": [
+       {
+        "x": 7891803.718945341,
+        "y": 2896456.0246502687
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-iab"
+      }
+     },
+     {
+      "id": "ex21-div-def-desert-sz-en-en-armd-div",
+      "key": "10120500",
+      "name": "Armr",
+      "geo": "FPoint",
+      "sidc": "10061010211205000000",
+      "side": "enemy",
+      "status": "1",
+      "hqtf": "0",
+      "ech": "21",
+      "label": "Armd Div",
+      "pts": [
+       {
+        "x": 7891027.154177565,
+        "y": 2904893.5118327257
+       }
+      ],
+      "base": null,
+      "pbRole": "en",
+      "pbMeta": {
+       "orbatUnit": "en-armd-div"
+      }
+     }
+    ],
+    "posns": [
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-fwdL-1",
+      "label": "Left Bde",
+      "kind": "fwd",
+      "kindWhy": "built as fwdL",
+      "ech": "18",
+      "echBy": "label",
+      "echSize": "18",
+      "planned": false,
+      "poly": [
+       {
+        "x": 7839969.91312778,
+        "y": 2884292.890836167
+       },
+       {
+        "x": 7842677.314463362,
+        "y": 2881600.2092848266
+       },
+       {
+        "x": 7845936.74915379,
+        "y": 2883938.9512069663
+       },
+       {
+        "x": 7843660.376886559,
+        "y": 2889094.265321887
+       },
+       {
+        "x": 7840608.219087987,
+        "y": 2893826.709109561
+       },
+       {
+        "x": 7836885.361357388,
+        "y": 2892346.4075461137
+       },
+       {
+        "x": 7837653.131885388,
+        "y": 2888591.2180534545
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": -8042.093851595136,
+       "y": 2063.8157162485895
+      },
+      "w": 11061.398297768194,
+      "h": 5021.715824688956,
+      "faceDeg": -0.01297159092057055
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-fwdR-1",
+      "label": "Right Bde",
+      "kind": "fwd",
+      "kindWhy": "built as fwdR",
+      "ech": "18",
+      "echBy": "label",
+      "echSize": "18",
+      "planned": false,
+      "poly": [
+       {
+        "x": 7848394.572191015,
+        "y": 2868672.8920104913
+       },
+       {
+        "x": 7851101.973526598,
+        "y": 2865982.8723984067
+       },
+       {
+        "x": 7854361.408217025,
+        "y": 2868319.195806174
+       },
+       {
+        "x": 7852085.035949792,
+        "y": 2873469.171357752
+       },
+       {
+        "x": 7849032.766831731,
+        "y": 2878196.828358669
+       },
+       {
+        "x": 7845310.020420623,
+        "y": 2876718.063432906
+       },
+       {
+        "x": 7846077.790948626,
+        "y": 2872966.7682713177
+       }
+      ],
+      "units": [],
+      "c": {
+       "x": 8040.858523103532,
+       "y": 1967.0392937123947
+      },
+      "w": 11052.648187178696,
+      "h": 5019.500063393792,
+      "faceDeg": -0.0017322889028199724
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-res-1",
+      "label": "Depth Bde (Res)",
+      "kind": "res",
+      "kindWhy": "built as res",
+      "ech": "18",
+      "echBy": "label",
+      "echSize": "18",
+      "planned": false,
+      "poly": [
+       {
+        "x": 7838848.591897019,
+        "y": 2873565.8223161013
+       },
+       {
+        "x": 7841555.881913111,
+        "y": 2870874.932102689
+       },
+       {
+        "x": 7844815.42792303,
+        "y": 2873212.0115913837
+       },
+       {
+        "x": 7842538.944336308,
+        "y": 2878363.6560977427
+       },
+       {
+        "x": 7839486.786537738,
+        "y": 2883092.848003054
+       },
+       {
+        "x": 7835763.928807138,
+        "y": 2881613.6026849807
+       },
+       {
+        "x": 7836531.81065463,
+        "y": 2877861.0900568063
+       }
+      ],
+      "units": [
+       "Armd Regt (Div Res)",
+       "AT Res (LAT Bn)"
+      ],
+      "c": {
+       "x": -0.8107369032099996,
+       "y": -3493.34533630179
+      },
+      "w": 11055.414227032426,
+      "h": 5020.0875594239815,
+      "faceDeg": -0.006006734034975856
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-cpenL-1",
+      "label": "C Pen 1",
+      "kind": "cpen",
+      "kindWhy": "C Pen posn",
+      "ech": "16",
+      "echBy": "sidc",
+      "echSize": "16",
+      "planned": true,
+      "poly": [
+       {
+        "x": 7834394.921709362,
+        "y": 2884152.911633866
+       },
+       {
+        "x": 7835784.634232424,
+        "y": 2883205.536128238
+       },
+       {
+        "x": 7838133.698127144,
+        "y": 2884717.7522775996
+       },
+       {
+        "x": 7837315.277230833,
+        "y": 2886888.45666089
+       },
+       {
+        "x": 7835953.8398584295,
+        "y": 2888762.217814482
+       },
+       {
+        "x": 7833415.198870889,
+        "y": 2887601.277069451
+       },
+       {
+        "x": 7833447.258884238,
+        "y": 2885911.164600861
+       }
+      ],
+      "units": [
+       "C Pen 1"
+      ],
+      "c": {
+       "x": -9047.39622107226,
+       "y": -3184.142044346657
+      },
+      "w": 4524.774805867133,
+      "h": 3511.1413436329553,
+      "faceDeg": -0.00033511036732010246
+     },
+     {
+      "id": "ex21-div-def-desert-sz-A-pb-cpenR-1",
+      "label": "C Pen 2",
+      "kind": "cpen",
+      "kindWhy": "C Pen posn",
+      "ech": "16",
+      "echBy": "sidc",
+      "echSize": "16",
+      "planned": true,
+      "poly": [
+       {
+        "x": 7843872.6631555,
+        "y": 2866581.649790252
+       },
+       {
+        "x": 7845262.3756785635,
+        "y": 2865635.3763321866
+       },
+       {
+        "x": 7847611.328253793,
+        "y": 2867145.9559488064
+       },
+       {
+        "x": 7846793.018676971,
+        "y": 2869314.0104848584
+       },
+       {
+        "x": 7845431.469985078,
+        "y": 2871185.5886099557
+       },
+       {
+        "x": 7842892.940317029,
+        "y": 2870026.000599287
+       },
+       {
+        "x": 7842924.889010887,
+        "y": 2868337.856419728
+       }
+      ],
+      "units": [
+       "C Pen 2"
+      ],
+      "c": {
+       "x": 9043.558315949782,
+       "y": -3291.92367941742
+      },
+      "w": 4520.707344988496,
+      "h": 3509.756548976261,
+      "faceDeg": 0.011731975639655777
+     }
+    ],
+    "posnEch": "18",
+    "planEch": "21",
+    "threat": {
+     "at": {
+      "x": 7875855.779473488,
+      "y": 2896591.4534004047
+     },
+     "from": "enemy",
+     "why": "the 5 enemy symbols drawn"
+    },
+    "frame": {
+     "anchor": {
+      "x": 7843490.286005556,
+      "y": 2878885.733611783
+     },
+     "bearing": 1.0702166127393256,
+     "k": 1.1036077002903872,
+     "pivot": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "unclear": [],
+    "built": {
+     "recipe": "div-def-two-up",
+     "meta": {
+      "orbatUnit": "en-rapid-strike"
+     },
+     "allRound": false
+    },
+    "front": null
+   }
+  }
+ }
+}
