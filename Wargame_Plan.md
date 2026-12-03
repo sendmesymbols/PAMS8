@@ -1821,6 +1821,11 @@ one run). What changed from the plan:
    that near, 10 km with none. The permanent water 10.4 km past the SP stays (between the axis's head and the posn);
    contact, the march and the rear elements up are unchanged; ex18 is not run on and is unchanged. The water finding's
    8 in 10 prints one figure when both ends round to the same minute ("22 min", was "22-22 min").
+8. **The light finding says why** (3 Dec 2026, ex17 on the board; PAMS8 docs and GeoCore): "does not reach the end of
+   Axis at book rates: not before last light ... Before last light in 0 in 10 runs" read as if the C Tps were slow; they
+   are held at the canal. The finding now names the crossing that holds the leading troops (else the book rates), gives
+   the contact's time against the light, and puts the runs' share in words (in no run / in every run / n runs in 10,
+   GeoCore `lightOddsWords`). No other finding changes.
 
 ---
 
