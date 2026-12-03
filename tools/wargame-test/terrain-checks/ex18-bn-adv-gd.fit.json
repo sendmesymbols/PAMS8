@@ -1,0 +1,405 @@
+{
+ "format": "pams8-wargame-advance-fit",
+ "version": 1,
+ "id": "ex18-bn-adv-gd",
+ "request": {
+  "id": "ex18-bn-adv-gd",
+  "at": [
+   74.66,
+   32.3061
+  ],
+  "brg": 25,
+  "courses": [
+   {
+    "planId": "ex18-bn-adv-gd-A",
+    "recipe": "bn-advance-one-up"
+   }
+  ]
+ },
+ "fitted": "2026-12-03T09:42:10.783Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "fits": {
+  "ex18-bn-adv-gd-A": {
+   "recipe": {
+    "id": "bn-advance-one-up",
+    "name": "Bn Advance: Adv Gd, one Coy vanguard"
+   },
+   "pivotId": "pb-sp-1",
+   "items": [
+    {
+     "id": "pb-sp-1",
+     "role": "sp",
+     "key": "25131600",
+     "geo": "Point",
+     "name": "Start Pt",
+     "label": "SP",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "hq": false
+    },
+    {
+     "id": "pb-axis-1",
+     "role": "axis",
+     "key": "25151403",
+     "geo": "Area",
+     "name": "Main Attk",
+     "label": "Axis",
+     "pts": [
+      {
+       "x": 0,
+       "y": -2300
+      },
+      {
+       "x": -16.602083287336768,
+       "y": -2239.1965730851525
+      },
+      {
+       "x": 281.24731786750397,
+       "y": -1387.4703216120688
+      },
+      {
+       "x": -152.64528487849435,
+       "y": -342.33337429661924
+      },
+      {
+       "x": -100.91912049021808,
+       "y": -300.3921478478077
+      },
+      {
+       "x": 39.70020695713533,
+       "y": 85.95627905920104
+      },
+      {
+       "x": 63.21558899563152,
+       "y": 417.6982394201577
+      },
+      {
+       "x": 52.52310197860322,
+       "y": 555.2796097869347
+      },
+      {
+       "x": -124.94791429575352,
+       "y": 935.8674323771572
+      },
+      {
+       "x": -104.39166187957164,
+       "y": 1159.3040087231002
+      },
+      {
+       "x": 161.22262330414128,
+       "y": 1889.0732595466773
+      },
+      {
+       "x": 11.054840302097091,
+       "y": 2211.109109432138
+      },
+      {
+       "x": -13.289263351420118,
+       "y": 2377.966466152009
+      },
+      {
+       "x": -491.09584562853456,
+       "y": 3402.625988510301
+      },
+      {
+       "x": 121.21370293928521,
+       "y": 5185.107889119813
+      },
+      {
+       "x": 84.20435919005013,
+       "y": 5417.343026864451
+      },
+      {
+       "x": 95.05450113282905,
+       "y": 5814.462768250172
+      },
+      {
+       "x": 13.144801313895186,
+       "y": 5990.118686368736
+      },
+      {
+       "x": -239.80096673780858,
+       "y": 6180.265072467221
+      }
+     ],
+     "drawType": 1,
+     "base": {
+      "start": {
+       "x": -771.7487413734132,
+       "y": -2510.7222821358782
+      },
+      "mid": {
+       "x": 0,
+       "y": -2300
+      },
+      "end": {
+       "x": 771.7487413734132,
+       "y": -2089.2777178641218
+      }
+     },
+     "extra": {
+      "HEAD_RATIO": "0.15",
+      "TAIL_FACTOR": "0.16"
+     }
+    },
+    {
+     "id": "pb-vanGd-1",
+     "role": "vanGd",
+     "key": "10121100",
+     "geo": "FPoint",
+     "name": "Inf",
+     "label": "Van Gd",
+     "pts": [
+      {
+       "x": 0,
+       "y": -275
+      }
+     ],
+     "echelon": "15",
+     "hq": false
+    },
+    {
+     "id": "pb-vanTk-1",
+     "role": "vanTk",
+     "key": "10120500",
+     "geo": "FPoint",
+     "name": "Armr",
+     "label": "Tks (Van Gd)",
+     "pts": [
+      {
+       "x": 250,
+       "y": -150
+      }
+     ],
+     "echelon": "14",
+     "hq": false
+    },
+    {
+     "id": "pb-atgm-1",
+     "role": "atgm",
+     "key": "15111200",
+     "geo": "FPoint",
+     "name": "Anti Tank Msl Launcher",
+     "label": "ATGM",
+     "pts": [
+      {
+       "x": -250,
+       "y": -450
+      }
+     ],
+     "hq": false
+    },
+    {
+     "id": "pb-bnHq-1",
+     "role": "bnHq",
+     "key": "10121100",
+     "geo": "FPoint",
+     "name": "Inf",
+     "label": "Bn HQ",
+     "pts": [
+      {
+       "x": 0,
+       "y": -1450
+      }
+     ],
+     "hq": false
+    },
+    {
+     "id": "pb-mor-1",
+     "role": "mor",
+     "key": "15111402",
+     "geo": "FPoint",
+     "name": "Mor Med - Land Eqpt",
+     "label": "81 mm Mor",
+     "pts": [
+      {
+       "x": -250,
+       "y": -1700
+      }
+     ],
+     "hq": false
+    },
+    {
+     "id": "pb-mainGd-1",
+     "role": "mainGd",
+     "key": "10121100",
+     "geo": "FPoint",
+     "name": "Inf",
+     "label": "Main Gd",
+     "pts": [
+      {
+       "x": 0,
+       "y": -2300
+      }
+     ],
+     "hq": false
+    },
+    {
+     "id": "pb-rl1-1",
+     "role": "rl1",
+     "key": "25140300",
+     "geo": "Line",
+     "name": "Phase Line",
+     "label": "RL 1 road",
+     "pts": [
+      {
+       "x": 810.9867767579939,
+       "y": 325.8789047276166
+      },
+      {
+       "x": -688.4536639875195,
+       "y": 366.8467537912504
+      }
+     ],
+     "drawType": 1
+    },
+    {
+     "id": "pb-rl2-1",
+     "role": "rl2",
+     "key": "25140300",
+     "geo": "Line",
+     "name": "Phase Line",
+     "label": "RL 2 road",
+     "pts": [
+      {
+       "x": 763.1944446117211,
+       "y": 1350.1239456167955
+      },
+      {
+       "x": -646.3444865546408,
+       "y": 1863.154160639645
+      }
+     ],
+     "drawType": 1
+    },
+    {
+     "id": "pb-rl3-1",
+     "role": "rl3",
+     "key": "25140300",
+     "geo": "Line",
+     "name": "Phase Line",
+     "label": "RL 3 road",
+     "pts": [
+      {
+       "x": 407.7166304628322,
+       "y": 3712.631418170775
+      },
+      {
+       "x": -1001.8223007035297,
+       "y": 4225.661633193625
+      }
+     ],
+     "drawType": 1
+    },
+    {
+     "id": "pb-rl4-1",
+     "role": "rl4",
+     "key": "25140300",
+     "geo": "Line",
+     "name": "Phase Line",
+     "label": "RL 4 road",
+     "pts": [
+      {
+       "x": 836.9081141490326,
+       "y": 5506.0577182547195
+      },
+      {
+       "x": -662.5323265996753,
+       "y": 5547.025567201427
+      }
+     ],
+     "drawType": 1
+    }
+   ],
+   "terrain": {
+    "kind": "plains",
+    "source": "auto",
+    "why": "no mountain relief (400 m rise within 5.0 km), obstacle in front or desert found round it"
+   },
+   "rows": [
+    {
+     "name": "Vanguard",
+     "st": "pass",
+     "reason": "a Coy group with a Sec of the Bn mortars, an assault pioneer Sec, the ATGM Pl, tanks and the FOO if allotted (IBB S33 para 3 p 138), its tail about 550 m behind its head at the SP; by day its gaps are reckoned in time, not space, by the speed, the En and the country, so that nothing drifts into action unaware or piecemeal (IBB p 138 para 4; IC s61 para 6 p 261); in open country with good visibility the leading Coy may be strung on the road as long as 1.1 km-1.4 km (IC s61 para 7 p 261; Fig 12's 500-600 m is the night formation); scouts 75-150 m ahead of the point Sec, the point Sec 150 / 200 m ahead of the Pl R Gp (IC s61 para 5 p 259)"
+    },
+    {
+     "name": "Main Gd",
+     "st": "pass",
+     "reason": "its head 900 m behind the vanguard's tail: by day the gap is set in time by the speed, the En and the country (IBB p 138 para 4); the follow-up Coys on foot in Secs along the road, a Pl about every 100-300 m (p 139 para 9 b)"
+    },
+    {
+     "name": "Bn spread",
+     "st": "pass",
+     "reason": "the main guard 2.3 km behind the SP: by day in open country with good visibility the Bn may be spread over 3.0 km-5.0 km at most (IC s61 para 7 p 261); the rear elements close in when the forward elements meet the En, still out of his direct fire (para 7)"
+    },
+    {
+     "name": "Bn HQ",
+     "st": "pass",
+     "reason": "1.4 km behind the SP: one bound behind the rear troops of the vanguard; with two vanguards, behind the one that gives the best control (MIB p 81 para 22 b); commanders well forward to react quickly (MIB p 81 a)"
+    },
+    {
+     "name": "Tanks",
+     "st": "pass",
+     "reason": "in the vanguard: tanks always in the vanguard, by day and by night (MIB p 82 para 22 e); never infantry carried on the leading tanks (IBB p 139 para 7); who leads, tanks or infantry, by the country (MIB p 82 f; read with the ground)"
+    },
+    {
+     "name": "Mortars, ATGM, RR",
+     "st": "pass",
+     "reason": "the Mor Pl 1.7 km, the ATGM 450 m behind the SP: the mortar platoon well forward in the order of march to support the vanguard; the ATGM Pl and the RRs well forward, detachments interspersed in the column and with the flank security (MIB p 82 para 22 g, h); by night a Sec of 81 mm with the vanguard, the Pl less it at the head of the main guard (IBB Fig 12 p 150)"
+    },
+    {
+     "name": "Flank clearance",
+     "st": "pass",
+     "reason": "by day in open country the Bn clears at least 800 m either side of the axis (IBB S32 para 2 i (1) p 133): the axis band laid 1.6 km wide; the vanguard well dispersed either side of the road against small arms fire from the flanks (p 139 para 9 a); a point Pl that cannot clear the En deploys into a fire base about 450-550 m wide for the Coy's attack (IC s63 para 15 p 276)"
+    },
+    {
+     "name": "Axis route",
+     "st": "pass",
+     "reason": "the least-cost way for tracks over the bundle's going (NO-GO avoided, SLOW-GO dear), the Main Body through the SP to the C Tps: 8.9 km against 8.3 km straight (1.07 times; warn over 1.5, E); 11 % on roads (class not recorded 520 m, below Cl 50 360 m, Cl 60+ 40 m, Cl 50-59 20 m). Not a road route: the march table and the roads' classes are the Move Planner's"
+    },
+    {
+     "name": "Going on the axis",
+     "st": "pass",
+     "reason": "0 % of the 8.9 km is NO-GO for tracks (the bundle's tracked going, 20 m steps); the longest NO-GO stretch 0 m (warn over 200 m or 10 %, fail over 500 m: E)"
+    },
+    {
+     "name": "Crossings on the axis",
+     "st": "pass",
+     "reason": "the axis crosses no water the bundle shows"
+    },
+    {
+     "name": "Bounds",
+     "st": "unchecked",
+     "reason": "no canal, distributary or stream crosses the axis ahead of the SP: set bounds by eye on the tactical features across the axis, a feature of importance on the map and on the ground where the troops halt and secure it (IC s58 para 4 p 242; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11))"
+    },
+    {
+     "name": "Report lines",
+     "st": "pass",
+     "reason": "RL 1 (road) 360 m ahead of the SP; RL 2 (road) 1.7 km ahead of the SP; RL 3 (road) 4.3 km ahead of the SP; RL 4 (road) 5.9 km ahead of the SP (on the lateral roads and railways across the axis: a line of no tactical significance on which the units report but do not halt (IC s58 para 6 p 243), at least 1.0 km apart: the default, E; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11)). Between them: SP to RL 1 360 m, RL 1 to RL 2 1.3 km, RL 2 to RL 3 2.6 km, RL 3 to RL 4 1.6 km"
+    },
+    {
+     "name": "Who leads",
+     "st": "pass",
+     "reason": "8 % of the band 800 m either side of the axis over the first 2 km is trees, orchards or built-up area (mixed over 10 %, close over 40 %, E): open country: tanks lead, the infantry one bound behind (MIB p 82 f (3))"
+    }
+   ],
+   "assumptions": [
+    "Fitted to the ground: bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate).",
+    "The axis is the least-cost way for tracks over the bundle's going, not a road route (the Move Planner's).",
+    "Fig 2's figures are read from the page text under the scan's highlights."
+   ]
+  }
+ }
+}

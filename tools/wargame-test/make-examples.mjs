@@ -19,9 +19,15 @@
 // Phase 11 (3 Dec 2026): the crossings (ex15, ex16) are attacks read from their terrain checks only: a crossing is read
 // by the Intelligent Deployment tab with the terrain (the water, its width, the crossing places and bridge sites), so
 // without terrain-checks/<id>.json the example has no attack; run terrain-checks.mjs, then this again.
+// Phase 12 (3 Dec 2026): the advances to contact (ex17, ex18) are laid on the ground as the Intelligent Deployment tab
+// lays them with the terrain (PlanAdvance.fitAdvance): the axis routed for tracks over the bundle's going, the bounds on
+// the water ahead, the report lines on the lateral roads. The fit is made in the harness (terrain-checks.browser.ts
+// fitAdvances, from the request this script writes to terrain-checks/<id>.fit-request.json) and kept in
+// terrain-checks/<id>.fit.json; this script places it in the tab's own frame. Without it the advance is laid straight
+// from PlanSolve (said). Their gates are the terrain check's (an advance is read by the tab only with the terrain).
 
 import { register } from 'node:module';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -61,6 +67,20 @@ function placer(at, brgDeg, pivot) {
   };
 }
 const R = 6378137;
+/**
+ * Phase 12: placing a plan fitted by the tab (an advance) in the tab's own frame (PlanFit.toWorld): plan metres scaled
+ * to Web Mercator metres at `at` (1 / cos lat), turned to `brg`, round the pivot on `at`; then back to degrees.
+ */
+function placerMerc(at, brgDeg, pivot) {
+  const t = (brgDeg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+  const ax = (R * at[0] * Math.PI) / 180, ay = R * Math.log(Math.tan(Math.PI / 4 + (at[1] * Math.PI) / 360));
+  const k = 1 / Math.cos(2 * Math.atan(Math.exp(ay / R)) - Math.PI / 2);
+  return (p) => {
+    const lx = (p.x - pivot.x) * k, ly = (p.y - pivot.y) * k;
+    const wx = ax + lx * c + ly * s, wy = ay - lx * s + ly * c;
+    return { x: r6((wx / R) * (180 / Math.PI)), y: r6((2 * Math.atan(Math.exp(wy / R)) - Math.PI / 2) * (180 / Math.PI)) };
+  };
+}
 /** toPlanDocument's points are degrees round 0,0 (Web Mercator metres there are ground metres): back to plan metres. */
 const rawToM = (p) => ({ x: (p.x * Math.PI * R) / 180, y: R * Math.log(Math.tan(Math.PI / 4 + (p.y * Math.PI) / 360)) });
 
@@ -94,9 +114,9 @@ const ENTITY = { armd: '120500', mech: '121102', inf: '121100', recce: '121300',
 function enUnit(label, kind, ech, at, conf, orbatUnit) {
   return { item: { id: `en-${label.replace(/\W+/g, '-').toLowerCase()}`, role: 'en', key: `10${ENTITY[kind]}`, geo: 'FPoint', name: label, label, echelon: ech, hostile: true, pts: [at] }, conf, orbatUnit };
 }
-function enPosn(label, c, w, h, conf) {
+function enPosn(label, c, w, h, conf, echelon = '15') {
   const pts = S.BP_SHAPE.map(([u, v]) => ({ x: c.x + u * w, y: c.y - v * h })); // his rear away from us: mirrored
-  return { item: { id: `en-bp-${label.replace(/\W+/g, '-').toLowerCase()}`, role: 'en', key: '25151200', geo: 'Area', name: 'Battle Posn', label, echelon: '15', hostile: true, pts, drawType: 1, extra: { FACE_GAP: 5 } }, conf };
+  return { item: { id: `en-bp-${label.replace(/\W+/g, '-').toLowerCase()}`, role: 'en', key: '25151200', geo: 'Area', name: 'Battle Posn', label, echelon, hostile: true, pts, drawType: 1, extra: { FACE_GAP: 5 } }, conf };
 }
 /** An arrow on a way in: its centre line from tail to head, its width at the tail (BASE_LN_PTS), its head in proportion. */
 function enArrow(label, kind, line, widthM, conf) {
@@ -337,6 +357,42 @@ const CROSS = [
   },
 ];
 
+// Phase 12: advances to contact at real places, fitted on the ground as the tab fits them (terrain-checks/<id>.fit.json):
+// the SP on `at` (the recipe's pivot), `brg` the way of the advance. Each has an En posn ahead of it and an En force
+// moving toward it (a meeting engagement, OoW Vol II s4), laid in the same frame.
+const ADV = [
+  {
+    id: 'ex17-armd-bde-advance', kind: 'adv', at: [74.428, 31.082], brg: 60, pivotRole: 'sp',
+    name: 'Example 17: Armd Bde advance to contact (Kasur, toward Khem Karan)',
+    about: 'An Armd Bde leads an Armd Div\'s advance to contact as OoW Vol II Fig 2 draws it, laid on the ground as the Intelligent Deployment tab lays it (the axis routed for tracks over a Cl 60 bridge): the C Tps 6 km ahead, the Adv Gd (Van Gd and Main Gd), the Main Body behind, the flank guards out (not timed). An En Coy holds a posn beyond a canal about 10 km ahead, covering its bridge (of unrecorded class); an En Armd Regt moves up from beyond to meet the advance.',
+    courses: [{ label: 'Armd Bde on one axis', r: () => recipe('bde-advance-armd') }],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enPosn('En Coy posn', P(-870, 10200), 800, 300, 'likely'),
+      enUnit('En Coy', 'inf', '15', P(-870, 10200), 'likely', 'en-inf-coy'),
+      enUnit('Armd Regt', 'armd', '16', P(-2300, 17500), 'likely', 'en-armd-regt'),
+      enArrow('Armr', 'main', [P(-2300, 17000), P(-1700, 14000), P(-1000, 11000)], 1500),
+    ],
+    priors: [1],
+    clock: { hLocal: '07:00', dDay: '2026-12-10' },
+  },
+  {
+    id: 'ex18-bn-adv-gd', kind: 'adv', at: [74.66, 32.3061], brg: 25, pivotRole: 'sp',
+    name: 'Example 18: Bn as the Adv Gd (Pasrur, toward Chawinda)',
+    about: 'A Std Inf Bn as the advanced guard of its Bde (IBB pp 133-150), laid on the ground as the Intelligent Deployment tab lays it (the axis routed for tracks, report lines on the lateral roads): a Coy group as the vanguard with a Tp of tanks, the ATGMs, Bn HQ and the mortars, the main guard behind. An En Pl holds a posn about 5 km up the axis; an En Armd Sqn moves down it to meet the advance.',
+    courses: [{ label: 'Bn Adv Gd, one up', r: () => recipe('bn-advance-one-up') }],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enPosn('En Pl posn', P(200, 5000), 300, 150, 'likely', '14'),
+      enUnit('En Pl', 'inf', '14', P(200, 5000), 'likely', 'en-inf-rifle-pl'),
+      enUnit('Armd Sqn', 'armd', '15', P(600, 12500), 'likely', 'en-armd-regt-afv-sqn'),
+      enArrow('Armr', 'main', [P(600, 12000), P(400, 9500), P(200, 7000)], 600),
+    ],
+    priors: [1],
+    clock: { hLocal: '07:00', dDay: '2026-12-10' },
+  },
+];
+
 const OPTS = (e) => ({
   name: e.name, kind: e.kind, dataset: { bundle: 'pk', orbat: 'pk', doctrine: 'pams' },
   hLocal: e.clock?.hLocal ?? '05:30', dDay: e.clock?.dDay, utcOffsetH: 5, fromH: e.kind === 'delay' ? -6 : -8, toH: e.kind === 'def' ? 24 : 30,
@@ -348,21 +404,46 @@ const OPTS = (e) => ({
 
 function overlaysOf(planDoc) { return planDoc.poObj.plnOrdrOverlay; }
 
+/**
+ * Phase 12: an advance's course as the tab fitted it in the harness (terrain-checks/<id>.fit.json), while it was fitted
+ * at this place, facing this way, from this recipe; null (said) otherwise.
+ */
+function fitOf(e, planId, recipeId) {
+  const f = resolve(here, 'terrain-checks', `${e.id}.fit.json`);
+  if (!existsSync(f)) {
+    console.warn(`  ${e.id}: no fit on the ground yet: laid straight from the solve (run terrain-checks.mjs and fitAdvances in the harness, then this again).`);
+    return null;
+  }
+  const t = JSON.parse(readFileSync(f, 'utf8'));
+  const q = t.request ?? {};
+  const fit = t.fits?.[planId];
+  if (JSON.stringify(q.at) !== JSON.stringify(e.at) || q.brg !== e.brg || !fit || fit.recipe?.id !== recipeId) {
+    console.warn(`  ${e.id}: its fit was made for another place, bearing or recipe: laid straight from the solve. Fit it again.`);
+    return null;
+  }
+  return fit;
+}
+
 function buildInvented(e) {
+  const fitCourses = [];
   const planDocs = [];
   const recs = []; // { record, course }
   const courseNames = {};
   let pivotAt = null;
   e.courses.forEach((c, k) => {
     const rec = c.r();
-    const res = S.solveRecipe(rec, ctx, { detail: 'coy', alternates: 'visible' });
     const planId = `${e.id}-${'ABCDEFG'[k]}`;
+    const res0 = S.solveRecipe(rec, ctx, { detail: 'coy', alternates: 'visible' });
+    // Phase 12: an advance as the tab fitted it on the ground (its items in place of the solve's), when there is a fit
+    const fitted = e.kind === 'adv' ? fitOf(e, planId, rec.id) : null;
+    const res = fitted ? { ...res0, items: fitted.items, pivotId: fitted.pivotId } : res0;
+    if (e.kind === 'adv') fitCourses.push({ planId, recipe: rec.id });
     courseNames[planId] = c.label;
     const pivotItem = res.items.find((i) => i.role === (e.pivotRole ?? 'hq')) ?? res.items.find((i) => i.id === res.pivotId);
     const pivot = pivotItem.pts[0];
     // the first course decides where the pivot (Bn HQ, or the objective) is; every course is laid round the same ground
     pivotAt ??= pivot;
-    const move = placer(e.at, e.brg, pivot);
+    const move = (e.kind === 'adv' ? placerMerc : placer)(e.at, e.brg, pivot);
     const out = S.toPlanDocument(res, Plan.createSymbol, Plan.createOverlay, 1000 + k, { labelSize: LABEL_PT });
     for (const o of overlaysOf(out.doc)) o.plnOrdrOverlayName = `${'ABCDEFG'[k]}: ${o.plnOrdrOverlayName ?? c.label}`;
     placeDoc(out.doc, move, (id) => {
@@ -381,7 +462,12 @@ function buildInvented(e) {
     }
   });
   // the En, in the first course's frame
-  const en = drawEn(e.en, placer(e.at, e.brg, pivotAt), `${e.id}-en`);
+  const en = drawEn(e.en, (e.kind === 'adv' ? placerMerc : placer)(e.at, e.brg, pivotAt), `${e.id}-en`);
+  // Phase 12: what the harness fits (terrain-checks.browser.ts fitAdvances)
+  if (e.kind === 'adv') {
+    mkdirSync(resolve(here, 'terrain-checks'), { recursive: true });
+    writeFileSync(resolve(here, 'terrain-checks', `${e.id}.fit-request.json`), JSON.stringify({ id: e.id, at: e.at, brg: e.brg, courses: fitCourses }, null, 1) + '\n');
+  }
   recs.push(...en.recs);
   // one Plan document holding every course and the En (each course its own overlays)
   const whole = { ...planDocs[0], poObj: { ...planDocs[0].poObj, plnOrdrOverlay: [...planDocs.flatMap(overlaysOf), ...overlaysOf(en.doc)] } };
@@ -561,7 +647,8 @@ function scenarioOf(e, built, terrain) {
   // with the terrain (PlanBuildTab._smallReport), so the board's Gather gives it no gates without it; PlanCheck alone
   // would read it as a defence (its Frontage and Depth rows), as ex4's file did until 3 Dec 2026 (Phase 10)
   // Phase 11: a crossing too (PlanCheck alone would read it as an attack without the water)
-  const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing;
+  // Phase 12: an advance too (PlanCheck alone would read its units as a defence; the tab reads it only with the terrain)
+  const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing || e.kind === 'adv';
   const terrainGates = new Map();
   for (const c of sc.courses) {
     const own = c.planId ? built.recs.filter((x) => x.course === c.planId).map((x) => x.record) : all.filter((r) => !enRecs.includes(r));
@@ -594,6 +681,7 @@ function terrainChecksOf(e, planText) {
   const f = resolve(here, 'terrain-checks', `${e.id}.json`);
   if ((e.kind === 'attk' && !e.crossing) || !existsSync(f)) {
     if (e.crossing) console.warn(`  ${e.id}: no terrain checks yet: the crossing is not read (run terrain-checks.mjs, then this again).`);
+    if (e.kind === 'adv') console.warn(`  ${e.id}: no terrain checks yet: the advance has no gates (run terrain-checks.mjs, then this again).`);
     return null;
   }
   const t = JSON.parse(readFileSync(f, 'utf8'));
@@ -606,7 +694,7 @@ function terrainChecksOf(e, planText) {
 }
 
 const index = [];
-for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS]) {
+for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS, ...ADV]) {
   const built = e.file ? buildOwnPlan(e) : buildInvented(e);
   const planText = JSON.stringify(built.planDoc);
   const terrain = terrainChecksOf(e, planText);

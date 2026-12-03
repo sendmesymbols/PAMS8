@@ -1,0 +1,411 @@
+{
+ "format": "pams8-wargame-advance-fit",
+ "version": 1,
+ "id": "ex17-armd-bde-advance",
+ "request": {
+  "id": "ex17-armd-bde-advance",
+  "at": [
+   74.428,
+   31.082
+  ],
+  "brg": 60,
+  "courses": [
+   {
+    "planId": "ex17-armd-bde-advance-A",
+    "recipe": "bde-advance-armd"
+   }
+  ]
+ },
+ "fitted": "2026-12-03T09:42:09.447Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "fits": {
+  "ex17-armd-bde-advance-A": {
+   "recipe": {
+    "id": "bde-advance-armd",
+    "name": "Armd Bde Advance to Contact"
+   },
+   "pivotId": "pb-sp-1",
+   "items": [
+    {
+     "id": "pb-sp-1",
+     "role": "sp",
+     "key": "25131600",
+     "geo": "Point",
+     "name": "Start Pt",
+     "label": "SP",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0
+      }
+     ],
+     "hq": false
+    },
+    {
+     "id": "pb-axis-1",
+     "role": "axis",
+     "key": "25151403",
+     "geo": "Area",
+     "name": "Main Attk",
+     "label": "Axis",
+     "pts": [
+      {
+       "x": 0,
+       "y": -6500
+      },
+      {
+       "x": -28.097382830723745,
+       "y": -6371.613379196817
+      },
+      {
+       "x": 23.192392857063624,
+       "y": -6250.045425866699
+      },
+      {
+       "x": -12.749240261739942,
+       "y": -6115.909424964681
+      },
+      {
+       "x": 744.4594296860919,
+       "y": -4738.922624826456
+      },
+      {
+       "x": 662.788210873884,
+       "y": -4389.40948639991
+      },
+      {
+       "x": 891.9084023731327,
+       "y": -3992.561673683301
+      },
+      {
+       "x": 779.8557404351229,
+       "y": -3171.967443499293
+      },
+      {
+       "x": 672.030841081903,
+       "y": -2769.559440787717
+      },
+      {
+       "x": 697.1669362284642,
+       "y": -2595.0966231761313
+      },
+      {
+       "x": -2.0898209776650347,
+       "y": -74.85887834490872
+      },
+      {
+       "x": -7.492589963679265,
+       "y": 79.44053091367273
+      },
+      {
+       "x": 57.97032189324887,
+       "y": 192.8256202612753
+      },
+      {
+       "x": 36.2018249435865,
+       "y": 318.778757180777
+      },
+      {
+       "x": 120.22305655983762,
+       "y": 497.03925518469566
+      },
+      {
+       "x": 98.45455961177046,
+       "y": 622.9923921069603
+      },
+      {
+       "x": 201.0341109887261,
+       "y": 866.1282987663975
+      },
+      {
+       "x": 53.03981593350784,
+       "y": 1820.8585298551852
+      },
+      {
+       "x": 200.33136761079857,
+       "y": 2075.9749808859096
+      },
+      {
+       "x": 88.12128466601519,
+       "y": 2405.324710959452
+      },
+      {
+       "x": -5.100396327201679,
+       "y": 2440.248758683007
+      },
+      {
+       "x": -17.08094069907247,
+       "y": 2484.9607589855214
+      },
+      {
+       "x": -66.02070358419792,
+       "y": 2891.1664420866664
+      },
+      {
+       "x": 81.27084809309281,
+       "y": 3146.282893117391
+      },
+      {
+       "x": -14.573506888256134,
+       "y": 3503.9788955264526
+      },
+      {
+       "x": -168.28541294463048,
+       "y": 3630.5195356501267
+      },
+      {
+       "x": -364.20188549052295,
+       "y": 4764.097767943445
+      },
+      {
+       "x": -317.29729339429946,
+       "y": 4812.607448635529
+      },
+      {
+       "x": 80.72552572491509,
+       "y": 4847.374075349335
+      },
+      {
+       "x": 171.32453272999965,
+       "y": 5135.2219823112855
+      },
+      {
+       "x": 244.5402263756041,
+       "y": 5622.081298831569
+      },
+      {
+       "x": 17.770047680398875,
+       "y": 5753.007122545426
+      },
+      {
+       "x": -65.9157200740285,
+       "y": 6292.668956070032
+      }
+     ],
+     "drawType": 1,
+     "base": {
+      "start": {
+       "x": -390.7518663420729,
+       "y": -6585.515957283929
+      },
+      "mid": {
+       "x": 0,
+       "y": -6500
+      },
+      "end": {
+       "x": 390.7518663420729,
+       "y": -6414.484042716071
+      }
+     },
+     "extra": {
+      "HEAD_RATIO": "0.15",
+      "TAIL_FACTOR": "0.16"
+     }
+    },
+    {
+     "id": "pb-ctps-1",
+     "role": "ctps",
+     "key": "10121300",
+     "geo": "FPoint",
+     "name": "Land Unit - Recce/Cavalry/Scout",
+     "label": "C Tps",
+     "pts": [
+      {
+       "x": 0,
+       "y": 6000
+      }
+     ],
+     "echelon": "16",
+     "hq": false
+    },
+    {
+     "id": "pb-flankL-1",
+     "role": "flankL",
+     "key": "10121300",
+     "geo": "FPoint",
+     "name": "Land Unit - Recce/Cavalry/Scout",
+     "label": "Flank Gd",
+     "pts": [
+      {
+       "x": -17500,
+       "y": -3500
+      }
+     ],
+     "echelon": "15",
+     "hq": false
+    },
+    {
+     "id": "pb-flankR-1",
+     "role": "flankR",
+     "key": "10121300",
+     "geo": "FPoint",
+     "name": "Land Unit - Recce/Cavalry/Scout",
+     "label": "Flank Gd",
+     "pts": [
+      {
+       "x": 17500,
+       "y": -3500
+      }
+     ],
+     "echelon": "15",
+     "hq": false
+    },
+    {
+     "id": "pb-vanGd-1",
+     "role": "vanGd",
+     "key": "10120500",
+     "geo": "FPoint",
+     "name": "Armr",
+     "label": "Van Gd",
+     "pts": [
+      {
+       "x": 0,
+       "y": -1750
+      }
+     ],
+     "echelon": "15",
+     "hq": false
+    },
+    {
+     "id": "pb-mainGd-1",
+     "role": "mainGd",
+     "key": "10120500",
+     "geo": "FPoint",
+     "name": "Armr",
+     "label": "Main Gd",
+     "pts": [
+      {
+       "x": 0,
+       "y": -5000
+      }
+     ],
+     "echelon": "16",
+     "hq": false
+    },
+    {
+     "id": "pb-advGdEnd-1",
+     "role": "advGdEnd",
+     "key": "25140300",
+     "geo": "Line",
+     "name": "Phase Line",
+     "label": "Adv Gd",
+     "pts": [
+      {
+       "x": -700,
+       "y": -6500
+      },
+      {
+       "x": 700,
+       "y": -6500
+      }
+     ],
+     "drawType": 1
+    },
+    {
+     "id": "pb-rl1-1",
+     "role": "rl1",
+     "key": "25140300",
+     "geo": "Line",
+     "name": "Phase Line",
+     "label": "RL 1 road",
+     "pts": [
+      {
+       "x": 714.1922569811782,
+       "y": 1466.0081492979373
+      },
+      {
+       "x": -584.8458486954798,
+       "y": 2216.008149297937
+      }
+     ],
+     "drawType": 1
+    },
+    {
+     "id": "pb-mainBody-1",
+     "role": "mainBody",
+     "key": "10120500",
+     "geo": "FPoint",
+     "name": "Armr",
+     "label": "Main Body",
+     "pts": [
+      {
+       "x": 0,
+       "y": -6500
+      }
+     ],
+     "hq": false
+    }
+   ],
+   "terrain": {
+    "kind": "plains",
+    "source": "auto",
+    "why": "no mountain relief (400 m rise within 5.0 km), obstacle in front or desert found round it"
+   },
+   "rows": [
+    {
+     "name": "Covering troops",
+     "st": "pass",
+     "reason": "6.0 km ahead of the Van Gd's head; Fig 2: 4.0 km-8.0 km (OoW Vol II Fig 2 p 9, read from the page text under the highlights). Mobile troops: the Recce Regt and / or a LAT Bn, to recce and seize bridges and defiles ahead (s4 para 2)"
+    },
+    {
+     "name": "Advance Guard",
+     "st": "pass",
+     "reason": "an Armr Regt group (s4 para 3b): the Van Gd 1.8 km behind the head, the Main Gd 5.0 km; Fig 2: the Van Gd about 3.5 km deep, the Main Gd about 3.0 km behind it (OoW Vol II Fig 2 p 9, read from the page text under the highlights)"
+    },
+    {
+     "name": "Main Body",
+     "st": "pass",
+     "reason": "its head 6.5 km behind the Van Gd's; Fig 2: straight behind the Advance Guard (3.5 km + 3.0 km = 6.5 km), 6.0 km deep (OoW Vol II Fig 2 p 9, read from the page text under the highlights). Not committed against minor opposition (s4 para 4)"
+    },
+    {
+     "name": "Flank guards",
+     "st": "pass",
+     "reason": "17.5 km and 17.5 km out from the axis; Fig 2: 15.0 km-20.0 km for the Armd Div (the Div's flank guards: no Bde figure is printed; OoW Vol II Fig 2 p 9, read from the page text under the highlights)"
+    },
+    {
+     "name": "Axis route",
+     "st": "pass",
+     "reason": "the least-cost way for tracks over the bundle's going (NO-GO avoided, SLOW-GO dear), the Main Body through the SP to the C Tps: 13.9 km against 12.5 km straight (1.11 times; warn over 1.5, E); 33 % on roads (Cl 60+ 2.9 km, class not recorded 1.7 km). Not a road route: the march table and the roads' classes are the Move Planner's"
+    },
+    {
+     "name": "Going on the axis",
+     "st": "pass",
+     "reason": "0 % of the 13.9 km is NO-GO for tracks (the bundle's tracked going, 20 m steps); the longest NO-GO stretch 0 m (warn over 200 m or 10 %, fail over 500 m: E)"
+    },
+    {
+     "name": "Crossings on the axis",
+     "st": "pass",
+     "reason": "1 water feature: Permanent water 3.9 km behind the SP: a Cl 60+ bridge. Tanks need Cl 60 (rules.json; Al-Khalid about 48 t); the mobile troops seize the bridges ahead (s4 para 2)"
+    },
+    {
+     "name": "Bounds",
+     "st": "unchecked",
+     "reason": "no canal, distributary or stream crosses the axis ahead of the SP: set bounds by eye on the tactical features across the axis, a feature of importance on the map and on the ground where the troops halt and secure it (IC s58 para 4 p 242; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11))"
+    },
+    {
+     "name": "Report lines",
+     "st": "pass",
+     "reason": "RL 1 (road) 1.9 km ahead of the SP (on the lateral roads and railways across the axis: a line of no tactical significance on which the units report but do not halt (IC s58 para 6 p 243), at least 1.0 km apart: the default, E; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11)). Between them: SP to RL 1 1.9 km"
+    },
+    {
+     "name": "Flank guards' ground",
+     "st": "pass",
+     "reason": "the left flank guard on Cropland; the right flank guard on Built-up area (SLOW-GO for tracks)"
+    }
+   ],
+   "assumptions": [
+    "Fitted to the ground: bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate).",
+    "The axis is the least-cost way for tracks over the bundle's going, not a road route (the Move Planner's).",
+    "Fig 2's figures are read from the page text under the scan's highlights."
+   ]
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex18-bn-adv-gd",
+ "planSha": "a2aba979eaa6abd06cca54a11c5e997271963fbb7b1d63f9dfbccea224500dea",
+ "checked": "2026-12-03T09:48:22.704Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 16,
+ "reports": {
+  "ex18-bn-adv-gd-A": {
+   "task": "advance",
+   "title": "Bn Advance: Adv Gd, one Coy vanguard: read as drawn, 0 fail, 0 warn",
+   "read": [
+    "12 of its symbols read by their roles: Axis, RL 1, RL 2, RL 3, RL 4, SP, Van Gd, Tks (Van Gd), ATGM, Bn HQ, 81 mm Mor, Main Gd",
+    "Read as drawn: nothing moved, no site searched; the build's rows"
+   ],
+   "unclear": [],
+   "posns": [],
+   "slots": [],
+   "rows": [
+    {
+     "name": "Vanguard",
+     "st": "pass",
+     "reason": "a Coy group with a Sec of the Bn mortars, an assault pioneer Sec, the ATGM Pl, tanks and the FOO if allotted (IBB S33 para 3 p 138), its tail about 550 m behind its head at the SP; by day its gaps are reckoned in time, not space, by the speed, the En and the country, so that nothing drifts into action unaware or piecemeal (IBB p 138 para 4; IC s61 para 6 p 261); in open country with good visibility the leading Coy may be strung on the road as long as 1.1 km-1.4 km (IC s61 para 7 p 261; Fig 12's 500-600 m is the night formation); scouts 75-150 m ahead of the point Sec, the point Sec 150 / 200 m ahead of the Pl R Gp (IC s61 para 5 p 259)"
+    },
+    {
+     "name": "Main Gd",
+     "st": "pass",
+     "reason": "its head 900 m behind the vanguard's tail: by day the gap is set in time by the speed, the En and the country (IBB p 138 para 4); the follow-up Coys on foot in Secs along the road, a Pl about every 100-300 m (p 139 para 9 b)"
+    },
+    {
+     "name": "Bn spread",
+     "st": "pass",
+     "reason": "the main guard 2.3 km behind the SP: by day in open country with good visibility the Bn may be spread over 3.0 km-5.0 km at most (IC s61 para 7 p 261); the rear elements close in when the forward elements meet the En, still out of his direct fire (para 7)"
+    },
+    {
+     "name": "Bn HQ",
+     "st": "pass",
+     "reason": "1.5 km behind the SP: one bound behind the rear troops of the vanguard; with two vanguards, behind the one that gives the best control (MIB p 81 para 22 b); commanders well forward to react quickly (MIB p 81 a)"
+    },
+    {
+     "name": "Tanks",
+     "st": "pass",
+     "reason": "in the vanguard: tanks always in the vanguard, by day and by night (MIB p 82 para 22 e); never infantry carried on the leading tanks (IBB p 139 para 7); who leads, tanks or infantry, by the country (MIB p 82 f; read with the ground)"
+    },
+    {
+     "name": "Mortars, ATGM, RR",
+     "st": "pass",
+     "reason": "the Mor Pl 1.7 km, the ATGM 450 m behind the SP: the mortar platoon well forward in the order of march to support the vanguard; the ATGM Pl and the RRs well forward, detachments interspersed in the column and with the flank security (MIB p 82 para 22 g, h); by night a Sec of 81 mm with the vanguard, the Pl less it at the head of the main guard (IBB Fig 12 p 150)"
+    },
+    {
+     "name": "Flank clearance",
+     "st": "pass",
+     "reason": "by day in open country the Bn clears at least 800 m either side of the axis (IBB S32 para 2 i (1) p 133): the axis band laid 1.6 km wide; the vanguard well dispersed either side of the road against small arms fire from the flanks (p 139 para 9 a); a point Pl that cannot clear the En deploys into a fire base about 450-550 m wide for the Coy's attack (IC s63 para 15 p 276)"
+    },
+    {
+     "name": "Axis route",
+     "st": "pass",
+     "reason": "the axis as drawn (no way searched: its going and crossings read along it), the Main Body through the SP to the C Tps: 9.1 km against 8.5 km straight (1.08 times; warn over 1.5, E); 10 % on roads (class not recorded 500 m, below Cl 50 320 m, Cl 60+ 40 m, Cl 50-59 20 m). Not a road route: the march table and the roads' classes are the Move Planner's"
+    },
+    {
+     "name": "Going on the axis",
+     "st": "pass",
+     "reason": "0 % of the 9.1 km is NO-GO for tracks (the bundle's tracked going, 20 m steps); the longest NO-GO stretch 0 m (warn over 200 m or 10 %, fail over 500 m: E)"
+    },
+    {
+     "name": "Crossings on the axis",
+     "st": "pass",
+     "reason": "the axis crosses no water the bundle shows"
+    },
+    {
+     "name": "Bounds",
+     "st": "unchecked",
+     "reason": "no bound drawn: set bounds by eye on the tactical features across the axis, a feature of importance on the map and on the ground where the troops halt and secure it (IC s58 para 4 p 242; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11))"
+    },
+    {
+     "name": "Report lines",
+     "st": "pass",
+     "reason": "RL 1 360 m ahead of the SP; RL 2 1.7 km ahead of the SP; RL 3 4.2 km ahead of the SP; RL 4 5.9 km ahead of the SP (read as drawn, at least 1.0 km apart wanted: as set; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11)). Between them: SP to RL 1 360 m, RL 1 to RL 2 1.3 km, RL 2 to RL 3 2.6 km, RL 3 to RL 4 1.6 km"
+    },
+    {
+     "name": "Who leads",
+     "st": "pass",
+     "reason": "5 % of the band 800 m either side of the axis over the first 2 km is trees, orchards or built-up area (mixed over 10 %, close over 40 %, E): open country: tanks lead, the infantry one bound behind (MIB p 82 f (3))"
+    }
+   ],
+   "groups": [],
+   "enemy": null,
+   "terrain": null,
+   "threat": null,
+   "frame": null,
+   "fit": null,
+   "whatIf": null,
+   "confirm": [
+    "The march on the roads (the march table, the roads' and bridges' classes): the Move Planner",
+    "Halting areas along the axis"
+   ],
+   "assumptions": [],
+   "mapped": null,
+   "pending": false
+  }
+ }
+}

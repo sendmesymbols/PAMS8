@@ -231,9 +231,9 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     check(`${e.id}: Gather on the placed plan gives the scenario's units and courses`, !!b.scenario && b.scenario.units.length === sc.units.length && b.scenario.courses.length === sc.courses.length && b.scenario.courses.every((c, k) => c.planId === sc.courses[k].planId),
       `${b.scenario?.units.length}/${sc.units.length} units, ${b.scenario?.courses.length}/${sc.courses.length} courses`);
     if (sc.kind === 'def' || sc.kind === 'delay') check(`${e.id}: a defence faces a drawn En with his ways in`, sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1, `${sc.units.filter((u) => u.side === 'en').length} En, ${sc.enOptions.length} options`);
-    // a withdrawal or delay is read by its plan check only with the terrain (Phase 10), a crossing too (Phase 11): its
-    // gates are in the terrain file
-    const gated = (e.kind === 'wdr' || e.kind === 'delay' || e.crossing) && e.terrainFile ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : sc;
+    // a withdrawal or delay is read by its plan check only with the terrain (Phase 10), a crossing too (Phase 11), an
+    // advance too (Phase 12): its gates are in the terrain file
+    const gated = (e.kind === 'wdr' || e.kind === 'delay' || e.crossing || e.kind === 'adv') && e.terrainFile ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : sc;
     check(`${e.id}: every course gated by its own plan check${gated === sc ? '' : ' (with the terrain)'}`, gated.courses.every((c) => c.gates.length >= 3), gated.courses.map((c) => c.gates.length).join(','));
     if (/^ex[1-5]-/.test(e.id)) {
       check(`${e.id}: one course per plan, the En drawn with his ways in`, sc.courses.length >= 2 && sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1 && sc.enOptions.every((o) => typeof o.prior === 'number'));
@@ -255,9 +255,9 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const doc = { plan: json('MS/Data/PlanDoctrine.json'), ocoka: json('MS/Data/OcokaDoctrine.json') };
   const withT = idx.examples.filter((e) => e.terrain);
   // Phase 10: the delay (ex4) and the withdrawals (ex12-ex14) too; Phase 11: the crossings (ex15, ex16), attacks read
-  // only with the terrain
+  // only with the terrain; Phase 12: the advances (ex17, ex18)
   const dry = (e) => e.kind === 'attk' && !e.crossing;
-  check('part C: every example that is not a dry-ground attack was checked with the terrain, no such attack was', idx.examples.every((e) => dry(e) === !e.terrain) && withT.length === 13, withT.map((e) => e.id).join(','));
+  check('part C: every example that is not a dry-ground attack was checked with the terrain, no such attack was', idx.examples.every((e) => dry(e) === !e.terrain) && withT.length === 15, withT.map((e) => e.id).join(','));
   check('part C: a dry-ground attack has one file, every other example a terrain file beside it', idx.examples.every((e) => (dry(e) ? !e.terrainFile : e.terrainFile === e.file.replace(/\.json$/, '.terrain.json'))));
   check('part C: the file by the gates (geometry: file; terrain: terrainFile where there is one)', F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'terrain') === 'a.terrain.json'
     && F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'geometry') === 'a.json' && F.exampleFileFor({ file: 'b.json', terrainFile: null }, 'terrain') === 'b.json' && F.exampleFileFor({ file: 'b.json' }, 'terrain') === 'b.json');
@@ -278,16 +278,17 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     const recs = K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
     const enRecs = recs.filter((r) => enIds.has(String(r.id)));
     // a withdrawal or delay: none (the tab reads one only with the terrain; PlanCheck alone would read it as a defence);
-    // a crossing: none (PlanCheck alone would read it as an attack without the water)
-    const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing;
+    // a crossing: none (PlanCheck alone would read it as an attack without the water); an advance: none (Phase 12)
+    const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing || e.kind === 'adv';
     const geoOk = geo.courses.every((c) => {
       if (wdrKind) return Array.isArray(c.gates) && c.gates.length === 0;
       const own = c.planId ? recs.filter((r) => r.attrs.pbPlanId === c.planId) : recs.filter((r) => !enIds.has(String(r.id)));
       return JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {})));
     });
-    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course${wdrKind ? (e.crossing ? ' (a crossing: none)' : ' (a withdrawal or delay: none)') : ''}`, geoOk);
+    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course${wdrKind ? (e.crossing ? ' (a crossing: none)' : e.kind === 'adv' ? ' (an advance: none)' : ' (a withdrawal or delay: none)') : ''}`, geoOk);
+    if (e.kind === 'adv') check(`part C ${e.id}: the terrain check read it as an advance (the axis route, its going and crossings)`, ter.courses.every((c) => ['Axis route', 'Going on the axis', 'Crossings on the axis'].every((n) => c.gates.some((g) => g.name === n && g.st === 'pass'))), ter.courses.map((c) => c.gates.map((g) => `${g.name}:${g.st}`).join(' | ')).join(' / '));
     if (e.crossing) check(`part C ${e.id}: the terrain check read it as a crossing (the water, the bridge, the tanks across)`, ter.courses.every((c) => ['Obstacle', 'Bridge', 'Tanks across'].every((n) => c.gates.some((g) => g.name === n)) && !c.gates.some((g) => g.name === 'Obstacle' && g.st === 'fail')), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 5).join('/')).join(' | '));
-    else if (wdrKind) check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
+    else if (wdrKind && e.kind !== 'adv') check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
     check(`part C ${e.id}: the terrain gates are its terrain check's rows`, !!ter && ter.courses.every((c) => JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(tc.reports[c.planId || 'own']))));
     // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends
     const movesOk = geo.courses.every((c) => {
@@ -541,6 +542,140 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   check('Phase 11: no crossing findings, no crossing block', !F.aprcText({ ...xset, findings: xset.findings.slice(0, 1) }, null, null, '01:00').includes('THE CROSSING'));
   const dx = F.aprcDrafts(xset, { run: 'r-1', seed: 7 }, null, '01:00');
   check('Phase 11: Send to the Aprc carries the crossing as its own heading', dx.items.some((x) => x.head === 'The Crossing' && x.children.length === 2), JSON.stringify(dx.items.map((x) => x.head)));
+}
+
+// ── Phase 12: the advance to contact, read from the built plan's symbols: the axis (run on past the leading troops to
+//    the En), the SP, the echelons front first (the flank guards not timed), the bounds and report lines ──
+{
+  const PS = await import('../../MS/Engines/DeploymentBuilder/PlanSolve.ts');
+  const PM = await import('../../MS/Engines/ImportExport/Plan.ts');
+  const Plan = PM.default ?? PM.Plan;
+  const ctx12 = { doc: { plan: json('MS/Data/PlanDoctrine.json'), ocoka: json('MS/Data/OcokaDoctrine.json') }, symbols: json('MS/Data/Symbols.json') };
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const rawToM = (p) => ({ x: (p.x * Math.PI * R) / 180, y: R * Math.log(Math.tan(Math.PI / 4 + (p.y * Math.PI) / 360)) });
+  const refs = (de) => { const out = []; const add = (p) => { if (p && p.x != null && p.y != null) out.push(p); }; add(de.GEOM); add(de.OPTIONS?.GEOM); if (Array.isArray(de.CTRL_PTS)) de.CTRL_PTS.forEach(add); if (de.BASE_LN_PTS) { add(de.BASE_LN_PTS.startPt); add(de.BASE_LN_PTS.midPt); add(de.BASE_LN_PTS.endPt); } return [...new Set(out)]; };
+  // laid with the SP at AT, the advance going east (the solver's y is forward; turned a quarter here)
+  const AT = [74.67042, 32.36];
+  const kx = 111320 * Math.cos((AT[1] * Math.PI) / 180), ky = 110574;
+  const ahead = (m, dLat = 0) => merc(AT[0] + m / kx, AT[1] + dLat);
+  const lay = (id, planId = 'P1') => {
+    const rec = json(`MS/Data/Deployments/Recipes/${id}.json`);
+    const res = PS.solveRecipe(rec, ctx12, { detail: 'coy' });
+    const pivot = res.items.find((i) => i.role === 'sp').pts[0];
+    const move = (p) => { const x = p.x - pivot.x, y = p.y - pivot.y; return { x: r6(AT[0] + y / kx), y: r6(AT[1] - x / ky) }; };
+    const out = PS.toPlanDocument(res, Plan.createSymbol, Plan.createOverlay, 1000, { labelSize: 7 });
+    for (const o of out.doc.poObj.plnOrdrOverlay) for (const sym of o.plnOrdrSymbolSet) {
+      const de = JSON.parse(sym.drawEss);
+      for (const ref of refs(de)) { const q = move(rawToM(ref)); ref.x = q.x; ref.y = q.y; }
+      const role = out.roles[sym.plnOrdrSymbolPK.plnOrdrSymbolId];
+      if (role) de.PB = { role, recipe: rec.id, planId, name: rec.name };
+      sym.drawEss = JSON.stringify(de);
+    }
+    return K.recordsFromPlanDoc(out.doc).map((r) => ({ id: `${planId}-${r.id}`, drawEss: r.drawEss, attrs: r.drawEss.PB ? { pbRole: r.drawEss.PB.role, pbRecipe: r.drawEss.PB.recipe, pbPlanId: planId, deploymentName: rec.name } : {} }));
+  };
+  const line12 = (id, role, m, label) => ({ id, drawEss: { SIDC: '10032500001403000000', SYM_GEO_TYPE: 'Polyline', CTRL_PTS: [ahead(m, -0.02), ahead(m, 0.02)], AMPLIFIER: { SIDC: '10032500001403000000', UNIQUE_DESIG: label } }, attrs: { pbRole: role, pbRecipe: 'bde-advance-armd', pbPlanId: 'P1' } });
+  const enPosn = { id: 'en-p', drawEss: { SIDC: '10061000151211000000', SYM_GEO_TYPE: 'FPoint', CTRL_PTS: [ahead(15000, 0.004)], AMPLIFIER: { SIDC: '10061000151211000000', UNIQUE_DESIG: 'En Coy' } } };
+  const enArrow = { id: 'en-a', drawEss: { SIDC: '10062500001514030000', SYM_GEO_TYPE: 'Area', CTRL_PTS: [ahead(25000), ahead(20000), ahead(16000)], AMPLIFIER: { SIDC: '10062500001514030000', UNIQUE_DESIG: 'Main' } } };
+  const O12 = { ...OPTS, hLocal: '06:00', dDay: '2026-12-10', fromH: -1, toH: 18 };
+  const build = (records, o = {}) => S.buildScenario({ records, check: null, apchs: null, limits: {}, options: { ...O12, ...o } });
+
+  check('Phase 12: an advance recipe by its id', ['bde-advance-armd', 'bn-advance-one-up', 'div-advance-inf', 'div-advance-two-bde'].every((id) => S.isAdvanceRecipe(id))
+    && !S.isAdvanceRecipe('bn-def-two-up') && !S.isAdvanceRecipe('bn-wdr-night') && !S.isAdvanceRecipe(null));
+
+  // the Armd Bde (OoW Vol II Fig 2) with a bound and a report line, an En Coy 15 km ahead
+  const armd = [...lay('bde-advance-armd'), line12('bd-1', 'bd1', 3000, 'Bd 1'), line12('rl-1', 'rl1', 1000, 'RL 1')];
+  const b1 = build([...armd, enPosn]);
+  const adv = b1.scenario?.courses[0]?.advance;
+  const ax = adv?.axes?.[0];
+  check('Phase 12: the Armd Bde advance is the scenario kind adv, one axis and four echelons counted', b1.scenario?.kind === 'adv' && adv?.axes.length === 1 && b1.counts.advAxes === 1 && b1.counts.advEchelons === 4, JSON.stringify(b1.counts));
+  check('Phase 12: the echelons front first: C Tps, Van Gd, Main Gd, Main Body, each its unit and its place at H', ax?.echelons.map((e) => e.role).join() === 'ctps,vanGd,mainGd,mainBody'
+    && ax.echelons.every((e) => e.units.length === 1 && b1.scenario.courses[0].units.includes(e.units[0]) && e.at.every(Number.isFinite)), JSON.stringify(ax?.echelons.map((e) => e.label)));
+  const lon = (p) => p[0];
+  const aheadM = (p) => (lon(p) - AT[0]) * kx;
+  check('Phase 12: the axis runs tail (the Main Body\'s end, west) to head (east)', ax && lon(ax.line[0]) < AT[0] && lon(ax.line[ax.line.length - 1]) > AT[0], JSON.stringify(ax?.line));
+  const endM = ax ? aheadM(ax.line[ax.line.length - 1]) : 0;
+  check('Phase 12: the axis as built ends at the C Tps, so it runs on 2 km past the En Coy (17 km from the SP), said', Math.abs(endM - 17000) < 150 && b1.notes.some((n) => n.includes('run straight on past its head') && n.includes('past the farthest En ahead')), `${endM.toFixed(0)} m`);
+  check('Phase 12: the SP is the SP drawn', ax && Math.abs(ax.sp[0] - AT[0]) < 1e-5 && Math.abs(ax.sp[1] - AT[1]) < 1e-5, JSON.stringify(ax?.sp));
+  check('Phase 12: the bound and the report line on the axis with their kinds', ax?.lines?.map((l) => `${l.id}:${l.kind}:${l.label}`).join() === 'bd1:bound:Bd 1,rl1:rl:RL 1', JSON.stringify(ax?.lines));
+  check('Phase 12: the flank guards are not timed, said', !ax?.echelons.some((e) => /^flank/.test(e.role ?? '')) && b1.notes.some((n) => n.includes('flank guards') && n.includes('not timed')));
+  const units12 = Object.fromEntries((b1.scenario?.units ?? []).map((u) => [u.id, u]));
+  check('Phase 12: an armoured advance: the C Tps (a recce symbol with no mover) go tracked, said', ax && units12[ax.echelons[0].units[0]].mover === 'tracked' && b1.notes.some((n) => n.includes('led by armour') && n.includes('C Tps')), units12[ax?.echelons[0].units[0]]?.mover);
+  const ring = b1.scenario?.area.ring ?? [];
+  check('Phase 12: the area takes in the axis as run on', ring.length === 4 && Math.max(...ring.map((p) => p[0])) > lon(ax.line[ax.line.length - 1]));
+
+  // an En option moving toward the advance: the axis runs on 2 km past its farthest point (27 km)
+  const b2 = build([...armd, enPosn, enArrow]);
+  const ax2 = b2.scenario?.courses[0]?.advance?.axes[0];
+  const end2 = ax2 ? aheadM(ax2.line[ax2.line.length - 1]) : 0;
+  check('Phase 12: with the En arrow drawn ahead the axis runs to 2 km past its tail; the arrow is an En option', Math.abs(end2 - 27000) < 150 && b2.scenario.enOptions.length === 1, `${end2.toFixed(0)} m`);
+  // no En ahead: 10 km on, said
+  const b3 = build(armd);
+  const ax3 = b3.scenario?.courses[0]?.advance?.axes[0];
+  const head3 = lay('bde-advance-armd').find((r) => r.attrs.pbRole === 'axis');
+  const end3 = ax3 ? aheadM(ax3.line[ax3.line.length - 1]) : 0;
+  check('Phase 12: no En ahead: the axis runs 10 km past its head, said', !!head3 && Math.abs(end3 - 15500) < 150 && b3.notes.some((n) => n.includes('(no En ahead)')), `${end3.toFixed(0)} m`);
+  // an En posn drawn (a Battle Posn with its unit inside) holds its ground on an advance: it is not in the moving force
+  // of the En options, the En that moves is (WargameDoctrine advance.contact: posns and moving En)
+  const ring12 = (m, dLat) => [ahead(m - 200, dLat - 0.003), ahead(m + 200, dLat - 0.003), ahead(m + 200, dLat + 0.003), ahead(m - 200, dLat + 0.003)];
+  const enBp = { id: 'en-bp', drawEss: { SIDC: '10062500151512000000', SYM_GEO_TYPE: 'Area', ECHELON: '15', CTRL_PTS: ring12(15000, 0.004), AMPLIFIER: { SIDC: '10062500151512000000', UNIQUE_DESIG: 'En Coy posn' } } };
+  const enArmd = { id: 'en-k', drawEss: { SIDC: '10061000161205000000', SYM_GEO_TYPE: 'FPoint', CTRL_PTS: [ahead(26000)], AMPLIFIER: { SIDC: '10061000161205000000', UNIQUE_DESIG: 'Armd Regt' } } };
+  const bHold = build([...armd, enBp, enPosn, enArmd, enArrow]);
+  const en4 = (bHold.scenario?.units ?? []).filter((u) => u.side === 'en');
+  const posn4 = en4.find((u) => (u.outline?.length ?? 0) >= 3), armd4 = en4.find((u) => u.label === 'Armd Regt');
+  const force4 = bHold.scenario?.enOptions[0]?.force ?? [];
+  check('Phase 12: on an advance an En posn drawn holds its ground: out of the En option\'s moving force, the En armour in it, said',
+    en4.length === 2 && !!posn4 && !!armd4 && !force4.includes(posn4.id) && force4.includes(armd4.id) && bHold.notes.some((n) => n.includes('hold their ground') && n.includes('En Coy')), JSON.stringify({ force4, en: en4.map((u) => u.label) }));
+  // the posn alone: no other En unit to move, so it stays in the force (as before Phase 12)
+  const bAlone = build([...armd, enBp, enPosn, enArrow]);
+  check('Phase 12: an En posn stays in the option\'s force when no other En unit is left to move', bAlone.scenario?.enOptions[0]?.force.length === (bAlone.scenario?.units ?? []).filter((u) => u.side === 'en').length && !bAlone.notes.some((n) => n.includes('hold their ground')), JSON.stringify(bAlone.scenario?.enOptions[0]?.force));
+  // the two advance examples: fitted on the ground as the tab fits them, gated by the terrain check
+  const advIdx = json('MS/Data/Wargame/Examples/index.json').examples.filter((e) => e.kind === 'adv');
+  check('Phase 12: two advance examples, each with a terrain file', advIdx.map((e) => e.id).join() === 'ex17-armd-bde-advance,ex18-bn-adv-gd' && advIdx.every((e) => e.terrainFile && e.terrain));
+  const ex17 = json('MS/Data/Wargame/Examples/ex17-armd-bde-advance.json'), ex18 = json('MS/Data/Wargame/Examples/ex18-bn-adv-gd.json');
+  const f17 = json('tools/wargame-test/terrain-checks/ex17-armd-bde-advance.fit.json');
+  const a17 = ex17.courses[0].advance?.axes[0], a18 = ex18.courses[0].advance?.axes[0];
+  check('Phase 12 ex17: the axis is the tab\'s fit, routed (more than the two points of the recipe), then run on past the head', ex17.kind === 'adv' && !!a17 && a17.line.length > 3 && (f17.fits['ex17-armd-bde-advance-A']?.items.find((i) => i.role === 'axis')?.pts.length ?? 0) > 2, String(a17?.line.length));
+  check('Phase 12 ex17: four echelons (C Tps, Van Gd, Main Gd, Main Body), the En Coy posn held (out of the moving force)',
+    a17?.echelons.map((e) => e.role).join() === 'ctps,vanGd,mainGd,mainBody' && ex17.enOptions.length === 1 && ex17.enOptions[0].force.length === 1, JSON.stringify(ex17.enOptions[0]?.force));
+  check('Phase 12 ex18: the Bn Adv Gd in its order of march, report lines on the lateral roads', a18?.echelons.map((e) => e.role).join() === 'vanTk,vanGd,atgm,bnHq,mor,mainGd' && (a18.lines ?? []).filter((l) => l.kind === 'rl').length >= 2, JSON.stringify(a18?.lines?.map((l) => l.label)));
+
+  // a Bn as the Adv Gd: on foot but its tanks (not an armoured advance), its HQ, mortars and ATGMs echelons of their own
+  const bn = build([...lay('bn-advance-one-up'), enPosn]);
+  const axb = bn.scenario?.courses[0]?.advance?.axes[0];
+  const ub = Object.fromEntries((bn.scenario?.units ?? []).map((u) => [u.id, u]));
+  check('Phase 12: a Bn Adv Gd: its echelons front first, the tanks with the Van Gd ahead, the Main Gd last', axb?.echelons.map((e) => e.role).join() === 'vanTk,vanGd,atgm,bnHq,mor,mainGd', JSON.stringify(axb?.echelons.map((e) => e.role)));
+  check('Phase 12: a Bn Adv Gd: the tanks tracked, the Van Gd on foot (not an armoured advance)', axb && axb.echelons.every((e) => ub[e.units[0]].mover === (e.role === 'vanTk' ? 'tracked' : 'dismounted')) && !bn.notes.some((n) => n.includes('led by armour')),
+    JSON.stringify(axb?.echelons.map((e) => `${e.role}:${ub[e.units[0]].mover}`)));
+  // an Armd Div on two axes: each axis its own C Tps first; the follow-up Bde and the Div Tac on the axis nearest, or not timed
+  const dv = build([...lay('div-advance-two-bde'), enPosn]);
+  const axd = dv.scenario?.courses[0]?.advance?.axes ?? [];
+  check('Phase 12: an Armd Div on two axes: aL and aR, each led by its C Tps', axd.map((a) => a.id).join() === 'aL,aR' && axd.every((a) => a.echelons[0].role === (a.id === 'aL' ? 'ctpsL' : 'ctpsR')) && dv.counts.advAxes === 2,
+    JSON.stringify(axd.map((a) => a.echelons.map((e) => e.role))));
+  check('Phase 12: every unit of the Div on one axis at most, the flank guards on none', (() => { const all = axd.flatMap((a) => a.echelons.flatMap((e) => e.units)); return new Set(all).size === all.length && !axd.some((a) => a.echelons.some((e) => /^flank/.test(e.role ?? ''))); })());
+  // not an advance: the defence, attack, withdrawal and crossing examples carry none
+  const exs12 = json('MS/Data/Wargame/Examples/index.json').examples.filter((e) => !/advance|adv-gd/.test(e.id)).map((e) => json(`MS/Data/Wargame/Examples/${e.file}`));
+  check('Phase 12: the earlier examples carry no advance', exs12.length >= 16 && exs12.every((d) => d.courses.every((c) => !c.advance)));
+  // a drawn axis whose leading troops are well short of its head is not run on
+  const longAxis = armd.map((r) => (r.attrs.pbRole === 'axis' ? { ...r, drawEss: { ...r.drawEss, CTRL_PTS: [...r.drawEss.CTRL_PTS, ahead(12000)] } } : r));
+  const b4 = build([...longAxis, enPosn]);
+  const ax4 = b4.scenario?.courses[0]?.advance?.axes[0];
+  check('Phase 12: an axis drawn on past the leading troops is taken as drawn', ax4 && Math.abs(aheadM(ax4.line[ax4.line.length - 1]) - 12000) < 150 && !b4.notes.some((n) => n.includes('run straight on')), JSON.stringify(ax4?.line.slice(-1)));
+  // no axis on the map: listed, not guessed
+  const b5 = build(armd.filter((r) => r.attrs.pbRole !== 'axis'));
+  check('Phase 12: no axis on the map: listed, the advance not timed', !b5.scenario?.courses[0]?.advance && b5.missing.some((m) => m.id === 'adv-A' && m.text.includes('axis is not on the map')));
+
+  // the Aprc text: THE ADVANCE, its own heading in the sheet
+  const af = (o) => ({ id: 'f', kind: 'measure', model: 'advance', trust: 'strong', course: 'A', title: 'x', decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 1, seed: 7, sample: [0] }, answer: { text: 'x', odds: null, range: null, unit: '' }, ...o });
+  const aset = { rev: 1, basedOn: 1, steady: false, book: true, courses: [], findings: [
+    af({ id: 'f-adv-a-a1', title: 'The march on Axis', answer: { text: 'C Tps at Bd 1 at H+0:40.', odds: null, range: null, unit: 'h from H' } }),
+    af({ id: 'f-adv-a-a1-contact', title: 'Contact on Axis', answer: { text: 'C Tps meet En Coy at H+1:50.', odds: null, range: null, unit: 'h from H' } }),
+    af({ id: 'f-adv-a-a1-w', kind: 'watch', title: 'w', answer: { text: 'w', odds: null, range: null, unit: '' } }),
+  ] };
+  const ta = F.aprcText(aset, { run: 'r-1', seed: 7 }, null, '06:00');
+  check('Phase 12: the advance goes to the Aprc as THE ADVANCE (the measures; a watch under TO WATCH)', /THE ADVANCE\s+a\. The march on Axis \(Course A\): C Tps at Bd 1[\s\S]*b\. Contact on Axis[\s\S]*TO WATCH/.test(ta), ta);
+  check('Phase 12: no advance findings, no advance block', !F.aprcText({ ...aset, findings: [aset.findings[2]] }, null, null, '06:00').includes('THE ADVANCE'));
+  const da = F.aprcDrafts(aset, { run: 'r-1', seed: 7 }, null, '06:00');
+  check('Phase 12: Send to the Aprc carries the advance as its own heading', da.items.some((x) => x.head === 'The Advance' && x.children.length === 2), JSON.stringify(da.items.map((x) => x.head)));
 }
 
 // ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──
@@ -1434,6 +1569,32 @@ if (url) {
     check('service: C Coy marches from the landing past the canal and its bund, not round by a bridge', km > 0 && km < 1, gap.slice(0, 200));
     check('service: A Coy enters the water at H (the water line its start line)', /enters the water at H/.test(byId['f-atk-a-p1']?.answer.text ?? ''));
     if (!quiet) console.log(`INFO  phase 11 crossing (ex15, book run): ${((Date.now() - tx) / 1000).toFixed(1)} s`);
+  }
+
+  // Phase 12: the advance examples (their terrain files) played as the book run: the march, contact, closing up, the
+  // water on the axis and the light
+  for (const [file, lead, contactWith] of [['ex17-armd-bde-advance', 'C Tps', 'En Coy'], ['ex18-bn-adv-gd', 'Tks (Van Gd)', 'En Pl']]) {
+    const tv = Date.now();
+    const sv = json(`MS/Data/Wargame/Examples/${file}.terrain.json`);
+    const vv = await post('/scenarios/validate', sv);
+    check(`service: ${file} is valid`, vv.status === 200 && vv.body.valid, JSON.stringify(vv.body.problems ?? []).slice(0, 300));
+    const rv = await post('/runs', { scenario: sv, options: { runs: 1, seed: 7 } });
+    let stv = null;
+    for (let i = 0; i < 3000; i++) {
+      stv = (await get(`/runs/${rv.body.run}`)).body;
+      if (stv.status !== 'queued' && stv.status !== 'running') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const fv = (await get(`/runs/${rv.body.run}/findings`)).body;
+    const byV = Object.fromEntries((fv.findings ?? []).map((f) => [f.id, f]));
+    check(`service: ${file}: the advance's findings (march, contact, closing up, water, light)`, stv?.status === 'done' && ['f-adv-a-a1', 'f-adv-a-a1-contact', 'f-adv-a-a1-up', 'f-adv-a-a1-light'].every((id) => byV[id]),
+      (fv.findings ?? []).filter((f) => f.model === 'advance').map((f) => f.id).join(','));
+    check(`service: ${file}: ${lead} makes contact with the ${contactWith} posn, which holds its ground`, byV['f-adv-a-a1-contact']?.kind === 'measure' && (byV['f-adv-a-a1-contact']?.answer.text ?? '').startsWith(`${lead} within reach of ${contactWith}`), byV['f-adv-a-a1-contact']?.answer.text);
+    if (file === 'ex17-armd-bde-advance') {
+      const xv = byV['f-adv-a-a1-x'];
+      check('service: ex17: the canal\'s bridge of unrecorded class holds the tracked column, its class asked for', /the canal [\d.]+ km past the SP \(a bridge of unrecorded class\)/.test(xv?.answer.text ?? '') && (xv?.asks ?? []).some((q) => q.kind === 'bridgeClass'), xv?.answer.text?.slice(0, 300));
+    }
+    if (!quiet) console.log(`INFO  phase 12 advance (${file}, book run): ${((Date.now() - tv) / 1000).toFixed(1)} s`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

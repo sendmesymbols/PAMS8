@@ -98,6 +98,67 @@ export interface TerrainChecksRun {
   cacheTiles?: number;
 }
 
+/**
+ * Phase 12: an advance as the tab lays it on the ground (PlanAdvance.fitAdvance through the tab's own _fitOne): the axis
+ * routed for tracks over the bundle's going, the bounds on the water ahead, the report lines on the lateral roads and
+ * railways, the halting areas. Fitted at the example's place (the SP on `at`, the advance facing `brg`), read again until
+ * no tile is pending and two reads agree. The items stay in the plan's own metres (the frame Web Mercator round `at`,
+ * as PlanFit.toWorld), so make-examples.mjs places them as the tab would.
+ */
+async function fitSettled(tab: any, recipe: any, at: [number, number], brg: number, label: string): Promise<any> {
+  const R = 6378137;
+  const anchor = { x: (R * at[0] * Math.PI) / 180, y: R * Math.log(Math.tan(Math.PI / 4 + (at[1] * Math.PI) / 360)) };
+  const bearing = (brg * Math.PI) / 180;
+  let last = '';
+  for (let i = 0; i < 80; i++) {
+    const f = tab._fitOne(recipe, anchor, bearing, {});
+    if (!f) throw new Error(`${label}: the tab could not fit the plan`);
+    if (f.fit?.pending || tab._probe.pending()) { last = ''; await wait(700); continue; }
+    const out = {
+      recipe: { id: recipe.id, name: recipe.name }, pivotId: f.raw.pivotId, items: f.raw.items,
+      terrain: f.terrain ?? null, rows: (f.res.rows ?? []).map((r: any) => ({ name: r.name, st: r.st, reason: r.reason })),
+      assumptions: f.res.assumptions ?? [],
+    };
+    const text = JSON.stringify(out);
+    if (text === last) return JSON.parse(text);
+    last = text;
+    await wait(300);
+  }
+  throw new Error(`${label}: the terrain tiles did not settle`);
+}
+
+/** Phase 12: fit every advance example (its fit request written by make-examples.mjs) and send the fits; the ids sent. */
+export async function fitAdvances(o: TerrainChecksRun): Promise<string[]> {
+  const se: any = (window as any).symbolEngine;
+  if (!se) throw new Error('no symbolEngine: run this in the PAMS8 harness');
+  const tab = await openTab(se);
+  const ts = tabState(tab);
+  if (ts.off.length) throw new Error(`set the Intelligent Deployment tab back to its defaults first: ${ts.off.join(', ')}`);
+  const idx = await (await fetch(`${EXAMPLES}/index.json`, { cache: 'no-store' })).json();
+  const list = (idx.examples as any[]).filter((e) => e.kind === 'adv' && (!o.ids?.length || o.ids.includes(e.id)));
+  if (!list.length) throw new Error('no advance example to fit');
+  let bundleBuilt: string | null = null;
+  try { bundleBuilt = (await (await fetch(`${tab._probeUrl || '/terrain-bundle'}/manifest.json`, { cache: 'no-store' })).json())?.built ?? null; } catch { bundleBuilt = null; }
+  const done: string[] = [];
+  for (const e of list) {
+    const reqRes = await fetch(`/tools/wargame-test/terrain-checks/${e.id}.fit-request.json`, { cache: 'no-store' });
+    if (!reqRes.ok) throw new Error(`${e.id}: no fit request (run make-examples.mjs first)`);
+    const request = await reqRes.json();
+    const fits: Record<string, unknown> = {};
+    for (const c of request.courses) {
+      const recipe = await (await fetch(`/MS/Data/Deployments/Recipes/${c.recipe}.json`, { cache: 'no-store' })).json();
+      fits[c.planId] = await fitSettled(tab, recipe, request.at, request.brg, `${e.id} ${c.planId}`);
+    }
+    const body = { format: 'pams8-wargame-advance-fit', version: 1, id: e.id, request, fitted: new Date().toISOString(), bundleBuilt, tab: ts.state, fits };
+    const res = await fetch(`${o.to.replace(/\/+$/, '')}/fits`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': o.token }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`${e.id}: the receiver said ${res.status} ${await res.text()}`);
+    done.push(e.id);
+    console.log(`[terrain-checks] ${e.id}: ${Object.keys(fits).length} course fit${Object.keys(fits).length > 1 ? 's' : ''} sent`);
+  }
+  await fetch(`${o.to.replace(/\/+$/, '')}/done`, { method: 'POST', headers: { 'x-token': o.token } }).catch(() => null);
+  return done;
+}
+
 /** Check every defence example's courses with the terrain and send the reports to the receiver; the ids sent. */
 export async function run(o: TerrainChecksRun): Promise<string[]> {
   const se: any = (window as any).symbolEngine;

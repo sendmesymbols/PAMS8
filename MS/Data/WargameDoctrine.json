@@ -107,6 +107,14 @@
       "short": "IC",
       "file": "Material/IC.pdf",
       "cite": "section numbers and printed pages (the number at the foot of the page)"
+    },
+    {
+      "id": "oow2",
+      "name": "Operations of War Vol II, Offensive Operations: the advance to contact (s4)",
+      "dataDate": "in Material/Literature",
+      "short": "OoW Vol II",
+      "file": "Material/Literature/1. Books/3. Operations of War (Volume-II) Offensive Operations.pdf",
+      "cite": "printed page (PDF page = printed + 6)"
     }
   ],
   "stream": {
@@ -256,6 +264,76 @@
       "refs": [
         { "book": "ic", "page": "612", "quote": "destruction of a bridge immediately after our own troops have withdrawn across it", "role": "rule", "checked": { "status": "ok", "pdfPage": 612, "on": "2026-12-03", "how": "pdftotext of Material/IC.pdf" } },
         { "book": "oow3", "page": "55", "quote": "Sites must be kept open to traffic", "role": "context", "checked": { "status": "ok", "pdfPage": 57, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/Misc/Operations of War (Volume-III) Withdrawal.pdf" } }
+      ]
+    }
+  },
+  "advance": {
+    "note": "Phase 12 (Wargame_Plan.md, 3 Dec 2026): the Own advance to contact timed (model advance). The column's speeds by day and night and its halts on a road are read from MoveDoctrine.json road (SO's Hbk Sec 9 p 901), the rates across country from IpbDoctrine.json rates, the En's from his options as in phase 2. The figures below are the ones only the wargame adds.",
+    "rate": {
+      "value": "Each axis is read stretch by stretch (100 m) on the ground: a stretch with a road beside it all along goes at the column's road speed by day or night with the road halts; any other stretch at the mover's rate across country for the going there (IPB rates), on foot with the climb.",
+      "basis": "E",
+      "src": "How fast an echelon moves along its axis. The books give the advance's speed as a matter of quick reaction and of the ground (IC s58 para 2 p 241, IC p 245: a Coy 30-45 min and a Bn 1-2 h to react in an encounter) but no rate along an axis; the Intelligent Deployment tab's March row takes the whole axis as a good road. The wargame reads the ground under the axis instead.",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 12 (\"The ground\"), over the plan check's good road all along",
+      "searched": "IC s58-61 pp 241-262, OoW Vol II s4 pp 9-14 (3 Dec 2026: 'speed', 'rate', 'km'): speed and a rate governed by quick reaction (IC p 245), no rate along an axis",
+      "note": "Confirmed by the user, 3 Dec 2026"
+    },
+    "contact": {
+      "value": "Contact is the first moment the leading troops are within the direct-fire reach of an En unit or posn on the map (its longest direct-fire weapon by the ORBAT; within meetM when it is not known), or meet the lead of an En option that moves (within meetM when the En lead's reach is not known).",
+      "basis": "E",
+      "src": "When the advance meets the En. The books end the advance to contact when the leading troops make contact (IC s58 para 4 p 242; IC s61 para 7 p 261: the forward elements contact the En) without saying at what range.",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 12 (\"Posns and moving En\")",
+      "searched": "IC s58 p 242, p 245, s61 para 7 p 261; OoW Vol II s4 pp 9-14 (3 Dec 2026: 'encounter', 'meeting', 'contact', 'range'): no range at which contact is made",
+      "note": "Confirmed by the user, 3 Dec 2026"
+    },
+    "boundHalt": {
+      "value": "The leading troops go on at a bound; they halt there only for the minutes given as the input advance.boundHaltMin, and the echelons behind halt with them.",
+      "basis": "E",
+      "src": "Whether the leading troops halt at a bound. IC s58 para 4 p 242 has troops other than armour halt at bounds unless ordered on, and the forward troops halt after securing the bound to await orders; the time they wait is the commander's. The wargame goes on unless the planner gives the halt.",
+      "decided": "2026-12-03, the user's choice for the wargame's phase 12 (\"Go on, halt as input\")",
+      "searched": "IC s58 para 4 p 242, para 6 p 243 (report lines); OoW Vol II s4 p 11 (3 Dec 2026: 'halt', 'bound'): no time at a bound",
+      "note": "Confirmed by the user, 3 Dec 2026"
+    },
+    "order": {
+      "value": "Each echelon behind the leading troops keeps at least its distance at H behind the echelon ahead of it until contact or until that one stops, moving at that one's pace while it is slower and waiting while it halts; then it closes in. An echelon a crossing holds short of the one behind pulls aside.",
+      "basis": "E",
+      "src": "How the echelons keep their order on one axis when they move at different paces. The books set the gaps between groups in time, not space, so that each can deploy when the point gains contact (IC s61 para 6 p 261), and have the rear elements close in once contact is made (para 7). Each echelon timed alone, a faster one behind would drive through a slower one ahead; the wargame keeps each behind the one ahead by at least its distance at H.",
+      "decided": "2026-12-03, made in building Phase 12 (a wheeled Van Gd behind tracked C Tps would otherwise drive through them)",
+      "searched": "IC s61 paras 6-7 p 261, s58 pp 241-243; OoW Vol II s4 pp 9-14 (3 Dec 2026: 'speed', 'distance between', 'overtak', 'pass through'): gaps in time, no rule for a faster element behind a slower one"
+    },
+    "light": {
+      "value": "The march is read against the next change of light after H at the axis's start: the leading troops' last bound reached before it, else how far along the axis they are then.",
+      "basis": "E",
+      "src": "What the wargame says of the light on the advance. The books give none for the advance (the Intelligent Deployment tab's March row warns when the column runs past last light).",
+      "decided": "2026-12-03, made in building Phase 12",
+      "searched": "IC pp 240-262, OoW Vol II pp 9-14 (3 Dec 2026: 'last light', 'first light', 'before dark', 'darkness'): no rule for the advance and the light"
+    },
+    "meetM": {
+      "value": 2000,
+      "basis": "E",
+      "src": "Metres within which the leading troops make contact with an En unit or posn, or meet the lead of an En option moving toward them, when the En's direct-fire reach is not known (no ORBAT unit, or none of its weapons is direct fire with a range). A scenario input advance.meetM replaces it.",
+      "decided": "2026-12-03, made in building Phase 12",
+      "searched": "IC s61 p 259 (the R group outside the En's effective small-arms range), p 257 (the tanks' distance from the leading infantry); OoW Vol II s4 pp 9-14 (3 Dec 2026: 'meeting', 'encounter', 'distance'): no meeting distance"
+    },
+    "roadHalfM": {
+      "value": 30,
+      "basis": "M",
+      "src": "A stretch of the axis is on a road when a road lies within this distance of it all along: about two cells of the finest class grid, as a drawn axis lies beside the road it follows. A method setting."
+    },
+    "rearUp": {
+      "value": true,
+      "basis": "R",
+      "src": "When the forward elements make contact the rear elements close in slightly, taking advantage of the gaps, still clear of the En's direct fire (IC s61 para 7 p 261). The advance model closes each echelon up behind the one ahead after contact, and no nearer the En than the leading troops.",
+      "refs": [
+        { "book": "ic", "page": "261", "quote": "the rear elements close in slightly, taking advantage of these gaps", "role": "rule", "checked": { "status": "ok", "pdfPage": 261, "on": "2026-12-03", "how": "pdftotext of Material/IC.pdf" } },
+        { "book": "ic", "page": "261", "quote": "still maintaining a reasonable distance from the enemy, so that their manoeuvre is not restricted by the direct fire of the enemy", "role": "rule", "checked": { "status": "ok", "pdfPage": 261, "on": "2026-12-03", "how": "pdftotext of Material/IC.pdf" } }
+      ]
+    },
+    "seize": {
+      "value": true,
+      "basis": "R",
+      "src": "The mobile troops reconnoitre and secure important features such as bridges or defiles ahead of the advance (OoW Vol II s4 p 10). The advance model times the leading troops onto each bridge and defile on the axis and says whether they reach it before the En.",
+      "refs": [
+        { "book": "oow2", "page": "10", "quote": "These are employed for reconnaissance and to secure important features such as bridges or defiles, ahead of the advance", "role": "rule", "checked": { "status": "ok", "pdfPage": 16, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/3. Operations of War (Volume-II) Offensive Operations.pdf" } }
       ]
     }
   },

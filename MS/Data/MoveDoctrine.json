@@ -71,8 +71,10 @@
     "halts": {
       "basis": "R",
       "rule": "Short halts when ordered: 10 min every 2 hours, normally ten minutes after each 110 minutes running. All columns following the same itinerary stop at the same time (clock mode). Long halts are specifically ordered (cover from air, refuelling): the old code made every third short halt a 30 min long halt (O).",
+      "src": "Staff Duties in the Field Vol II p 14.1402 (Rd Mov para d, Halts: short halts when ordered 10 min every 2 hours, after each 110 min running)",
+      "refs": [{ "book": "sd2", "page": "14.1402", "quote": "Short halts when specifically ordered will normally be of 10 minutes duration and will be made every 2 hours, normally ten minutes after each 110 minutes running", "role": "rule", "checked": { "status": "ok", "pdfPage": 722, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/Misc/Staff Duties in the Field (Volume-II) Operations.pdf" } }],
       "short": { "runMin": 110, "haltMin": 10 },
-      "long": { "every": 3, "haltMin": 30, "basis": "O" },
+      "long": { "every": 3, "haltMin": 30, "basis": "O", "src": "The old Mov Plan code's default (Material/movplan): every third short halt a 30 min long halt" },
       "clock": { "rule": "Specimen mov table: halts for 10 mins at 10 mins to each odd hour.", "firstAtMin": 50, "everyMin": 120, "haltMin": 10 },
       "harbourMin": 120,
       "harbourRule": "Harbour: a concealed area where a unit parks for any period above two hours; below that it is a halting place (R)."

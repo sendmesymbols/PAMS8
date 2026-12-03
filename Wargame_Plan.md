@@ -15,7 +15,9 @@ delay, examples 12-14 (see "Phase 10 as built"); committed 3 Dec 2026 (PAMS8 dcc
 brief's roll-up (section 15 item 5) fixed the same day while the user was out, on "take sensible decisions": weapons and
 vehicles counted apart, only ex14 changes. Phases 11 to 14 (the operations still not timed) asked for by the user 3 Dec
 2026, one session each; Phase 11 (the water crossing and bridgehead) planned, its choices settled and built 3 Dec 2026
-(see "Phase 11 as built"), committed the same day in both repositories, not pushed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+(see "Phase 11 as built"), committed the same day in both repositories, not pushed; Phase 12 (the advance to
+contact) planned, its choices settled and built 3 Dec 2026 (see "Phase 12 as built"), committed the same day in both
+repositories, not pushed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1682,6 +1684,137 @@ byte for byte, on GeoCore's last commit and on this build (seed 7, one run). Wha
    break-in and its pro rata light are its rulings on top, tested in `phase11_test.go`.
 7. Findings name each Obj once and count the observers per Obj taken.
 
+### Phase 12: the advance to contact (planned and its choices settled 3 Dec 2026)
+
+**Why.** An advance built by the Intelligent Deployment tab (`bde-advance-armd` the Armd Bde of OoW Vol II Fig 2,
+`bn-advance-one-up` a Bn as the Adv Gd, `div-advance-inf` an Inf Div on one axis, `div-advance-two-bde` an Armd Div on
+two axes) is read by Gather as gates only: its Check my plan is `task: 'advance'` with rows and no groups, so no course
+gets a move, nothing is timed and nothing meets the En. The plan check has its own march (`PlanAdvance.advanceMarch`:
+the Move Planner's road engine on the axis as if it were a good road, columns with tanks at 25 / 20 km/h, the road
+rules' halts, from the tab's H chip and today's light), the bounds on the water ahead, the report lines on the lateral
+roads, the halting areas and the water crossed with its bridge classes; nothing races it against the En or the light.
+
+**What it answers** (times from H; H is the Van Gd's head at the SP, as the plan check counts it; every echelon moves
+at H from where the plan lays it):
+1. **The march**: each echelon's head (the C Tps, the Van Gd, the Main Gd, the Main Body; a Bn's vanguard, tanks, Bn HQ,
+   mortars and main guard; an Inf Div's mobile troops, leading Pl, Van Gd, Main Gd and Div Tac; each Bde of a Div's two
+   axes with its C Tps and Regt groups, and the follow-up Bde) at each bound, each report line and the end of the axis,
+   with 8-in-10 ranges; the road rules' halts on the way.
+2. **Contact**: when and where the leading troops (the C Tps, else the Van Gd) first come within the En's reach: an En
+   unit or posn on the map (the reach of its longest direct-fire weapon in the ORBAT, as Phase 10's hold rule reads an
+   Own posn's; none known: at the posn itself, said), or the lead of an En option moving along his approach (a meeting
+   engagement); then when the Van Gd is there. A race, not a fight: what happens at contact is not judged.
+3. **The rear elements up**: the Main Gd's and the Main Body's heads at the edge of the En's reach after contact (IC
+   s61 para 7 p 261: when the forward elements meet the En the rear elements close in, still out of the En's direct
+   fire), with the time after contact.
+4. **The water crossed**: each water feature on the axis (read by the service from the bundle's class grid, as the plan
+   check's Crossings row reads it), when the C Tps are at it (the mobile troops seize the bridges and defiles ahead, OoW
+   Vol II s4 para 2) and when the Van Gd is, so how long the C Tps hold it alone; a bridge that stops the tanks
+   (below Cl 50, or its class not recorded: Phase 4's strict table) holds the tracked echelons there, and the finding
+   asks for its class (Bridges to confirm, as data gap 4).
+5. **By day**: the leading troops at the last bound before last light (by night, before first light), n in 10 (the plan
+   check warns when a serial runs on past the light).
+
+**Choices, settled by the user on 3 Dec 2026: the proposed one in each of 1 to 3** (asked the same day; build to them):
+1. **The rate along the axis.** Proposed: **the ground, stretch by stretch**: on a road stretch the column's road speed
+   (MoveDoctrine `road.speeds`, SO's Hbk p 901: with tanks 25 / 20 km/h), across country the IPB book's rates for the
+   echelon's mover over the going (GO, SLOW-GO; NO-GO stops it), wet ground and the light, as every move in the wargame
+   (the 30 Nov ruling: the service reads the ground); the road rules' halts as the plan check has them; the plan
+   check's road march kept beside it in the finding. Else: **as the plan check**: the whole axis at the good road's
+   speed for columns with tanks, only the light changing it (the tab's March row to the minute).
+2. **Contact.** Proposed: **the En units and posns on the map and the En options moving toward the advance** (a meeting
+   engagement: the two leads within the reach of the En lead's weapons, else within `advance.meetM`, M). Else: the En
+   units and posns only (an option's force taken where it is drawn), or no contact (the advance timed to its last bound).
+3. **At a bound.** Proposed: **the leading troops go on**: the bounds and report lines are times on the way (IC s58
+   paras 4-6 pp 242-243 print no time for securing a bound), a halt at each bound only as the user's input
+   (`wargame.inputs` `advance.boundHaltMin`, as the 30 Nov ruling made the mean time to detect an input), the echelons
+   behind halting with the leading troops so the column keeps its gaps. Else: the Van Gd halts at each bound until the
+   Main Gd's head is at the bound behind (moving by bounds), with no figure.
+
+**Contract** (additive; contract stays 1; a schema test; GeoCore `docs/wargame.md` updated):
+- `Course.advance?: Advance` with `Advance { axes: AdvanceAxis[] }`, `AdvanceAxis { id; label?; line: LonLat[] (tail to
+  head, the route as drawn); sp: LonLat; echelons: AdvanceEchelon[] (front first); lines?: AdvanceLine[] }`,
+  `AdvanceEchelon { id; label; role?; units: string[]; at: LonLat (its head at H) }`, `AdvanceLine { id; label; kind:
+  'bound' | 'rl'; line: LonLat[] }`. The scenario's kind `adv` (already in contract 1). Validation names the path at
+  fault: an axis line under 2 points, no echelon, an echelon with no unit or a unit not in the course, a line under 2
+  points, a kind not in the list, two axes with one id.
+- New model id `advance`. Outcomes `adv.<course>.<axis>.<echelon>.<line>H`, `.endH`; `adv.<course>.<axis>.{contactH,
+  contactAlongM, vanH, upH.<echelon>}`; per crossing `adv.<course>.<axis>.x<k>.{ctpsH, vanH}`. No new finding shape.
+
+**GeoCore**
+- `advance` (new; trust strong; needs light, weather, timespace): each axis read under its line (`move.ReadWay`, the
+  going for each echelon's mover; road stretches at `road.speeds` by the road's state, `allTypes` for a tracked mover,
+  else `exclTanks`); each echelon starts at H where its `at` projects onto the line; the bounds and report lines where
+  they cross it (else the nearest point); the halts after each `road.halts.short.runMin` of running (every
+  `long.every`-th long), a bound halt when the input is given. One draw per echelon per run (ruling 8), wet from the
+  weather. Contact by stepping the clock a minute at a time over the leading echelon's profile against each En unit not
+  in an option's force (its reach) and each option's lead along his avenue (timespace's profile; his lead's reach else
+  `advance.meetM`). The water on the axis from the class grid (rules.json kind `water` / `crossing`), joined across gaps
+  of 60 m as the plan check joins them. Findings: **The march on the axis** (`f-adv-<c>-<axis>`, measure: the leading
+  echelon at each line, the others beside it, the plan check's road march for comparison), **Contact**
+  (`f-adv-<c>-<axis>-contact`, measure, the place named by the En met), **Rear elements up** (`-up`), **The water
+  crossed** (`-x`, with the asks), **Before last light** (`-light`, n in 10); `f-adv-<c>` (a watch) when the advance
+  cannot be timed. State: each echelon's leg on the Own moves lane, the contact on the En lane.
+- `Window` takes in the axes and the lines.
+- Tests on the synthetic bundle: hand-worked times on a straight axis (GO, a road stretch, SLOW-GO), the halt after
+  110 min, contact with an En posn at its reach and with a moving option head-on and across the axis, the rear elements
+  up, a crossing held alone by the C Tps, a bridge of unrecorded class holding the tracks, before last light, the bound
+  halt input; the same bytes at 1 and 8 workers; every Phase 9-11 test unchanged.
+
+**PAMS8**
+- Gather (`WargameScenario.ts`, `readAdvance`): a course whose built recipe is an advance (`-advance-` in the id) gets
+  `advance` from its symbols' roles: each axis (`axis`, `axisL`, `axisR`: its CTRL_PTS, turned so the head is the end
+  toward the C Tps), the SP, the echelons (the course's units by role, each on the axis nearest it within 2 km, in order
+  along it, front first; the flank guards 15-20 km out are not timed: their routes are not drawn, said), the bounds
+  `bd1`-`bd4` and report lines `rl1`-`rl4` (bounds and report lines of a Div's two axes: none, as the plan check says).
+  The scenario's kind `adv`. Start counts *Advance axes* and *Echelons*. No advance is read from symbols alone (Phase 14
+  reads an attack from symbols alone; an advance drawn by hand is said).
+- Board: the battle clock's Own lane carries each echelon's march, the En lane the contact; map styles `adv-axis`,
+  `adv-line`, `adv-contact`, `adv-x`; Copy for the Aprc and Send to the Aprc carry THE ADVANCE as its own heading.
+- Examples: an Armd Bde advance to contact (ex17) and a Bn Adv Gd (ex18) at real places, each with an En posn ahead
+  and an En option moving toward it; terrain-checked in the harness (part C's script, which then reads the advances).
+- Agreement (`fixtures.mjs`): the plan check's march (`advanceMarch`'s serial through `MoveRoad.simulate`, by day,
+  by night and across last light) against the service's march on an axis that is all road at the same speeds: the
+  head at each point within 1 min an hour.
+- Docs: `23-wargame.md` "Phase 12", the CLAUDE.md Wargame line, GeoCore `docs/wargame.md`.
+
+**Done when:** the Armd Bde example on the real bundle gives each echelon at each bound, the contact with the En posn
+and the meeting with the moving option, the rear elements up, the water crossed and the light test; GeoCore passes
+with no PAMS8 file present; `run.mjs`, `doctrine.mjs`, `fixtures.mjs` and `advance.mjs` pass; the harness shows no
+console error but the offline Road Network service's; every earlier example (29 files) gives the same findings, byte
+for byte, on the same seed.
+
+**Phase 12 as built (3 Dec 2026).** Built as planned, to the user's three choices; done when met: ex17 (Armd Bde, Kasur
+toward Khem Karan) gives each echelon on the axis, the C Tps within reach of the En Coy posn beyond the canal 9.0 km past
+the SP at H+0:06 with the Van Gd there at H+0:27, the Main Gd and Main Body up at H+0:37 and H+0:40, the canal's bridge of
+unrecorded class holding the tracked column with its class asked, and the light test; ex18 (Bn Adv Gd, Pasrur toward
+Chawinda) the report lines at H+0:01 to H+0:15 and contact with the En Pl at H+0:08. In both the C Tps or the tanks meet
+the posn before the En armour moving up, so the meeting engagement is played by GeoCore's tests, not by an example.
+GeoCore `go test ./internal/wargame/...` passes on the synthetic bundle alone; `run.mjs` 499 (584 with the service),
+`doctrine.mjs` 705, `fixtures.mjs` 10 advances (worst 0.11 min an hour against `TestAgreementAdvance`), `advance.mjs` 60;
+the harness board with ex17 shows its findings with no console error but the offline Road Network service's; every
+earlier example (29 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7,
+one run). What changed from the plan:
+1. **The examples are fitted on the ground as the tab fits them.** Laid straight from the recipe, the axes crossed water
+   with no bridge and held every echelon. `make-examples.mjs` writes a fit request per advance, the harness
+   (`terrain-checks.browser.ts` `fitAdvances`) fits it with the tab's `_fitOne` (the axis routed for tracks, bounds on
+   the water ahead, report lines on the lateral roads) and posts it to the receiver's `/fits`; `make-examples.mjs`
+   places the fitted items in the tab's frame (`placerMerc`, Web Mercator round the anchor as `PlanFit.toWorld`).
+2. **En posns hold their ground** (Gather `wayForce`): every En unit went into the options' moving force, so a posn was
+   never met where it stood. On an advance a unit read with an outline is left out of it, unless no other En unit is
+   left to move (said).
+3. **A foe whose reach is not known** is met within `advance.meetM` (2000 m, E), as a moving lead of unknown reach is;
+   the plan had "at the posn itself", which never reached a point foe.
+4. **The road halts cite their book.** `MoveDoctrine road.halts` was R with no page, so the service's doctrine check
+   refused it and the columns marched without halts: it now carries SD Vol II p 14.1402 (checked by `verify.py`, PDF p
+   722) and the long halt its source (the old Mov Plan code). Only the advance reads them; the Move Planner reads the
+   values, which are unchanged (`moveplan-test` 70).
+5. **No advance is read from symbols alone, and nothing says so**: an advance drawn by hand (no built recipe) is simply
+   not read (the plan had it said).
+6. **Bounds** are unchecked in both examples' terrain checks: the fitted axes meet no water ahead of the leading troops
+   where the tab lays bounds. `PlanAdvance.advanceSerial` is exported for the agreement (the March row's serial,
+   unchanged).
+
 ---
 
 ## 12. Testing
@@ -1879,6 +2012,13 @@ Open after Phase 10 (3 Dec 2026), **settled the same day:**
    own). Measured on every example (seed 7): only ex14 changes, its holds at the GL HMG's 1,750 m (A Coy leaves at
    H+0:08 instead of H+0:28, the last back with 1 h 11 min to spare instead of 9 min). Else: leave the brief as it is
    and give a posn's reach in the scenario (`reachM`).
+
+Phase 12 choices (3 Dec 2026), **settled by the user the same day: the proposed one in each** ("The ground",
+"Posns and moving En", "Go on, halt as input"): 1 the rate along the axis is the ground stretch by stretch (road
+speeds on the road, the IPB rates across country, wet and light; the road rules' halts; the plan check's road march
+beside it); 2 contact with the En units and posns on the map (their longest direct-fire weapon's reach) and with the
+En options moving toward the advance (a meeting engagement); 3 the leading troops go on at a bound, a bound halt only
+as the user's input `advance.boundHaltMin`. See "Phase 12".
 
 Choices confirmed by the user on 29 Nov 2026 ("Yes, they stand"). Build to them; do not reopen them:
 

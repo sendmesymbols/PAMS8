@@ -249,6 +249,10 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   // gained; the thin-out decision goes with the decisions above
   const wdr = set.findings.filter((f) => f.model === 'withdraw' && f.kind === 'measure');
   if (wdr.length) blocks.push({ key: 'withdrawal', title: 'THE WITHDRAWAL', head: 'The Withdrawal', lettered: true, lines: wdr.map(line) });
+  // phase 12: the advance to contact: the march on each axis (each echelon at each bound and report line), the contact,
+  // the rear elements up, the water crossed, the leading troops before the light changes
+  const adv = set.findings.filter((f) => f.model === 'advance' && f.kind === 'measure');
+  if (adv.length) blocks.push({ key: 'advance', title: 'THE ADVANCE', head: 'The Advance', lettered: true, lines: adv.map(line) });
   const aims = set.findings.filter((f) => f.model === 'aim');
   if (aims.length) blocks.push({ key: 'aim', title: 'THE AIM AGAINST EACH EN OPTION', head: 'The Aim against Each En Option', lettered: true, lines: aims.map(line) });
   const watch = set.findings.filter((f) => f.kind === 'watch' && f.model !== 'gate' && f.model !== 'aim');

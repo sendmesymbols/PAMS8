@@ -1,0 +1,97 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex17-armd-bde-advance",
+ "planSha": "45b9a1b1e7385cea7b1a1dfce20f5d4874cd126bf71a44250229ead52e720174",
+ "checked": "2026-12-03T09:48:21.534Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 14,
+ "reports": {
+  "ex17-armd-bde-advance-A": {
+   "task": "advance",
+   "title": "Armd Bde Advance to Contact: read as drawn, 0 fail, 0 warn",
+   "read": [
+    "10 of its symbols read by their roles: Axis, Adv Gd, RL 1, SP, C Tps, Flank Gd, Flank Gd, Van Gd, Main Gd, Main Body",
+    "Read as drawn: nothing moved, no site searched; the build's rows"
+   ],
+   "unclear": [],
+   "posns": [],
+   "slots": [],
+   "rows": [
+    {
+     "name": "Covering troops",
+     "st": "pass",
+     "reason": "6.0 km ahead of the Van Gd's head; Fig 2: 4.0 km-8.0 km (OoW Vol II Fig 2 p 9, read from the page text under the highlights). Mobile troops: the Recce Regt and / or a LAT Bn, to recce and seize bridges and defiles ahead (s4 para 2)"
+    },
+    {
+     "name": "Advance Guard",
+     "st": "pass",
+     "reason": "an Armr Regt group (s4 para 3b): the Van Gd 1.8 km behind the head, the Main Gd 5.0 km; Fig 2: the Van Gd about 3.5 km deep, the Main Gd about 3.0 km behind it (OoW Vol II Fig 2 p 9, read from the page text under the highlights)"
+    },
+    {
+     "name": "Main Body",
+     "st": "pass",
+     "reason": "its head 6.5 km behind the Van Gd's; Fig 2: straight behind the Advance Guard (3.5 km + 3.0 km = 6.5 km), 6.0 km deep (OoW Vol II Fig 2 p 9, read from the page text under the highlights). Not committed against minor opposition (s4 para 4)"
+    },
+    {
+     "name": "Flank guards",
+     "st": "pass",
+     "reason": "17.5 km and 17.5 km out from the axis; Fig 2: 15.0 km-20.0 km for the Armd Div (the Div's flank guards: no Bde figure is printed; OoW Vol II Fig 2 p 9, read from the page text under the highlights)"
+    },
+    {
+     "name": "Axis route",
+     "st": "pass",
+     "reason": "the axis as drawn (no way searched: its going and crossings read along it), the Main Body through the SP to the C Tps: 13.8 km against 12.5 km straight (1.10 times; warn over 1.5, E); 27 % on roads (Cl 60+ 2.2 km, class not recorded 1.5 km). Not a road route: the march table and the roads' classes are the Move Planner's"
+    },
+    {
+     "name": "Going on the axis",
+     "st": "pass",
+     "reason": "0 % of the 13.8 km is NO-GO for tracks (the bundle's tracked going, 20 m steps); the longest NO-GO stretch 0 m (warn over 200 m or 10 %, fail over 500 m: E)"
+    },
+    {
+     "name": "Crossings on the axis",
+     "st": "pass",
+     "reason": "1 water feature: Permanent water 3.9 km behind the SP: a Cl 60+ bridge. Tanks need Cl 60 (rules.json; Al-Khalid about 48 t); the mobile troops seize the bridges ahead (s4 para 2)"
+    },
+    {
+     "name": "Bounds",
+     "st": "unchecked",
+     "reason": "no bound drawn: set bounds by eye on the tactical features across the axis, a feature of importance on the map and on the ground where the troops halt and secure it (IC s58 para 4 p 242; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11))"
+    },
+    {
+     "name": "Report lines",
+     "st": "pass",
+     "reason": "RL 1 1.9 km ahead of the SP (read as drawn, at least 1.0 km apart wanted: as set; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11)). Between them: SP to RL 1 1.9 km"
+    },
+    {
+     "name": "Flank guards' ground",
+     "st": "pass",
+     "reason": "the left flank guard on Cropland; the right flank guard on Built-up area (SLOW-GO for tracks)"
+    }
+   ],
+   "groups": [],
+   "enemy": null,
+   "terrain": null,
+   "threat": null,
+   "frame": null,
+   "fit": null,
+   "whatIf": null,
+   "confirm": [
+    "The march on the roads (the march table, the roads' and bridges' classes): the Move Planner",
+    "Halting areas along the axis"
+   ],
+   "assumptions": [],
+   "mapped": null,
+   "pending": false
+  }
+ }
+}

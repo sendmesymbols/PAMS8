@@ -707,6 +707,19 @@ MS/
   the Aprc text; map `atk-boats`, `x-*`. Examples ex15 (Bn by night) and ex16 (Bde by moonlight through a minefield) on
   the UBDC, H on the water (`pivotRole: 'xTgt'`). Agreement `agree_cross_test.go` with `PlanCrossing` (0 min apart).
   `MovementGuideWater.chainLine` no longer folds a canal onto itself. `run.mjs` 451 (529 with the service), `doctrine.mjs` 658.
+  **Phase 12** (3 Dec 2026, the advance to contact; `23-wargame.md` "Phase 12"): GeoCore model `advance` times a built
+  advance (`Course.advance`: axes, SP, echelons front first with their units and places at H, bounds / RLs) on the
+  ground stretch by stretch (WargameDoctrine `advance.rate` E: a road stretch at MoveDoctrine `road.speeds` with the
+  `road.halts`, SD Vol II p 14.1402, else the IPB rate for the going), each echelon from where it is at H keeping its
+  distance (`advance.order` E), the leading troops going on at bounds (`advance.boundHaltMin` input); contact with En posns
+  (the ORBAT's longest direct-fire reach, else `advance.meetM` 2000 m E) and the En moving toward it, the rear elements up
+  (IC s61 p 261), the water on the axis (C Tps hold the crossings alone; a bridge below Cl 50 or unrecorded holds the
+  tracks and asks its class), the light; findings `f-adv-<c>-<axis>*`. Gather `readAdvance` (built `-advance-` recipes;
+  the axis run on past its head; flank guards not timed); on an advance En posns drawn hold their ground (`wayForce`:
+  out of the En options' moving force). THE ADVANCE in the Aprc text; map `adv-*`. Examples ex17 (Armd Bde) and ex18 (Bn
+  Adv Gd), fitted on the ground by the harness (`fitAdvances`, `/fits`, `terrain-checks/<id>.fit.json`, placed by
+  `placerMerc`). Agreement `agree_adv_test.go` with `PlanAdvance.advanceSerial` (worst 0.11 min an hour). `run.mjs` 499
+  (584 with the service), `doctrine.mjs` 705.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

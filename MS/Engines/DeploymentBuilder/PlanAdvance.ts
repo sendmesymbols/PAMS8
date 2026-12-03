@@ -825,6 +825,22 @@ export function advanceBookRows(lines: { label: string; s: number }[], hAt: stri
   return rows;
 }
 
+/**
+ * One serial of the advance's march as advanceMarch hands it to the Move Planner's road engine: the speeds for columns
+ * with tanks on good roads, the road density, both day and night, the halts after each run of driving. Exported for the
+ * wargame's agreement fixtures (tools/wargame-test/fixtures.mjs), which time invented marches with it.
+ */
+export function advanceSerial(id: string, name: string, vehicles: number, path: LngLat[], startMs: number, points: { name: string; s: number }[], R: MvRoadRules): MvSerialIn {
+  const [vd, vn] = speedFor('good', true, R);
+  const dens = densityFor('road', R);
+  return {
+    id, name, vehicles, speedDay: vd, speedNi: vn, densDay: dens.day, densNi: dens.night,
+    path: mkPath(path), startMs, window: { kind: 'both' },
+    halts: { mode: 'running', runMin: R.shortRunMin, haltMin: R.shortHaltMin, longEvery: R.longEvery, longMin: R.longHaltMin, clockFirstAtMin: R.clockFirstAtMin, clockEveryMin: R.clockEveryMin },
+    densityHalt: false, points,
+  };
+}
+
 export function advanceMarch(axis: AdvAxis, lines: { label: string; s: number }[], f: FitFrame, doc: DoctrineSet, march: AdvMarch, hAt: 'first' | 'last' | 'now' = 'first', nowMs: number = Date.now()): Check {
   const F = advanceFigures(doc), R = march.rules;
   const [vd, vn] = speedFor('good', true, R);
@@ -845,12 +861,7 @@ export function advanceMarch(axis: AdvAxis, lines: { label: string; s: number }[
     const back = i === 0 ? 0 : F.body;
     const s0 = Math.max(0, axis.spAt - back);
     const pts = [...(axis.spAt - s0 > 1 ? [{ name: 'SP', s: axis.spAt - s0 }] : []), ...lines.map((l) => ({ name: l.label.replace(/ \(.*$/, ''), s: l.s - s0 })).filter((q) => q.s > 1)];
-    const ser: MvSerialIn = {
-      id: `adv${i}`, name: s.name, vehicles: s.vehicles, speedDay: vd, speedNi: vn, densDay: dens.day, densNi: dens.night,
-      path: mkPath(from(axis.path, s0).map(ll)), startMs: H, window: { kind: 'both' },
-      halts: { mode: 'running', runMin: R.shortRunMin, haltMin: R.shortHaltMin, longEvery: R.longEvery, longMin: R.longHaltMin, clockFirstAtMin: R.clockFirstAtMin, clockEveryMin: R.clockEveryMin },
-      densityHalt: false, points: pts,
-    };
+    const ser = advanceSerial(`adv${i}`, s.name, s.vehicles, from(axis.path, s0).map(ll), H, pts, R);
     const run = simulate(ser, light, R);
     const at = (q: number) => hPlus((dueAt(run, q) - H) / 60000);
     const halts = run.stops.filter((x) => x.kind === 'SH' || x.kind === 'LH');

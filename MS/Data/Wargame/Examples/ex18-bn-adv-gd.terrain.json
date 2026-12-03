@@ -1,0 +1,521 @@
+{
+ "contract": 1,
+ "name": "Example 18: Bn as the Adv Gd (Pasrur, toward Chawinda) (gates with the terrain)",
+ "kind": "adv",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.617777,
+    32.260242
+   ],
+   [
+    74.753818,
+    32.260242
+   ],
+   [
+    74.753818,
+    32.432667
+   ],
+   [
+    74.617777,
+    32.432667
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "07:00",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 30,
+  "dDay": "2026-12-10"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "Van Gd",
+   "mover": "dismounted",
+   "at": [
+    74.658765,
+    32.303861
+   ],
+   "sidc": "10031000151211000000",
+   "echelon": "15",
+   "role": "vanGd",
+   "orbatUnit": "inf-coy-std-rifle"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "Tks (Van Gd)",
+   "mover": "tracked",
+   "at": [
+    74.661734,
+    32.30393
+   ],
+   "sidc": "10031000141205000000",
+   "echelon": "14",
+   "role": "vanTk"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "ATGM",
+   "mover": "dismounted",
+   "at": [
+    74.655571,
+    32.303385
+   ],
+   "sidc": "10031500001112000000",
+   "role": "atgm"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "Bn HQ",
+   "mover": "dismounted",
+   "at": [
+    74.653487,
+    32.294294
+   ],
+   "sidc": "10031000001211000000",
+   "role": "bnHq"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "81 mm Mor",
+   "mover": "dismounted",
+   "at": [
+    74.649956,
+    32.293208
+   ],
+   "sidc": "10031500001114020000",
+   "role": "mor"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "Main Gd",
+   "mover": "dismounted",
+   "at": [
+    74.649669,
+    32.287373
+   ],
+   "sidc": "10031000001211000000",
+   "role": "mainGd"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "En Pl",
+   "mover": "dismounted",
+   "at": [
+    74.684385,
+    32.346039
+   ],
+   "sidc": "10061010141211000000",
+   "echelon": "14",
+   "outline": [
+    [
+     74.6853,
+     32.346422
+    ],
+    [
+     74.686032,
+     32.345836
+    ],
+    [
+     74.685432,
+     32.345003
+    ],
+    [
+     74.684048,
+     32.345429
+    ],
+    [
+     74.682773,
+     32.34605
+    ],
+    [
+     74.683142,
+     32.346975
+    ],
+    [
+     74.684144,
+     32.346877
+    ]
+   ],
+   "role": "en",
+   "orbatUnit": "en-inf-rifle-pl",
+   "confidence": "templated"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "Armd Sqn",
+   "mover": "tracked",
+   "at": [
+    74.721926,
+    32.405536
+   ],
+   "sidc": "10061010151205000000",
+   "echelon": "15",
+   "role": "en",
+   "orbatUnit": "en-armd-regt-afv-sqn",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Bn Adv Gd, one up",
+   "planId": "ex18-bn-adv-gd-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "gates": [
+    {
+     "name": "Vanguard",
+     "st": "pass",
+     "reason": "a Coy group with a Sec of the Bn mortars, an assault pioneer Sec, the ATGM Pl, tanks and the FOO if allotted (IBB S33 para 3 p 138), its tail about 550 m behind its head at the SP; by day its gaps are reckoned in time, not space, by the speed, the En and the country, so that nothing drifts into action unaware or piecemeal (IBB p 138 para 4; IC s61 para 6 p 261); in open country with good visibility the leading Coy may be strung on the road as long as 1.1 km-1.4 km (IC s61 para 7 p 261; Fig 12's 500-600 m is the night formation); scouts 75-150 m ahead of the point Sec, the point Sec 150 / 200 m ahead of the Pl R Gp (IC s61 para 5 p 259)"
+    },
+    {
+     "name": "Main Gd",
+     "st": "pass",
+     "reason": "its head 900 m behind the vanguard's tail: by day the gap is set in time by the speed, the En and the country (IBB p 138 para 4); the follow-up Coys on foot in Secs along the road, a Pl about every 100-300 m (p 139 para 9 b)"
+    },
+    {
+     "name": "Bn spread",
+     "st": "pass",
+     "reason": "the main guard 2.3 km behind the SP: by day in open country with good visibility the Bn may be spread over 3.0 km-5.0 km at most (IC s61 para 7 p 261); the rear elements close in when the forward elements meet the En, still out of his direct fire (para 7)"
+    },
+    {
+     "name": "Bn HQ",
+     "st": "pass",
+     "reason": "1.5 km behind the SP: one bound behind the rear troops of the vanguard; with two vanguards, behind the one that gives the best control (MIB p 81 para 22 b); commanders well forward to react quickly (MIB p 81 a)"
+    },
+    {
+     "name": "Tanks",
+     "st": "pass",
+     "reason": "in the vanguard: tanks always in the vanguard, by day and by night (MIB p 82 para 22 e); never infantry carried on the leading tanks (IBB p 139 para 7); who leads, tanks or infantry, by the country (MIB p 82 f; read with the ground)"
+    },
+    {
+     "name": "Mortars, ATGM, RR",
+     "st": "pass",
+     "reason": "the Mor Pl 1.7 km, the ATGM 450 m behind the SP: the mortar platoon well forward in the order of march to support the vanguard; the ATGM Pl and the RRs well forward, detachments interspersed in the column and with the flank security (MIB p 82 para 22 g, h); by night a Sec of 81 mm with the vanguard, the Pl less it at the head of the main guard (IBB Fig 12 p 150)"
+    },
+    {
+     "name": "Flank clearance",
+     "st": "pass",
+     "reason": "by day in open country the Bn clears at least 800 m either side of the axis (IBB S32 para 2 i (1) p 133): the axis band laid 1.6 km wide; the vanguard well dispersed either side of the road against small arms fire from the flanks (p 139 para 9 a); a point Pl that cannot clear the En deploys into a fire base about 450-550 m wide for the Coy's attack (IC s63 para 15 p 276)"
+    },
+    {
+     "name": "Axis route",
+     "st": "pass",
+     "reason": "the axis as drawn (no way searched: its going and crossings read along it), the Main Body through the SP to the C Tps: 9.1 km against 8.5 km straight (1.08 times; warn over 1.5, E); 10 % on roads (class not recorded 500 m, below Cl 50 320 m, Cl 60+ 40 m, Cl 50-59 20 m). Not a road route: the march table and the roads' classes are the Move Planner's"
+    },
+    {
+     "name": "Going on the axis",
+     "st": "pass",
+     "reason": "0 % of the 9.1 km is NO-GO for tracks (the bundle's tracked going, 20 m steps); the longest NO-GO stretch 0 m (warn over 200 m or 10 %, fail over 500 m: E)"
+    },
+    {
+     "name": "Crossings on the axis",
+     "st": "pass",
+     "reason": "the axis crosses no water the bundle shows"
+    },
+    {
+     "name": "Bounds",
+     "st": "unchecked",
+     "reason": "no bound drawn: set bounds by eye on the tactical features across the axis, a feature of importance on the map and on the ground where the troops halt and secure it (IC s58 para 4 p 242; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11))"
+    },
+    {
+     "name": "Report lines",
+     "st": "pass",
+     "reason": "RL 1 360 m ahead of the SP; RL 2 1.7 km ahead of the SP; RL 3 4.2 km ahead of the SP; RL 4 5.9 km ahead of the SP (read as drawn, at least 1.0 km apart wanted: as set; bounds and report lines are control measures of the advance (OoW Vol II s4 para 8 p 11)). Between them: SP to RL 1 360 m, RL 1 to RL 2 1.3 km, RL 2 to RL 3 2.6 km, RL 3 to RL 4 1.6 km"
+    },
+    {
+     "name": "Who leads",
+     "st": "pass",
+     "reason": "5 % of the band 800 m either side of the axis over the first 2 km is trees, orchards or built-up area (mixed over 10 %, close over 40 %, E): open country: tanks lead, the infantry one bound behind (MIB p 82 f (3))"
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null,
+   "advance": {
+    "axes": [
+     {
+      "id": "a1",
+      "label": "Axis",
+      "line": [
+       [
+        74.649669,
+        32.287373
+       ],
+       [
+        74.649782,
+        32.287931
+       ],
+       [
+        74.656477,
+        32.293735
+       ],
+       [
+        74.656992,
+        32.303892
+       ],
+       [
+        74.657679,
+        32.304037
+       ],
+       [
+        74.660769,
+        32.306649
+       ],
+       [
+        74.662485,
+        32.309261
+       ],
+       [
+        74.663,
+        32.310421
+       ],
+       [
+        74.663,
+        32.314193
+       ],
+       [
+        74.664202,
+        32.315934
+       ],
+       [
+        74.670038,
+        32.320867
+       ],
+       [
+        74.670038,
+        32.324058
+       ],
+       [
+        74.670553,
+        32.325509
+       ],
+       [
+        74.670553,
+        32.335662
+       ],
+       [
+        74.684458,
+        32.347845
+       ],
+       [
+        74.685144,
+        32.349875
+       ],
+       [
+        74.687033,
+        32.353065
+       ],
+       [
+        74.687033,
+        32.354806
+       ],
+       [
+        74.68545,
+        32.357313
+       ]
+      ],
+      "sp": [
+       74.66,
+       32.3061
+      ],
+      "echelons": [
+       {
+        "id": "u2",
+        "label": "Tks (Van Gd)",
+        "units": [
+         "u2"
+        ],
+        "at": [
+         74.661734,
+         32.30393
+        ],
+        "role": "vanTk"
+       },
+       {
+        "id": "u1",
+        "label": "Van Gd",
+        "units": [
+         "u1"
+        ],
+        "at": [
+         74.658765,
+         32.303861
+        ],
+        "role": "vanGd"
+       },
+       {
+        "id": "u3",
+        "label": "ATGM",
+        "units": [
+         "u3"
+        ],
+        "at": [
+         74.655571,
+         32.303385
+        ],
+        "role": "atgm"
+       },
+       {
+        "id": "u4",
+        "label": "Bn HQ",
+        "units": [
+         "u4"
+        ],
+        "at": [
+         74.653487,
+         32.294294
+        ],
+        "role": "bnHq"
+       },
+       {
+        "id": "u5",
+        "label": "81 mm Mor",
+        "units": [
+         "u5"
+        ],
+        "at": [
+         74.649956,
+         32.293208
+        ],
+        "role": "mor"
+       },
+       {
+        "id": "u6",
+        "label": "Main Gd",
+        "units": [
+         "u6"
+        ],
+        "at": [
+         74.649669,
+         32.287373
+        ],
+        "role": "mainGd"
+       }
+      ],
+      "lines": [
+       {
+        "id": "rl1",
+        "label": "RL 1 road",
+        "kind": "rl",
+        "line": [
+         [
+          74.669276,
+          32.305674
+         ],
+         [
+          74.655016,
+          32.3117
+         ]
+        ]
+       },
+       {
+        "id": "rl2",
+        "label": "RL 2 road",
+        "kind": "rl",
+        "line": [
+         [
+          74.673416,
+          32.314194
+         ],
+         [
+          74.662143,
+          32.323721
+         ]
+        ]
+       },
+       {
+        "id": "rl3",
+        "label": "RL 3 road",
+        "kind": "rl",
+        "line": [
+         [
+          74.680604,
+          32.334774
+         ],
+         [
+          74.66933,
+          32.344299
+         ]
+        ]
+       },
+       {
+        "id": "rl4",
+        "label": "RL 4 road",
+        "kind": "rl",
+        "line": [
+         [
+          74.692793,
+          32.347741
+         ],
+         [
+          74.678534,
+          32.353764
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "Main Attk Armr (drawn)",
+   "force": [
+    "e2"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.71968,
+      32.40147
+     ],
+     [
+      74.706525,
+      32.381894
+     ],
+     [
+      74.693369,
+      32.362314
+     ]
+    ]
+   },
+   "prior": 1
+  }
+ ],
+ "success": [],
+ "inputs": []
+}

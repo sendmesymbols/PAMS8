@@ -1198,6 +1198,8 @@ export class WargameBoard {
         // Phase 10: a withdrawal's or delay's groups and the posns it goes back through (shown only when one is read)
         + (c.wdrGroups != null ? `<div class="ms-wg-num" title="Groups that go back on their own times: forward Coys, depth and reserve, rear parties, the covering troops (by night); each Coy and hop (by day, in a delay)"><b>${c.wdrGroups}</b>Wdr groups</div>`
           + `<div class="ms-wg-num" title="Posns gone back through or held: the intermediate posns, the new posn, the delay posns"><b>${c.wdrPosns ?? 0}</b>Wdr posns</div>` : '')
+        + (c.advAxes != null ? `<div class="ms-wg-num" title="Axes of an advance to contact: each timed on the ground from H until contact"><b>${c.advAxes}</b>Advance axes</div>`
+          + `<div class="ms-wg-num" title="Echelons timed on the axes, front first: the C Tps, the Van Gd, the Main Gd, the Main Body ... (the flank guards are not timed)"><b>${c.advEchelons ?? 0}</b>Echelons</div>` : '')
         + `</div>`);
       const block = b.missing.filter((m) => m.blocking), soft = b.missing.filter((m) => !m.blocking);
       if (block.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>Needed before a run</b><ul class="ms-wg-ul">${block.map((m) => `<li>${esc(m.text)}${m.fix ? ` ${esc(m.fix)}` : ''}</li>`).join('')}</ul></div>`);

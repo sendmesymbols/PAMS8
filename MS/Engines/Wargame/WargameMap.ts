@@ -47,6 +47,9 @@ const GAP = [176, 110, 230];
 // Phase 11 (the crossing): the water obstacle (blue-green, thick), the boats' leg across it (blue, short dash); the bridge
 // site (blue square), a crossing place (hollow blue circle), a far-bank place that sees the crossing (hollow red circle).
 const WATER = [60, 150, 200];
+// Phase 12 (the advance to contact): the axis (blue, long dash), a bound or report line across it (grey); where the
+// leading troops make contact (hollow red diamond), the En unit or posn met (red circle), a water feature on the axis
+// (blue-green square).
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
   'wdr-foot': { c: OWN, width: 3, dash: 'dash' },
   'wdr-drive': { c: OWN, width: 4, dash: 'solid' },
@@ -56,6 +59,8 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'atk-assault': { c: OWN, width: 5, dash: 'solid' },
   'atk-boats': { c: OWN, width: 4, dash: 'short-dash' },
   'x-obstacle': { c: WATER, width: 6, dash: 'solid' },
+  'adv-axis': { c: OWN, width: 4, dash: 'long-dash' },
+  'adv-line': { c: GREY, width: 3, dash: 'solid' },
   seen: { c: SEEN, width: 5, dash: 'solid' },
   exposed: { c: EXPOSED, width: 5, dash: 'dash' },
   'en-way-after': { c: EN, width: 3, dash: 'dot' },
@@ -78,6 +83,9 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'x-bridge': { style: 'square', size: 13, c: OWN },
   'x-place': { style: 'circle', size: 12, c: OWN, hollow: true },
   'x-obs': { style: 'circle', size: 15, c: EN, hollow: true },
+  'adv-contact': { style: 'diamond', size: 16, c: EN, hollow: true },
+  'adv-en': { style: 'circle', size: 12, c: EN },
+  'adv-x': { style: 'square', size: 13, c: WATER },
   sensor: { style: 'triangle', size: 13, c: OWN },
   look: { style: 'circle', size: 14, c: OWN, hollow: true },
   'en-sensor': { style: 'triangle', size: 13, c: EN },

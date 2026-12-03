@@ -800,6 +800,76 @@ harness so the check's reading carries the width, and both files carry it; the g
 - **The agreement** compares the engineers' work begun at H in each light against the plan check's, not the model's
   own start and pro rata light (its rulings on top); `workTimes` and `lanesDone` are the one place both are worked.
 
+## Phase 12: the advance to contact (3 Dec 2026)
+
+Until now an advance built by the Intelligent Deployment tab (`bde-advance-armd` the Armd Bde of OoW Vol II Fig 2,
+`bn-advance-one-up` a Bn as the Adv Gd, `div-advance-inf` an Inf Div on one axis, `div-advance-two-bde` an Armd Div on
+two axes) was read by Gather as gates only: its Check my plan is `task: 'advance'` with rows and no groups, so nothing
+was timed and nothing met the En. Phase 12 times it from H to contact. The user's choices (3 Dec 2026): the rate along
+the axis is **the ground**, stretch by stretch (`WargameDoctrine advance.rate`, E: a road stretch at the column's road
+speed with the road rules' halts, any other at the IPB rate for the mover over the going, wet ground and the light; the
+plan check's March row times the whole axis as a good road); contact is **with the En posns on the map and the En
+moving toward the advance** (`advance.contact`, E); **the leading troops go on at a bound** (`advance.boundHalt`, E:
+IC s58 para 4 p 242 prints no time for securing one), a halt there only as the user's input `wargame.inputs`
+`advance.boundHaltMin`. A race, not a fight: what happens at contact is not judged.
+
+**What it answers** (service model `advance`, findings `f-adv-<course>-<axis>...`; GeoCore `docs/wargame.md` "The advance
+to contact"):
+- **The march on the axis** (`f-adv-<c>-<axis>`): each echelon (the C Tps, the Van Gd, the Main Gd, the Main Body; a
+  Bn's tanks, vanguard, ATGMs, Bn HQ, mortars and main guard) from where it is at H, the leading one at each bound and
+  report line and the end, how much of the axis is on roads, the halts (10 min after each 110 min running, SD Vol II p
+  14.1402; every third a 30 min long halt, the old Mov Plan code). Each echelon keeps at least its distance at H behind
+  the one ahead (`advance.order`, E).
+- **Contact** (`-contact`): when and where the leading troops first come within the reach of an En unit or posn (its
+  longest direct-fire weapon in the ORBAT; not known: `advance.meetM` 2000 m, E, said), or meet the lead of an En option
+  moving toward them; then when the Van Gd is there.
+- **Rear elements up** (`-up`): each echelon behind at the edge of the En's reach and how long after contact (IC s61
+  para 7 p 261).
+- **The water crossed** (`-x`): each water feature on the axis, when the C Tps are at it and when the Van Gd is, so how
+  long the C Tps hold it alone (OoW Vol II s4 p 10); a bridge a tracked column refuses (below Cl 50 or its class not
+  recorded) holds the tracked echelons there and asks for its class (the Finding view's Give the class box).
+- **The light** (`-light`): the leading troops' last bound before the next change of light, else how far along they are.
+
+**Gather** (`WargameScenario.ts`, `readAdvance`, `isAdvanceRecipe`): a course whose built recipe is an advance gets
+`advance` from its symbols' roles: each axis as the tab routed it (its CTRL_PTS, read from the end toward the leading
+troops as the head; as built it ends at the leading troops, so Gather runs it straight on past the head to 2 km past
+the farthest En ahead, or 10 km with no En, said), the SP (else the leading echelon's place), the echelons in order
+along the axis front first (each unit on the axis nearest it within 2 km; the flank guards are not timed, their routes
+are not drawn, said), the bounds and report lines on the axis each crosses. An armoured advance's units with no mover in
+the symbol go tracked (said). **On an advance an En posn drawn holds its ground** (`wayForce`): a unit read with an
+outline is left out of the En options' moving force, so the advance meets it where it stands; all stay in the force only
+when no other En unit is left to move. The scenario's kind `adv`; Start counts *Advance axes* and *Echelons*. No advance
+is read from symbols alone: an advance drawn by hand (no built recipe) is not read.
+
+**The board**: the battle clock's Own lane carries each echelon's march, the En lane the contact; map styles `adv-axis`
+(blue long dash), `adv-line` (grey), `adv-contact` (hollow red diamond), `adv-en` (red circle), `adv-x` (blue-green
+square). Copy for the Aprc and Send to the Aprc carry THE ADVANCE as its own heading.
+
+**Examples**, laid on the ground as the tab lays them: `make-examples.mjs` writes each plan's fit request
+(`terrain-checks/<id>.fit-request.json`); the harness (`fitAdvances` in `terrain-checks.browser.ts`) fits it with the
+tab's own `_fitOne` (the axis routed for tracks, the bounds on the water ahead, report lines on the lateral roads,
+halting areas) and posts it to the receiver's `/fits` (`terrain-checks/<id>.fit.json`); `make-examples.mjs` then places
+the fitted items in the tab's frame (`placerMerc`) and the terrain check reads them as an advance. Both files carry no
+geometry gates (an advance is read with the terrain):
+
+| Example | Plan | Played (seed 7, book run) |
+|---|---|---|
+| ex17 Armd Bde advance to contact (Kasur, toward Khem Karan) | `bde-advance-armd`: C Tps, Van Gd, Main Gd, Main Body; an En Coy posn beyond a canal about 10 km ahead, an En Armd Regt moving up | the C Tps within reach of the En Coy 9.0 km past the SP at H+0:06, the Van Gd there at H+0:27; Main Gd H+0:37, Main Body H+0:40; the canal's bridge of unrecorded class holds the tracked column (its class asked); 9 gates pass, Bounds unchecked (no water ahead on the fitted axis) |
+| ex18 Bn as the Adv Gd (Pasrur, toward Chawinda) | `bn-advance-one-up`: Tks, Van Gd, ATGM, Bn HQ, 81 mm Mor, Main Gd; an En Pl posn about 5 km up the axis, an En Armd Sqn moving down it | RL 1-4 at H+0:01 to H+0:15; the tanks within reach of the En Pl 3.2 km past the SP at H+0:08, the Van Gd 45 min after; the Main Gd up at H+1:28; 12 gates pass, Bounds unchecked |
+
+**Changed from the plan on the way**:
+- **The examples are fitted on the ground** (above): straight axes from the recipe crossed water with no bridge and
+  every echelon was held at it.
+- **En posns hold their ground** (`wayForce`): Gather put every En unit into the options' force, so a posn was never met
+  where it stood and ex17 had no contact.
+- **A foe of unknown reach** is met within `advance.meetM`, as a moving lead of unknown reach: "reached at it" meant a
+  point foe was never reached. `WargameDoctrine advance.meetM` and `contact` say so.
+- **The road halts cite their book**: `MoveDoctrine road.halts` carries SD Vol II p 14.1402 (verify.py: found, PDF p
+  722) and the long halt its source (the old code); before, the service's doctrine check refused them and the columns
+  marched without halts. Only the advance reads them.
+- **The agreement** (`fixtures.mjs` `advances`, GeoCore `TestAgreementAdvance`): `PlanAdvance.advanceSerial` is
+  exported for it (the serial the March row moves, unchanged); 10 invented marches, worst 0.11 min an hour.
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -825,7 +895,7 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/WargameSettingsManifest.ts`, `WargameSettingsWidget.ts` | Settings, Ctrl+K |
 | `MS/Data/Wargame/Examples/` | Example plans (`exN.plan.json`) and their scenarios (`exN.json`; a defence example also `exN.terrain.json`, gated by the terrain check), with `index.json`, offered in the Start view's Play list |
 | `tools/wargame-test/make-examples.mjs` | Writes the examples: doctrinal plans at real places and your own plans, gated by Check my plan per course; a defence example's moves from its terrain check |
-| `tools/wargame-test/terrain-checks.mjs`, `terrain-checks.browser.ts`, `terrain-checks/` | Part C, dev only: the receiver, the harness script, and the examples' Check my plan reports with the terrain (the defences, the withdrawals, and since Phase 11 the crossings, read as crossings) |
+| `tools/wargame-test/terrain-checks.mjs`, `terrain-checks.browser.ts`, `terrain-checks/` | Part C, dev only: the receiver, the harness script, and the examples' Check my plan reports with the terrain (the defences, the withdrawals, since Phase 11 the crossings, read as crossings, and since Phase 12 the advances); for an advance also its fit on the ground (`fitAdvances`, `/fits`, `<id>.fit.json` from `<id>.fit-request.json`) |
 
 ## Tests
 
@@ -911,4 +981,23 @@ taken, a job across dark into moonlight pro rata, the Cl 50 raft for an infantry
 first light, the landing past the bund), `geo/moon_test.go` (the moon at known eclipses), `model/agree_cross_test.go`
 (the agreement: boats, raft, bridge, tanks and lanes within 0.5 min; 0.000 min apart on the 8 cases),
 `run/phase11_test.go` (the same bytes at 1 and 8 workers), `contract/crossing_test.go`. Every earlier example (25
+files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7, one run).
+
+Phase 12 in `run.mjs` (499 checks; 584 with the service): an advance recipe by its id; a built Armd Bde advance
+gathered with its axis (tail to head, run on past the head to 2 km past the En or 10 km with none, said; an axis drawn
+on past the leading troops taken as drawn), SP, echelons front first by role, bound and report line; the flank guards
+not timed, said; an armoured advance's C Tps with no mover tracked; a Bn Adv Gd's order of march (the tanks tracked,
+the Van Gd on foot); an Armd Div on two axes, each unit on one axis at most; no axis on the map listed; the earlier
+examples carry no advance; an En posn drawn held out of the En options' moving force on an advance, and kept in it
+when no other En unit is left to move; the two advance examples
+(their fits routed, their echelons, ex18's report lines on the roads), read by the terrain check as advances (Axis
+route, Going and Crossings on the axis pass) with no geometry gates; THE ADVANCE in the Aprc text; with the service,
+ex17's and ex18's book runs (the march, contact with the En posn by the leading troops, the rear elements up, the light;
+ex17's canal bridge of unrecorded class holding the tracks with its ask). `doctrine.mjs` 705. `fixtures.mjs` writes 10
+advances (`PlanAdvance.advanceSerial` through `MoveRoad.simulate` on invented straight axes 15-160 km, by day, by
+night and across last light). `advance.mjs` 60, `moveplan-test/run.mjs` 70 unchanged. GeoCore: `model/phase12_test.go`
+(the march by hand on GO, a road stretch and SLOW-GO, the halts, contact with a posn at its reach and one of unknown
+reach, a moving En met, an unrecorded bridge holding the tracks, the bound halt input, by night, no advance drawing
+nothing), `model/agree_adv_test.go` (the agreement: the head at each point within 1 min an hour; worst 0.11),
+`run/phase12_test.go` (the same bytes at 1 and 8 workers), `contract/advance_test.go`. Every earlier example (29
 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7, one run).

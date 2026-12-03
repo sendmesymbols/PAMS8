@@ -1,0 +1,14 @@
+{
+ "id": "ex18-bn-adv-gd",
+ "at": [
+  74.66,
+  32.3061
+ ],
+ "brg": 25,
+ "courses": [
+  {
+   "planId": "ex18-bn-adv-gd-A",
+   "recipe": "bn-advance-one-up"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "id": "ex17-armd-bde-advance",
+ "at": [
+  74.428,
+  31.082
+ ],
+ "brg": 60,
+ "courses": [
+  {
+   "planId": "ex17-armd-bde-advance-A",
+   "recipe": "bde-advance-armd"
+  }
+ ]
+}

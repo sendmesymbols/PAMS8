@@ -213,6 +213,34 @@
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex16-bde-crossing.terrain.json"
+  },
+  {
+   "id": "ex17-armd-bde-advance",
+   "file": "ex17-armd-bde-advance.json",
+   "plan": "ex17-armd-bde-advance.plan.json",
+   "name": "Example 17: Armd Bde advance to contact (Kasur, toward Khem Karan)",
+   "kind": "adv",
+   "courses": 1,
+   "about": "An Armd Bde leads an Armd Div's advance to contact as OoW Vol II Fig 2 draws it, laid on the ground as the Intelligent Deployment tab lays it (the axis routed for tracks over a Cl 60 bridge): the C Tps 6 km ahead, the Adv Gd (Van Gd and Main Gd), the Main Body behind, the flank guards out (not timed). An En Coy holds a posn beyond a canal about 10 km ahead, covering its bridge (of unrecorded class); an En Armd Regt moves up from beyond to meet the advance.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex17-armd-bde-advance.terrain.json"
+  },
+  {
+   "id": "ex18-bn-adv-gd",
+   "file": "ex18-bn-adv-gd.json",
+   "plan": "ex18-bn-adv-gd.plan.json",
+   "name": "Example 18: Bn as the Adv Gd (Pasrur, toward Chawinda)",
+   "kind": "adv",
+   "courses": 1,
+   "about": "A Std Inf Bn as the advanced guard of its Bde (IBB pp 133-150), laid on the ground as the Intelligent Deployment tab lays it (the axis routed for tracks, report lines on the lateral roads): a Coy group as the vanguard with a Tp of tanks, the ATGMs, Bn HQ and the mortars, the main guard behind. An En Pl holds a posn about 5 km up the axis; an En Armd Sqn moves down it to meet the advance.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex18-bn-adv-gd.terrain.json"
   }
  ]
 }

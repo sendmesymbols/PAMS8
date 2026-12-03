@@ -12,6 +12,8 @@
 //   crossings PlanCrossing through PlanFit.fitLayout (Phase 11): IBB Annex Q's timeline (the boats' waves, the raft, the
 //           bridge set and its time, the tanks by the Cl 50 bridge or raft, the lanes) within 0.5 min, the engineers
 //           from H, by day, moonlight and dark night (GeoCore's TestAgreementCrossing in internal/wargame/model)
+//   advances PlanAdvance.advanceSerial through MoveRoad.simulate (Phase 12): the advance's march, the head at each point
+//           and the end within 1 min an hour (GeoCore's TestAgreementAdvance in internal/wargame/model)
 // Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
 //   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
 //   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/... -run Agreement
@@ -375,6 +377,48 @@ const crossings = [];
   }
 }
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings }));
+// ── Phase 12: the advance's march. PlanAdvance.advanceSerial (the serial the plan check's March row moves) through the
+// Move Planner's road engine (MoveRoad.simulate) on invented marches: a straight axis north from a real place, the head
+// at the SP at H (an invented local time), invented road rules (the column speeds with tanks on a good road, the halts
+// after each run of driving, every third a long one), by the light at the head (civil twilight). GeoCore's
+// TestAgreementAdvance times the same marches with the advance model's own march (advMarch) on stretches all on a good
+// road, by its own light at the SP, and requires the head at each point and at the end within 1 min an hour. ──
+const PA = await import('../../MS/Engines/DeploymentBuilder/PlanAdvance.ts');
+const MR = await import('../../MS/Engines/MovePlanner/MoveRoad.ts');
+const MT = await import('../../MS/Engines/MovePlanner/MoveTime.ts');
+const advR = MR.roadRulesFrom({ road: {
+  speeds: { allTypes: { good: [24, 18], hilly: [18, 12], bad: [16, 12] }, exclTanks: { good: [36, 28], hilly: [26, 18], bad: [22, 16] } },
+  density: { byKind: { road: { day: 15, night: 25 } } },
+  halts: { short: { runMin: 110, haltMin: 10 }, long: { every: 3, haltMin: 30 } },
+} });
+const [advDay, advNight] = MR.speedFor('good', true, advR);
+const advances = [];
+[
+  [74.3, 31.5, '2026-12-04', '05:00'], [73.1, 33.6, '2026-03-20', '16:30'], [71.5, 29.2, '2026-06-21', '18:40'],
+  [67.0, 24.9, '2026-09-23', '06:00'], [70.3, 28.4, '2026-01-15', '04:10'], [72.4, 34.8, '2026-07-01', '13:00'],
+  [74.6, 32.4, '2026-12-10', '16:00'], [66.9, 30.2, '2026-05-10', '03:30'], [68.4, 26.3, '2026-02-02', '17:20'],
+  [73.0, 30.6, '2026-10-30', '09:00'],
+].forEach(([lon, lat, date, hLocal], k) => {
+  // 15 to 90 km; the last one 160 km by day (two short halts and a long one)
+  const lengthM = k === 9 ? 160000 : 15000 + Math.floor(rnd() * 6) * 15000;
+  const path = [];
+  for (let s = 0; s < lengthM; s += 5000) path.push([lon, lat + s / 111195]);
+  path.push([lon, lat + lengthM / 111195]);
+  const clock = MT.clockFrom(date, 300);
+  const light = new MT.LightBook(clock, 'civil');
+  const H = MT.atLocal(clock, 0, MT.parseHHMM(hLocal));
+  const probe = MR.simulate(PA.advanceSerial('adv', 'Adv Gd', 20, path, H, [], advR), light, advR);
+  const pts = [0.2 + rnd() * 0.2, 0.45 + rnd() * 0.2, 0.7 + rnd() * 0.25].map((f, i) => ({ name: `P${i + 1}`, s: Math.round(probe.lengthM * f) }));
+  const run = MR.simulate(PA.advanceSerial('adv', 'Adv Gd', 20, path, H, pts, advR), light, advR);
+  const min = (s) => (MR.dueAt(run, s) - H) / 60000;
+  advances.push({
+    name: `advance ${k} (${date} ${hLocal})`, date, hLocal, utcOffsetH: 5, sp: [lon, lat], lengthM: run.lengthM,
+    speeds: [advDay, advNight], halts: { runMin: advR.shortRunMin, haltMin: advR.shortHaltMin, longEvery: advR.longEvery, longMin: advR.longHaltMin },
+    points: pts.map((q) => q.s),
+    out: { headMin: pts.map((q) => min(q.s)), endMin: min(run.lengthM), halts: run.stops.filter((x) => x.kind === 'SH' || x.kind === 'LH').map((x) => x.kind) },
+  });
+});
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings, advances }));
 const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
-console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals and ${crossings.length} crossings written to ${out}`);
+console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals, ${crossings.length} crossings and ${advances.length} advances written to ${out}`);

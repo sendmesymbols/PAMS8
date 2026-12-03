@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { AirAvenue, Attack, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
+import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -188,7 +188,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number; advAxes?: number; advEchelons?: number };
 }
 
 const R = 6378137;
@@ -1288,6 +1288,172 @@ function readWithdrawal(
   function centreLL(r: LonLat[]): LonLat { return r7(midLL(r)); }
 }
 
+// ── Phase 12: the Own advance to contact, read from a built advance plan's symbols ─────────────────────────────────
+
+/** A built advance recipe (the Intelligent Deployment tab's advances: `-advance-` in the id, with its variant suffixes). */
+export const isAdvanceRecipe = (id: string | null | undefined): boolean => /(^|-)advance(-|$)/.test(String(id ?? ''));
+/** The advances led by armour (OoW Vol II Fig 2; an Armd Div on two axes): a unit whose symbol shows no mover is tracked. */
+const ARMD_ADVANCE = /^(bde-advance-armd|div-advance-two-bde)(-|$)/;
+/** The roles not timed on an axis: the flank guards 15-20 km out (their routes are not drawn). */
+const ADV_NOT_TIMED = new Set(['flankL', 'flankR']);
+/** The roles ahead and behind on an axis: the head is the end the first lie toward from the second. */
+const ADV_FRONT_ROLES = /^(ctps[LR]?|ldgPl|vanGd|vanTk)$/, ADV_REAR_ROLES = /^(mainGd|mainBody|bde[LR]|res|divTac|divHq)$/;
+/** A unit is on an axis within this distance of it (M: the plan lays its echelons on the axis). */
+const ADV_ON_AXIS_M = 2000;
+/**
+ * The axis as built ends at the leading troops (PlanAdvance.routeAxis: the Main Body to the SP to the C Tps): where the
+ * leading echelon is within ADV_EXTEND_WITHIN_M of the head, Gather runs the axis straight on in the direction of its
+ * last kilometre, to ADV_PAST_EN_M beyond the farthest En unit, posn or option within ADV_EN_ACROSS_M of that line, else
+ * ADV_NO_EN_M on, never past ADV_EXTEND_MAX_M (M: the method that lets the leading troops meet the En; said in the notes).
+ */
+const ADV_EXTEND_WITHIN_M = 1000, ADV_PAST_EN_M = 2000, ADV_EN_ACROSS_M = 5000, ADV_NO_EN_M = 10000, ADV_EXTEND_MAX_M = 30000;
+
+/** What Gather read of a course's advance, for the area and the counts. */
+interface AdvRead { pts: LonLat[]; axes: number; echelons: number }
+
+/**
+ * Phase 12: a course's advance from its built plan's symbols (pbRole): each axis (`axis`, or a Div's `axisL` / `axisR`,
+ * its CTRL_PTS, the head the end the leading troops lie toward from the rear ones), the SP, the echelons (each of the
+ * course's units on the axis nearest it within ADV_ON_AXIS_M, front first; the flank guards not timed), and the bounds
+ * `bd1`-`bd4` and report lines `rl1`-`rl4` on the axis they cross. An advance drawn by hand (no built recipe) is not read.
+ */
+function readAdvance(
+  c: Course, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, units: ScenarioUnit[], unitOfSym: Map<string, string>,
+  notes: string[], missing: Missing[],
+): AdvRead | null {
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const mine = syms.filter((s) => s.pts.length && c.planId && planOf(s) === c.planId);
+  const recipeId = mine.map((s) => s.pbRecipe ?? attrsOf.get(String(s.id))?.pbRecipe).find((r) => isAdvanceRecipe(r));
+  if (!recipeId) return null;
+  const axisSyms = mine.filter((s) => s.pbRole && /^axis[LR]?$/.test(s.pbRole) && s.pts.length >= 2);
+  if (!axisSyms.length) {
+    missing.push({ id: `adv-${c.id}`, text: `Course ${c.id} (${c.label}): its axis is not on the map, so its advance is not timed.`, fix: 'Place the plan again, or draw the axis.', blocking: false });
+    return null;
+  }
+  const ll = (pts: { x: number; y: number }[]) => pts.map(toLonLat);
+  const lat0 = toLonLat(axisSyms[0].pts[0])[1];
+  const F = flatAt(lat0);
+  const back = (q: XYm): LonLat => r7([q.x / (111320 * Math.cos(lat0 / DEG)), q.y / 110574]);
+  const courseUnits = units.filter((u) => u.side === 'own' && c.units.includes(u.id));
+  const symOfUnit = new Map<string, DrawnSymbol>();
+  for (const sy of syms) { const id = unitOfSym.get(String(sy.id)); if (id) symOfUnit.set(id, sy); }
+  // an armoured advance: a unit whose symbol shows no mover goes tracked (the plan check times every serial as a column
+  // with tanks)
+  if (ARMD_ADVANCE.test(String(recipeId))) {
+    const changed: string[] = [];
+    for (const u of courseUnits) {
+      const sy = symOfUnit.get(u.id);
+      if (sy && moverFor(sy, 'own').assumed && u.mover === 'dismounted') { u.mover = 'tracked'; changed.push(u.label); }
+    }
+    if (changed.length) notes.push(`Course ${c.id}'s advance is led by armour: ${changed.join(', ')} taken as tracked (no mover in the symbol${changed.length > 1 ? 's' : ''}).`);
+  }
+  // the axes, tail to head as drawn; the head turned toward the leading troops when the tail is nearer them
+  interface Ax { role: string; label: string; line: XYm[]; units: ScenarioUnit[] }
+  const lenOf = (l: XYm[]) => l.slice(1).reduce((a, q, i) => a + Math.hypot(q.x - l[i].x, q.y - l[i].y), 0);
+  const along = (l: XYm[], p: XYm): { s: number; d: number } => {
+    let best = { s: 0, d: Infinity }, acc = 0;
+    for (let i = 0; i + 1 < l.length; i++) {
+      const a = l[i], b = l[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
+      const t = L ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (L * L))) : 0;
+      const d = Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+      if (d < best.d) best = { s: acc + t * L, d };
+      acc += L;
+    }
+    return best;
+  };
+  const axes: Ax[] = axisSyms.map((sy) => ({ role: sy.pbRole!, label: (sy.label || '').trim() || 'Axis', line: ll(sy.pts).map(F), units: [] }));
+  // the units on the axes: each on the axis nearest it within ADV_ON_AXIS_M; the flank guards are not timed
+  const off: string[] = [], flanks: string[] = [];
+  for (const u of courseUnits) {
+    if (u.role && ADV_NOT_TIMED.has(u.role)) { flanks.push(u.label); continue; }
+    const p = F(u.at);
+    const best = axes.map((a) => ({ a, d: along(a.line, p).d })).sort((x, y) => x.d - y.d)[0];
+    if (!best || best.d > ADV_ON_AXIS_M) { off.push(u.label); continue; }
+    best.a.units.push(u);
+  }
+  // the head: the end the leading troops (C Tps, Ldg Pl, Van Gd) are toward from the rear (Main Gd, Main Body, the Bdes)
+  let turned = 0;
+  for (const a of axes) {
+    const mean = (re: RegExp) => { const s = a.units.filter((u) => re.test(u.role ?? '')).map((u) => along(a.line, F(u.at)).s); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null; };
+    const front = mean(ADV_FRONT_ROLES), rear = mean(ADV_REAR_ROLES);
+    if (front != null && rear != null && front < rear) { a.line = [...a.line].reverse(); turned++; }
+  }
+  if (turned) notes.push(`Course ${c.id}: ${turned > 1 ? `${turned} axes` : 'the axis'} read from the end toward the leading troops as the head.`);
+  // the axis run on past the leading troops to the En (M): the En units and posns, and the En options' ways in
+  const enPts: XYm[] = [];
+  for (const u of units) if (u.side === 'en') { enPts.push(F(u.at)); for (const q of u.outline ?? []) enPts.push(F(q)); }
+  for (const sy of syms) if (sy.side === 'enemy' && EN_WAY_KEYS[sy.key] && sy.pts.length >= 2) for (const q of ll(sy.pts)) enPts.push(F(q));
+  const ran: string[] = [];
+  for (const a of axes) {
+    if (!a.units.length) continue;
+    const L = lenOf(a.line);
+    const lead = Math.max(...a.units.map((u) => along(a.line, F(u.at)).s));
+    if (L - lead > ADV_EXTEND_WITHIN_M) continue;
+    // the direction of the last kilometre
+    const head = a.line[a.line.length - 1];
+    let k = a.line.length - 2, acc = 0;
+    while (k > 0 && acc + Math.hypot(a.line[k + 1].x - a.line[k].x, a.line[k + 1].y - a.line[k].y) < 1000) { acc += Math.hypot(a.line[k + 1].x - a.line[k].x, a.line[k + 1].y - a.line[k].y); k--; }
+    const from = a.line[Math.max(0, k)];
+    const dl = Math.hypot(head.x - from.x, head.y - from.y);
+    if (!dl) continue;
+    const dir = { x: (head.x - from.x) / dl, y: (head.y - from.y) / dl };
+    let far = -Infinity;
+    for (const q of enPts) {
+      const t = (q.x - head.x) * dir.x + (q.y - head.y) * dir.y, x = Math.abs((q.x - head.x) * dir.y - (q.y - head.y) * dir.x);
+      if (t > 0 && x <= ADV_EN_ACROSS_M) far = Math.max(far, t);
+    }
+    const ext = Math.min(ADV_EXTEND_MAX_M, Number.isFinite(far) ? far + ADV_PAST_EN_M : ADV_NO_EN_M);
+    a.line = [...a.line, { x: head.x + dir.x * ext, y: head.y + dir.y * ext }];
+    ran.push(`${a.label} by ${(ext / 1000).toFixed(1)} km${Number.isFinite(far) ? ` (${(ADV_PAST_EN_M / 1000).toFixed(0)} km past the farthest En ahead)` : ' (no En ahead)'}`);
+  }
+  if (ran.length) notes.push(`Course ${c.id}: the axis as built ends at the leading troops, so it is run straight on past its head: ${ran.join('; ')}.`);
+  if (flanks.length) notes.push(`Course ${c.id}: the flank guards (${flanks.join(', ')}) are not timed: their routes are not drawn.`);
+  if (off.length) notes.push(`Course ${c.id}: ${off.join(', ')} not on an axis (more than ${ADV_ON_AXIS_M / 1000} km from it), so not timed.`);
+  // the SP: the plan's (the nearest point of each axis to it), else the leading echelon's place
+  const spSym = mine.find((sy) => sy.pbRole === 'sp');
+  // the bounds and report lines, each on the axis it crosses (else the nearest)
+  const lineSyms = mine.filter((sy) => sy.pbRole && /^(bd|rl)\d$/.test(sy.pbRole) && sy.pts.length >= 2);
+  const out: AdvanceAxis[] = [];
+  const pts: LonLat[] = [];
+  let echN = 0;
+  for (const a of axes) {
+    if (!a.units.length) { notes.push(`Course ${c.id}: ${a.label} has no unit on it, so it is not timed.`); continue; }
+    const ech: AdvanceEchelon[] = a.units
+      .map((u) => ({ u, s: along(a.line, F(u.at)).s }))
+      .sort((x, y) => y.s - x.s)
+      .map(({ u }) => {
+        const e: AdvanceEchelon = { id: u.id, label: u.label, units: [u.id], at: r7(u.at) };
+        if (u.role) e.role = u.role;
+        return e;
+      });
+    const line = a.line.map(back);
+    const id = a.role === 'axisL' ? 'aL' : a.role === 'axisR' ? 'aR' : 'a1';
+    const ax: AdvanceAxis = { id, label: a.label, line, sp: spSym ? r7(toLonLat(spSym.pts[0])) : ech[0].at, echelons: ech };
+    const lines: AdvanceLine[] = [];
+    for (const ls of lineSyms) {
+      const lxy = ll(ls.pts).map(F);
+      const near = axes.map((b) => ({ b, d: along(b.line, F(midLL(ll(ls.pts)))).d, x: lxy.some((q, i) => i > 0 && b.line.some((r, j) => j > 0 && crossesLine(lxy[i - 1], q, [b.line[j - 1], r]))) }))
+        .sort((x, y) => Number(y.x) - Number(x.x) || x.d - y.d)[0];
+      if (near?.b !== a) continue;
+      const kind = ls.pbRole!.startsWith('bd') ? 'bound' : 'rl';
+      lines.push({ id: ls.pbRole!, label: (ls.label || '').trim() || `${kind === 'bound' ? 'Bd' : 'RL'} ${ls.pbRole!.slice(2)}`, kind, line: ll(ls.pts).map(r7) });
+    }
+    if (lines.length) ax.lines = lines;
+    out.push(ax);
+    echN += ech.length;
+    pts.push(...line, ax.sp, ...ech.map((e) => e.at), ...lines.flatMap((l) => l.line));
+  }
+  if (!spSym && out.length) notes.push(`Course ${c.id}: no SP drawn, so the leading echelon's place is taken as the SP.`);
+  if (!out.length) {
+    missing.push({ id: `adv-${c.id}`, text: `Course ${c.id} (${c.label}): no Own unit on its axis, so its advance is not timed.`, fix: 'Place the plan again: its echelons carry the unit symbols.', blocking: false });
+    return null;
+  }
+  const adv: Advance = { axes: out };
+  c.advance = adv;
+  notes.push(`Course ${c.id}'s advance: ${out.map((a) => `${a.label} with ${a.echelons.map((e) => e.label).join(', ')} (front first)${a.lines?.length ? `, ${a.lines.length} bound${a.lines.length > 1 ? 's and report lines' : ' or report line'}` : ''}`).join('; ')}. Every echelon moves at H from where it stands, at the going for its mover; H is the leading echelon at the SP.`);
+  return { pts, axes: out.length, echelons: echN };
+}
+
 /** Build the scenario. */
 export function buildScenario(input: BuildInput): Built {
   const o = input.options;
@@ -1646,15 +1812,27 @@ export function buildScenario(input: BuildInput): Built {
     const r = readWithdrawal(c, checkFor(c), syms, attrsOf, units, dtgOf, input.limits, o, notes, missing);
     if (r) wdrs.set(c, r);
   }
+  // ── Phase 12: each course's advance to contact, from its built plan's symbols ──
+  const advs = new Map<Course, AdvRead>();
+  for (const c of courses) {
+    if (reads.has(c) || wdrs.has(c)) continue;
+    const r = readAdvance(c, syms, attrsOf, units, unitOfSym, notes, missing);
+    if (r) advs.set(c, r);
+  }
 
   // ── En options: the Ground Guide's approaches, else approaches drawn on the map ──
   const enIds = en.map((u) => u.id);
+  // Phase 12: on an advance an En posn drawn (a unit read with an outline) holds its ground: the advance meets it where it
+  // stands (WargameDoctrine advance.contact: posns and moving En, the user's choice), so it is left out of the moving
+  // force of the En options; all of them stay in it only when no other En unit is left to move
+  const advMoving = advs.size && !reads.size ? en.filter((u) => !(u.outline && u.outline.length >= 3)).map((u) => u.id) : [];
+  const wayForce = advMoving.length && advMoving.length < enIds.length ? advMoving : enIds;
   const options: EnOption[] = [];
   const aas: any[] = Array.isArray(input.apchs?.aas) ? input.apchs.aas : [];
   for (const aa of aas) {
     if (aa?.viable === false || !Array.isArray(aa?.line) || aa.line.length < 2) continue;
     const line = aa.line.map(toLonLat);
-    const opt: EnOption = { id: `o${options.length + 1}`, label: `Apch ${aa.id ?? options.length + 1}`, force: enIds, avenue: { line } };
+    const opt: EnOption = { id: `o${options.length + 1}`, label: `Apch ${aa.id ?? options.length + 1}`, force: wayForce, avenue: { line } };
     const w = widthsAtVertices(line, aa.alongM, aa.widthM);
     if (w) opt.avenue!.widthM = w;
     // where it meets the objective: the Ground Guide's hitAt ([x, y]); its `onto` is a word (frontal, left ...)
@@ -1668,9 +1846,13 @@ export function buildScenario(input: BuildInput): Built {
       if (s.side !== 'enemy' || !kind || s.pts.length < 2) continue;
       if (reads.size && s.key === CATK_KEY) continue; // against an Own attack: a counter-attack, read below
       const n = options.length + 1;
-      options.push({ id: `o${n}`, label: `${kind}${s.label ? ` ${s.label}` : ''} (drawn)`, force: enIds, avenue: { line: s.pts.map(toLonLat) } });
+      options.push({ id: `o${n}`, label: `${kind}${s.label ? ` ${s.label}` : ''} (drawn)`, force: wayForce, avenue: { line: s.pts.map(toLonLat) } });
     }
     if (options.length) notes.push('En options are the En attack arrows drawn on the map (Main Attk, Sp Attk, Avenue of Apchs ...).');
+  }
+  if (options.length && wayForce !== enIds) {
+    const held = en.filter((u) => !wayForce.includes(u.id)).map((u) => u.label ?? u.id);
+    notes.push(`On the advance the En posns drawn (${held.join(', ')}) hold their ground: they are not in the En options' moving force, and the advance meets them where they stand.`);
   }
   // ── Phase 9: the En's counter-attacks against an Own attack: each C Attk arrow drawn, and each En unit not attacked
   //    that waits within attack.counter.fromM beyond the last Obj from the attack's side; each sets off after H by the
@@ -1779,6 +1961,7 @@ export function buildScenario(input: BuildInput): Built {
   for (const c of courses) for (const ph of c.attack?.phases ?? []) { if (ph.assy) pts.push(ph.assy); pts.push(...ph.fup, ...ph.axis, ...ph.obj); }
   for (const c of courses) { const x = c.attack?.crossing; if (x) pts.push(...(x.places ?? []), ...(x.bridges ?? []), ...(x.observers ?? [])); }
   for (const w of wdrs.values()) pts.push(...w.pts);
+  for (const a of advs.values()) pts.push(...a.pts);
   for (const sc of success) if (sc.line) pts.push(...sc.line);
   let ring: LonLat[] = [];
   if (pts.length) {
@@ -1806,12 +1989,14 @@ export function buildScenario(input: BuildInput): Built {
 
   const wdrKind = [...wdrs.values()].map((w) => w.kind);
   const kind: ScenarioKind = o.kind ?? (wdrKind.length ? (wdrKind.every((k) => k === 'delay') ? 'delay' : 'wdr')
-    : ['attack', 'crossing'].includes((input.check ?? courses.map(checkFor).find(Boolean))?.task) ? 'attk' : 'def');
+    : ['attack', 'crossing'].includes((input.check ?? courses.map(checkFor).find(Boolean))?.task) ? 'attk'
+    : advs.size && !reads.size ? 'adv' : 'def');
   const counts: Built['counts'] = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
   if (reads.size) { counts.phases = [...reads.values()].reduce((a, r) => a + r.length, 0); counts.catk = catkN; }
   const crossN = courses.filter((c) => c.attack?.crossing).length;
   if (crossN) counts.crossings = crossN;
   if (wdrs.size) { counts.wdrGroups = [...wdrs.values()].reduce((a, w) => a + w.groups, 0); counts.wdrPosns = [...wdrs.values()].reduce((a, w) => a + w.posns, 0); }
+  if (advs.size) { counts.advAxes = [...advs.values()].reduce((a, r) => a + r.axes, 0); counts.advEchelons = [...advs.values()].reduce((a, r) => a + r.echelons, 0); }
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 
   const clock: Scenario['clock'] = { hLocal: o.hLocal, utcOffsetH: o.utcOffsetH, fromH: o.fromH, toH: o.toH };

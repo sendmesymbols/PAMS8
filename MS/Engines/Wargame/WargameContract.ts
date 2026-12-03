@@ -261,6 +261,44 @@ export interface Course {
   attack?: Attack;
   /** Phase 10 (additive): the course's withdrawal or delay, from its Check my plan. */
   withdrawal?: Withdrawal;
+  /** Phase 12 (additive): the course's advance to contact, from its Check my plan. */
+  advance?: Advance;
+}
+
+/**
+ * Phase 12: an Own advance to contact. H is the leading echelon's head at the SP of the first axis; every echelon moves
+ * at H from where the plan lays it (`at`), along its axis, at the going for its mover (the user: "The ground").
+ */
+export interface Advance {
+  axes: AdvanceAxis[];
+}
+
+/** One axis: its route as drawn (tail to head), its SP, its echelons (front first), the bounds and report lines on it. */
+export interface AdvanceAxis {
+  id: string;
+  label?: string;
+  line: LonLat[];
+  sp: LonLat;
+  echelons: AdvanceEchelon[];
+  lines?: AdvanceLine[];
+}
+
+/** A body that moves together on the axis (C Tps, Van Gd, Main Gd, Main Body ...): its units and its head at H. */
+export interface AdvanceEchelon {
+  id: string;
+  label: string;
+  /** The plan's role for it (ctps, vanGd, mainGd, mainBody ...). */
+  role?: string;
+  units: string[];
+  at: LonLat;
+}
+
+/** A bound or a report line across the axis. */
+export interface AdvanceLine {
+  id: string;
+  label: string;
+  kind: 'bound' | 'rl';
+  line: LonLat[];
 }
 
 /**
