@@ -231,8 +231,9 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     check(`${e.id}: Gather on the placed plan gives the scenario's units and courses`, !!b.scenario && b.scenario.units.length === sc.units.length && b.scenario.courses.length === sc.courses.length && b.scenario.courses.every((c, k) => c.planId === sc.courses[k].planId),
       `${b.scenario?.units.length}/${sc.units.length} units, ${b.scenario?.courses.length}/${sc.courses.length} courses`);
     if (sc.kind === 'def' || sc.kind === 'delay') check(`${e.id}: a defence faces a drawn En with his ways in`, sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1, `${sc.units.filter((u) => u.side === 'en').length} En, ${sc.enOptions.length} options`);
-    // a withdrawal or delay is read by its plan check only with the terrain (Phase 10): its gates are in the terrain file
-    const gated = (e.kind === 'wdr' || e.kind === 'delay') && e.terrainFile ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : sc;
+    // a withdrawal or delay is read by its plan check only with the terrain (Phase 10), a crossing too (Phase 11): its
+    // gates are in the terrain file
+    const gated = (e.kind === 'wdr' || e.kind === 'delay' || e.crossing) && e.terrainFile ? json(`MS/Data/Wargame/Examples/${e.terrainFile}`) : sc;
     check(`${e.id}: every course gated by its own plan check${gated === sc ? '' : ' (with the terrain)'}`, gated.courses.every((c) => c.gates.length >= 3), gated.courses.map((c) => c.gates.length).join(','));
     if (/^ex[1-5]-/.test(e.id)) {
       check(`${e.id}: one course per plan, the En drawn with his ways in`, sc.courses.length >= 2 && sc.units.some((u) => u.side === 'en') && sc.enOptions.length >= 1 && sc.enOptions.every((o) => typeof o.prior === 'number'));
@@ -253,9 +254,11 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const idx = json('MS/Data/Wargame/Examples/index.json');
   const doc = { plan: json('MS/Data/PlanDoctrine.json'), ocoka: json('MS/Data/OcokaDoctrine.json') };
   const withT = idx.examples.filter((e) => e.terrain);
-  // Phase 10: the delay (ex4) and the withdrawals (ex12-ex14) too
-  check('part C: every example that is not an attack was checked with the terrain, no attack was', idx.examples.every((e) => (e.kind === 'attk') === !e.terrain) && withT.length === 11, withT.map((e) => e.id).join(','));
-  check('part C: an attack example has one file, a defence example a terrain file beside it', idx.examples.every((e) => (e.kind === 'attk' ? !e.terrainFile : e.terrainFile === e.file.replace(/\.json$/, '.terrain.json'))));
+  // Phase 10: the delay (ex4) and the withdrawals (ex12-ex14) too; Phase 11: the crossings (ex15, ex16), attacks read
+  // only with the terrain
+  const dry = (e) => e.kind === 'attk' && !e.crossing;
+  check('part C: every example that is not a dry-ground attack was checked with the terrain, no such attack was', idx.examples.every((e) => dry(e) === !e.terrain) && withT.length === 13, withT.map((e) => e.id).join(','));
+  check('part C: a dry-ground attack has one file, every other example a terrain file beside it', idx.examples.every((e) => (dry(e) ? !e.terrainFile : e.terrainFile === e.file.replace(/\.json$/, '.terrain.json'))));
   check('part C: the file by the gates (geometry: file; terrain: terrainFile where there is one)', F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'terrain') === 'a.terrain.json'
     && F.exampleFileFor({ file: 'a.json', terrainFile: 'a.terrain.json' }, 'geometry') === 'a.json' && F.exampleFileFor({ file: 'b.json', terrainFile: null }, 'terrain') === 'b.json' && F.exampleFileFor({ file: 'b.json' }, 'terrain') === 'b.json');
   let movesAll = 0;
@@ -274,15 +277,17 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     const enIds = new Set(pd.poObj.plnOrdrOverlay.filter((o) => o.plnOrdrOverlayName === 'En').flatMap((o) => o.plnOrdrSymbolSet.map((s) => String(s.plnOrdrSymbolPK.plnOrdrSymbolId))));
     const recs = K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
     const enRecs = recs.filter((r) => enIds.has(String(r.id)));
-    // a withdrawal or delay: none (the tab reads one only with the terrain; PlanCheck alone would read it as a defence)
-    const wdrKind = e.kind === 'wdr' || e.kind === 'delay';
+    // a withdrawal or delay: none (the tab reads one only with the terrain; PlanCheck alone would read it as a defence);
+    // a crossing: none (PlanCheck alone would read it as an attack without the water)
+    const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing;
     const geoOk = geo.courses.every((c) => {
       if (wdrKind) return Array.isArray(c.gates) && c.gates.length === 0;
       const own = c.planId ? recs.filter((r) => r.attrs.pbPlanId === c.planId) : recs.filter((r) => !enIds.has(String(r.id)));
       return JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(K.checkPlan([...own, ...enRecs], doc, {})));
     });
-    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course${wdrKind ? ' (a withdrawal or delay: none)' : ''}`, geoOk);
-    if (wdrKind) check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
+    check(`part C ${e.id}: the geometry gates are Check my plan without the ground on each course${wdrKind ? (e.crossing ? ' (a crossing: none)' : ' (a withdrawal or delay: none)') : ''}`, geoOk);
+    if (e.crossing) check(`part C ${e.id}: the terrain check read it as a crossing (the water, the bridge, the tanks across)`, ter.courses.every((c) => ['Obstacle', 'Bridge', 'Tanks across'].every((n) => c.gates.some((g) => g.name === n)) && !c.gates.some((g) => g.name === 'Obstacle' && g.st === 'fail')), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 5).join('/')).join(' | '));
+    else if (wdrKind) check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
     check(`part C ${e.id}: the terrain gates are its terrain check's rows`, !!ter && ter.courses.every((c) => JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(tc.reports[c.planId || 'own']))));
     // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends
     const movesOk = geo.courses.every((c) => {
@@ -487,6 +492,55 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const dw = F.aprcDrafts(wset, { run: 'r-1', seed: 7 }, null, '17:00');
   check('Phase 10: Send to the Aprc carries the withdrawal as its own heading', dw.items.some((x) => x.head === 'The Withdrawal' && x.children.length === 2 && x.children[0].key === 'f-wdr-a-programme'), JSON.stringify(dw.items.map((x) => x.head)));
   check('Phase 10: no withdrawal findings, no withdrawal block', !F.aprcText({ ...wset, findings: wset.findings.slice(0, 1) }, null, null, '17:00').includes('THE WITHDRAWAL'));
+}
+
+// ── Phase 11: the water crossing, read from the plan's terrain check (the water, its width, the crossing places and
+//    the bridge site) and its symbols; the En minefield; the holder of the bridging ──
+{
+  const idx11 = json('MS/Data/Wargame/Examples/index.json');
+  const xs = idx11.examples.filter((e) => e.crossing);
+  check('Phase 11: two crossing examples, attacks with a terrain file', xs.map((e) => e.id).join() === 'ex15-bn-crossing,ex16-bde-crossing' && xs.every((e) => e.kind === 'attk' && e.terrainFile && e.terrain));
+  const ex15 = json('MS/Data/Wargame/Examples/ex15-bn-crossing.json'), ex16 = json('MS/Data/Wargame/Examples/ex16-bde-crossing.json');
+  const t15 = json('tools/wargame-test/terrain-checks/ex15-bn-crossing.json'), t16 = json('tools/wargame-test/terrain-checks/ex16-bde-crossing.json');
+  const x15 = ex15.courses[0].attack?.crossing;
+  check('Phase 11 ex15: the course carries the crossing: the obstacle line, its width rounded, the bridge site\'s gap, read from the plan check',
+    !!x15 && x15.obstacle.line.length >= 2 && x15.obstacle.widthM === Math.round(t15.reports[ex15.courses[0].planId].crossing.obstacle.widthM) && x15.obstacle.widthFrom === "the plan check's reading" && /UPPER BARI DOAB/.test(x15.obstacle.label ?? ''), JSON.stringify(x15?.obstacle).slice(0, 200));
+  check('Phase 11 ex15: the bridge site\'s width is the widest gap the check gives a bridge', x15?.obstacle.bridgeWidthM === Math.max(...t15.reports[ex15.courses[0].planId].crossing.bridges.map((b) => b.widthM)), String(x15?.obstacle.bridgeWidthM));
+  check('Phase 11 ex15: crossing places, the bridge and the far-side observers as [lon, lat]', x15?.places?.length === 2 && x15.bridges?.length === 1 && (x15.observers?.length ?? 0) > 0 && [...x15.places, ...x15.bridges, ...x15.observers].every((p) => Math.abs(p[0] - 74.68) < 0.2 && Math.abs(p[1] - 31.45) < 0.2), JSON.stringify(x15?.places));
+  check('Phase 11 ex15: an infantry division holds the bridging (a Bn recipe), no En minefield drawn', x15?.holder === 'infDiv' && !x15.minefield);
+  const ph15 = ex15.courses[0].attack?.phases ?? [];
+  check('Phase 11 ex15: three phases by night: A and B Coys at H across the water onto OBJ 1, C Coy after A Coy from the far bank',
+    ex15.courses[0].attack.night === true && ph15.length === 3 && ph15.slice(0, 2).every((p) => !p.after) && ph15[2].after === ph15[0].id, ph15.map((p) => `${p.id}${p.after ? '<' + p.after : ''}`).join(' '));
+  check('Phase 11 ex15: the Aprc\'s "captured by 0500" tested at the last Obj', ex15.success.some((s) => s.kind === 'capturedBy'));
+  const x16 = ex16.courses.map((c) => c.attack?.crossing);
+  check('Phase 11 ex16: both courses cross, the En minefield in front of the far bank read for its depth (about 950 m)', x16.every((x) => x && x.minefield && Math.abs(x.minefield.depthM - 950) <= 60 && x.places.length === 4), JSON.stringify(x16.map((x) => x?.minefield)));
+  check('Phase 11 ex16: two Bns up and the third through (3 phases), against four Bns (4 phases)', ex16.courses.map((c) => c.attack.phases.length).join() === '3,4');
+  check('Phase 11: the obstacle line is the canal as it runs, never folded back on itself (a point again only where two pieces join)', [...x16, x15].every((x) => { const ks = x.obstacle.line.map((p) => p.map((v) => v.toFixed(5)).join()); return ks.every((k, i) => ks.every((k2, j) => j <= i || k2 !== k || j === i + 1)); }), JSON.stringify(x16[0]?.obstacle.line));
+  // Gather without the terrain check: the course is read as no attack, and the missing water is said
+  const pd = json('MS/Data/Wargame/Examples/ex15-bn-crossing.plan.json');
+  const recs = K.recordsFromPlanDoc(pd).map((r) => { const pb = r.drawEss.PB; return { id: r.id, drawEss: r.drawEss, attrs: pb ? (pb.role === 'en' ? { pbRole: 'en', pbMeta: pb.meta } : { pbRole: pb.role, pbRecipe: pb.recipe, pbPlanId: pb.planId, pbMeta: pb.meta ?? undefined, deploymentName: pb.name }) : {} }; });
+  const noCk = S.buildScenario({ records: recs, check: null, apchs: null, limits: {}, options: { ...OPTS, kind: 'attk' } });
+  check('Phase 11: without the plan check no crossing is guessed', !!noCk.scenario && noCk.scenario.courses.every((c) => !c.attack?.crossing));
+  const ck = { ...t15.reports[ex15.courses[0].planId], crossing: { ...t15.reports[ex15.courses[0].planId].crossing, obstacle: { ...t15.reports[ex15.courses[0].planId].crossing.obstacle, line: [] } } };
+  const noLine = S.buildScenario({ records: recs, check: ck, apchs: null, limits: {}, options: { ...OPTS, kind: 'attk' } });
+  check('Phase 11: a plan check that has not read the water lists it, never guesses it', noLine.missing.some((m) => /has not read the water/.test(m.text)) && noLine.scenario?.courses.every((c) => !c.attack?.crossing), JSON.stringify(noLine.missing.map((m) => m.text)));
+  const ckW = { ...t15.reports[ex15.courses[0].planId], crossing: { ...t15.reports[ex15.courses[0].planId].crossing, obstacle: { ...t15.reports[ex15.courses[0].planId].crossing.obstacle, widthM: null } } };
+  const noW = S.buildScenario({ records: recs, check: ckW, apchs: null, limits: {}, options: { ...OPTS, kind: 'attk' } });
+  check('Phase 11: no width read: the crossing goes without it and the width is listed as missing', noW.scenario?.courses[0].attack?.crossing && noW.scenario.courses[0].attack.crossing.obstacle.widthM == null && noW.missing.some((m) => /width/i.test(m.text)), JSON.stringify(noW.missing.map((m) => m.text)));
+  check('Phase 11: the counts name the crossings', ex15.courses.length === 1 && S.buildScenario({ records: recs, check: t15.reports[ex15.courses[0].planId], apchs: null, limits: {}, options: { ...OPTS, kind: 'attk' } }).counts.crossings === 1);
+
+  // the Aprc text: THE CROSSING after THE ATTACK
+  const xf = (o) => ({ id: 'f', kind: 'measure', model: 'crossing', trust: 'strong', course: 'A', title: 'x', decideByH: null, why: null, failsWhen: null, fix: [], proof: [], map: { lines: [], polys: [], marks: [] }, runs: { n: 1, seed: 7, sample: [0] }, answer: { text: 'x', odds: null, range: null, unit: '' }, ...o });
+  const xset = { rev: 1, basedOn: 1, steady: false, book: true, courses: [], findings: [
+    xf({ id: 'f-atk-a-p1', model: 'assault', title: 'A Coy onto OBJ 1', answer: { text: 'Taken at H+1:10.', odds: null, range: null, unit: 'h from H' } }),
+    xf({ id: 'f-x-a-boats', title: 'Across by boat', answer: { text: '22 boats a wave, 3 waves.', odds: null, range: null, unit: '' } }),
+    xf({ id: 'f-x-a-bridge', title: 'Bridge open', answer: { text: 'Open at H+9:40.', odds: null, range: null, unit: 'h from H' } }),
+  ] };
+  const tx = F.aprcText(xset, { run: 'r-1', seed: 7 }, null, '01:00');
+  check('Phase 11: the crossing goes to the Aprc as THE CROSSING, after THE ATTACK', /THE ATTACK[\s\S]*THE CROSSING\s+a\. Across by boat \(Course A\): 22 boats[\s\S]*b\. Bridge open/.test(tx), tx);
+  check('Phase 11: no crossing findings, no crossing block', !F.aprcText({ ...xset, findings: xset.findings.slice(0, 1) }, null, null, '01:00').includes('THE CROSSING'));
+  const dx = F.aprcDrafts(xset, { run: 'r-1', seed: 7 }, null, '01:00');
+  check('Phase 11: Send to the Aprc carries the crossing as its own heading', dx.items.some((x) => x.head === 'The Crossing' && x.children.length === 2), JSON.stringify(dx.items.map((x) => x.head)));
 }
 
 // ── the Ground Guide's own shapes: lines as [x, y] (MercXY), onto as a word, hitAt as [x, y] ──
@@ -1354,6 +1408,32 @@ if (url) {
       check('service: no file path in the analyst\'s answers', !/[A-Za-z]:\\|\/Projects\//.test(JSON.stringify([bs.body, bt, ra.body, cb])));
     } else check('service: a variant of 60 runs gives a finding with an 8-in-10 range', false, fsA.findings.map((f) => `${f.model}/${f.kind}`).join(','));
     if (!quiet) console.log(`INFO  phase 8 analyst (batch of 2, actuals, calibration): ${((Date.now() - ta) / 1000).toFixed(1)} s`);
+  }
+
+  // Phase 11: the Bn crossing example (ex15, its terrain file) played as the book run: the boats, the engineers once
+  // OBJ 1 is taken, the rafts, the bridge, the tanks; C Coy marches from the landing past the canal and its bund
+  {
+    const tx = Date.now();
+    const sx = json('MS/Data/Wargame/Examples/ex15-bn-crossing.terrain.json');
+    const vx = await post('/scenarios/validate', sx);
+    check('service: the crossing example is valid', vx.status === 200 && vx.body.valid, JSON.stringify(vx.body.problems ?? []).slice(0, 300));
+    const rx = await post('/runs', { scenario: sx, options: { runs: 1, seed: 7 } });
+    let stx = null;
+    for (let i = 0; i < 3000; i++) {
+      stx = (await get(`/runs/${rx.body.run}`)).body;
+      if (stx.status !== 'queued' && stx.status !== 'running') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const fx = (await get(`/runs/${rx.body.run}/findings`)).body;
+    const byId = Object.fromEntries((fx.findings ?? []).map((f) => [f.id, f]));
+    check('service: the crossing\'s findings (boats, engineers, rafts, bridge, tanks, by first light)', stx?.status === 'done' && ['f-x-a-boats', 'f-x-a-eng', 'f-x-a-raft', 'f-x-a-bridge', 'f-x-a-tanks', 'f-x-a-light'].every((id) => byId[id]),
+      (fx.findings ?? []).filter((f) => f.id.startsWith('f-x-')).map((f) => f.id).join(','));
+    check('service: the engineers start once OBJ 1 is taken, named once', /once OBJ 1 is taken/.test(byId['f-x-a-eng']?.answer.text ?? ''), byId['f-x-a-eng']?.answer.text);
+    const gap = byId['f-atk-a-p3-gap']?.answer.text ?? '';
+    const km = Number(/from the landing on the far bank to the FUP \(([\d.]+) km\)/.exec(gap)?.[1]);
+    check('service: C Coy marches from the landing past the canal and its bund, not round by a bridge', km > 0 && km < 1, gap.slice(0, 200));
+    check('service: A Coy enters the water at H (the water line its start line)', /enters the water at H/.test(byId['f-atk-a-p1']?.answer.text ?? ''));
+    if (!quiet) console.log(`INFO  phase 11 crossing (ex15, book run): ${((Date.now() - tx) / 1000).toFixed(1)} s`);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

@@ -1193,6 +1193,8 @@ export class WargameBoard {
         // Phase 9: an Own attack's phases and the En counter-attacks against it (shown only when an attack is read)
         + (c.phases != null ? `<div class="ms-wg-num" title="Own attack phases read from Check my plan: axis, Obj, FUP, SL and Assy Area"><b>${c.phases}</b>Attack phases</div>`
           + `<div class="ms-wg-num" title="En counter-attacks: C Attk arrows drawn and En units in depth beyond the last Obj"><b>${c.catk ?? 0}</b>C Attk options</div>` : '')
+        // Phase 11: courses that cross water (a built crossing plan with its check's reading of the water)
+        + (c.crossings != null ? `<div class="ms-wg-num" title="Courses that cross water: the boats, rafts, bridge and tanks timed from the plan check's reading of it"><b>${c.crossings}</b>Crossings</div>` : '')
         // Phase 10: a withdrawal's or delay's groups and the posns it goes back through (shown only when one is read)
         + (c.wdrGroups != null ? `<div class="ms-wg-num" title="Groups that go back on their own times: forward Coys, depth and reserve, rear parties, the covering troops (by night); each Coy and hop (by day, in a delay)"><b>${c.wdrGroups}</b>Wdr groups</div>`
           + `<div class="ms-wg-num" title="Posns gone back through or held: the intermediate posns, the new posn, the delay posns"><b>${c.wdrPosns ?? 0}</b>Wdr posns</div>` : '')

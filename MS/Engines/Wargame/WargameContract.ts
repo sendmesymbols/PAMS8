@@ -319,6 +319,39 @@ export interface WdrPosn {
 export interface Attack {
   night: boolean | null;
   phases: AttackPhase[];
+  /** Phase 11 (additive): the water obstacle the attack crosses, from a crossing plan's check. */
+  crossing?: Crossing;
+}
+
+/**
+ * Phase 11: an attack across a water obstacle (IBB S46-47 and Annex Q pp 467-468; IC s70-71). A phase whose FUP is on
+ * the home bank and its Obj on the far one goes by boat at H; the service times the boats' waves, the engineers' rafts,
+ * bridge and lanes from the break-in, and the tanks across.
+ */
+export interface Crossing {
+  obstacle: CrossObstacle;
+  /** The assault crossing places. */
+  places?: LonLat[];
+  /** The bridge (and raft) sites. */
+  bridges?: LonLat[];
+  /** Whose bridging (Annex Q para 1); none: the infantry division's. */
+  holder?: 'infDiv' | 'armdDiv' | 'corps';
+  /** The En minefield in front of the obstacle (IBB S47 para 6): the vehicle lanes are breached through it. */
+  minefield?: { depthM: number };
+  /** Far-bank places that see the crossing places or the bridge (the plan check's reading). */
+  observers?: LonLat[];
+  /** The bridgehead line as laid. */
+  bh?: LonLat[];
+}
+
+export interface CrossObstacle {
+  line: LonLat[];
+  /** The width of the water where the attack crosses (the widest crossing place): the boats work across it. */
+  widthM?: number;
+  /** The gap at the bridge site (the widest site): the bridge and the rafts work across it; none: `widthM`. */
+  bridgeWidthM?: number;
+  widthFrom?: string;
+  label?: string;
 }
 
 export interface AttackPhase {

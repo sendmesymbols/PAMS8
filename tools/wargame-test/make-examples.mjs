@@ -16,6 +16,9 @@
 // file is the one they were checked on (planSha). It is written twice (the user, 3 Dec 2026: "both ... can be used"):
 // exN.json gated by the geometry-only check as before, so every course plays its moves, and exN.terrain.json gated by
 // the terrain check, where a course with a failed row is stopped. The board's Gates switch (wargame.exampleGates) picks.
+// Phase 11 (3 Dec 2026): the crossings (ex15, ex16) are attacks read from their terrain checks only: a crossing is read
+// by the Intelligent Deployment tab with the terrain (the water, its width, the crossing places and bridge sites), so
+// without terrain-checks/<id>.json the example has no attack; run terrain-checks.mjs, then this again.
 
 import { register } from 'node:module';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -32,6 +35,7 @@ const K = await mod('MS/Engines/DeploymentBuilder/PlanCheck.ts');
 const T = await mod('MS/Engines/DeploymentBuilder/PlanTanks.ts');
 const D = await mod('MS/Engines/DeploymentBuilder/PlanDelay.ts');
 const WF = await mod('MS/Engines/DeploymentBuilder/PlanWithdrawalFmn.ts');
+const X = await mod('MS/Engines/DeploymentBuilder/PlanCrossing.ts');
 const W = await mod('MS/Engines/Wargame/WargameScenario.ts');
 const A = await mod('MS/Engines/GroundGuide/GroundGuideIpbCorridors.ts');
 const PlanMod = await mod('MS/Engines/ImportExport/Plan.ts');
@@ -287,6 +291,52 @@ const WDR = [
   },
 ];
 
+// Phase 11: attacks across water at real places (doctrinal plans from PlanSolve, as ex1-ex5): H on the water (the
+// recipe's pivot, xTgt, where the first wave enters: `pivotRole`), `brg` the aim across to the far bank. The Upper Bari Doab Canal
+// Main Branch in the Khem Karan - Amritsar sector, about 15 km inside India: 30 m wide, 1.8 m deep, banks 5.4 m (the
+// 1:50k map). By night (a crossing goes in by night: IC s70 para 3 d p 355); ex15 near the new moon, ex16 two nights
+// after the full moon, so the light is worked out by the moon.
+const CROSS = [
+  {
+    id: 'ex15-bn-crossing', kind: 'attk', crossing: true, at: [74.676645, 31.45268], brg: 136, pivotRole: 'xTgt',
+    name: 'Example 15: Bn assault crossing by night (UBDC, Khem Karan - Amritsar sector)',
+    about: 'Std Inf Bn crosses the Upper Bari Doab Canal by M2 assault boats (IBB S46-47, Annex Q; IC s70-71): A and B Coys at H onto the bund, C Coy in the second wave on to the depth Obj, the rafts and the bridge once the bund is taken. An En Coy holds the far bund with a Coy behind it; an AFV Sqn counter-attacks.',
+    courses: [{ label: 'Two up across the canal', r: () => recipe('bn-cross-two-up') }],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enPosn('En Coy (bund)', P(0, 200), 800, 300, 'confirmed'),
+      enUnit('Coy on the bund', 'inf', '15', P(0, 180), 'confirmed', 'en-inf-coy'),
+      enPosn('En Depth Coy', P(0, 480), 800, 220, 'likely'),
+      enUnit('Depth Coy', 'inf', '15', P(0, 480), 'likely', 'en-inf-coy'),
+      enUnit('AFV Sqn (C attk)', 'armd', '15', P(900, 3600), 'templated', 'en-armd-regt-afv-sqn'),
+      enArrow('C attk', 'catk', [P(900, 3300), P(600, 2000), P(0, 700)], 600),
+    ],
+    priors: [1],
+    clock: { hLocal: '01:00', dDay: '2026-12-10' },
+    limits: { night: true, by: '0500' },
+  },
+  {
+    id: 'ex16-bde-crossing', kind: 'attk', crossing: true, at: [74.76947, 31.52679], brg: 145, pivotRole: 'xTgt',
+    name: 'Example 16: Bde assault crossing by moonlight, two Bns up or four, through the En minefield (UBDC, south-west of Amritsar)',
+    about: 'Inf Bde crosses the Upper Bari Doab Canal (IBB S46 paras 19-23 pp 238-239): two Bns up with the third through to the depth Obj, against four Bns in two phases; the En minefield in front of the canal (IBB S47 para 6 p 243) is breached for the vehicle lanes. An En Bn holds the far bank, an Armd Regt counter-attacks from the Bde reserve.',
+    courses: [
+      { label: 'Two Bns up, third through', r: () => X.withMinefield(recipe('bde-cross-two-up'), doc) },
+      { label: 'Four Bns, two phases', r: () => X.withMinefield(recipe('bde-cross-four-bn'), doc) },
+    ],
+    own: 'inf-coy-std-rifle',
+    en: [
+      enPosn('En Coy L (bank)', P(-600, 250), 650, 400, 'confirmed'),
+      enPosn('En Coy R (bank)', P(600, 250), 650, 400, 'confirmed'),
+      enUnit('Inf Bn', 'inf', '16', P(0, 900), 'confirmed', 'en-inf-bn'),
+      enUnit('Armd Regt (Bde Res)', 'armd', '16', P(1200, 7000), 'templated', 'en-armd-regt'),
+      enArrow('C attk', 'catk', [P(1200, 6700), P(800, 4000), P(0, 1500)], 1500),
+    ],
+    priors: [1],
+    clock: { hLocal: '01:00', dDay: '2026-12-26' },
+    limits: { night: true, by: '0600' },
+  },
+];
+
 const OPTS = (e) => ({
   name: e.name, kind: e.kind, dataset: { bundle: 'pk', orbat: 'pk', doctrine: 'pams' },
   hLocal: e.clock?.hLocal ?? '05:30', dDay: e.clock?.dDay, utcOffsetH: 5, fromH: e.kind === 'delay' ? -6 : -8, toH: e.kind === 'def' ? 24 : 30,
@@ -495,7 +545,7 @@ function scenarioOf(e, built, terrain) {
   if (terrain) {
     if (terrain.reports.own) check = terrain.reports.own;
     else checks = terrain.reports;
-  } else if (e.kind === 'attk') {
+  } else if (e.kind === 'attk' && !e.crossing) {
     const pids = [...new Set(built.recs.map((x) => x.course).filter((c) => c && c !== 'own'))];
     const ownOf = (pid) => (pid ? built.recs.filter((x) => x.course === pid).map((x) => x.record) : all.filter((r) => !enRecs.includes(r)));
     if (pids.length) checks = Object.fromEntries(pids.map((pid) => [pid, K.checkPlan([...ownOf(pid), ...enRecs], doc, {})]));
@@ -510,7 +560,8 @@ function scenarioOf(e, built, terrain) {
   // terrain check. A withdrawal or a delay has no geometry-only check: the Intelligent Deployment tab reads one only
   // with the terrain (PlanBuildTab._smallReport), so the board's Gather gives it no gates without it; PlanCheck alone
   // would read it as a defence (its Frontage and Depth rows), as ex4's file did until 3 Dec 2026 (Phase 10)
-  const wdrKind = e.kind === 'wdr' || e.kind === 'delay';
+  // Phase 11: a crossing too (PlanCheck alone would read it as an attack without the water)
+  const wdrKind = e.kind === 'wdr' || e.kind === 'delay' || !!e.crossing;
   const terrainGates = new Map();
   for (const c of sc.courses) {
     const own = c.planId ? built.recs.filter((x) => x.course === c.planId).map((x) => x.record) : all.filter((r) => !enRecs.includes(r));
@@ -541,7 +592,10 @@ function scenarioOf(e, built, terrain) {
  */
 function terrainChecksOf(e, planText) {
   const f = resolve(here, 'terrain-checks', `${e.id}.json`);
-  if (e.kind === 'attk' || !existsSync(f)) return null;
+  if ((e.kind === 'attk' && !e.crossing) || !existsSync(f)) {
+    if (e.crossing) console.warn(`  ${e.id}: no terrain checks yet: the crossing is not read (run terrain-checks.mjs, then this again).`);
+    return null;
+  }
   const t = JSON.parse(readFileSync(f, 'utf8'));
   const sha = createHash('sha256').update(planText).digest('hex');
   if (t.planSha !== sha) {
@@ -552,7 +606,7 @@ function terrainChecksOf(e, planText) {
 }
 
 const index = [];
-for (const e of [...EX, ...OWN_PLANS, ...WDR]) {
+for (const e of [...EX, ...OWN_PLANS, ...WDR, ...CROSS]) {
   const built = e.file ? buildOwnPlan(e) : buildInvented(e);
   const planText = JSON.stringify(built.planDoc);
   const terrain = terrainChecksOf(e, planText);
@@ -565,7 +619,7 @@ for (const e of [...EX, ...OWN_PLANS, ...WDR]) {
     const g = s.courses.flatMap((c) => c.gates);
     return ['pass', 'warn', 'fail', 'unchecked'].map((st) => `${g.filter((x) => x.st === st).length} ${st}`).join(', ');
   };
-  index.push({ id: e.id, file: `${e.id}.json`, plan: `${e.id}.plan.json`, name: e.name, kind: e.kind, courses: sc.courses.length, about: e.about, ...(terrain ? { terrain: { checked: terrain.checked.slice(0, 10), bundle: terrain.bundleBuilt ?? null }, terrainFile } : {}) });
+  index.push({ id: e.id, file: `${e.id}.json`, plan: `${e.id}.plan.json`, name: e.name, kind: e.kind, ...(e.crossing ? { crossing: true } : {}), courses: sc.courses.length, about: e.about, ...(terrain ? { terrain: { checked: terrain.checked.slice(0, 10), bundle: terrain.bundleBuilt ?? null }, terrainFile } : {}) });
   const moves = sc.courses.reduce((n, c) => n + (c.moves?.length ?? 0), 0);
   console.log(`${e.id}: ${sc.units.filter((u) => u.side === 'own').length} own, ${sc.units.filter((u) => u.side === 'en').length} en, ${sc.courses.length} courses, ${sc.enOptions.length} options; gates ${tallyOf(sc)}${terrain ? `; with the terrain ${tallyOf(scTerrain)} (checked ${terrain.checked.slice(0, 10)}), ${moves} Own move${moves === 1 ? '' : 's'}` : ''}`);
   for (const n of notes) console.log(`    note: ${n}`);

@@ -1121,17 +1121,18 @@ function chainLine(probe: WaterProbe, l: NearLine, reachM: number): MercXY[] {
   let pts = toPts(l.xy);
   const nm = str(l.attrs.n);
   if (!nm) return pts;
-  const used = new Set<object>([l]);
+  // by the line's own points: the probe hands out a fresh wrapper each call, so the same line would chain onto itself
+  const used = new Set<object>([l.xy]);
   for (let round = 0; round < 8; round++) {
     let grew = false;
     for (const end of [0, 1] as const) {
       const e = end === 0 ? pts[0] : pts[pts.length - 1];
       for (const o of probe.lines(e[0], e[1], 100, new Set([l.kind]))) {
-        if (used.has(o) || str(o.attrs.n) !== nm) continue;
+        if (used.has(o.xy) || str(o.attrs.n) !== nm) continue;
         const op = toPts(o.xy);
         const s0 = groundDist(e, op[0]), s1 = groundDist(e, op[op.length - 1]);
         if (Math.min(s0, s1) > 60) continue;
-        used.add(o);
+        used.add(o.xy);
         const piece = (end === 1) === (s0 <= s1) ? op : op.slice().reverse();
         pts = end === 1 ? [...pts, ...piece] : [...piece, ...pts];
         grew = true;

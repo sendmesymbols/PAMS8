@@ -13,7 +13,9 @@ the same day; both committed 3 Dec 2026 (PAMS8 84d225c, GeoCore 22303c16). Phase
 2026, its choices settled the same day (section 15), built 3 Dec 2026: the night withdrawal, the day withdrawal and the
 delay, examples 12-14 (see "Phase 10 as built"); committed 3 Dec 2026 (PAMS8 dcc4835, GeoCore fd6a4b8f). The ORBAT
 brief's roll-up (section 15 item 5) fixed the same day while the user was out, on "take sensible decisions": weapons and
-vehicles counted apart, only ex14 changes.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
+vehicles counted apart, only ex14 changes. Phases 11 to 14 (the operations still not timed) asked for by the user 3 Dec
+2026, one session each; Phase 11 (the water crossing and bridgehead) planned, its choices settled and built 3 Dec 2026
+(see "Phase 11 as built"), committed the same day in both repositories, not pushed.** Phase 1 GeoCore d4f0db95, PAMS8 fe5f5ba; Phase 2 GeoCore 54d62dc9; Phase 3 GeoCore
 8f55eab8; Phases 2-3 PAMS8 46ef97e; Phase 4 GeoCore 6053c20f, PAMS8 f6ecb5f; Phase 5 GeoCore 4150cab1, PAMS8 ce8125d.
 What changed from this plan in each phase is in its done list (section 11).
 Written to be followed by a building agent, phase by phase.
@@ -1540,6 +1542,145 @@ and ex5's geometry files: `aim` now needs `withdraw` and runs one wave later). D
   leg back has 1 h 11 min to spare instead of 9 min (every group 20 min to 2 h 30 min). A group holding a posn of its
   own label now "holds its posn", not "A Coy holds A Coy". Tests in `orbat_test.go` (invented data) and
   `TestWdrHoldsItsPosn`.
+
+### Phases 11 to 14: the operations still not timed (the user, 3 Dec 2026)
+
+After Phase 10 the Wargame times a defence, an attack and a withdrawal or delay. The Intelligent Deployment tab builds
+more than that. The user, asked which to time next: "lets do it all, one by one, Do one, create a new seesion and do
+next. Keep going". Order: **Phase 11** the water crossing and bridgehead, **Phase 12** the advance to contact,
+**Phase 13** the covering troops / security zone battle, **Phase 14** an attack read from its symbols alone (no Check
+my plan). Each phase is built in its own session, committed in both repositories (not pushed) before the next session
+starts (the user's pick, 3 Dec 2026).
+
+### Phase 11: the water crossing and the bridgehead (planned and its choices settled 3 Dec 2026)
+
+**Why.** A crossing built by the Intelligent Deployment tab (`bn-cross-two-up`, `bn3-cross-two-up`,
+`bde-cross-two-up`, `bde-cross-four-bn`, `div-bridgehead-two-bde`) is read by Gather as no attack at all: its Check
+my plan is `task: 'crossing'` with no `groups`, so `readAttack` returns nothing, and an attack course over the water
+would in any case walk the assault Coys across it at the assault's pace, and march a later phase's Coys from the home
+bank across water the going grid calls NO-GO. The plan check has its Annex Q timeline (boats, rafts, bridge, tanks,
+lanes) for one light chosen by a chip, with the engineers starting at H, and nothing races it against the En.
+
+**What it answers** (times from H; H is the first wave entering the water, IBB S46 para 25 p 240):
+1. When each phase's units are across (the boats' waves), on the Obj, taken and reorganised (Phase 9 as built, with
+   the water leg in place of the assault's pace over the gap).
+2. When the engineers start (the break-in taken: the user's ruling below), when the rafts are ready (the RRs and
+   jeeps across), when the bridge is open, when the first tank and a tank Sqn are across, when the vehicle lanes
+   through the En minefield are open.
+3. The bridge by the time the lanes are needed (IBB Fig 21: after 3-3½ h), with the odds.
+4. Against each En counter-attack: the RRs, the first tank and a tank Sqn across before the En reaches the Obj
+   (IC s71 para 17 p 365: AT weapons across as early as possible), with the odds and the margin.
+5. The bridge open and the tanks across before first light (OoW Vol II s14 p 52: the bridgehead and the induction in
+   one night; IBB S47 paras 14-15 p 247: some daylight is used at the start or the end), with the odds.
+6. How long the bridge site works under the En's observation: the far-bank ground that sees it (the plan check's
+   observers) until the Obj holding it is taken; ground beyond the bridgehead sees it throughout.
+7. The aim: the bridgehead captured by the Aprc's time (`capturedBy`, Phase 9, at the deepest Obj).
+
+**Choices, settled by the user on 3 Dec 2026** (asked the same day; build to them):
+1. **When the engineers start the bridge and the rafts: once the break-in is taken** (every phase that goes in at H
+   has taken its Obj: the crossing places are then clear of the En's aimed small-arms fire, IBB S46 para 24 b p 240;
+   IBB Fig 21 "Engrs would start works as soon as possible after H hr"). Check my plan starts them at H: the finding
+   says so. The vehicle lanes through the En minefield in front of the obstacle are begun at H, as the plan check has
+   them (the minefield is on the home side, IBB S47 para 6).
+2. **The light column: the service works out the moon.** Annex Q gives each time by day, moonlight and dark night.
+   The light model adds the moon (a low-precision lunar position after Meeus, from D Day, the place and the UTC
+   offset): at night the column is moonlight while the moon is up and at least half lit (`light.moonlitFrac` 0.5,
+   E: no book gives a threshold), else dark; by day, day. Without a D Day every night hour is dark night (IC s70
+   para 3 d p 355: the operation is in darkness; PlanDoctrine `crossing.light` "dark"). Work that runs from one
+   column into another goes on pro rata (each minute does 1 / the column's time of the work; E).
+3. **Commits**: each phase committed in both repositories before the next session starts (above).
+
+**Contract** (additive; contract stays 1; a schema test; GeoCore `docs/wargame.md` updated):
+- `Attack.crossing?: Crossing` with `Crossing { obstacle: { line: LonLat[]; widthM?: number; widthFrom?: string;
+  label?: string }; places?: LonLat[]; bridges?: LonLat[]; holder?: 'infDiv' | 'armdDiv' | 'corps';
+  minefield?: { depthM: number }; observers?: LonLat[]; bh?: LonLat[] }`. `widthFrom` says where the width came from
+  ("map", "type", "recce", "input"); `holder` whose bridging (Annex Q para 1; default by the plan: a Div bridgehead the
+  armoured division's, else the infantry division's). Validation names the path at fault: a line under 2 points, a
+  width not above 0, a holder not in the list, a minefield depth not above 0.
+- New model id `crossing`. Outcomes `x.<course>.{engH, raftH, bridgeH, tank1H, tanksH, lanesH}` and per phase
+  `atk.<course>.<phase>.acrossH`. No new finding shape.
+
+**GeoCore**
+- `assault` (version 2): a course whose attack has a crossing reads the boat figures (PlanDoctrine `crossing.boat.*`,
+  `boatsPerBn`, `coyMen`, `bnHqMen`, `boat.perDiv`): the round trip 10 min per 30 m of gap (Annex Q para 3 p 467),
+  22 boats a leading Bn of 12 men (48 a division), a Coy 130, a Bn 4 Coys and its HQ of 60 (the ORBAT's all-ranks
+  strength when the unit gives one). The phases' units are lifted in phase order, every unit of a phase in the same
+  waves; a unit is across half a round trip after its wave sets off. A phase whose axis crosses the obstacle goes over
+  by boat: its assault stretch starts where the axis is half the width past the line (the water is not read as
+  NO-GO), and its time to the far bank is its wave's. A later phase whose units start on the home side marches from
+  its landing place (the crossing place nearest its way, else the axis's crossing) once across:
+  arrive = max(the Obj before taken, across + the march). A defence, an attack and a withdrawal without a crossing:
+  the same findings, byte for byte, on the same seed.
+- `light`: the moon (`MoonAt(h)`: altitude and lit share), read by `crossing`; the light's own findings and state
+  unchanged.
+- `crossing` (new; trust strong; needs light, weather, timespace, assault): the engineers start when every phase at
+  H has taken its Obj (per run, from assault's outcomes); the 3 Pontoon OBM raft (RRs, jeeps; Annex Q para 3) is
+  ready after its build, the M2 bridge (Cl 9) for the span of the gap and `bridges.seatsM` after the time of the set
+  that spans it (paras 1-2), longer than the division holds (84 m) said as Corps bridging; tanks over the Cl 50 bridge
+  when the holder holds its span, else by the Class 50 OBM raft (the first tank half a trip after the build, a Sqn of
+  `sqnTanks` one tank a trip); the lanes through the En minefield (`crossing.minefield`) at Annex Q para 4 (hours by
+  the light for the first 108 m, 100 min each further 108 m) from H; each by the column of the light at each moment,
+  pro rata. Findings: **Across** (waves, the book run), **Engineers start**, **Rafts ready**, **Bridge open**,
+  **Tanks across** (8-in-10 ranges), **Bridge by H+3½** (IBB Fig 21, n in 10), per C Attk option **RRs / first tank
+  / tank Sqn across before the En C Attk** (n in 10 with the margin against the option's arrival at the Obj it goes
+  onto), **Bridge and tanks across before first light** (n in 10), **Bridge site under observation** (from H to the
+  Obj holding each observer taken; beyond the bridgehead throughout). State: the waves, the work, the raft, the
+  bridge and the tanks on the Own moves lane.
+- Tests on the synthetic bundle: a straight canal, hand-worked waves (2 Coys in one wave, C Coy in the second), the
+  water leg in place of the pace, the engineers starting at Obj 1 taken, a bridge time across dark into moonlight pro
+  rata, the Cl 50 raft for an infantry division, the lanes, the race and first-light tests, the moon against a known
+  date (full moon up at midnight, new moon down), same bytes at 1 and 8 workers, every Phase 9 and 10 test unchanged.
+
+**PAMS8**
+- Gather (`WargameScenario.ts`, `readCrossing`): a course whose check is `task: 'crossing'` (else whose built recipe
+  is a crossing) gets an `attack` from its built roles: each axis (`axA`, `axB`, `axC`, `ax1`-`ax3`) with its unit by
+  role (`aCoy`, `bCoy`, `cCoy`, `bn1`-`bn3`, `bde1`, `bde2`), its Obj (`obj1`-`obj3` nearest its head; a division's
+  PL 1 box, `ph1a` / `ph1b`, closed), its FUP (the FUP nearest its tail), the SL (`sl`, the water line), its Assy
+  (the Assy Area nearest the unit); a later phase follows the phase whose Obj is nearest its tail. `crossing` from the
+  check's reading (`crossing.obstacle.line` and `widthM`, places, bridges, observers outside or inside, BH) and the
+  En minefield role (`enMf`, its depth across the obstacle); with no reading the SL stands for the obstacle and the
+  width is `crossing.widthM` from `wargame.inputs`, else listed as missing. Light: no plan chip is sent (the service
+  reads the moon). The C Attk options and `capturedBy` as Phase 9.
+- Board: Start counts the crossing (width, places, bridges); the battle clock carries the waves and the engineers'
+  work; map styles for the crossing places, the bridge sites and the observers; Copy for the Aprc and Send to the Aprc
+  carry THE CROSSING.
+- Examples: a Bn crossing and a Bde crossing at a real canal, each with the En on the far bank and his reserve
+  behind; terrain-checked in the harness (part C's script) so the check's reading carries the width.
+- Agreement (`fixtures.mjs`): Annex Q's arithmetic as PlanCrossing does it (waves, the raft, the bridge set and its
+  time, the Cl 50 raft) against the service's book run for the same width and column.
+- Docs: `23-wargame.md` "The crossing", the CLAUDE.md Wargame line, GeoCore `docs/wargame.md`.
+
+**Done when:** the Bn crossing example on the real bundle gives the waves, the water leg, the engineers' start at
+Obj 1 taken, the raft, the bridge and the tanks with their column, the race against at least one C Attk option and
+the first-light test; GeoCore passes with no PAMS8 file present; `run.mjs`, `doctrine.mjs` and `fixtures.mjs` pass;
+the harness shows no console error; every earlier example's findings are the same on the same seed.
+
+**Phase 11 as built (3 Dec 2026).** Built as planned; done when met: ex15 (Bn, UBDC, dark night) gives 22 boats in
+waves, the water leg, the engineers once OBJ 1 is taken (H+1:37), the raft (H+2:07), the M2 195 m set for the 150 m gap
+at the bridge site (H+7:04), the tanks by the Cl 50 raft (first H+4:14, a Sqn H+21:07), the race against the En AFV Sqn
+and the first-light test; ex16 (Bde, moonlight, two courses) the bridge by moonlight and the lanes through a 966 m
+minefield (H+18:20). GeoCore `go test ./internal/wargame/...` passes on the synthetic bundle alone; `run.mjs` 451 (529
+with the service), `doctrine.mjs` 658, `fixtures.mjs` 8 crossings; the harness board with ex15 shows its findings with
+no console error but the offline Road Network service's; every earlier example (25 files) gives the same findings,
+byte for byte, on GeoCore's last commit and on this build (seed 7, one run). What changed from the plan:
+1. **The gap at the bridge site** is its own figure (`obstacle.bridgeWidthM`; `PlanCrossing` returns each bridge's
+   `widthM`): the check moves the bridge to the narrowest, firmest place within 400 m, which can be wider or narrower
+   than where the boats cross (ex15: 31 m at the crossing, 150 m at the bridge site).
+2. **The landing walks out past the bund** (`landingOn`, M, within 400 m): the class grid draws the water and its bund
+   wider than the width read, so the first landing point lay inside them and a later phase's march went round by a
+   bridge (C Coy 4.2 km); now the first cell the mover can stand on. Unchanged on dry ground (test).
+3. **`MovementGuideWater.chainLine`** folded a canal onto itself (the probe hands out fresh wrappers each call); lines
+   are told apart by their points now. The water card and the crossing plans are otherwise unchanged (`water.mjs`,
+   `crossing.mjs` pass).
+4. **H on the water**: `make-examples.mjs` places a crossing plan on its `xTgt` role (`pivotRole`), not the Bn HQ
+   (which put H 800 m off the canal and the check found no water). ex15 has one C Attk option (priors `[1]`).
+5. **The lanes' next Pl** is `WargameDoctrine crossing.nextPlMin` (100 min, R, IBB Annex Q para 4 b-c p 468), read by
+   the service; the plan check keeps its own 100.
+6. **The agreement** (`agree_cross_test.go`) compares the boats and the engineers' work begun at H in each light
+   (`workTimes`, `lanesDone`: the one place the model works them) with the plan check's on 8 synthetic crossings
+   (24-135 m, with and without a minefield, day / moonlight / dark night): 0.000 min apart. The model's start at the
+   break-in and its pro rata light are its rulings on top, tested in `phase11_test.go`.
+7. Findings name each Obj once and count the observers per Obj taken.
 
 ---
 

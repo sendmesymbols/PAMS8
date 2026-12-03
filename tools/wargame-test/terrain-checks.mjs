@@ -25,7 +25,8 @@ const token = randomBytes(12).toString('hex');
 const MAX_BYTES = 32 * 1024 * 1024;
 
 const index = JSON.parse(readFileSync(resolve(repo, 'MS/Data/Wargame/Examples/index.json'), 'utf8'));
-const wanted = new Set(index.examples.filter((e) => e.kind !== 'attk').map((e) => e.id));
+// Phase 11: the crossings (attacks read with the terrain) too
+const wanted = new Set(index.examples.filter((e) => e.kind !== 'attk' || e.crossing).map((e) => e.id));
 const got = new Set();
 
 /** Only a page served from this machine may call (the harness on localhost / 127.0.0.1, any port). */
@@ -71,7 +72,7 @@ const server = createServer((req, res) => {
     if (size > MAX_BYTES) return;
     let body;
     try { body = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return reply(req, res, 400, 'not JSON'); }
-    if (body?.format !== 'pams8-wargame-terrain-checks' || typeof body.id !== 'string' || !wanted.has(body.id)) return reply(req, res, 400, 'not an example of index.json that is not an attack');
+    if (body?.format !== 'pams8-wargame-terrain-checks' || typeof body.id !== 'string' || !wanted.has(body.id)) return reply(req, res, 400, 'not an example of index.json that is not an attack (or a crossing)');
     if (!/^[0-9a-f]{64}$/.test(String(body.planSha ?? '')) || !body.reports || typeof body.reports !== 'object') return reply(req, res, 400, 'no planSha or reports');
     mkdirSync(OUT, { recursive: true });
     writeFileSync(resolve(OUT, `${body.id}.json`), JSON.stringify(body, null, 1) + '\n');
@@ -84,7 +85,7 @@ const server = createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Waiting for the terrain checks of ${wanted.size} examples (every one but the attacks) on http://127.0.0.1:${PORT}`);
+  console.log(`Waiting for the terrain checks of ${wanted.size} examples (every one but the attacks, and the crossings) on http://127.0.0.1:${PORT}`);
   console.log('In the harness console (npm run dev, the terrain bundle served, planBuilder.useTerrain on), run:\n');
   console.log(`  await (await import('/tools/wargame-test/terrain-checks.browser.ts')).run({ to: 'http://127.0.0.1:${PORT}', token: '${token}' })\n`);
 });

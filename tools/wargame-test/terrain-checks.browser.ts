@@ -92,7 +92,7 @@ export interface TerrainChecksRun {
   /** The receiver, as terrain-checks.mjs prints it. */
   to: string;
   token: string;
-  /** Only these examples (default: every example that is not an attack). */
+  /** Only these examples (default: every example that is not an attack, and the crossings). */
   ids?: string[];
   /** Terrain tiles kept while this runs (default 1024). */
   cacheTiles?: number;
@@ -109,7 +109,8 @@ export async function run(o: TerrainChecksRun): Promise<string[]> {
   const ts = tabState(tab);
   if (ts.off.length) throw new Error(`set the Intelligent Deployment tab back to its defaults first: ${ts.off.join(', ')}`);
   const idx = await (await fetch(`${EXAMPLES}/index.json`, { cache: 'no-store' })).json();
-  const list = (idx.examples as any[]).filter((e) => (o.ids?.length ? o.ids.includes(e.id) : e.kind !== 'attk'));
+  // Phase 11: the crossings (attacks read with the terrain: the water) too
+  const list = (idx.examples as any[]).filter((e) => (o.ids?.length ? o.ids.includes(e.id) : e.kind !== 'attk' || e.crossing));
   if (!list.length) throw new Error('no example to check');
   let bundleBuilt: string | null = null;
   try { bundleBuilt = (await (await fetch(`${tab._probeUrl || '/terrain-bundle'}/manifest.json`, { cache: 'no-store' })).json())?.built ?? null; } catch { bundleBuilt = null; }

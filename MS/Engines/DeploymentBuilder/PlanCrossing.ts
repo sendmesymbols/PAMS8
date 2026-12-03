@@ -50,7 +50,8 @@ export interface CrossingReading {
   entries: { x: number; y: number; label: string }[];
   /** Bridges, fords and ferries on the obstacle near the plan. */
   crossings: { x: number; y: number; label: string }[];
-  bridges: { x: number; y: number; movedM: number; why: string }[];
+  /** `widthM`: the gap at the site (the Wargame's bridge width). */
+  bridges: { x: number; y: number; movedM: number; why: string; widthM?: number }[];
   /** The assault crossing places where the bank search put them. */
   places: { x: number; y: number; movedM: number; why: string }[];
   /** The Bridgehead Line as laid (after it reached out for his observers). */
@@ -290,7 +291,7 @@ function readCrossing(c: Ctx): Read {
     if (!dr) geom[it.role] = { pts: [toL(frame, O.world(best.x, 30 + fe))], base: { start: toL(frame, O.world(best.x - 12, -30 - he)), mid: toL(frame, O.world(best.x, -30 - he)), end: toL(frame, O.world(best.x + 12, -30 - he)) } };
     const at = O.world(best.x, 0);
     const why = `${Math.round(w)} m wide, banks ${Math.round(best.banks)} m together above the water, ${Math.round(best.nogo * 100)} % NO-GO for tracks within 800 m${best.strip >= 60 ? `, a NO-GO strip ${Math.round(best.strip)} m wide by the bank` : ''}${best.marsh ? `, ${Math.round(best.marsh)} m of marsh` : ''}${best.exist ? `; on the ${best.exist}` : ''}`;
-    bridges.push({ x: at[0], y: at[1], movedM: moved, why });
+    bridges.push({ x: at[0], y: at[1], movedM: moved, why, widthM: w });
     bridgeW = Math.max(bridgeW ?? 0, w);
     bridgeRows.push(moved >= 100 ? `${it.label || 'the bridge'} moved ${fmtM(moved)} ${compass8(bearingOf(O.world(x0, 0), at))} to ${why} (here: ${here ? `${Math.round(here.w)} m, ${Math.round(here.nogo * 100)} % NO-GO` : 'not read'})` : `${why}`);
     worstApproach = Math.max(worstApproach, best.nogo);

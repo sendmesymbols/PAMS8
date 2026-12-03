@@ -44,6 +44,9 @@ const GAP = [176, 110, 230];
 // Phase 10 (the withdrawal): a group's walk back (blue, dashed) and its drive (blue), the En follow-up (red, short dash),
 // the line to be clear of by a time (amber, long dash); an EP (blue square), a passage point (hollow blue circle), a
 // bridge on the way back (hollow grey square).
+// Phase 11 (the crossing): the water obstacle (blue-green, thick), the boats' leg across it (blue, short dash); the bridge
+// site (blue square), a crossing place (hollow blue circle), a far-bank place that sees the crossing (hollow red circle).
+const WATER = [60, 150, 200];
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
   'wdr-foot': { c: OWN, width: 3, dash: 'dash' },
   'wdr-drive': { c: OWN, width: 4, dash: 'solid' },
@@ -51,6 +54,8 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'wdr-clear': { c: SEEN, width: 4, dash: 'long-dash' },
   'atk-march': { c: OWN, width: 3, dash: 'dash' },
   'atk-assault': { c: OWN, width: 5, dash: 'solid' },
+  'atk-boats': { c: OWN, width: 4, dash: 'short-dash' },
+  'x-obstacle': { c: WATER, width: 6, dash: 'solid' },
   seen: { c: SEEN, width: 5, dash: 'solid' },
   exposed: { c: EXPOSED, width: 5, dash: 'dash' },
   'en-way-after': { c: EN, width: 3, dash: 'dot' },
@@ -70,6 +75,9 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'wdr-br': { style: 'square', size: 13, c: GREY, hollow: true },
   'atk-fup': { style: 'square', size: 13, c: OWN, hollow: true },
   'atk-obj': { style: 'diamond', size: 16, c: EN, hollow: true },
+  'x-bridge': { style: 'square', size: 13, c: OWN },
+  'x-place': { style: 'circle', size: 12, c: OWN, hollow: true },
+  'x-obs': { style: 'circle', size: 15, c: EN, hollow: true },
   sensor: { style: 'triangle', size: 13, c: OWN },
   look: { style: 'circle', size: 14, c: OWN, hollow: true },
   'en-sensor': { style: 'triangle', size: 13, c: EN },

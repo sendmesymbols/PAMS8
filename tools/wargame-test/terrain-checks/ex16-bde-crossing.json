@@ -1,0 +1,1305 @@
+{
+ "format": "pams8-wargame-terrain-checks",
+ "version": 1,
+ "id": "ex16-bde-crossing",
+ "planSha": "1e4b6ec69444fb6d44f8655df65b089261ddf13ed8ef842f829ad4059648af02",
+ "checked": "2026-12-03T08:04:36.515Z",
+ "bundleBuilt": "2026-11-20T16:07:51Z",
+ "tab": {
+  "enEch": "auto",
+  "enType": "auto",
+  "ground": "auto",
+  "threat": null,
+  "front": null,
+  "orbatUrl": "/MS/Data/Orbat/PK"
+ },
+ "cacheTiles": 1024,
+ "symbols": 76,
+ "reports": {
+  "ex16-bde-crossing-A": {
+   "task": "crossing",
+   "title": "Bde Assault Crossing: two up, the En minefield: read as drawn, 0 fail, 5 warn",
+   "read": [
+    "34 of its symbols read by their roles: SL, xp1a, xp1b, xp2a, xp2b, FUP, FUP, ax1, ax2, OBJ 1, OBJ 2, PL 1…",
+    "Read as drawn: nothing moved, no site searched; the build's rows"
+   ],
+   "unclear": [],
+   "posns": [],
+   "slots": [],
+   "rows": [
+    {
+     "name": "Obstacle",
+     "st": "pass",
+     "reason": "UPPER BARI DOAB CANAL MAIN BRANCH (Irrigation canal, Annex P 3): 30.5 m (Sheet) wide, 1.8 m (Sheet) deep, current 1-1.5 m/s (IBB typical); home bank 0-5.4 m (Sheet) above the water, far bank 1-5.4 m (Sheet)"
+    },
+    {
+     "name": "Far bank",
+     "st": "warn",
+     "reason": "5.4 m above the water: a high far bank",
+     "detail": {
+      "head": "High far bank, 5.4 m",
+      "why": "Steep and slippery: the assault climbs it under fire from the bunkers on it.",
+      "whyShort": "steep bank under fire",
+      "fix": [
+       "Bamboo pole ladders and grapnels with each assault section; dead ground picked on the far bank (IC s70 para 4 f p 357)",
+       "Bunkers cleared from the rear; RL and the home bank's fire on the loopholes (IC s70 para 4 g p 358; IBB S47)"
+      ]
+     }
+    },
+    {
+     "name": "Water level",
+     "st": "pass",
+     "reason": "the En can regulate the water through the headworks and regulators, denying the use of wet bridges and causing casualties to the assaulting infantry (IDD p 8): secure or watch the regulators, and recce the level on the night"
+    },
+    {
+     "name": "APC swim",
+     "st": "pass",
+     "reason": "with APCs (a Mech Inf Bn): they swim a current of 6.6 km/h (1.83 m/s) or less, entering at about 3 km/h on gentle banks, the far bank's exits rarely improvable (MIB pp 278-280; p 15 prints 9.66 km/h for boats and rafts): here 1.5 m/s"
+    },
+    {
+     "name": "Boats",
+     "st": "pass",
+     "reason": "22 M2 assault boats a leading Bn, 12 men each, 10 min a round trip over 31 m (Annex Q para 3 p467: 10 min per 30 m): A and B Coys in one wave at H, C Coy H+0:10 (IC s71 para 12 p 364: H+20), the Bn across H+0:25; the third Bn by the boats after them, or the bridge"
+    },
+    {
+     "name": "Rafts",
+     "st": "pass",
+     "reason": "3 Pontoon OBM raft (3/4 ton, built by infantry) ready H+0:30 on a dark night, 10 min a round trip: the RRs, ammunition, FOO and the CO's vehicles first (IC s71 para 18 p366; Annex Q para 3)"
+    },
+    {
+     "name": "Bridge",
+     "st": "pass",
+     "reason": "M2 Br (Cl 9): 41 m to span (the 31 m gap at the bridge site and its seats) takes the 84 m set, 3 engineer Pls, 3.75 h on a dark night: open about H+3:45 if the engineers start at H (IBB Fig 21: as soon as possible after H; the lanes needed by H+3-3.5); over 24 m (80 ft): too wide for bridge-layer tanks (IBB S47 para 5 p242)"
+    },
+    {
+     "name": "Tanks across",
+     "st": "warn",
+     "reason": "no Class 50 bridge with an infantry division (Annex Q para 1): Class 50 OBM raft, built 120 min on a dark night, 15 min a round trip: the first tank H+2:08, a Sqn of 14 H+5:34",
+     "detail": {
+      "head": "Tanks by raft: a Sqn by H+5:34",
+      "items": [
+       "Class 50 OBM raft: one tank a trip, 15 min round over 31 m",
+       "Hollow plate Br (Cl 50): the armoured division holds 84 m, Corps 252 m (Annex Q para 1)"
+      ],
+      "why": "The bridgehead holds the En counter-attack without tanks until they are across (IC s71 para 17 p 365: AT weapons across early, mines laid on arrival).",
+      "whyShort": "no Class 50 bridge held",
+      "fix": [
+       "The armoured division's or Corps' hollow plate bridge",
+       "AT mines and RRs across with the assault (IC s71 para 17 p 365)",
+       "More rafts"
+      ]
+     }
+    },
+    {
+     "name": "Night",
+     "st": "warn",
+     "reason": "the last of these H+19:20 of a 10 h night (E): too late to be ready by first light; the bridgehead op itself runs past one night, so some daylight is used at the start or the end (IBB S47 paras 14-15 p 247); one rifle Coy of each assaulting Bn carries the ammunition and heavy weapons across, the assault travelling light (IBB S47 para 26 p 261)",
+     "detail": {
+      "head": "Not done by first light (H+19:20)",
+      "why": "The bridgehead and the induction ideally in one night, the break-out before first light (OoW II s14 p 52).",
+      "fix": [
+       "H earlier (soon after last light)",
+       "Cross where it is narrower (a shorter bridge)",
+       "More bridging or rafts"
+      ]
+     }
+    },
+    {
+     "name": "Drift",
+     "st": "pass",
+     "reason": "enter the water 61 m upstream of each crossing place, 2 times the width (IC s70 para 4 e p 357): marked"
+    },
+    {
+     "name": "Fronts",
+     "st": "pass",
+     "reason": "the leading Bns on 650 m and 650 m, 550 m apart (IBB S46 para 22 p239: 500-800 m each, 500-600 m between)"
+    },
+    {
+     "name": "Phase 1",
+     "st": "pass",
+     "reason": "PL 1 310 m beyond the bund on 1.9 km (IBB S46 para 20 p238: 300-600 m on 1.8 km-2.0 km)"
+    },
+    {
+     "name": "Bridgehead",
+     "st": "pass",
+     "reason": "BH 3.9 km wide, 1.5 km deep (IBB S46 paras 20-21 p238: 3.5 km-4.0 km by 1.5 km-1.8 km)"
+    },
+    {
+     "name": "Breach",
+     "st": "warn",
+     "reason": "4 lanes through the En minefield 950 m deep (IBB S47 para 6): 9 engineer Pls a lane, one a 108 m (Annex Q para 4); 6 h for the first on a dark night, the next Pl every 100 min: a lane in about 19 h 20 (baby viper 9 h 20); the vehicle lanes are needed by H+3.5 h (IBB Fig 21)",
+     "detail": {
+      "head": "A lane takes 19 h 20",
+      "items": [
+       "9 Pls in turn, 6 h the first, the next every 100 min (my reading of Annex Q para 4 c, E)",
+       "with baby viper 9 h 20"
+      ],
+      "why": "Each 108 m of the En minefield takes an engineer platoon hours, the next only 100 min behind: 900-1000 m of mines does not go in one night with the bridge as well (IBB S47 para 9 c).",
+      "whyShort": "9 Pls a lane, 19 h 20",
+      "fix": [
+       "Breach before H, covertly, from the night before",
+       "Baby viper: the next Pl every 40 min (Annex Q para 4)",
+       "Trawl tanks: 910 m in about 3.5 h in trials (Annex Q para 5)",
+       "The assault goes through in file on foot (IC s70 para 4b p356); vehicle lanes after"
+      ]
+     }
+    },
+    {
+     "name": "Second obstacle",
+     "st": "pass",
+     "reason": "no canal, river or stream runs across the bridgehead within 2.8 km of the far bank (secondary obstacles near the bridgehead are secured; two parallel obstacles a little apart, both secured (OoW Vol II s10 para 5 c p 51))"
+    },
+    {
+     "name": "Crossing places",
+     "st": "pass",
+     "reason": "1: 31 m of water, far bank 5.4 m above it; 2: 31 m of water, far bank 5.4 m above it; 3: 31 m of water, far bank 5.4 m above it; 4: 31 m of water, far bank 5.4 m above it"
+    },
+    {
+     "name": "Bridge site",
+     "st": "pass",
+     "reason": "31 m wide, banks 11 m together above the water, 0 % NO-GO for tracks within 800 m"
+    },
+    {
+     "name": "Approaches and exits",
+     "st": "pass",
+     "reason": "tracks to the water and beyond the far bank: 0 % NO-GO within 800 m"
+    },
+    {
+     "name": "Crossings near",
+     "st": "pass",
+     "reason": "Bridge (Class not recorded) 899 m SW; Bridge (Below class 50) 1.6 km NE; Bridge (Class not recorded) 3.8 km NE; Bridge (Class 50-59) 3.9 km SW: a party to seize a bridge intact before the En blows it"
+    },
+    {
+     "name": "Assy areas",
+     "st": "pass",
+     "reason": "hidden from the far bank"
+    },
+    {
+     "name": "Observed fire",
+     "st": "warn",
+     "reason": "40 places on the far side see the crossing places: 0 inside the bridgehead, 39 in front of it, 1 on its flanks (250 m-2.3 km from the bund)",
+     "detail": {
+      "head": "40 observers outside the bridgehead",
+      "items": [
+       "0 taken inside it",
+       "39 in front, deeper than the BH line",
+       "1 on the flanks, wider than the bridgehead",
+       "250 m to 2.3 km from the far bund"
+      ],
+      "why": "The En posns there overlook the obstacle and direct the En artillery onto the crossing places (IBB S46 para 24 c p240).",
+      "whyShort": "the En OPs overlook the crossings",
+      "fix": [
+       "Four battalions: the brigade phase reaches 2.5 km (IBB S46 para 23 p239; Compare)",
+       "Smoke and fire on the flanks; widen the bridgehead as it expands sideways (IBB S46 para 22)",
+       "Smoke and counter-battery fire on them from H",
+       "Cross where the far side cannot see (another site, Bridge site search)"
+      ]
+     }
+    }
+   ],
+   "groups": [],
+   "enemy": null,
+   "terrain": null,
+   "threat": null,
+   "frame": null,
+   "fit": null,
+   "whatIf": null,
+   "confirm": [
+    "The En minefield (IBB S47 para 6: 900-1000 m deep): one engineer Pl a 108 m of lane, 6 h on a dark night (Annex Q para 4): lanes begun before H",
+    "Far bank: height, slope and soil at the exit.",
+    "Home bank: height and slope, the launch and the approach.",
+    "Bridge 0.9 km SW: its load class.",
+    "Bridge 3.8 km NE: its load class.",
+    "Banks and widths here are read from 30 m ground: confirm on the ground before any plan relies on them."
+   ],
+   "assumptions": [],
+   "mapped": null,
+   "crossing": {
+    "obstacle": {
+     "name": "UPPER BARI DOAB CANAL MAIN BRANCH",
+     "typeLabel": "Irrigation canal",
+     "annex": 3,
+     "widthM": 30.5,
+     "line": [
+      [
+       8325694.048678317,
+       3703048.7246972267
+      ],
+      [
+       8324775.859795618,
+       3702409.00293469
+      ],
+      [
+       8321823.479578103,
+       3700297.430028312
+      ],
+      [
+       8321278.865751571,
+       3699848.3624871364
+      ],
+      [
+       8321012.032631073,
+       3699555.942629057
+      ]
+     ]
+    },
+    "observers": [
+     {
+      "x": 8326779.318721385,
+      "y": 3700728.2183348853,
+      "depthM": 2000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325962.584553248,
+      "y": 3700874.24535277,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8326016.164931746,
+      "y": 3699832.092832447,
+      "depthM": 2250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325095.0803094,
+      "y": 3700615.7791608945,
+      "depthM": 1250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325265.706652615,
+      "y": 3700377.2111063506,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325436.332995829,
+      "y": 3700138.6430518073,
+      "depthM": 1750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324515.262696246,
+      "y": 3700922.309354386,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8324685.886652535,
+      "y": 3700683.744637218,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324856.510608824,
+      "y": 3700445.17992005,
+      "depthM": 1250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8325027.134565113,
+      "y": 3700206.615202882,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323935.45463099,
+      "y": 3701228.8261981006,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324106.076200475,
+      "y": 3700990.2648181375,
+      "depthM": 500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324276.697769961,
+      "y": 3700751.7034381744,
+      "depthM": 750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324447.319339447,
+      "y": 3700513.1420582114,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324617.940908932,
+      "y": 3700274.5806782483,
+      "depthM": 1250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324788.5624784175,
+      "y": 3700036.0192982852,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324959.184047903,
+      "y": 3699797.4579183226,
+      "depthM": 1750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323696.894478508,
+      "y": 3701058.2136072055,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323867.513661312,
+      "y": 3700819.6555642765,
+      "depthM": 500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324038.132844117,
+      "y": 3700581.097521348,
+      "depthM": 750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324208.75202692,
+      "y": 3700342.539478419,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324379.371209724,
+      "y": 3700103.9814354903,
+      "depthM": 1250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323458.334326228,
+      "y": 3700887.60101604,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323628.951122477,
+      "y": 3700649.046309977,
+      "depthM": 500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323799.567918725,
+      "y": 3700410.491603914,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323970.184714974,
+      "y": 3700171.9368978515,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324311.41830747,
+      "y": 3699694.827485726,
+      "depthM": 1500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323219.774174139,
+      "y": 3700716.9884245964,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323390.38858395,
+      "y": 3700478.4370552264,
+      "depthM": 500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323561.002993761,
+      "y": 3700239.8856858565,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323731.617403572,
+      "y": 3700001.3343164865,
+      "depthM": 1000,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323902.231813383,
+      "y": 3699762.7829471165,
+      "depthM": 1250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8322981.214022244,
+      "y": 3700546.3758328785,
+      "depthM": 250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323151.82604574,
+      "y": 3700307.827800031,
+      "depthM": 500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8322742.653870546,
+      "y": 3700375.763240887,
+      "depthM": 250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8322913.26350785,
+      "y": 3700137.21854439,
+      "depthM": 500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323083.873145153,
+      "y": 3699898.6738478937,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323254.482782455,
+      "y": 3699660.1291513974,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8322845.308221496,
+      "y": 3699728.06792798,
+      "depthM": 750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323186.522723952,
+      "y": 3699250.985207343,
+      "depthM": 1250,
+      "sees": 1,
+      "inside": false
+     }
+    ],
+    "entries": [
+     {
+      "x": 8324072.404193836,
+      "y": 3701932.5686514545,
+      "label": "Entry"
+     },
+     {
+      "x": 8323766.335355871,
+      "y": 3701713.664569966,
+      "label": "Entry"
+     },
+     {
+      "x": 8322924.747511401,
+      "y": 3701111.7509113895,
+      "label": "Entry"
+     },
+     {
+      "x": 8322618.759157215,
+      "y": 3700892.9043929777,
+      "label": "Entry"
+     }
+    ],
+    "crossings": [
+     {
+      "x": 8322473.194318526,
+      "y": 3700698.724426809,
+      "label": "Bridge"
+     },
+     {
+      "x": 8324861.851452438,
+      "y": 3702399.4483061545,
+      "label": "Bridge"
+     },
+     {
+      "x": 8326935.205844674,
+      "y": 3703851.7518435726,
+      "label": "Bridge"
+     },
+     {
+      "x": 8319788.343700009,
+      "y": 3698338.7311785044,
+      "label": "Bridge"
+     }
+    ],
+    "bridges": [
+     {
+      "x": 8323299.963666219,
+      "y": 3701353.426738583,
+      "movedM": 0,
+      "why": "31 m wide, banks 11 m together above the water, 0 % NO-GO for tracks within 800 m",
+      "widthM": 30.5
+     }
+    ],
+    "places": [
+     {
+      "x": 8324026.822761656,
+      "y": 3701873.2838909826,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     },
+     {
+      "x": 8323720.753697074,
+      "y": 3701654.380126347,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     },
+     {
+      "x": 8322879.165229562,
+      "y": 3701052.4673389024,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     },
+     {
+      "x": 8322573.176648875,
+      "y": 3700833.6211371813,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     }
+    ],
+    "bh": [
+     [
+      8325109.270883611,
+      3702612.1148079596
+     ],
+     [
+      8326211.445161955,
+      3701027.4021712914
+     ],
+     [
+      8322607.699286505,
+      3698487.250231173
+     ],
+     [
+      8321505.525008161,
+      3700071.7635066314
+     ]
+    ],
+    "times": [
+     {
+      "label": "A, B Coys enter the water",
+      "atMin": 0
+     },
+     {
+      "label": "C Coy (2nd wave)",
+      "atMin": 10.166666666666666
+     },
+     {
+      "label": "Bn across",
+      "atMin": 25.416666666666664
+     },
+     {
+      "label": "3 Pontoon OBM raft ready (RRs, jeeps)",
+      "atMin": 30
+     },
+     {
+      "label": "First tank across (Cl 50 raft)",
+      "atMin": 127.625
+     },
+     {
+      "label": "M2 Br (Cl 9) open",
+      "atMin": 225
+     },
+     {
+      "label": "A tank Sqn across",
+      "atMin": 333.5
+     },
+     {
+      "label": "Vehicle lanes through the En minefield (begun at H)",
+      "atMin": 1160
+     }
+    ]
+   },
+   "pending": false
+  },
+  "ex16-bde-crossing-B": {
+   "task": "crossing",
+   "title": "Bde Assault Crossing: four Bns, the En minefield: read as drawn, 0 fail, 6 warn",
+   "read": [
+    "37 of its symbols read by their roles: SL, xp1a, xp1b, xp2a, xp2b, FUP, FUP, ax1, ax2, OBJ 1, OBJ 2, PL 1…",
+    "Read as drawn: nothing moved, no site searched; the build's rows"
+   ],
+   "unclear": [],
+   "posns": [],
+   "slots": [],
+   "rows": [
+    {
+     "name": "Obstacle",
+     "st": "pass",
+     "reason": "UPPER BARI DOAB CANAL MAIN BRANCH (Irrigation canal, Annex P 3): 30.5 m (Sheet) wide, 1.8 m (Sheet) deep, current 1-1.5 m/s (IBB typical); home bank 0-5.4 m (Sheet) above the water, far bank 1-5.4 m (Sheet)"
+    },
+    {
+     "name": "Far bank",
+     "st": "warn",
+     "reason": "5.4 m above the water: a high far bank",
+     "detail": {
+      "head": "High far bank, 5.4 m",
+      "why": "Steep and slippery: the assault climbs it under fire from the bunkers on it.",
+      "whyShort": "steep bank under fire",
+      "fix": [
+       "Bamboo pole ladders and grapnels with each assault section; dead ground picked on the far bank (IC s70 para 4 f p 357)",
+       "Bunkers cleared from the rear; RL and the home bank's fire on the loopholes (IC s70 para 4 g p 358; IBB S47)"
+      ]
+     }
+    },
+    {
+     "name": "Water level",
+     "st": "pass",
+     "reason": "the En can regulate the water through the headworks and regulators, denying the use of wet bridges and causing casualties to the assaulting infantry (IDD p 8): secure or watch the regulators, and recce the level on the night"
+    },
+    {
+     "name": "APC swim",
+     "st": "pass",
+     "reason": "with APCs (a Mech Inf Bn): they swim a current of 6.6 km/h (1.83 m/s) or less, entering at about 3 km/h on gentle banks, the far bank's exits rarely improvable (MIB pp 278-280; p 15 prints 9.66 km/h for boats and rafts): here 1.5 m/s"
+    },
+    {
+     "name": "Boats",
+     "st": "pass",
+     "reason": "22 M2 assault boats a leading Bn, 12 men each, 10 min a round trip over 31 m (Annex Q para 3 p467: 10 min per 30 m): A and B Coys in one wave at H, C Coy H+0:10 (IC s71 para 12 p 364: H+20), the Bn across H+0:25; the third Bn by the boats after them, or the bridge"
+    },
+    {
+     "name": "Rafts",
+     "st": "pass",
+     "reason": "3 Pontoon OBM raft (3/4 ton, built by infantry) ready H+0:30 on a dark night, 10 min a round trip: the RRs, ammunition, FOO and the CO's vehicles first (IC s71 para 18 p366; Annex Q para 3)"
+    },
+    {
+     "name": "Bridge",
+     "st": "pass",
+     "reason": "M2 Br (Cl 9): 41 m to span (the 31 m gap at the bridge site and its seats) takes the 84 m set, 3 engineer Pls, 3.75 h on a dark night: open about H+3:45 if the engineers start at H (IBB Fig 21: as soon as possible after H; the lanes needed by H+3-3.5); over 24 m (80 ft): too wide for bridge-layer tanks (IBB S47 para 5 p242)"
+    },
+    {
+     "name": "Tanks across",
+     "st": "warn",
+     "reason": "no Class 50 bridge with an infantry division (Annex Q para 1): Class 50 OBM raft, built 120 min on a dark night, 15 min a round trip: the first tank H+2:08, a Sqn of 14 H+5:34",
+     "detail": {
+      "head": "Tanks by raft: a Sqn by H+5:34",
+      "items": [
+       "Class 50 OBM raft: one tank a trip, 15 min round over 31 m",
+       "Hollow plate Br (Cl 50): the armoured division holds 84 m, Corps 252 m (Annex Q para 1)"
+      ],
+      "why": "The bridgehead holds the En counter-attack without tanks until they are across (IC s71 para 17 p 365: AT weapons across early, mines laid on arrival).",
+      "whyShort": "no Class 50 bridge held",
+      "fix": [
+       "The armoured division's or Corps' hollow plate bridge",
+       "AT mines and RRs across with the assault (IC s71 para 17 p 365)",
+       "More rafts"
+      ]
+     }
+    },
+    {
+     "name": "Night",
+     "st": "warn",
+     "reason": "the last of these H+19:20 of a 10 h night (E): too late to be ready by first light; the bridgehead op itself runs past one night, so some daylight is used at the start or the end (IBB S47 paras 14-15 p 247); one rifle Coy of each assaulting Bn carries the ammunition and heavy weapons across, the assault travelling light (IBB S47 para 26 p 261)",
+     "detail": {
+      "head": "Not done by first light (H+19:20)",
+      "why": "The bridgehead and the induction ideally in one night, the break-out before first light (OoW II s14 p 52).",
+      "fix": [
+       "H earlier (soon after last light)",
+       "Cross where it is narrower (a shorter bridge)",
+       "More bridging or rafts"
+      ]
+     }
+    },
+    {
+     "name": "Drift",
+     "st": "pass",
+     "reason": "enter the water 61 m upstream of each crossing place, 2 times the width (IC s70 para 4 e p 357): marked"
+    },
+    {
+     "name": "Fronts",
+     "st": "pass",
+     "reason": "the leading Bns on 650 m and 650 m, 550 m apart (IBB S46 para 22 p239: 500-800 m each, 500-600 m between)"
+    },
+    {
+     "name": "Phase 1",
+     "st": "pass",
+     "reason": "PL 1 310 m beyond the bund on 1.9 km (IBB S46 para 20 p238: 300-600 m on 1.8 km-2.0 km)"
+    },
+    {
+     "name": "Bridgehead",
+     "st": "warn",
+     "reason": "BH 4.3 km wide, 2.4 km deep (IBB S46 paras 20-21 p238: 3.5 km-4.0 km by about 2.5 km with four Bns, para 23 p239)"
+    },
+    {
+     "name": "Breach",
+     "st": "warn",
+     "reason": "4 lanes through the En minefield 950 m deep (IBB S47 para 6): 9 engineer Pls a lane, one a 108 m (Annex Q para 4); 6 h for the first on a dark night, the next Pl every 100 min: a lane in about 19 h 20 (baby viper 9 h 20); the vehicle lanes are needed by H+3.5 h (IBB Fig 21)",
+     "detail": {
+      "head": "A lane takes 19 h 20",
+      "items": [
+       "9 Pls in turn, 6 h the first, the next every 100 min (my reading of Annex Q para 4 c, E)",
+       "with baby viper 9 h 20"
+      ],
+      "why": "Each 108 m of the En minefield takes an engineer platoon hours, the next only 100 min behind: 900-1000 m of mines does not go in one night with the bridge as well (IBB S47 para 9 c).",
+      "whyShort": "9 Pls a lane, 19 h 20",
+      "fix": [
+       "Breach before H, covertly, from the night before",
+       "Baby viper: the next Pl every 40 min (Annex Q para 4)",
+       "Trawl tanks: 910 m in about 3.5 h in trials (Annex Q para 5)",
+       "The assault goes through in file on foot (IC s70 para 4b p356); vehicle lanes after"
+      ]
+     }
+    },
+    {
+     "name": "Second obstacle",
+     "st": "pass",
+     "reason": "no canal, river or stream runs across the bridgehead within 3.5 km of the far bank (secondary obstacles near the bridgehead are secured; two parallel obstacles a little apart, both secured (OoW Vol II s10 para 5 c p 51))"
+    },
+    {
+     "name": "Crossing places",
+     "st": "pass",
+     "reason": "1: 31 m of water, far bank 5.4 m above it; 2: 31 m of water, far bank 5.4 m above it; 3: 31 m of water, far bank 5.4 m above it; 4: 31 m of water, far bank 5.4 m above it"
+    },
+    {
+     "name": "Bridge site",
+     "st": "pass",
+     "reason": "31 m wide, banks 11 m together above the water, 0 % NO-GO for tracks within 800 m"
+    },
+    {
+     "name": "Approaches and exits",
+     "st": "pass",
+     "reason": "tracks to the water and beyond the far bank: 0 % NO-GO within 800 m"
+    },
+    {
+     "name": "Crossings near",
+     "st": "pass",
+     "reason": "Bridge (Class not recorded) 899 m SW; Bridge (Below class 50) 1.6 km NE; Bridge (Class not recorded) 3.8 km NE; Bridge (Class 50-59) 3.9 km SW: a party to seize a bridge intact before the En blows it"
+    },
+    {
+     "name": "Assy areas",
+     "st": "pass",
+     "reason": "hidden from the far bank"
+    },
+    {
+     "name": "Observed fire",
+     "st": "warn",
+     "reason": "40 places on the far side see the crossing places: 0 inside the bridgehead, 39 in front of it, 1 on its flanks (250 m-2.3 km from the bund)",
+     "detail": {
+      "head": "40 observers outside the bridgehead",
+      "items": [
+       "0 taken inside it",
+       "39 in front, deeper than the BH line",
+       "1 on the flanks, wider than the bridgehead",
+       "250 m to 2.3 km from the far bund"
+      ],
+      "why": "The En posns there overlook the obstacle and direct the En artillery onto the crossing places (IBB S46 para 24 c p240).",
+      "whyShort": "the En OPs overlook the crossings",
+      "fix": [
+       "Smoke and fire on the flanks; widen the bridgehead as it expands sideways (IBB S46 para 22)",
+       "Smoke and counter-battery fire on them from H",
+       "Cross where the far side cannot see (another site, Bridge site search)"
+      ]
+     }
+    }
+   ],
+   "groups": [],
+   "enemy": null,
+   "terrain": null,
+   "threat": null,
+   "frame": null,
+   "fit": null,
+   "whatIf": null,
+   "confirm": [
+    "The En minefield (IBB S47 para 6: 900-1000 m deep): one engineer Pl a 108 m of lane, 6 h on a dark night (Annex Q para 4): lanes begun before H",
+    "Far bank: height, slope and soil at the exit.",
+    "Home bank: height and slope, the launch and the approach.",
+    "Bridge 0.9 km SW: its load class.",
+    "Bridge 3.8 km NE: its load class.",
+    "Banks and widths here are read from 30 m ground: confirm on the ground before any plan relies on them."
+   ],
+   "assumptions": [],
+   "mapped": null,
+   "crossing": {
+    "obstacle": {
+     "name": "UPPER BARI DOAB CANAL MAIN BRANCH",
+     "typeLabel": "Irrigation canal",
+     "annex": 3,
+     "widthM": 30.5,
+     "line": [
+      [
+       8325704.819323841,
+       3703056.228835501
+      ],
+      [
+       8324775.859795618,
+       3702409.00293469
+      ],
+      [
+       8321823.479578103,
+       3700297.430028312
+      ],
+      [
+       8321278.865751571,
+       3699848.3624871364
+      ],
+      [
+       8321003.3787349425,
+       3699546.45890727
+      ]
+     ]
+    },
+    "observers": [
+     {
+      "x": 8326779.31879544,
+      "y": 3700728.2183864675,
+      "depthM": 2000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325962.584479186,
+      "y": 3700874.245301179,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8326016.164834188,
+      "y": 3699832.0927626924,
+      "depthM": 2250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325095.080211902,
+      "y": 3700615.7790911742,
+      "depthM": 1250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325265.70655512,
+      "y": 3700377.2110366346,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8325436.332898336,
+      "y": 3700138.642982095,
+      "depthM": 1750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324515.262598743,
+      "y": 3700922.3092846572,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8324685.886555034,
+      "y": 3700683.744567493,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324856.510511326,
+      "y": 3700445.179850329,
+      "depthM": 1250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8325027.134467618,
+      "y": 3700206.6151331654,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323935.45453348,
+      "y": 3701228.826128364,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324106.076102968,
+      "y": 3700990.2647484047,
+      "depthM": 500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324276.6976724565,
+      "y": 3700751.703368446,
+      "depthM": 750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324447.319241945,
+      "y": 3700513.141988487,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324617.940811433,
+      "y": 3700274.5806085276,
+      "depthM": 1250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324788.562380921,
+      "y": 3700036.0192285688,
+      "depthM": 1500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324959.183950409,
+      "y": 3699797.45784861,
+      "depthM": 1750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323696.894380998,
+      "y": 3701058.2135374686,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323867.513563805,
+      "y": 3700819.6554945437,
+      "depthM": 500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324038.132746612,
+      "y": 3700581.097451619,
+      "depthM": 750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324208.751929418,
+      "y": 3700342.5394086945,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324379.371112226,
+      "y": 3700103.9813657696,
+      "depthM": 1250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323458.334228707,
+      "y": 3700887.600946295,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323628.9510249505,
+      "y": 3700649.046240231,
+      "depthM": 500,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323799.567821194,
+      "y": 3700410.4915341674,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323970.184617438,
+      "y": 3700171.9368281034,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8324311.418209925,
+      "y": 3699694.8274159753,
+      "depthM": 1500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323219.774076617,
+      "y": 3700716.9883548515,
+      "depthM": 250,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323390.3884864235,
+      "y": 3700478.4369854806,
+      "depthM": 500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323561.00289623,
+      "y": 3700239.8856161092,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323731.617306037,
+      "y": 3700001.3342467383,
+      "depthM": 1000,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323902.231715843,
+      "y": 3699762.782877367,
+      "depthM": 1250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8322981.213924724,
+      "y": 3700546.375763134,
+      "depthM": 250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323151.825948215,
+      "y": 3700307.827730285,
+      "depthM": 500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8322742.653773026,
+      "y": 3700375.7631711415,
+      "depthM": 250,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8322913.263410324,
+      "y": 3700137.218474644,
+      "depthM": 500,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323083.873047623,
+      "y": 3699898.673778146,
+      "depthM": 750,
+      "sees": 2,
+      "inside": false
+     },
+     {
+      "x": 8323254.482684921,
+      "y": 3699660.129081649,
+      "depthM": 1000,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8322845.308123993,
+      "y": 3699728.0678582513,
+      "depthM": 750,
+      "sees": 1,
+      "inside": false
+     },
+     {
+      "x": 8323186.522626454,
+      "y": 3699250.9851376223,
+      "depthM": 1250,
+      "sees": 1,
+      "inside": false
+     }
+    ],
+    "entries": [
+     {
+      "x": 8324072.404193836,
+      "y": 3701932.5686514545,
+      "label": "Entry"
+     },
+     {
+      "x": 8323766.335355871,
+      "y": 3701713.664569966,
+      "label": "Entry"
+     },
+     {
+      "x": 8322924.747511401,
+      "y": 3701111.7509113895,
+      "label": "Entry"
+     },
+     {
+      "x": 8322618.759157215,
+      "y": 3700892.9043929777,
+      "label": "Entry"
+     }
+    ],
+    "crossings": [
+     {
+      "x": 8322473.194318526,
+      "y": 3700698.724426809,
+      "label": "Bridge"
+     },
+     {
+      "x": 8324861.851452438,
+      "y": 3702399.4483061545,
+      "label": "Bridge"
+     },
+     {
+      "x": 8326935.205844674,
+      "y": 3703851.7518435726,
+      "label": "Bridge"
+     },
+     {
+      "x": 8319788.343700009,
+      "y": 3698338.7311785044,
+      "label": "Bridge"
+     }
+    ],
+    "bridges": [
+     {
+      "x": 8323299.963666219,
+      "y": 3701353.426738583,
+      "movedM": 0,
+      "why": "31 m wide, banks 11 m together above the water, 0 % NO-GO for tracks within 800 m",
+      "widthM": 30.5
+     }
+    ],
+    "places": [
+     {
+      "x": 8324026.822761656,
+      "y": 3701873.2838909826,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     },
+     {
+      "x": 8323720.753697074,
+      "y": 3701654.380126347,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     },
+     {
+      "x": 8322879.165229562,
+      "y": 3701052.4673389024,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     },
+     {
+      "x": 8322573.176648875,
+      "y": 3700833.6211371813,
+      "movedM": 0,
+      "why": "31 m of water, far bank 5.4 m above it"
+     }
+    ],
+    "bh": [
+     [
+      8325109.270883611,
+      3702612.1148079596
+     ],
+     [
+      8326783.404705652,
+      3700205.0887587657
+     ],
+     [
+      8323179.6588302,
+      3697665.107965808
+     ],
+     [
+      8321505.525008161,
+      3700071.7635066314
+     ]
+    ],
+    "times": [
+     {
+      "label": "A, B Coys enter the water",
+      "atMin": 0
+     },
+     {
+      "label": "C Coy (2nd wave)",
+      "atMin": 10.166666666666666
+     },
+     {
+      "label": "Bn across",
+      "atMin": 25.416666666666664
+     },
+     {
+      "label": "3 Pontoon OBM raft ready (RRs, jeeps)",
+      "atMin": 30
+     },
+     {
+      "label": "First tank across (Cl 50 raft)",
+      "atMin": 127.625
+     },
+     {
+      "label": "M2 Br (Cl 9) open",
+      "atMin": 225
+     },
+     {
+      "label": "A tank Sqn across",
+      "atMin": 333.5
+     },
+     {
+      "label": "Vehicle lanes through the En minefield (begun at H)",
+      "atMin": 1160
+     }
+    ]
+   },
+   "pending": false
+  }
+ }
+}

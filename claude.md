@@ -693,6 +693,20 @@ MS/
   check's routes (`readWithdrawal`, `wdrKindOfRecipe`); THE WITHDRAWAL in the Aprc text. Examples ex12 (Bn by night),
   ex13 (Bde by night, its denial 2 h too late), ex14 (Bn by day); ex4's En moved to the front. A withdrawal or delay has
   no geometry gates (the tab checks one only with the terrain). `run.mjs` 414 (487 with the service), `doctrine.mjs` 635.
+  **Phase 11** (3 Dec 2026, the water crossing and bridgehead; `23-wargame.md` "Phase 11"; Phases 12-14 follow, one
+  session each): GeoCore `assault` v2 lifts a crossing's phases by M2 boat (PlanDoctrine `crossing.boat*`, Annex Q p 467:
+  waves, the water line the phases at H's start line, a later phase marching on from its landing past the bund,
+  `landingOn`) and model `crossing` times the engineers from the break-in (every phase at H has its Obj; the user's
+  ruling, IBB S46 para 24 b p 240; Check my plan starts at H, said), the raft, the M2 bridge set for the bridge site's
+  gap, the tanks by the Cl 50 bridge or raft, the lanes from H (`WargameDoctrine crossing.nextPlMin`, Annex Q para 4),
+  each by the light of each minute (the moon worked out by `geo/moon.go`, moonlight while up and half lit,
+  `light.moonlitFrac` E; no D Day = dark night; pro rata across a change, `crossing.proRata` E); findings `f-x-<c>-*`
+  (boats, eng, raft, bridge, tanks, lanes, by H+3:30, before each En C Attk, before first light, site under observation).
+  Contract additive (`Attack.crossing`: obstacle line / width / `bridgeWidthM`, places, bridges, holder, minefield,
+  observers, bh). Gather `readCrossing` (a built crossing's roles and its check's reading of the water); THE CROSSING in
+  the Aprc text; map `atk-boats`, `x-*`. Examples ex15 (Bn by night) and ex16 (Bde by moonlight through a minefield) on
+  the UBDC, H on the water (`pivotRole: 'xTgt'`). Agreement `agree_cross_test.go` with `PlanCrossing` (0 min apart).
+  `MovementGuideWater.chainLine` no longer folds a canal onto itself. `run.mjs` 451 (529 with the service), `doctrine.mjs` 658.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

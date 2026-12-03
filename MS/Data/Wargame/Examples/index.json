@@ -183,6 +183,36 @@
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex14-bn-wdr-day.terrain.json"
+  },
+  {
+   "id": "ex15-bn-crossing",
+   "file": "ex15-bn-crossing.json",
+   "plan": "ex15-bn-crossing.plan.json",
+   "name": "Example 15: Bn assault crossing by night (UBDC, Khem Karan - Amritsar sector)",
+   "kind": "attk",
+   "crossing": true,
+   "courses": 1,
+   "about": "Std Inf Bn crosses the Upper Bari Doab Canal by M2 assault boats (IBB S46-47, Annex Q; IC s70-71): A and B Coys at H onto the bund, C Coy in the second wave on to the depth Obj, the rafts and the bridge once the bund is taken. An En Coy holds the far bund with a Coy behind it; an AFV Sqn counter-attacks.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex15-bn-crossing.terrain.json"
+  },
+  {
+   "id": "ex16-bde-crossing",
+   "file": "ex16-bde-crossing.json",
+   "plan": "ex16-bde-crossing.plan.json",
+   "name": "Example 16: Bde assault crossing by moonlight, two Bns up or four, through the En minefield (UBDC, south-west of Amritsar)",
+   "kind": "attk",
+   "crossing": true,
+   "courses": 2,
+   "about": "Inf Bde crosses the Upper Bari Doab Canal (IBB S46 paras 19-23 pp 238-239): two Bns up with the third through to the depth Obj, against four Bns in two phases; the En minefield in front of the canal (IBB S47 para 6 p 243) is breached for the vehicle lanes. An En Bn holds the far bank, an Armd Regt counter-attacks from the Bde reserve.",
+   "terrain": {
+    "checked": "2026-12-03",
+    "bundle": "2026-11-20T16:07:51Z"
+   },
+   "terrainFile": "ex16-bde-crossing.terrain.json"
   }
  ]
 }

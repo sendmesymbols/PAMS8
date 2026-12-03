@@ -1,0 +1,1580 @@
+{
+ "contract": 1,
+ "name": "Example 16: Bde assault crossing by moonlight, two Bns up or four, through the En minefield (UBDC, south-west of Amritsar) (gates with the terrain)",
+ "kind": "attk",
+ "data": {
+  "bundle": "pk",
+  "orbat": "pk",
+  "doctrine": "pams"
+ },
+ "area": {
+  "ring": [
+   [
+    74.71828,
+    31.441577
+   ],
+   [
+    74.833038,
+    31.441577
+   ],
+   [
+    74.833038,
+    31.576294
+   ],
+   [
+    74.71828,
+    31.576294
+   ]
+  ]
+ },
+ "clock": {
+  "hLocal": "01:00",
+  "utcOffsetH": 5,
+  "fromH": -8,
+  "toH": 30,
+  "dDay": "2026-12-26"
+ },
+ "conditions": {
+  "ground": "dry",
+  "pWet": null,
+  "visibility": "odds"
+ },
+ "units": [
+  {
+   "id": "u1",
+   "side": "own",
+   "label": "1 Bn",
+   "mover": "dismounted",
+   "at": [
+    74.767275,
+    31.53894
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn1"
+  },
+  {
+   "id": "u2",
+   "side": "own",
+   "label": "2 Bn",
+   "mover": "dismounted",
+   "at": [
+    74.756916,
+    31.532716
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn2"
+  },
+  {
+   "id": "u3",
+   "side": "own",
+   "label": "Bde HQ",
+   "mover": "dismounted",
+   "at": [
+    74.755809,
+    31.543532
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u4",
+   "side": "own",
+   "label": "3 Bn",
+   "mover": "dismounted",
+   "at": [
+    74.752484,
+    31.547607
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn3"
+  },
+  {
+   "id": "u5",
+   "side": "own",
+   "label": "1 Bn (2)",
+   "mover": "dismounted",
+   "at": [
+    74.767275,
+    31.53894
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn1"
+  },
+  {
+   "id": "u6",
+   "side": "own",
+   "label": "2 Bn (2)",
+   "mover": "dismounted",
+   "at": [
+    74.756916,
+    31.532716
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn2"
+  },
+  {
+   "id": "u7",
+   "side": "own",
+   "label": "Bde HQ (2)",
+   "mover": "dismounted",
+   "at": [
+    74.755809,
+    31.543532
+   ],
+   "sidc": "10031002001211000000",
+   "role": "hq"
+  },
+  {
+   "id": "u8",
+   "side": "own",
+   "label": "3 Bn (2)",
+   "mover": "dismounted",
+   "at": [
+    74.755074,
+    31.549163
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn3"
+  },
+  {
+   "id": "u9",
+   "side": "own",
+   "label": "4 Bn",
+   "mover": "dismounted",
+   "at": [
+    74.749894,
+    31.546051
+   ],
+   "sidc": "10031000161211000000",
+   "echelon": "16",
+   "role": "bn4"
+  },
+  {
+   "id": "e1",
+   "side": "en",
+   "label": "En Coy L (bank)",
+   "mover": "tracked",
+   "at": [
+    74.7762509,
+    31.5279402
+   ],
+   "sidc": "10062500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.776248,
+     31.525894
+    ],
+    [
+     74.774081,
+     31.525475
+    ],
+    [
+     74.772564,
+     31.527744
+    ],
+    [
+     74.774952,
+     31.529532
+    ],
+    [
+     74.777727,
+     31.530846
+    ],
+    [
+     74.779692,
+     31.528847
+    ],
+    [
+     74.778492,
+     31.527243
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "e2",
+   "side": "en",
+   "label": "En Coy R (bank)",
+   "mover": "tracked",
+   "at": [
+    74.7658914,
+    31.5217154
+   ],
+   "sidc": "10062500151512000000",
+   "echelon": "15",
+   "outline": [
+    [
+     74.765888,
+     31.51967
+    ],
+    [
+     74.763721,
+     31.519251
+    ],
+    [
+     74.762205,
+     31.521519
+    ],
+    [
+     74.764593,
+     31.523307
+    ],
+    [
+     74.767367,
+     31.524621
+    ],
+    [
+     74.769333,
+     31.522622
+    ],
+    [
+     74.768133,
+     31.521018
+    ]
+   ],
+   "confidence": "likely"
+  },
+  {
+   "id": "e3",
+   "side": "en",
+   "label": "Inf Bn",
+   "mover": "dismounted",
+   "at": [
+    74.77491,
+    31.520123
+   ],
+   "sidc": "10061000161211000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-inf-bn",
+   "confidence": "likely"
+  },
+  {
+   "id": "e4",
+   "side": "en",
+   "label": "Armd Regt (Bde Res)",
+   "mover": "tracked",
+   "at": [
+    74.801424,
+    31.468708
+   ],
+   "sidc": "10061010161205000000",
+   "echelon": "16",
+   "role": "en",
+   "orbatUnit": "en-armd-regt",
+   "confidence": "templated"
+  }
+ ],
+ "courses": [
+  {
+   "id": "A",
+   "label": "Two Bns up, third through",
+   "planId": "ex16-bde-crossing-A",
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "gates": [
+    {
+     "name": "Obstacle",
+     "st": "pass",
+     "reason": "UPPER BARI DOAB CANAL MAIN BRANCH (Irrigation canal, Annex P 3): 30.5 m (Sheet) wide, 1.8 m (Sheet) deep, current 1-1.5 m/s (IBB typical); home bank 0-5.4 m (Sheet) above the water, far bank 1-5.4 m (Sheet)"
+    },
+    {
+     "name": "Far bank",
+     "st": "warn",
+     "reason": "5.4 m above the water: a high far bank",
+     "detail": {
+      "head": "High far bank, 5.4 m",
+      "why": "Steep and slippery: the assault climbs it under fire from the bunkers on it.",
+      "fix": [
+       "Bamboo pole ladders and grapnels with each assault section; dead ground picked on the far bank (IC s70 para 4 f p 357)",
+       "Bunkers cleared from the rear; RL and the home bank's fire on the loopholes (IC s70 para 4 g p 358; IBB S47)"
+      ]
+     }
+    },
+    {
+     "name": "Water level",
+     "st": "pass",
+     "reason": "the En can regulate the water through the headworks and regulators, denying the use of wet bridges and causing casualties to the assaulting infantry (IDD p 8): secure or watch the regulators, and recce the level on the night"
+    },
+    {
+     "name": "APC swim",
+     "st": "pass",
+     "reason": "with APCs (a Mech Inf Bn): they swim a current of 6.6 km/h (1.83 m/s) or less, entering at about 3 km/h on gentle banks, the far bank's exits rarely improvable (MIB pp 278-280; p 15 prints 9.66 km/h for boats and rafts): here 1.5 m/s"
+    },
+    {
+     "name": "Boats",
+     "st": "pass",
+     "reason": "22 M2 assault boats a leading Bn, 12 men each, 10 min a round trip over 31 m (Annex Q para 3 p467: 10 min per 30 m): A and B Coys in one wave at H, C Coy H+0:10 (IC s71 para 12 p 364: H+20), the Bn across H+0:25; the third Bn by the boats after them, or the bridge"
+    },
+    {
+     "name": "Rafts",
+     "st": "pass",
+     "reason": "3 Pontoon OBM raft (3/4 ton, built by infantry) ready H+0:30 on a dark night, 10 min a round trip: the RRs, ammunition, FOO and the CO's vehicles first (IC s71 para 18 p366; Annex Q para 3)"
+    },
+    {
+     "name": "Bridge",
+     "st": "pass",
+     "reason": "M2 Br (Cl 9): 41 m to span (the 31 m gap at the bridge site and its seats) takes the 84 m set, 3 engineer Pls, 3.75 h on a dark night: open about H+3:45 if the engineers start at H (IBB Fig 21: as soon as possible after H; the lanes needed by H+3-3.5); over 24 m (80 ft): too wide for bridge-layer tanks (IBB S47 para 5 p242)"
+    },
+    {
+     "name": "Tanks across",
+     "st": "warn",
+     "reason": "no Class 50 bridge with an infantry division (Annex Q para 1): Class 50 OBM raft, built 120 min on a dark night, 15 min a round trip: the first tank H+2:08, a Sqn of 14 H+5:34",
+     "detail": {
+      "head": "Tanks by raft: a Sqn by H+5:34",
+      "items": [
+       "Class 50 OBM raft: one tank a trip, 15 min round over 31 m",
+       "Hollow plate Br (Cl 50): the armoured division holds 84 m, Corps 252 m (Annex Q para 1)"
+      ],
+      "why": "The bridgehead holds the En counter-attack without tanks until they are across (IC s71 para 17 p 365: AT weapons across early, mines laid on arrival).",
+      "fix": [
+       "The armoured division's or Corps' hollow plate bridge",
+       "AT mines and RRs across with the assault (IC s71 para 17 p 365)",
+       "More rafts"
+      ]
+     }
+    },
+    {
+     "name": "Night",
+     "st": "warn",
+     "reason": "the last of these H+19:20 of a 10 h night (E): too late to be ready by first light; the bridgehead op itself runs past one night, so some daylight is used at the start or the end (IBB S47 paras 14-15 p 247); one rifle Coy of each assaulting Bn carries the ammunition and heavy weapons across, the assault travelling light (IBB S47 para 26 p 261)",
+     "detail": {
+      "head": "Not done by first light (H+19:20)",
+      "why": "The bridgehead and the induction ideally in one night, the break-out before first light (OoW II s14 p 52).",
+      "fix": [
+       "H earlier (soon after last light)",
+       "Cross where it is narrower (a shorter bridge)",
+       "More bridging or rafts"
+      ]
+     }
+    },
+    {
+     "name": "Drift",
+     "st": "pass",
+     "reason": "enter the water 61 m upstream of each crossing place, 2 times the width (IC s70 para 4 e p 357): marked"
+    },
+    {
+     "name": "Fronts",
+     "st": "pass",
+     "reason": "the leading Bns on 650 m and 650 m, 550 m apart (IBB S46 para 22 p239: 500-800 m each, 500-600 m between)"
+    },
+    {
+     "name": "Phase 1",
+     "st": "pass",
+     "reason": "PL 1 310 m beyond the bund on 1.9 km (IBB S46 para 20 p238: 300-600 m on 1.8 km-2.0 km)"
+    },
+    {
+     "name": "Bridgehead",
+     "st": "pass",
+     "reason": "BH 3.9 km wide, 1.5 km deep (IBB S46 paras 20-21 p238: 3.5 km-4.0 km by 1.5 km-1.8 km)"
+    },
+    {
+     "name": "Breach",
+     "st": "warn",
+     "reason": "4 lanes through the En minefield 950 m deep (IBB S47 para 6): 9 engineer Pls a lane, one a 108 m (Annex Q para 4); 6 h for the first on a dark night, the next Pl every 100 min: a lane in about 19 h 20 (baby viper 9 h 20); the vehicle lanes are needed by H+3.5 h (IBB Fig 21)",
+     "detail": {
+      "head": "A lane takes 19 h 20",
+      "items": [
+       "9 Pls in turn, 6 h the first, the next every 100 min (my reading of Annex Q para 4 c, E)",
+       "with baby viper 9 h 20"
+      ],
+      "why": "Each 108 m of the En minefield takes an engineer platoon hours, the next only 100 min behind: 900-1000 m of mines does not go in one night with the bridge as well (IBB S47 para 9 c).",
+      "fix": [
+       "Breach before H, covertly, from the night before",
+       "Baby viper: the next Pl every 40 min (Annex Q para 4)",
+       "Trawl tanks: 910 m in about 3.5 h in trials (Annex Q para 5)",
+       "The assault goes through in file on foot (IC s70 para 4b p356); vehicle lanes after"
+      ]
+     }
+    },
+    {
+     "name": "Second obstacle",
+     "st": "pass",
+     "reason": "no canal, river or stream runs across the bridgehead within 2.8 km of the far bank (secondary obstacles near the bridgehead are secured; two parallel obstacles a little apart, both secured (OoW Vol II s10 para 5 c p 51))"
+    },
+    {
+     "name": "Crossing places",
+     "st": "pass",
+     "reason": "1: 31 m of water, far bank 5.4 m above it; 2: 31 m of water, far bank 5.4 m above it; 3: 31 m of water, far bank 5.4 m above it; 4: 31 m of water, far bank 5.4 m above it"
+    },
+    {
+     "name": "Bridge site",
+     "st": "pass",
+     "reason": "31 m wide, banks 11 m together above the water, 0 % NO-GO for tracks within 800 m"
+    },
+    {
+     "name": "Approaches and exits",
+     "st": "pass",
+     "reason": "tracks to the water and beyond the far bank: 0 % NO-GO within 800 m"
+    },
+    {
+     "name": "Crossings near",
+     "st": "pass",
+     "reason": "Bridge (Class not recorded) 899 m SW; Bridge (Below class 50) 1.6 km NE; Bridge (Class not recorded) 3.8 km NE; Bridge (Class 50-59) 3.9 km SW: a party to seize a bridge intact before the En blows it"
+    },
+    {
+     "name": "Assy areas",
+     "st": "pass",
+     "reason": "hidden from the far bank"
+    },
+    {
+     "name": "Observed fire",
+     "st": "warn",
+     "reason": "40 places on the far side see the crossing places: 0 inside the bridgehead, 39 in front of it, 1 on its flanks (250 m-2.3 km from the bund)",
+     "detail": {
+      "head": "40 observers outside the bridgehead",
+      "items": [
+       "0 taken inside it",
+       "39 in front, deeper than the BH line",
+       "1 on the flanks, wider than the bridgehead",
+       "250 m to 2.3 km from the far bund"
+      ],
+      "why": "The En posns there overlook the obstacle and direct the En artillery onto the crossing places (IBB S46 para 24 c p240).",
+      "fix": [
+       "Four battalions: the brigade phase reaches 2.5 km (IBB S46 para 23 p239; Compare)",
+       "Smoke and fire on the flanks; widen the bridgehead as it expands sideways (IBB S46 para 22)",
+       "Smoke and counter-battery fire on them from H",
+       "Cross where the far side cannot see (another site, Bridge site search)"
+      ]
+     }
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null,
+   "attack": {
+    "night": true,
+    "phases": [
+     {
+      "id": "p1",
+      "label": "1 Bn",
+      "units": [
+       "u1"
+      ],
+      "fup": [
+       [
+        74.767275,
+        31.5389405
+       ]
+      ],
+      "axis": [
+       [
+        74.767275,
+        31.53894
+       ],
+       [
+        74.777068,
+        31.526939
+       ]
+      ],
+      "obj": [
+       [
+        74.780175,
+        31.528255
+       ],
+       [
+        74.774564,
+        31.524883
+       ],
+       [
+        74.771844,
+        31.528216
+       ],
+       [
+        74.777455,
+        31.531588
+       ]
+      ],
+      "objLabel": "OBJ 1",
+      "sl": [
+       [
+        74.77803,
+        31.532066
+       ],
+       [
+        74.760765,
+        31.521692
+       ]
+      ],
+      "assy": [
+       74.7614205,
+       31.546904
+      ]
+     },
+     {
+      "id": "p2",
+      "label": "2 Bn",
+      "units": [
+       "u2"
+      ],
+      "fup": [
+       [
+        74.756916,
+        31.5327155
+       ]
+      ],
+      "axis": [
+       [
+        74.756916,
+        31.532716
+       ],
+       [
+        74.766708,
+        31.520714
+       ]
+      ],
+      "obj": [
+       [
+        74.769816,
+        31.52203
+       ],
+       [
+        74.764205,
+        31.518658
+       ],
+       [
+        74.761485,
+        31.521992
+       ],
+       [
+        74.767096,
+        31.525364
+       ]
+      ],
+      "objLabel": "OBJ 2",
+      "sl": [
+       [
+        74.77803,
+        31.532066
+       ],
+       [
+        74.760765,
+        31.521692
+       ]
+      ],
+      "assy": [
+       74.7501975,
+       31.540161
+      ]
+     },
+     {
+      "id": "p3",
+      "label": "3 Bn",
+      "units": [
+       "u4"
+      ],
+      "fup": [
+       [
+        74.771283,
+        31.524568
+       ]
+      ],
+      "axis": [
+       [
+        74.771283,
+        31.524568
+       ],
+       [
+        74.777933,
+        31.516419
+       ]
+      ],
+      "obj": [
+       [
+        74.785443,
+        31.519828
+       ],
+       [
+        74.771631,
+        31.511528
+       ],
+       [
+        74.766191,
+        31.518195
+       ],
+       [
+        74.780003,
+        31.526495
+       ]
+      ],
+      "objLabel": "OBJ 3",
+      "after": "p2",
+      "sl": [
+       [
+        74.777744,
+        31.531629
+       ],
+       [
+        74.780391,
+        31.528384
+       ],
+       [
+        74.763989,
+        31.518528
+       ],
+       [
+        74.761341,
+        31.521773
+       ]
+      ]
+     }
+    ],
+    "crossing": {
+     "obstacle": {
+      "line": [
+       [
+        74.7909821,
+        31.5397698
+       ],
+       [
+        74.7827339,
+        31.5348719
+       ],
+       [
+        74.7562122,
+        31.5187031
+       ],
+       [
+        74.7513199,
+        31.5152642
+       ],
+       [
+        74.7489229,
+        31.5130248
+       ]
+      ],
+      "widthFrom": "the plan check's reading",
+      "label": "UPPER BARI DOAB CANAL MAIN BRANCH",
+      "widthM": 31,
+      "bridgeWidthM": 31
+     },
+     "places": [
+      [
+       74.7760052,
+       31.53077
+      ],
+      [
+       74.7732557,
+       31.5290939
+      ],
+      [
+       74.7656956,
+       31.5244849
+      ],
+      [
+       74.7629469,
+       31.5228091
+      ]
+     ],
+     "bridges": [
+      [
+       74.7694757,
+       31.5267895
+      ]
+     ],
+     "observers": [
+      [
+       74.8007313,
+       31.522002
+      ],
+      [
+       74.7933944,
+       31.5231202
+      ],
+      [
+       74.7938758,
+       31.5151396
+      ],
+      [
+       74.7856015,
+       31.521141
+      ],
+      [
+       74.7871343,
+       31.5193141
+      ],
+      [
+       74.788667,
+       31.5174872
+      ],
+      [
+       74.7803929,
+       31.5234883
+      ],
+      [
+       74.7819257,
+       31.5216614
+      ],
+      [
+       74.7834584,
+       31.5198346
+      ],
+      [
+       74.7849912,
+       31.5180077
+      ],
+      [
+       74.7751844,
+       31.5258354
+      ],
+      [
+       74.7767171,
+       31.5240086
+      ],
+      [
+       74.7782499,
+       31.5221818
+      ],
+      [
+       74.7797826,
+       31.520355
+      ],
+      [
+       74.7813153,
+       31.5185282
+      ],
+      [
+       74.782848,
+       31.5167013
+      ],
+      [
+       74.7843807,
+       31.5148743
+      ],
+      [
+       74.7730414,
+       31.5245289
+      ],
+      [
+       74.7745741,
+       31.5227022
+      ],
+      [
+       74.7761068,
+       31.5208754
+      ],
+      [
+       74.7776395,
+       31.5190486
+      ],
+      [
+       74.7791722,
+       31.5172217
+      ],
+      [
+       74.7708984,
+       31.5232225
+      ],
+      [
+       74.7724311,
+       31.5213957
+      ],
+      [
+       74.7739637,
+       31.5195689
+      ],
+      [
+       74.7754964,
+       31.5177421
+      ],
+      [
+       74.7785618,
+       31.5140884
+      ],
+      [
+       74.7687554,
+       31.521916
+      ],
+      [
+       74.770288,
+       31.5200893
+      ],
+      [
+       74.7718207,
+       31.5182625
+      ],
+      [
+       74.7733533,
+       31.5164357
+      ],
+      [
+       74.774886,
+       31.5146088
+      ],
+      [
+       74.7666123,
+       31.5206095
+      ],
+      [
+       74.768145,
+       31.5187828
+      ],
+      [
+       74.7644693,
+       31.519303
+      ],
+      [
+       74.7660019,
+       31.5174763
+      ],
+      [
+       74.7675345,
+       31.5156495
+      ],
+      [
+       74.7690672,
+       31.5138226
+      ],
+      [
+       74.7653915,
+       31.5143429
+      ],
+      [
+       74.7684567,
+       31.5106893
+      ]
+     ],
+     "bh": [
+      [
+       74.785729,
+       31.536427
+      ],
+      [
+       74.79563,
+       31.524293
+      ],
+      [
+       74.763257,
+       31.50484
+      ],
+      [
+       74.753356,
+       31.516975
+      ]
+     ],
+     "holder": "infDiv",
+     "minefield": {
+      "depthM": 966
+     }
+    }
+   }
+  },
+  {
+   "id": "B",
+   "label": "Four Bns, two phases",
+   "planId": "ex16-bde-crossing-B",
+   "units": [
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u9"
+   ],
+   "gates": [
+    {
+     "name": "Obstacle",
+     "st": "pass",
+     "reason": "UPPER BARI DOAB CANAL MAIN BRANCH (Irrigation canal, Annex P 3): 30.5 m (Sheet) wide, 1.8 m (Sheet) deep, current 1-1.5 m/s (IBB typical); home bank 0-5.4 m (Sheet) above the water, far bank 1-5.4 m (Sheet)"
+    },
+    {
+     "name": "Far bank",
+     "st": "warn",
+     "reason": "5.4 m above the water: a high far bank",
+     "detail": {
+      "head": "High far bank, 5.4 m",
+      "why": "Steep and slippery: the assault climbs it under fire from the bunkers on it.",
+      "fix": [
+       "Bamboo pole ladders and grapnels with each assault section; dead ground picked on the far bank (IC s70 para 4 f p 357)",
+       "Bunkers cleared from the rear; RL and the home bank's fire on the loopholes (IC s70 para 4 g p 358; IBB S47)"
+      ]
+     }
+    },
+    {
+     "name": "Water level",
+     "st": "pass",
+     "reason": "the En can regulate the water through the headworks and regulators, denying the use of wet bridges and causing casualties to the assaulting infantry (IDD p 8): secure or watch the regulators, and recce the level on the night"
+    },
+    {
+     "name": "APC swim",
+     "st": "pass",
+     "reason": "with APCs (a Mech Inf Bn): they swim a current of 6.6 km/h (1.83 m/s) or less, entering at about 3 km/h on gentle banks, the far bank's exits rarely improvable (MIB pp 278-280; p 15 prints 9.66 km/h for boats and rafts): here 1.5 m/s"
+    },
+    {
+     "name": "Boats",
+     "st": "pass",
+     "reason": "22 M2 assault boats a leading Bn, 12 men each, 10 min a round trip over 31 m (Annex Q para 3 p467: 10 min per 30 m): A and B Coys in one wave at H, C Coy H+0:10 (IC s71 para 12 p 364: H+20), the Bn across H+0:25; the third Bn by the boats after them, or the bridge"
+    },
+    {
+     "name": "Rafts",
+     "st": "pass",
+     "reason": "3 Pontoon OBM raft (3/4 ton, built by infantry) ready H+0:30 on a dark night, 10 min a round trip: the RRs, ammunition, FOO and the CO's vehicles first (IC s71 para 18 p366; Annex Q para 3)"
+    },
+    {
+     "name": "Bridge",
+     "st": "pass",
+     "reason": "M2 Br (Cl 9): 41 m to span (the 31 m gap at the bridge site and its seats) takes the 84 m set, 3 engineer Pls, 3.75 h on a dark night: open about H+3:45 if the engineers start at H (IBB Fig 21: as soon as possible after H; the lanes needed by H+3-3.5); over 24 m (80 ft): too wide for bridge-layer tanks (IBB S47 para 5 p242)"
+    },
+    {
+     "name": "Tanks across",
+     "st": "warn",
+     "reason": "no Class 50 bridge with an infantry division (Annex Q para 1): Class 50 OBM raft, built 120 min on a dark night, 15 min a round trip: the first tank H+2:08, a Sqn of 14 H+5:34",
+     "detail": {
+      "head": "Tanks by raft: a Sqn by H+5:34",
+      "items": [
+       "Class 50 OBM raft: one tank a trip, 15 min round over 31 m",
+       "Hollow plate Br (Cl 50): the armoured division holds 84 m, Corps 252 m (Annex Q para 1)"
+      ],
+      "why": "The bridgehead holds the En counter-attack without tanks until they are across (IC s71 para 17 p 365: AT weapons across early, mines laid on arrival).",
+      "fix": [
+       "The armoured division's or Corps' hollow plate bridge",
+       "AT mines and RRs across with the assault (IC s71 para 17 p 365)",
+       "More rafts"
+      ]
+     }
+    },
+    {
+     "name": "Night",
+     "st": "warn",
+     "reason": "the last of these H+19:20 of a 10 h night (E): too late to be ready by first light; the bridgehead op itself runs past one night, so some daylight is used at the start or the end (IBB S47 paras 14-15 p 247); one rifle Coy of each assaulting Bn carries the ammunition and heavy weapons across, the assault travelling light (IBB S47 para 26 p 261)",
+     "detail": {
+      "head": "Not done by first light (H+19:20)",
+      "why": "The bridgehead and the induction ideally in one night, the break-out before first light (OoW II s14 p 52).",
+      "fix": [
+       "H earlier (soon after last light)",
+       "Cross where it is narrower (a shorter bridge)",
+       "More bridging or rafts"
+      ]
+     }
+    },
+    {
+     "name": "Drift",
+     "st": "pass",
+     "reason": "enter the water 61 m upstream of each crossing place, 2 times the width (IC s70 para 4 e p 357): marked"
+    },
+    {
+     "name": "Fronts",
+     "st": "pass",
+     "reason": "the leading Bns on 650 m and 650 m, 550 m apart (IBB S46 para 22 p239: 500-800 m each, 500-600 m between)"
+    },
+    {
+     "name": "Phase 1",
+     "st": "pass",
+     "reason": "PL 1 310 m beyond the bund on 1.9 km (IBB S46 para 20 p238: 300-600 m on 1.8 km-2.0 km)"
+    },
+    {
+     "name": "Bridgehead",
+     "st": "warn",
+     "reason": "BH 4.3 km wide, 2.4 km deep (IBB S46 paras 20-21 p238: 3.5 km-4.0 km by about 2.5 km with four Bns, para 23 p239)"
+    },
+    {
+     "name": "Breach",
+     "st": "warn",
+     "reason": "4 lanes through the En minefield 950 m deep (IBB S47 para 6): 9 engineer Pls a lane, one a 108 m (Annex Q para 4); 6 h for the first on a dark night, the next Pl every 100 min: a lane in about 19 h 20 (baby viper 9 h 20); the vehicle lanes are needed by H+3.5 h (IBB Fig 21)",
+     "detail": {
+      "head": "A lane takes 19 h 20",
+      "items": [
+       "9 Pls in turn, 6 h the first, the next every 100 min (my reading of Annex Q para 4 c, E)",
+       "with baby viper 9 h 20"
+      ],
+      "why": "Each 108 m of the En minefield takes an engineer platoon hours, the next only 100 min behind: 900-1000 m of mines does not go in one night with the bridge as well (IBB S47 para 9 c).",
+      "fix": [
+       "Breach before H, covertly, from the night before",
+       "Baby viper: the next Pl every 40 min (Annex Q para 4)",
+       "Trawl tanks: 910 m in about 3.5 h in trials (Annex Q para 5)",
+       "The assault goes through in file on foot (IC s70 para 4b p356); vehicle lanes after"
+      ]
+     }
+    },
+    {
+     "name": "Second obstacle",
+     "st": "pass",
+     "reason": "no canal, river or stream runs across the bridgehead within 3.5 km of the far bank (secondary obstacles near the bridgehead are secured; two parallel obstacles a little apart, both secured (OoW Vol II s10 para 5 c p 51))"
+    },
+    {
+     "name": "Crossing places",
+     "st": "pass",
+     "reason": "1: 31 m of water, far bank 5.4 m above it; 2: 31 m of water, far bank 5.4 m above it; 3: 31 m of water, far bank 5.4 m above it; 4: 31 m of water, far bank 5.4 m above it"
+    },
+    {
+     "name": "Bridge site",
+     "st": "pass",
+     "reason": "31 m wide, banks 11 m together above the water, 0 % NO-GO for tracks within 800 m"
+    },
+    {
+     "name": "Approaches and exits",
+     "st": "pass",
+     "reason": "tracks to the water and beyond the far bank: 0 % NO-GO within 800 m"
+    },
+    {
+     "name": "Crossings near",
+     "st": "pass",
+     "reason": "Bridge (Class not recorded) 899 m SW; Bridge (Below class 50) 1.6 km NE; Bridge (Class not recorded) 3.8 km NE; Bridge (Class 50-59) 3.9 km SW: a party to seize a bridge intact before the En blows it"
+    },
+    {
+     "name": "Assy areas",
+     "st": "pass",
+     "reason": "hidden from the far bank"
+    },
+    {
+     "name": "Observed fire",
+     "st": "warn",
+     "reason": "40 places on the far side see the crossing places: 0 inside the bridgehead, 39 in front of it, 1 on its flanks (250 m-2.3 km from the bund)",
+     "detail": {
+      "head": "40 observers outside the bridgehead",
+      "items": [
+       "0 taken inside it",
+       "39 in front, deeper than the BH line",
+       "1 on the flanks, wider than the bridgehead",
+       "250 m to 2.3 km from the far bund"
+      ],
+      "why": "The En posns there overlook the obstacle and direct the En artillery onto the crossing places (IBB S46 para 24 c p240).",
+      "fix": [
+       "Smoke and fire on the flanks; widen the bridgehead as it expands sideways (IBB S46 para 22)",
+       "Smoke and counter-battery fire on them from H",
+       "Cross where the far side cannot see (another site, Bridge site search)"
+      ]
+     }
+    }
+   ],
+   "moves": [],
+   "obstacles": [],
+   "demolitions": [],
+   "sensors": [],
+   "fires": [],
+   "supply": null,
+   "attack": {
+    "night": true,
+    "phases": [
+     {
+      "id": "p1",
+      "label": "1 Bn (2)",
+      "units": [
+       "u5"
+      ],
+      "fup": [
+       [
+        74.767275,
+        31.5389405
+       ]
+      ],
+      "axis": [
+       [
+        74.767275,
+        31.53894
+       ],
+       [
+        74.777068,
+        31.526939
+       ]
+      ],
+      "obj": [
+       [
+        74.780175,
+        31.528255
+       ],
+       [
+        74.774564,
+        31.524883
+       ],
+       [
+        74.771844,
+        31.528216
+       ],
+       [
+        74.777455,
+        31.531588
+       ]
+      ],
+      "objLabel": "OBJ 1",
+      "sl": [
+       [
+        74.77803,
+        31.532066
+       ],
+       [
+        74.760765,
+        31.521692
+       ]
+      ],
+      "assy": [
+       74.7614205,
+       31.546904
+      ]
+     },
+     {
+      "id": "p2",
+      "label": "2 Bn (2)",
+      "units": [
+       "u6"
+      ],
+      "fup": [
+       [
+        74.756916,
+        31.5327155
+       ]
+      ],
+      "axis": [
+       [
+        74.756916,
+        31.532716
+       ],
+       [
+        74.766708,
+        31.520714
+       ]
+      ],
+      "obj": [
+       [
+        74.769816,
+        31.52203
+       ],
+       [
+        74.764205,
+        31.518658
+       ],
+       [
+        74.761485,
+        31.521992
+       ],
+       [
+        74.767096,
+        31.525364
+       ]
+      ],
+      "objLabel": "OBJ 2",
+      "sl": [
+       [
+        74.77803,
+        31.532066
+       ],
+       [
+        74.760765,
+        31.521692
+       ]
+      ],
+      "assy": [
+       74.7501975,
+       31.540161
+      ]
+     },
+     {
+      "id": "p3",
+      "label": "3 Bn (2)",
+      "units": [
+       "u8"
+      ],
+      "fup": [
+       [
+        74.773873,
+        31.526124
+       ]
+      ],
+      "axis": [
+       [
+        74.773873,
+        31.526124
+       ],
+       [
+        74.789372,
+        31.515012
+       ]
+      ],
+      "obj": [
+       [
+        74.795286,
+        31.518014
+       ],
+       [
+        74.784063,
+        31.51127
+       ],
+       [
+        74.778019,
+        31.518678
+       ],
+       [
+        74.789241,
+        31.525422
+       ]
+      ],
+      "objLabel": "OBJ 3",
+      "after": "p1",
+      "sl": [
+       [
+        74.777744,
+        31.531629
+       ],
+       [
+        74.780391,
+        31.528384
+       ],
+       [
+        74.763989,
+        31.518528
+       ],
+       [
+        74.761341,
+        31.521773
+       ]
+      ]
+     },
+     {
+      "id": "p4",
+      "label": "4 Bn",
+      "units": [
+       "u9"
+      ],
+      "fup": [
+       [
+        74.768694,
+        31.523011
+       ]
+      ],
+      "axis": [
+       [
+        74.768694,
+        31.523011
+       ],
+       [
+        74.77556,
+        31.506713
+       ]
+      ],
+      "obj": [
+       [
+        74.781473,
+        31.509714
+       ],
+       [
+        74.770251,
+        31.50297
+       ],
+       [
+        74.764206,
+        31.510379
+       ],
+       [
+        74.775429,
+        31.517122
+       ]
+      ],
+      "objLabel": "OBJ 4",
+      "after": "p2",
+      "sl": [
+       [
+        74.777744,
+        31.531629
+       ],
+       [
+        74.780391,
+        31.528384
+       ],
+       [
+        74.763989,
+        31.518528
+       ],
+       [
+        74.761341,
+        31.521773
+       ]
+      ]
+     }
+    ],
+    "crossing": {
+     "obstacle": {
+      "line": [
+       [
+        74.7910789,
+        31.5398273
+       ],
+       [
+        74.7827339,
+        31.5348719
+       ],
+       [
+        74.7562122,
+        31.5187031
+       ],
+       [
+        74.7513199,
+        31.5152642
+       ],
+       [
+        74.7488451,
+        31.5129521
+       ]
+      ],
+      "widthFrom": "the plan check's reading",
+      "label": "UPPER BARI DOAB CANAL MAIN BRANCH",
+      "widthM": 31,
+      "bridgeWidthM": 31
+     },
+     "places": [
+      [
+       74.7760052,
+       31.53077
+      ],
+      [
+       74.7732557,
+       31.5290939
+      ],
+      [
+       74.7656956,
+       31.5244849
+      ],
+      [
+       74.7629469,
+       31.5228091
+      ]
+     ],
+     "bridges": [
+      [
+       74.7694757,
+       31.5267895
+      ]
+     ],
+     "observers": [
+      [
+       74.8007313,
+       31.522002
+      ],
+      [
+       74.7933944,
+       31.5231202
+      ],
+      [
+       74.7938758,
+       31.5151396
+      ],
+      [
+       74.7856015,
+       31.521141
+      ],
+      [
+       74.7871343,
+       31.5193141
+      ],
+      [
+       74.788667,
+       31.5174872
+      ],
+      [
+       74.7803929,
+       31.5234883
+      ],
+      [
+       74.7819257,
+       31.5216614
+      ],
+      [
+       74.7834584,
+       31.5198346
+      ],
+      [
+       74.7849912,
+       31.5180077
+      ],
+      [
+       74.7751844,
+       31.5258354
+      ],
+      [
+       74.7767171,
+       31.5240086
+      ],
+      [
+       74.7782499,
+       31.5221818
+      ],
+      [
+       74.7797826,
+       31.520355
+      ],
+      [
+       74.7813153,
+       31.5185282
+      ],
+      [
+       74.782848,
+       31.5167013
+      ],
+      [
+       74.7843807,
+       31.5148743
+      ],
+      [
+       74.7730414,
+       31.5245289
+      ],
+      [
+       74.7745741,
+       31.5227022
+      ],
+      [
+       74.7761068,
+       31.5208754
+      ],
+      [
+       74.7776395,
+       31.5190486
+      ],
+      [
+       74.7791722,
+       31.5172217
+      ],
+      [
+       74.7708984,
+       31.5232225
+      ],
+      [
+       74.7724311,
+       31.5213957
+      ],
+      [
+       74.7739637,
+       31.5195689
+      ],
+      [
+       74.7754964,
+       31.5177421
+      ],
+      [
+       74.7785618,
+       31.5140884
+      ],
+      [
+       74.7687554,
+       31.521916
+      ],
+      [
+       74.770288,
+       31.5200893
+      ],
+      [
+       74.7718207,
+       31.5182625
+      ],
+      [
+       74.7733533,
+       31.5164357
+      ],
+      [
+       74.774886,
+       31.5146088
+      ],
+      [
+       74.7666123,
+       31.5206095
+      ],
+      [
+       74.768145,
+       31.5187828
+      ],
+      [
+       74.7644693,
+       31.519303
+      ],
+      [
+       74.7660019,
+       31.5174763
+      ],
+      [
+       74.7675345,
+       31.5156495
+      ],
+      [
+       74.7690672,
+       31.5138226
+      ],
+      [
+       74.7653915,
+       31.5143429
+      ],
+      [
+       74.7684567,
+       31.5106893
+      ]
+     ],
+     "bh": [
+      [
+       74.785729,
+       31.536427
+      ],
+      [
+       74.800768,
+       31.517996
+      ],
+      [
+       74.768395,
+       31.498543
+      ],
+      [
+       74.753356,
+       31.516975
+      ]
+     ],
+     "holder": "infDiv",
+     "minefield": {
+      "depthM": 966
+     }
+    }
+   }
+  }
+ ],
+ "enOptions": [
+  {
+   "id": "o1",
+   "label": "C Attk by Armd Regt (Bde Res) (drawn)",
+   "force": [
+    "e4"
+   ],
+   "avenue": {
+    "line": [
+     [
+      74.79961,
+      31.47093
+     ],
+     [
+      74.786743,
+      31.493007
+     ],
+     [
+      74.778537,
+      31.515678
+     ]
+    ]
+   },
+   "reaction": {
+    "from": "H",
+    "echelon": "16"
+   },
+   "prior": 1
+  }
+ ],
+ "success": [
+  {
+   "id": "s1",
+   "kind": "capturedBy",
+   "at": [
+    74.775817,
+    31.5190115
+   ],
+   "byH": 5
+  }
+ ],
+ "inputs": []
+}

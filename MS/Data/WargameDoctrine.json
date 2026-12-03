@@ -266,6 +266,39 @@
       "src": "First light is the start of morning civil twilight and last light the end of evening civil twilight: the sun's centre 6 degrees below the horizon (zenith 96). The same convention the Aprc already uses for its first and last light (AprcWrite.ts).",
       "decided": "The user, 30 Nov 2026: civil twilight, as the Aprc, chosen over sunrise and sunset (the old Mov Plan code and the Move Planner's default, MoveDoctrine light, sun 0.833 degrees below the horizon)",
       "searched": "IC s66 p 300 and OoW Vol II p 30 (day, night, dawn and dusk attacks by first and last light), IBB p 372, MW p 191, AMP, SD Vol II p 14.1418 (mark first and last light on the movement graph): the books use first and last light without defining them"
+    },
+    "moonlitFrac": {
+      "value": 0.5,
+      "basis": "E",
+      "src": "Phase 11: a night hour is moonlight (the middle column of IBB Annex Q's day / moonlight / dark night times, pp 467-468) while the moon's upper limb is above the horizon and at least this share of its disc is lit; otherwise dark night. The moon is worked out by the service from D Day, the place and the UTC offset (the Astronomical Almanac's low-precision formulae, as Meeus, Astronomical Algorithms ch. 47 gives them); without a D Day every night hour is dark night (PlanDoctrine crossing.light, IC s70 para 3 d p 355). A scenario input light.moonlitFrac replaces it.",
+      "decided": "The user, 3 Dec 2026 (\"Work out the moon\"): the service works out the moon; half lit stands for 'moonlight', between a quarter moon and a full one",
+      "searched": "Annex Q pp 467-468 (times by day, moonlight and dark night, moonlight not defined); the books in Material/Literature/1. Books and IC searched for moon words (3 Dec 2026): IBB p 147 (phase of the moon or availability of moon light), OoW Vol II pp 25, 27 (the quarter of the moon), DW p 47 (bright moonlight), MW p 195 (clusters by day / moonlight / dark night), IC pp 112, 116: the books use moonlight without a threshold"
+    }
+  },
+  "crossing": {
+    "note": "Phase 11 (Wargame_Plan.md, 3 Dec 2026): the attack across a water obstacle. The boats, rafts, bridges, lanes and tanks are read from PlanDoctrine.json crossing (IBB Annex Q pp 467-468); the figures below are the ones only the wargame adds.",
+    "engineersStart": {
+      "value": "The engineers start the rafts and the bridge once every phase that goes in at H has taken its Obj; the vehicle lanes through the En minefield in front of the obstacle are begun at H.",
+      "basis": "E",
+      "src": "Phase 11: when the engineers start work at the crossing. IBB S46 Fig 21 p 239: 'Engrs would starts works as soon as possible after H hr to provide lanes (required after 3-3 1/2 hrs)'; IBB S46 para 24 b p 240: the primary objectives are the positions from which the En can put aimed small arms fire onto the crossing places. Once they are taken the work is no longer under that fire. Check my plan starts the work at H (PlanCrossing.ts); the wargame starts it at the break-in and says so.",
+      "decided": "The user, 3 Dec 2026 (\"Once Obj 1 is taken\"), chosen over the plan check's start at H",
+      "searched": "IBB S46-47 pp 231-261 and Annex Q pp 467-468, IC s70-71 pp 354-366, OoW Vol II s14 pp 49-56, MIB pp 270-280 (3 Dec 2026): 'as soon as possible after H hr' is the only time the books give for the engineers"
+    },
+    "nextPlMin": {
+      "value": 100,
+      "basis": "R",
+      "src": "A vehicle lane through a minefield deeper than one engineer platoon's 108 m: each further 108 m takes the next platoon, committed 100 minutes after the one before (no viper) (IBB Annex Q para 4 b-c p 468). The crossing model's lanes: the first platoon's hours for the light (PlanDoctrine crossing.breach.hours.none), then this for each further 108 m, as the plan check (PlanSolve.ts) times it.",
+      "refs": [
+        { "book": "ibb", "page": "468", "quote": "Each 108 metres depth of minefield requires one engineer platoon", "role": "rule", "checked": { "status": "ok", "pdfPage": 485, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf" } },
+        { "book": "ibb", "page": "468", "quote": "After every 100 minutes", "role": "rule", "checked": { "status": "ok", "pdfPage": 485, "on": "2026-12-03", "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf" } }
+      ]
+    },
+    "proRata": {
+      "value": "Work that runs from one light into another goes on pro rata: each minute does 1 / (the job's minutes in that minute's light) of the job.",
+      "basis": "E",
+      "src": "Phase 11: IBB Annex Q pp 467-468 gives each raft, bridge and lane time for one light (day, moonlight or dark night); a job begun in one and ended in another takes the share of each light it worked in. A method, not a book figure.",
+      "decided": "The user, 3 Dec 2026, with the moon worked out (choice 2 of Phase 11)",
+      "searched": "Annex Q pp 467-468 and the books searched for moonlight above (3 Dec 2026): no book says how a job that runs across the light is timed"
     }
   },
   "weather": {

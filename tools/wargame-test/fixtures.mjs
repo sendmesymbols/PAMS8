@@ -9,6 +9,9 @@
 //           (GeoCore's TestAgreementAttack in internal/wargame/model)
 //   withdrawals PlanWithdrawal.findWithdrawal (Phase 10): the routes back on foot by night and the Before daylight end
 //           within 1 min an hour, the twilight within 1 min (GeoCore's TestAgreementWithdrawal in internal/wargame/model)
+//   crossings PlanCrossing through PlanFit.fitLayout (Phase 11): IBB Annex Q's timeline (the boats' waves, the raft, the
+//           bridge set and its time, the tanks by the Cl 50 bridge or raft, the lanes) within 0.5 min, the engineers
+//           from H, by day, moonlight and dark night (GeoCore's TestAgreementCrossing in internal/wargame/model)
 // Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
 //   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
 //   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/... -run Agreement
@@ -21,6 +24,13 @@ register('../movement-test/hooks.mjs', import.meta.url);
 const O = await import('../../MS/Engines/GroundGuide/GroundGuideOcoka.ts');
 const D = await import('../../MS/Engines/GroundGuide/GroundGuideIpbDecision.ts');
 const A = await import('../../MS/Engines/DeploymentBuilder/PlanAttack.ts');
+const PFit = await import('../../MS/Engines/DeploymentBuilder/PlanFit.ts');
+const PX = await import('../../MS/Engines/DeploymentBuilder/PlanCrossing.ts');
+const WG = await import('../../MS/Engines/MovementGuide/MovementGuideWater.ts');
+const MGS = await import('../../MS/Engines/MovementGuide/MovementGuideScan.ts');
+const { readFileSync } = await import('node:fs');
+const repo = resolve(import.meta.dirname, '../..');
+const lib = (q) => JSON.parse(readFileSync(resolve(repo, q), 'utf8').replace(/^\uFEFF/, ''));
 
 const out = resolve(process.argv[2] ?? join(tmpdir(), 'pams8-wargame-parity'));
 mkdirSync(out, { recursive: true });
@@ -182,6 +192,26 @@ const planDoc = {
   // Phase 10: the night programme from last light and the night vehicle rate (the invented IpbDoctrine's night GO)
   withdrawal: { basis: 'D', src: 'Invented Book p 5', programmeMin: { echelons: 20, controlPoints: 100, depthWithdraw: 140, rearPartyIn: 170, denial: 200 }, thinOutBeforeDenialMin: 10 },
   moves: { basis: 'D', src: 'Invented Book p 6', vehNightKmh: 18, footKmh: { go: 4 } },
+  // Phase 11: a crossing block in PlanDoctrine's shape, every figure invented (not IBB Annex Q's)
+  crossing: {
+    basis: 'D', src: 'Invented Book p 7',
+    boat: { men: 10, crew: 2, roundTripMinPer30m: 12, perDiv: 40 },
+    boatsPerBn: 25, coyMen: 120, bnHqMen: 70,
+    rafts: { list: [
+      { label: 'Light raft', by: 'infantry', crew: 4, load: 'jeeps', buildMin: [25, 35, 40], tripMin: 12 },
+      { label: 'Class 50 raft', by: 'engineers', crew: 8, load: 'tanks', buildMin: [70, 100, 130], tripMin: 60 },
+    ] },
+    bridges: {
+      list: [
+        { label: 'Light Br (Cl 9)', cls: 9, spans: [{ m: 40, pls: 2, h: [1.5, 2, 2.5] }, { m: 100, pls: 3, h: [2.5, 3.25, 4.5] }, { m: 140, pls: 4, h: [4, 5, 7] }], heldM: { infDiv: 100, armdDiv: 140, corps: 140 } },
+        { label: 'Heavy Br (Cl 50)', cls: 50, spans: [{ m: 40, pls: 3, h: [2, 2.75, 3.5] }, { m: 100, pls: 4, h: [4, 5, 6] }], heldM: { infDiv: 40, armdDiv: 100, corps: 100 } },
+      ],
+      seatsM: 12,
+    },
+    sqnTanks: 12,
+    breach: { laneM: 100, hours: { none: [3, 4, 5], viper: [1, 1.5, 2] } },
+    lanesH: [3, 3.5], light: 'dark', enemyMinefieldM: [500, 600], nightH: 11, bridgeLayerMaxM: 20, waveGapMin: 5,
+  },
 };
 writeFileSync(join(out, 'PlanDoctrine.json'), JSON.stringify(planDoc, null, 1));
 const frame = { anchor: { x: 0, y: 0 }, bearing: 0, k: 1, pivot: { x: 0, y: 0 } };
@@ -290,6 +320,61 @@ PLACES.forEach(([lon, lat, date], k) => {
   });
 });
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals }));
+// ── Phase 11: the water crossing. PlanCrossing (the plan check's Annex Q timeline, the engineers starting at H) through
+// PlanFit.fitLayout on the planbuilder crossing test's synthetic canal (tools/planbuilder-test/crossing.mjs: straight,
+// banks 15 m, flat land) at several widths, by day, moonlight and dark night, a Bn two up, with and without the En
+// minefield; GeoCore's TestAgreementCrossing prepares its crossing model on the same width, bridge-site gap and
+// figures (the invented crossing block above, the only figures the timeline reads) and requires the same times. The
+// layout itself is solved in memory on the library's own recipe and figures (where the posns go, not when): nothing of
+// them is written; only the widths read off the synthetic canal and the times from the invented block are. ──
+const crossings = [];
+{
+  const realDoc = { plan: { ...lib('MS/Data/PlanDoctrine.json'), crossing: planDoc.crossing }, ocoka: lib('MS/Data/OcokaDoctrine.json') };
+  const xctx = { doc: realDoc, symbols: lib('MS/Data/Symbols.json') };
+  const WRx = WG.waterRulesFrom(lib('MS/Data/MovementDoctrine.json'));
+  const rulesX = lib('MS/Data/terrain-bundle/rules.json');
+  const goingOf = (pr) => ({ nogo: new Set(rulesX.profiles[pr].nogo), caution: new Set(rulesX.profiles[pr].caution ?? []) });
+  const O0 = MGS.lngLatToMerc(73.0, 30.5), sc0 = MGS.scaleAt(O0[1]);
+  const at = (e, n) => [O0[0] + e / sc0, O0[1] + n / sc0];
+  const nOf = (x, y) => (y - O0[1]) * sc0;
+  const groundFor = (wM) => {
+    const half = wM / 2;
+    const cls = (x, y) => { const a = Math.abs(nOf(x, y)); return a < half ? 20 : a <= half + 15 ? 24 : 2; };
+    const elev = (x, y) => { const a = Math.abs(nOf(x, y)); return a < half ? 201.5 : a <= half + 15 ? 203 : 200; };
+    const canal = [...at(-8000, 0), ...at(8000, 0)];
+    const probe = {
+      resM: 30, cls, elev, bld: () => 0, sight: () => 0, people: () => 100, roads: () => [],
+      raster: () => 0, sight2: () => ({ p: 0, pTerrain: 0 }), features: () => [],
+      lines: (x, y, r, kinds) => [{ kind: 'canal', xy: canal, attrs: { n: 'Test Canal', t: 'MainCanal', w: wM, dp: 3, bl: 2, br: 2, b: 2 } }].filter((l) => kinds.has(l.kind) && MGS.distToLine([x, y], l.xy) <= r + 50),
+      going: goingOf, classLabel: (c) => `Class ${c}`, takePending: () => false,
+    };
+    return { cls, elev, going: goingOf, label: probe.classLabel, sight: () => 0, pending: () => false, dataLine: () => 'synthetic', mov: () => probe };
+  };
+  const bn = lib('MS/Data/Deployments/Recipes/bn-cross-two-up.json');
+  for (const wM of [24, 60, 90, 135]) {
+    for (const mf of [false, true]) {
+      const recipe = mf ? PX.withMinefield(bn, realDoc) : bn;
+      const byLight = {};
+      let widthM = null, gapM = null, depthM = null;
+      for (const light of ['day', 'moon', 'dark']) {
+        const fl = PFit.fitLayout({ recipe, ctx: xctx, opts: {}, ground: groundFor(wM), anchor: { x: at(0, -100)[0], y: at(0, -100)[1] }, bearing: 0, threat: null, waterRules: WRx, light, month: 1 });
+        const x = fl?.fit?.crossing;
+        if (!x) throw new Error(`crossing ${wM} m ${light}: the plan check read no crossing`);
+        widthM = x.obstacle.widthM;
+        gapM = x.bridges?.[0]?.widthM ?? widthM;
+        const t = (re) => x.times.find((q) => re.test(q.label))?.atMin ?? null;
+        byLight[light] = {
+          cCoyEnterMin: t(/^C Coy \(2nd wave\)/), bnAcrossMin: t(/^Bn across/), raftMin: t(/ready \(RRs, jeeps\)$/),
+          bridgeMin: t(/^Light Br \(Cl 9\) open/), tankBrMin: t(/^Tanks across \(Cl 50 bridge\)/),
+          tank1Min: t(/^First tank across \(Cl 50 raft\)/), tanksMin: t(/^A tank Sqn across/), lanesMin: t(/^Vehicle lanes/),
+        };
+      }
+      if (mf) depthM = recipe.slots.find((q) => q.role === 'enMf').shape.rect.hM;
+      crossings.push({ name: `crossing ${wM} m${mf ? ', En minefield' : ''}`, widthM, gapM, holder: 'infDiv', minefieldDepthM: depthM, nextPlMin: 100, out: byLight });
+    }
+  }
+}
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings }));
 const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
-console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks and ${withdrawals.length} withdrawals written to ${out}`);
+console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals and ${crossings.length} crossings written to ${out}`);

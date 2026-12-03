@@ -240,6 +240,10 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
   // against an En counter-attack)
   const attack = set.findings.filter((f) => f.model === 'assault' && f.kind === 'measure');
   if (attack.length) blocks.push({ key: 'attack', title: 'THE ATTACK', head: 'The Attack', lettered: true, lines: attack.map(line) });
+  // phase 11: the crossing: the boats' waves, the engineers from the break-in, the rafts, the bridge, the tanks, the
+  // lanes, the races against the En counter-attacks, before first light, the far bank that sees it
+  const crossing = set.findings.filter((f) => f.model === 'crossing' && f.kind === 'measure');
+  if (crossing.length) blocks.push({ key: 'crossing', title: 'THE CROSSING', head: 'The Crossing', lettered: true, lines: crossing.map(line) });
   // phase 10: the withdrawal or the delay (the Aprc's Withdrawal kind holds both): the programme on the clock, each group
   // in, the En follow-up, the races at the bridges and passage points, before first light, clear of the line, the delay
   // gained; the thin-out decision goes with the decisions above

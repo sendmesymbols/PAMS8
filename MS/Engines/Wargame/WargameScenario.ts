@@ -5,7 +5,7 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { readSymbols, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { AirAvenue, Attack, AttackPhase, BridgeClass, Course, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
+import type { AirAvenue, Attack, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -188,7 +188,7 @@ export interface Built {
   missing: Missing[];
   /** What was assumed, said in words (movers, months, which course the gates belong to). */
   notes: string[];
-  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; wdrGroups?: number; wdrPosns?: number };
+  counts: { own: number; en: number; courses: number; options: number; gates: number; guns?: number; ad?: number; killing?: number; air?: number; phases?: number; catk?: number; crossings?: number; wdrGroups?: number; wdrPosns?: number };
 }
 
 const R = 6378137;
@@ -805,6 +805,124 @@ function readAttack(
   if (noAssy.length) notes.push(`${who(noAssy)}: no Assy Area behind the FUP within ${Math.round(fig.assyMaxM / 1000)} km of the Obj (IBB s42 para 1 c p 180) and the assault units stand ahead of the FUP, so the march to the FUP and the latest leave are not timed. Draw a 2525D Assembly Area behind the FUP to time them.`);
   notes.push(`Course ${c.id} attacks in ${out.length} phase${out.length > 1 ? 's' : ''}: ${out.map((r) => `${r.phase.label} (${r.phase.units.map((id) => own.find((u) => u.id === id)!.label).join(', ')}) onto ${r.phase.objLabel}${r.phase.after ? ` after ${out.find((y) => y.phase.id === r.phase.after)!.phase.label}` : ''}`).join('; ')}; by ${night === true ? 'night' : night === false ? 'day' : 'the light at H (the plan does not say)'}${bunkers ? ', bunkers on the Obj (the Aprc)' : ''}.`);
   c.attack = { night, phases: out.map((r) => r.phase) } as Attack;
+  return out;
+}
+
+// ── Phase 11: an attack across a water obstacle, read from a built crossing plan's roles and its Check my plan ──────
+
+/** A crossing plan's axis role to its unit's role: axA to aCoy (a Bn's Coys), ax1 to bn1 (a Bde's Bns) or bde1. */
+function crossUnitRoles(axRole: string): string[] {
+  const s = axRole.slice(2);
+  return /^[A-D]$/.test(s) ? [`${s.toLowerCase()}Coy`] : /^\d$/.test(s) ? [`bn${s}`, `bde${s}`] : [];
+}
+
+/**
+ * Phase 11: a course's attack across water from its built crossing plan (the Intelligent Deployment tab's crossings:
+ * IBB S46-47, IC s70-71) and its Check my plan's reading of the water. Each axis (axA, axB ... ax1, ax2 ...) is a phase
+ * by its unit (aCoy, bn1 ...) onto the Obj at its head; an axis with its own FUP goes in at H from the home bank, one
+ * without starts beyond the water (C Coy, 3 Bn) and follows the phase whose Obj is nearest its start. The water: the
+ * obstacle as the check laid it, the widest crossing place's width (the boats), the widest bridge site's gap (the bridge
+ * and rafts), the crossing places, bridge sites, the far-bank places that see them and the BH line; the En minefield
+ * of a plan built with it. A crossing goes in by night (IC s70 para 3 d p 355).
+ */
+function readCrossing(
+  c: Course, ck: any, syms: DrawnSymbol[], attrsOf: Map<string, Record<string, any>>, own: ScenarioUnit[], limits: any,
+  notes: string[], missing: Missing[],
+): PhaseRead[] {
+  if (ck?.task !== 'crossing') return [];
+  const planOf = (s: DrawnSymbol) => String(attrsOf.get(String(s.id))?.pbPlanId ?? '');
+  const ofPlan = syms.filter((s) => s.pbRole && s.pts.length && (!c.planId || planOf(s) === c.planId));
+  const mine = ofPlan.filter((s) => s.side === 'own');
+  const byRole = new Map<string, DrawnSymbol>();
+  for (const s of mine) if (!byRole.has(s.pbRole!)) byRole.set(s.pbRole!, s);
+  const ll = (pts: { x: number; y: number }[]) => pts.map(toLonLat);
+  const axes = [...byRole.values()].filter((s) => /^ax([A-D]|\d)$/.test(s.pbRole!) && s.pts.length >= 2).sort((a, b) => a.pbRole!.localeCompare(b.pbRole!));
+  const objs = [...byRole.values()].filter((s) => /^obj\d$/.test(s.pbRole!) && s.pts.length >= 3);
+  if (!axes.length) return [];
+  if (!objs.length) {
+    missing.push({ id: `crossing-${c.id}`, text: `Course ${c.id} is a crossing with no Obj drawn (a Div bridgehead is laid by phase lines): its phases are not timed.`, fix: 'Mark each Bde\'s Obj beyond the water (2525D Objective) to time the crossing.', blocking: false });
+    return [];
+  }
+  const x = ck.crossing;
+  const line = Array.isArray(x?.obstacle?.line) ? x.obstacle.line.map(toLonLat) : [];
+  if (line.length < 2) {
+    missing.push({ id: `crossing-${c.id}`, text: `Course ${c.id}: Check my plan has not read the water (it needs the terrain data), so the crossing is not timed.`, fix: 'Turn on the terrain and check the plan again.', blocking: false });
+    return [];
+  }
+  const F = flatAt(toLonLat(axes[0].pts[0])[1]);
+  const xy = (pts: LonLat[]) => pts.map(F);
+  const courseUnits = own.filter((u) => c.units.includes(u.id));
+  interface P { ax: DrawnSymbol; axis: LonLat[]; obj: DrawnSymbol; units: ScenarioUnit[]; fup: DrawnSymbol | null; after?: P; id?: string }
+  const ps: P[] = [];
+  for (const ax of axes) {
+    const axis = ll(ax.pts), head = F(axis[axis.length - 1]);
+    const obj = objs.find((o) => inRing(head, xy(ll(o.pts))))
+      ?? objs.map((o) => ({ o, d: distTo(head, xy(ll(o.pts))) })).filter((y) => y.d <= 2000).sort((a, b) => a.d - b.d)[0]?.o;
+    if (!obj) { notes.push(`Crossing axis ${ax.label || ax.pbRole} left out: no Obj within 2 km of its head.`); continue; }
+    const roles = crossUnitRoles(ax.pbRole!);
+    const units = courseUnits.filter((u) => u.role && roles.includes(u.role));
+    if (!units.length) { notes.push(`Crossing axis ${ax.label || ax.pbRole} left out: its unit (${roles.join(' / ')}) is not in the course.`); continue; }
+    ps.push({ ax, axis, obj, units, fup: byRole.get(`fup${ax.pbRole!.slice(2)}`) ?? null });
+  }
+  // the phases at H go in from an FUP of their own; the others follow the phase at H whose Obj is nearest their start
+  const first = ps.filter((p) => p.fup);
+  if (!first.length) return [];
+  for (const p of ps) {
+    if (p.fup) continue;
+    const t = F(p.axis[0]);
+    p.after = first.map((q) => ({ q, d: distTo(t, xy(ll(q.obj.pts))) })).sort((a, b) => a.d - b.d)[0].q;
+  }
+  const ordered = [...first, ...ps.filter((p) => !p.fup)];
+  ordered.forEach((p, i) => { p.id = `p${i + 1}`; });
+  const night = true;
+  const sl = byRole.get('sl'), pl1 = byRole.get('ph1');
+  const out: PhaseRead[] = [];
+  for (const p of ordered) {
+    const ring = ll(p.obj.pts), objC = midLL(ring);
+    const fupPts = p.fup ? ll(p.fup.pts) : [];
+    const fup: LonLat[] = fupPts.length >= 3 ? fupPts : fupPts.length ? [midLL(fupPts)] : [p.axis[0]];
+    const unitLabel = p.units.map((u) => u.label).join(', ');
+    const ph: AttackPhase = { id: p.id!, label: unitLabel || p.ax.label || p.id!, units: p.units.map((u) => u.id), fup: fup.map(r7), axis: p.axis.map(r7), obj: ring.map(r7), objLabel: (p.obj.label || '').trim() || 'Obj' };
+    if (p.after) ph.after = p.after.id;
+    // the SL: the water line's for a phase at H (the service starts it at the water's edge), PL 1 for one that follows
+    const s = p.after ? pl1 : sl;
+    if (s && s.pts.length >= 2) ph.sl = ll(s.pts).map(r7);
+    if (limits?.bunkers === true) ph.bunkers = true;
+    if (!p.after) {
+      const a = byRole.get(`assy${p.ax.pbRole!.slice(2)}`) ?? byRole.get('assy');
+      if (a) ph.assy = r7(midLL(ll(a.pts)));
+    }
+    const t = F(p.axis[0]), h = F(p.axis[p.axis.length - 1]), L = Math.hypot(h.x - t.x, h.y - t.y) || 1;
+    out.push({ phase: ph, level: p.after ? 2 : 1, ring: xy(ring), centre: objC, dir: { x: (h.x - t.x) / L, y: (h.y - t.y) / L }, followed: false });
+  }
+  for (const r of out) r.followed = out.some((y) => y.phase.after === r.phase.id);
+  // the water as the check read it
+  const pos = (q: any) => r7(toLonLat(q));
+  const widthM = Number(x.obstacle.widthM);
+  const bridgeWs = (x.bridges ?? []).map((b: any) => Number(b?.widthM)).filter((w: number) => Number.isFinite(w) && w > 0);
+  const label = String(x.obstacle.name || x.obstacle.typeLabel || '').trim();
+  const crossing: Crossing = { obstacle: { line: line.map(r7), widthFrom: "the plan check's reading" } };
+  if (label) crossing.obstacle.label = label;
+  if (Number.isFinite(widthM) && widthM > 0) crossing.obstacle.widthM = Math.round(widthM);
+  if (bridgeWs.length) crossing.obstacle.bridgeWidthM = Math.round(Math.max(...bridgeWs));
+  if (x.places?.length) crossing.places = x.places.map(pos);
+  if (x.bridges?.length) crossing.bridges = x.bridges.map(pos);
+  if (x.observers?.length) crossing.observers = x.observers.map(pos);
+  if (Array.isArray(x.bh) && x.bh.length >= 2) crossing.bh = x.bh.map(pos);
+  crossing.holder = mine.some((s) => /^div-/.test(String(s.pbRecipe ?? ''))) ? 'armdDiv' : 'infDiv';
+  // the En minefield a plan was built with (withMinefield): its depth across the water line
+  const mf = ofPlan.find((s) => s.pbRole === 'enMf' && s.pts.length >= 3);
+  if (mf) {
+    const lxy = xy(line), d = ll(mf.pts).map((q) => distTo(F(q), lxy));
+    const depth = Math.max(...d) - Math.min(...d);
+    if (depth > 0) crossing.minefield = { depthM: Math.round(depth) };
+  }
+  if (crossing.obstacle.widthM == null) {
+    missing.push({ id: `crossing-${c.id}`, text: `Course ${c.id}: the width of the water was not read, so the phases that cross are not timed.`, fix: 'Give it in the Wargame settings (wargame.inputs: crossing.widthM), or check the plan with the terrain on.', blocking: false });
+  }
+  c.attack = { night, phases: out.map((r) => r.phase), crossing } as Attack;
+  const who = (r: PhaseRead) => `${r.phase.label} onto ${r.phase.objLabel}${r.phase.after ? ` after ${out.find((y) => y.phase.id === r.phase.after)!.phase.label}, from the far bank` : ' at H by boat'}`;
+  notes.push(`Course ${c.id} crosses ${label || 'the water'}${crossing.obstacle.widthM != null ? ` (${crossing.obstacle.widthM} m where it crosses${crossing.obstacle.bridgeWidthM != null ? `, ${crossing.obstacle.bridgeWidthM} m at the bridge site` : ''})` : ''} in ${out.length} phase${out.length > 1 ? 's' : ''}: ${out.map(who).join('; ')}; by night (a crossing goes in by night: IC s70 para 3 d p 355)${crossing.minefield ? `; the En minefield ${crossing.minefield.depthM} m deep in front of it` : ''}.`);
   return out;
 }
 
@@ -1513,7 +1631,9 @@ export function buildScenario(input: BuildInput): Built {
   const atkFig = { assyMaxM: o.attack?.assyFromObjMaxM ?? ATTACK_DEFAULTS.assyFromObjMaxM, counterM: o.attack?.counterFromM ?? ATTACK_DEFAULTS.counterFromM };
   const reads = new Map<Course, PhaseRead[]>();
   for (const c of courses) {
-    const r = readAttack(c, checkFor(c), syms, attrsOf, own, input.limits, { assyMaxM: atkFig.assyMaxM }, notes);
+    let r = readAttack(c, checkFor(c), syms, attrsOf, own, input.limits, { assyMaxM: atkFig.assyMaxM }, notes);
+    // Phase 11: a built crossing plan is an attack across the water
+    if (!r.length) r = readCrossing(c, checkFor(c), syms, attrsOf, own, input.limits, notes, missing);
     if (r.length) reads.set(c, r);
   }
   if (reads.size && (o.attack?.assyFromObjMaxM == null || o.attack?.counterFromM == null)) {
@@ -1657,6 +1777,7 @@ export function buildScenario(input: BuildInput): Built {
   for (const u of units) { pts.push(u.at); for (const p of u.outline ?? []) pts.push(p); }
   for (const op of options) for (const p of op.avenue?.line ?? []) pts.push(p);
   for (const c of courses) for (const ph of c.attack?.phases ?? []) { if (ph.assy) pts.push(ph.assy); pts.push(...ph.fup, ...ph.axis, ...ph.obj); }
+  for (const c of courses) { const x = c.attack?.crossing; if (x) pts.push(...(x.places ?? []), ...(x.bridges ?? []), ...(x.observers ?? [])); }
   for (const w of wdrs.values()) pts.push(...w.pts);
   for (const sc of success) if (sc.line) pts.push(...sc.line);
   let ring: LonLat[] = [];
@@ -1685,9 +1806,11 @@ export function buildScenario(input: BuildInput): Built {
 
   const wdrKind = [...wdrs.values()].map((w) => w.kind);
   const kind: ScenarioKind = o.kind ?? (wdrKind.length ? (wdrKind.every((k) => k === 'delay') ? 'delay' : 'wdr')
-    : (input.check ?? courses.map(checkFor).find(Boolean))?.task === 'attack' ? 'attk' : 'def');
+    : ['attack', 'crossing'].includes((input.check ?? courses.map(checkFor).find(Boolean))?.task) ? 'attk' : 'def');
   const counts: Built['counts'] = { own: own.length, en: en.length, courses: courses.length, options: options.length, gates, ...fireCount, air: airAvenues.length };
   if (reads.size) { counts.phases = [...reads.values()].reduce((a, r) => a + r.length, 0); counts.catk = catkN; }
+  const crossN = courses.filter((c) => c.attack?.crossing).length;
+  if (crossN) counts.crossings = crossN;
   if (wdrs.size) { counts.wdrGroups = [...wdrs.values()].reduce((a, w) => a + w.groups, 0); counts.wdrPosns = [...wdrs.values()].reduce((a, w) => a + w.posns, 0); }
   if (missing.some((m) => m.blocking)) return { scenario: null, missing, notes, counts };
 
