@@ -1790,7 +1790,7 @@ the SP at H+0:06 with the Van Gd there at H+0:27, the Main Gd and Main Body up a
 unrecorded class holding the tracked column with its class asked, and the light test; ex18 (Bn Adv Gd, Pasrur toward
 Chawinda) the report lines at H+0:01 to H+0:15 and contact with the En Pl at H+0:08. In both the C Tps or the tanks meet
 the posn before the En armour moving up, so the meeting engagement is played by GeoCore's tests, not by an example.
-GeoCore `go test ./internal/wargame/...` passes on the synthetic bundle alone; `run.mjs` 499 (584 with the service),
+GeoCore `go test ./internal/wargame/...` passes on the synthetic bundle alone; `run.mjs` 501 (587 with the service),
 `doctrine.mjs` 705, `fixtures.mjs` 10 advances (worst 0.11 min an hour against `TestAgreementAdvance`), `advance.mjs` 60;
 the harness board with ex17 shows its findings with no console error but the offline Road Network service's; every
 earlier example (29 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7,
@@ -1814,6 +1814,13 @@ one run). What changed from the plan:
 6. **Bounds** are unchecked in both examples' terrain checks: the fitted axes meet no water ahead of the leading troops
    where the tab lays bounds. `PlanAdvance.advanceSerial` is exported for the agreement (the March row's serial,
    unchanged).
+7. **The run-on ends at the nearest En on the axis's line** (3 Dec 2026, after ex17 was played on the board; PAMS8 and
+   GeoCore debc5c78): run on 2 km past the farthest En, ex17's axis crossed two canals beyond the En Coy posn (14.6 and
+   20.1 km past the SP) that no echelon reaches, and the water finding listed them as holding the column. Gather ends
+   the run-on at the nearest En within 2 km of the line (a posn's near edge), 2 km past the farthest only when none is
+   that near, 10 km with none. The permanent water 10.4 km past the SP stays (between the axis's head and the posn);
+   contact, the march and the rear elements up are unchanged; ex18 is not run on and is unchanged. The water finding's
+   8 in 10 prints one figure when both ends round to the same minute ("22 min", was "22-22 min").
 
 ---
 

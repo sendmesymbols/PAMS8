@@ -1303,8 +1303,10 @@ const ADV_ON_AXIS_M = 2000;
 /**
  * The axis as built ends at the leading troops (PlanAdvance.routeAxis: the Main Body to the SP to the C Tps): where the
  * leading echelon is within ADV_EXTEND_WITHIN_M of the head, Gather runs the axis straight on in the direction of its
- * last kilometre, to ADV_PAST_EN_M beyond the farthest En unit, posn or option within ADV_EN_ACROSS_M of that line, else
- * ADV_NO_EN_M on, never past ADV_EXTEND_MAX_M (M: the method that lets the leading troops meet the En; said in the notes).
+ * last kilometre, to the nearest En unit, posn (its near edge) or option's way within ADV_ON_AXIS_M of that line: the
+ * leading troops meet the En there, and the ground beyond (its water) is not theirs to cross. With none that near, to
+ * ADV_PAST_EN_M beyond the farthest En within ADV_EN_ACROSS_M of it, else ADV_NO_EN_M on; never past ADV_EXTEND_MAX_M
+ * (M: the method that lets the leading troops meet the En; said in the notes).
  */
 const ADV_EXTEND_WITHIN_M = 1000, ADV_PAST_EN_M = 2000, ADV_EN_ACROSS_M = 5000, ADV_NO_EN_M = 10000, ADV_EXTEND_MAX_M = 30000;
 
@@ -1397,14 +1399,19 @@ function readAdvance(
     const dl = Math.hypot(head.x - from.x, head.y - from.y);
     if (!dl) continue;
     const dir = { x: (head.x - from.x) / dl, y: (head.y - from.y) / dl };
-    let far = -Infinity;
+    let far = -Infinity, near = Infinity;
     for (const q of enPts) {
       const t = (q.x - head.x) * dir.x + (q.y - head.y) * dir.y, x = Math.abs((q.x - head.x) * dir.y - (q.y - head.y) * dir.x);
-      if (t > 0 && x <= ADV_EN_ACROSS_M) far = Math.max(far, t);
+      if (t <= 0 || x > ADV_EN_ACROSS_M) continue;
+      far = Math.max(far, t);
+      if (x <= ADV_ON_AXIS_M) near = Math.min(near, t);
     }
-    const ext = Math.min(ADV_EXTEND_MAX_M, Number.isFinite(far) ? far + ADV_PAST_EN_M : ADV_NO_EN_M);
+    const ext = Math.min(ADV_EXTEND_MAX_M, Number.isFinite(near) ? near : Number.isFinite(far) ? far + ADV_PAST_EN_M : ADV_NO_EN_M);
+    if (ext < 1) continue; // the En is at the head already
     a.line = [...a.line, { x: head.x + dir.x * ext, y: head.y + dir.y * ext }];
-    ran.push(`${a.label} by ${(ext / 1000).toFixed(1)} km${Number.isFinite(far) ? ` (${(ADV_PAST_EN_M / 1000).toFixed(0)} km past the farthest En ahead)` : ' (no En ahead)'}`);
+    const why = Number.isFinite(near) ? ` (to the nearest En on its line, within ${ADV_ON_AXIS_M / 1000} km of it)`
+      : Number.isFinite(far) ? ` (${(ADV_PAST_EN_M / 1000).toFixed(0)} km past the farthest En ahead: none within ${ADV_ON_AXIS_M / 1000} km of its line)` : ' (no En ahead)';
+    ran.push(`${a.label} by ${(ext / 1000).toFixed(1)} km${why}`);
   }
   if (ran.length) notes.push(`Course ${c.id}: the axis as built ends at the leading troops, so it is run straight on past its head: ${ran.join('; ')}.`);
   if (flanks.length) notes.push(`Course ${c.id}: the flank guards (${flanks.join(', ')}) are not timed: their routes are not drawn.`);

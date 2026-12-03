@@ -832,8 +832,9 @@ to contact"):
 
 **Gather** (`WargameScenario.ts`, `readAdvance`, `isAdvanceRecipe`): a course whose built recipe is an advance gets
 `advance` from its symbols' roles: each axis as the tab routed it (its CTRL_PTS, read from the end toward the leading
-troops as the head; as built it ends at the leading troops, so Gather runs it straight on past the head to 2 km past
-the farthest En ahead, or 10 km with no En, said), the SP (else the leading echelon's place), the echelons in order
+troops as the head; as built it ends at the leading troops, so Gather runs it straight on past the head to the nearest
+En on its line, within 2 km of it (a posn's near edge: the leading troops meet the En there, and the water beyond is not
+theirs to cross), else 2 km past the farthest En ahead, or 10 km with no En, said), the SP (else the leading echelon's place), the echelons in order
 along the axis front first (each unit on the axis nearest it within 2 km; the flank guards are not timed, their routes
 are not drawn, said), the bounds and report lines on the axis each crosses. An armoured advance's units with no mover in
 the symbol go tracked (said). **On an advance an En posn drawn holds its ground** (`wayForce`): a unit read with an
@@ -869,6 +870,14 @@ geometry gates (an advance is read with the terrain):
   marched without halts. Only the advance reads them.
 - **The agreement** (`fixtures.mjs` `advances`, GeoCore `TestAgreementAdvance`): `PlanAdvance.advanceSerial` is
   exported for it (the serial the March row moves, unchanged); 10 invented marches, worst 0.11 min an hour.
+- **The run-on ends at the nearest En on the axis's line** (3 Dec 2026, after ex17 was played on the board): run on 2 km
+  past the farthest En (the Armd Regt moving up), ex17's axis crossed two canals beyond the En Coy posn, 14.6 and 20.1 km
+  past the SP, which no echelon reaches, and the water finding listed them as holding the column. Gather now ends the
+  run-on at the nearest En within 2 km of its line (the posn's near edge); 2 km past the farthest only when none is that
+  near (an En off to a flank), 10 km with none. The permanent water 10.4 km past the SP stays: it lies between the axis's
+  head and the posn. ex18's axis as fitted runs 6.7 km past its leading troops, so it is taken as drawn (not run on) and
+  is unchanged. The water finding's 8 in 10 prints one figure when both ends round to the same minute ("22 min", was
+  "22-22 min"; GeoCore `aloneWords`).
 
 ## The plan file
 
@@ -983,9 +992,10 @@ first light, the landing past the bund), `geo/moon_test.go` (the moon at known e
 `run/phase11_test.go` (the same bytes at 1 and 8 workers), `contract/crossing_test.go`. Every earlier example (25
 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7, one run).
 
-Phase 12 in `run.mjs` (499 checks; 584 with the service): an advance recipe by its id; a built Armd Bde advance
-gathered with its axis (tail to head, run on past the head to 2 km past the En or 10 km with none, said; an axis drawn
-on past the leading troops taken as drawn), SP, echelons front first by role, bound and report line; the flank guards
+Phase 12 in `run.mjs` (501 checks; 587 with the service): an advance recipe by its id; a built Armd Bde advance
+gathered with its axis (tail to head, run on past the head to the nearest En on its line, an En arrow beyond it not
+taken, the arrow alone to its head, 2 km past an En 3.3 km off the line, 10 km with none, said; an axis drawn on past
+the leading troops taken as drawn), SP, echelons front first by role, bound and report line; the flank guards
 not timed, said; an armoured advance's C Tps with no mover tracked; a Bn Adv Gd's order of march (the tanks tracked,
 the Van Gd on foot); an Armd Div on two axes, each unit on one axis at most; no axis on the map listed; the earlier
 examples carry no advance; an En posn drawn held out of the En options' moving force on an advance, and kept in it
@@ -993,11 +1003,12 @@ when no other En unit is left to move; the two advance examples
 (their fits routed, their echelons, ex18's report lines on the roads), read by the terrain check as advances (Axis
 route, Going and Crossings on the axis pass) with no geometry gates; THE ADVANCE in the Aprc text; with the service,
 ex17's and ex18's book runs (the march, contact with the En posn by the leading troops, the rear elements up, the light;
-ex17's canal bridge of unrecorded class holding the tracks with its ask). `doctrine.mjs` 705. `fixtures.mjs` writes 10
+ex17's canal bridge of unrecorded class holding the tracks with its ask, and no water listed beyond the En Coy posn).
+`doctrine.mjs` 705. `fixtures.mjs` writes 10
 advances (`PlanAdvance.advanceSerial` through `MoveRoad.simulate` on invented straight axes 15-160 km, by day, by
 night and across last light). `advance.mjs` 60, `moveplan-test/run.mjs` 70 unchanged. GeoCore: `model/phase12_test.go`
 (the march by hand on GO, a road stretch and SLOW-GO, the halts, contact with a posn at its reach and one of unknown
 reach, a moving En met, an unrecorded bridge holding the tracks, the bound halt input, by night, no advance drawing
-nothing), `model/agree_adv_test.go` (the agreement: the head at each point within 1 min an hour; worst 0.11),
+nothing; `TestAdvanceAloneWords`: one figure when the 8 in 10 is one minute), `model/agree_adv_test.go` (the agreement: the head at each point within 1 min an hour; worst 0.11),
 `run/phase12_test.go` (the same bytes at 1 and 8 workers), `contract/advance_test.go`. Every earlier example (29
 files) gives the same findings, byte for byte, on GeoCore's last commit and on this build (seed 7, one run).

@@ -594,7 +594,7 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const aheadM = (p) => (lon(p) - AT[0]) * kx;
   check('Phase 12: the axis runs tail (the Main Body\'s end, west) to head (east)', ax && lon(ax.line[0]) < AT[0] && lon(ax.line[ax.line.length - 1]) > AT[0], JSON.stringify(ax?.line));
   const endM = ax ? aheadM(ax.line[ax.line.length - 1]) : 0;
-  check('Phase 12: the axis as built ends at the C Tps, so it runs on 2 km past the En Coy (17 km from the SP), said', Math.abs(endM - 17000) < 150 && b1.notes.some((n) => n.includes('run straight on past its head') && n.includes('past the farthest En ahead')), `${endM.toFixed(0)} m`);
+  check('Phase 12: the axis as built ends at the C Tps, so it runs on to the En Coy on its line (15 km from the SP), said', Math.abs(endM - 15000) < 150 && b1.notes.some((n) => n.includes('run straight on past its head') && n.includes('to the nearest En on its line')), `${endM.toFixed(0)} m`);
   check('Phase 12: the SP is the SP drawn', ax && Math.abs(ax.sp[0] - AT[0]) < 1e-5 && Math.abs(ax.sp[1] - AT[1]) < 1e-5, JSON.stringify(ax?.sp));
   check('Phase 12: the bound and the report line on the axis with their kinds', ax?.lines?.map((l) => `${l.id}:${l.kind}:${l.label}`).join() === 'bd1:bound:Bd 1,rl1:rl:RL 1', JSON.stringify(ax?.lines));
   check('Phase 12: the flank guards are not timed, said', !ax?.echelons.some((e) => /^flank/.test(e.role ?? '')) && b1.notes.some((n) => n.includes('flank guards') && n.includes('not timed')));
@@ -603,11 +603,23 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const ring = b1.scenario?.area.ring ?? [];
   check('Phase 12: the area takes in the axis as run on', ring.length === 4 && Math.max(...ring.map((p) => p[0])) > lon(ax.line[ax.line.length - 1]));
 
-  // an En option moving toward the advance: the axis runs on 2 km past its farthest point (27 km)
+  // an En option moving toward the advance beyond the En Coy: the axis still ends at the nearest En on its line (15 km),
+  // the ground beyond it (its water) not the leading troops' to cross
   const b2 = build([...armd, enPosn, enArrow]);
   const ax2 = b2.scenario?.courses[0]?.advance?.axes[0];
   const end2 = ax2 ? aheadM(ax2.line[ax2.line.length - 1]) : 0;
-  check('Phase 12: with the En arrow drawn ahead the axis runs to 2 km past its tail; the arrow is an En option', Math.abs(end2 - 27000) < 150 && b2.scenario.enOptions.length === 1, `${end2.toFixed(0)} m`);
+  check('Phase 12: with the En arrow drawn beyond the En Coy the axis still ends at the Coy (15 km); the arrow is an En option', Math.abs(end2 - 15000) < 150 && b2.scenario.enOptions.length === 1, `${end2.toFixed(0)} m`);
+  // the En arrow alone: the axis runs to its nearest point, its head (16 km)
+  const b2a = build([...armd, enArrow]);
+  const ax2a = b2a.scenario?.courses[0]?.advance?.axes[0];
+  const end2a = ax2a ? aheadM(ax2a.line[ax2a.line.length - 1]) : 0;
+  check('Phase 12: the En arrow alone ahead: the axis runs to its head (16 km)', Math.abs(end2a - 16000) < 150, `${end2a.toFixed(0)} m`);
+  // an En Coy 3.3 km off the line (none within 2 km of it): 2 km past the farthest En ahead (17 km), said
+  const enOff = { ...enPosn, id: 'en-off', drawEss: { ...enPosn.drawEss, CTRL_PTS: [ahead(15000, 0.03)] } };
+  const b2b = build([...armd, enOff]);
+  const ax2b = b2b.scenario?.courses[0]?.advance?.axes[0];
+  const end2b = ax2b ? aheadM(ax2b.line[ax2b.line.length - 1]) : 0;
+  check('Phase 12: an En Coy 3.3 km off the line: the axis runs 2 km past it (17 km), said', Math.abs(end2b - 17000) < 150 && b2b.notes.some((n) => n.includes('past the farthest En ahead: none within 2 km of its line')), `${end2b.toFixed(0)} m`);
   // no En ahead: 10 km on, said
   const b3 = build(armd);
   const ax3 = b3.scenario?.courses[0]?.advance?.axes[0];
@@ -1593,6 +1605,9 @@ if (url) {
     if (file === 'ex17-armd-bde-advance') {
       const xv = byV['f-adv-a-a1-x'];
       check('service: ex17: the canal\'s bridge of unrecorded class holds the tracked column, its class asked for', /the canal [\d.]+ km past the SP \(a bridge of unrecorded class\)/.test(xv?.answer.text ?? '') && (xv?.asks ?? []).some((q) => q.kind === 'bridgeClass'), xv?.answer.text?.slice(0, 300));
+      // the axis runs on only to the En Coy posn (its near edge 11.2 km past the SP): no water beyond it is listed
+      const pastSp = [...(xv?.answer.text ?? '').matchAll(/([\d.]+) km past the SP/g)].map((m) => Number(m[1]));
+      check('service: ex17: the water listed lies short of the En Coy posn (none beyond it, where the leading troops never go)', pastSp.length >= 2 && pastSp.every((km) => km <= 11.2), pastSp.join(', '));
     }
     if (!quiet) console.log(`INFO  phase 12 advance (${file}, book run): ${((Date.now() - tv) / 1000).toFixed(1)} s`);
   }

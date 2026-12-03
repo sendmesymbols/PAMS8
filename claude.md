@@ -715,11 +715,11 @@ MS/
   (the ORBAT's longest direct-fire reach, else `advance.meetM` 2000 m E) and the En moving toward it, the rear elements up
   (IC s61 p 261), the water on the axis (C Tps hold the crossings alone; a bridge below Cl 50 or unrecorded holds the
   tracks and asks its class), the light; findings `f-adv-<c>-<axis>*`. Gather `readAdvance` (built `-advance-` recipes;
-  the axis run on past its head; flank guards not timed); on an advance En posns drawn hold their ground (`wayForce`:
+  the axis run on past its head to the nearest En on its line; flank guards not timed); on an advance En posns drawn hold their ground (`wayForce`:
   out of the En options' moving force). THE ADVANCE in the Aprc text; map `adv-*`. Examples ex17 (Armd Bde) and ex18 (Bn
   Adv Gd), fitted on the ground by the harness (`fitAdvances`, `/fits`, `terrain-checks/<id>.fit.json`, placed by
-  `placerMerc`). Agreement `agree_adv_test.go` with `PlanAdvance.advanceSerial` (worst 0.11 min an hour). `run.mjs` 499
-  (584 with the service), `doctrine.mjs` 705.
+  `placerMerc`). Agreement `agree_adv_test.go` with `PlanAdvance.advanceSerial` (worst 0.11 min an hour). `run.mjs` 501
+  (587 with the service), `doctrine.mjs` 705.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;
