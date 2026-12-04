@@ -86,9 +86,14 @@ export function evidenceLines(c: Check, indent = '      '): string[] {
 }
 
 // ── Compare ──────────────────────────────────────────────────────────────────────────────────────────────────────
-type Ranked = { fit: { fails: number; warns: number; score: number }; recipe?: Recipe; res?: { rows: Check[] } };
+type Ranked = { fit: { fails: number; warns: number; score: number; unchecked?: number; screens?: number }; recipe?: Recipe; res?: { rows: Check[] } };
 
 const names = (x: Ranked, st: CheckState): string[] => (x.res?.rows ?? []).filter((r) => r.st === st).map((r) => r.name);
+/** Checks with no verdict (not done, or a straight-line screen): the same count as PlanFit.openOf. */
+const open = (x: Ranked) => (x.fit.unchecked ?? 0) + (x.fit.screens ?? 0);
+const openNames = (x: Ranked): string[] => (x.res?.rows ?? []).filter((r) => r.st === 'unchecked' || (r.st === 'pass' && r.word === 'Screen')).map((r) => r.name);
+/** Warns and checks with no verdict together: what is not known to pass. */
+const notKnown = (x: Ranked) => x.fit.warns + open(x);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const isFrontal = (x: Ranked) => x.recipe?.task === 'attack' && x.recipe.layout === 'frontal';
 const isAttack = (x: Ranked) => x.recipe?.task === 'attack';
@@ -101,18 +106,23 @@ function extra(a: string[], b: string[]): string[] {
 }
 
 /** The first key of PlanFit.rankFits that puts `up` above `lo`, in rankFits' order. */
-type Key = { k: 'three-up' } | { k: 'fails' | 'warns'; n: number; names: string[] } | { k: 'frontal' } | { k: 'index'; up: number; lo: number; attack: boolean } | { k: 'order' };
+type Key = { k: 'three-up' } | { k: 'fails' | 'warns' | 'open'; n: number; names: string[] } | { k: 'frontal' } | { k: 'index'; up: number; lo: number; attack: boolean } | { k: 'order' };
 export function rankKey(up: Ranked, lo: Ranked): Key {
   // the Coy defence's rule moves three up after two up even when two up has more warns or a lower index
   if (coyDef(up, 'two-up') && coyDef(lo, 'three-up') && up.recipe?.family === lo.recipe?.family && up.fit.fails <= lo.fit.fails
-    && (up.fit.warns > lo.fit.warns || (up.fit.warns === lo.fit.warns && up.fit.score < lo.fit.score))) return { k: 'three-up' };
+    && (notKnown(up) > notKnown(lo) || (notKnown(up) === notKnown(lo) && (open(up) > open(lo) || (open(up) === open(lo) && up.fit.score < lo.fit.score))))) return { k: 'three-up' };
   if (lo.fit.fails > up.fit.fails) return { k: 'fails', n: lo.fit.fails - up.fit.fails, names: extra(names(up, 'fail'), names(lo, 'fail')) };
   if (isAttack(up) && isAttack(lo)) {
     if (isFrontal(lo) && !isFrontal(up)) return { k: 'frontal' };
-  } else if (lo.fit.warns > up.fit.warns) return { k: 'warns', n: lo.fit.warns - up.fit.warns, names: extra(names(up, 'warn'), names(lo, 'warn')) };
+  } else {
+    // PlanFit.compareFitKeys: warns and checks with no verdict together, then the more of them read
+    if (notKnown(lo) > notKnown(up)) return { k: 'warns', n: notKnown(lo) - notKnown(up), names: extra([...names(up, 'warn'), ...openNames(up)], [...names(lo, 'warn'), ...openNames(lo)]) };
+    if (open(lo) > open(up)) return { k: 'open', n: open(lo) - open(up), names: extra(openNames(up), openNames(lo)) };
+  }
   if (lo.fit.score < up.fit.score) return { k: 'index', up: Math.round(up.fit.score), lo: Math.round(lo.fit.score), attack: isAttack(up) && isAttack(lo) };
   return { k: 'order' };
 }
+const OPEN = 'a known warn ranks before a check not done, which may hide worse';
 const THREE_UP = 'three up ranks after two up unless the frontage is overextended (IC s74 para 11 p 391)';
 const FRONTAL = 'frontal ranks after a feasible flank (the user\'s rule, 14 Nov 2026)';
 const listed = (ns: string[]) => (ns.length ? ` (${ns.join(', ')})` : '');
@@ -123,9 +133,10 @@ export function belowWhy(up: Ranked, lo: Ranked): string {
   switch (k.k) {
     case 'three-up': return THREE_UP;
     case 'fails': return `${plural(k.n, 'fail')} more${listed(k.names)}`;
-    case 'warns': return `the same fails, ${plural(k.n, 'warn')} more${listed(k.names)}`;
+    case 'warns': return `the same fails, ${k.n} more ${k.n === 1 ? 'warn or check' : 'warns or checks'} not known to pass${listed(k.names)}`;
+    case 'open': return `as many warns and checks not known to pass, ${k.n} more of them not done${listed(k.names)}: ${OPEN}`;
     case 'frontal': return FRONTAL;
-    case 'index': return `${k.attack ? 'the same fails' : 'the same fails and warns'}, a lower Fit index (${k.lo} against ${k.up}${k.attack ? ': the weighed factors' : ''})`;
+    case 'index': return `${k.attack ? 'the same fails' : 'the same fails, warns and checks not done'}, a lower Fit index (${k.lo} against ${k.up}${k.attack ? ': the weighed factors' : ''})`;
     default: return 'the same fails, warns and Fit index: the family\'s order';
   }
 }
@@ -136,9 +147,10 @@ export function aheadWhy(up: Ranked, lo: Ranked): string {
   switch (k.k) {
     case 'three-up': return `two up before three up: ${THREE_UP}`;
     case 'fails': return `${plural(k.n, 'fail')} fewer than the next${listed(k.names)}`;
-    case 'warns': return `no more fails than the next, ${plural(k.n, 'warn')} fewer${listed(k.names)}`;
+    case 'warns': return `no more fails than the next, ${k.n} fewer ${k.n === 1 ? 'warn or check' : 'warns or checks'} not known to pass${listed(k.names)}`;
+    case 'open': return `level with the next on fails, warns and checks not done together, ${k.n} more of them read${listed(k.names)}: ${OPEN}`;
     case 'frontal': return `a feasible flank: ${FRONTAL}`;
-    case 'index': return `level with the next on ${k.attack ? 'fails' : 'fails and warns'}, a higher Fit index (${k.up} against ${k.lo})`;
+    case 'index': return `level with the next on ${k.attack ? 'fails' : 'fails, warns and checks not done'}, a higher Fit index (${k.up} against ${k.lo})`;
     default: return 'level with the next on everything: the family\'s order';
   }
 }
@@ -149,7 +161,7 @@ const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['
 export function rankWhy(ranked: Ranked[]): { place: string; counts: string; why: string }[] {
   return ranked.map((x, i) => ({
     place: ordinal(i + 1),
-    counts: `${plural(x.fit.fails, 'fail')}, ${plural(x.fit.warns, 'warn')}`,
+    counts: `${plural(x.fit.fails, 'fail')}, ${plural(x.fit.warns, 'warn')}${open(x) ? `, ${open(x)} not checked` : ''}`,
     why: i === 0 ? (ranked[1] ? aheadWhy(x, ranked[1]) : 'the only layout fitted') : belowWhy(ranked[i - 1], x),
   }));
 }

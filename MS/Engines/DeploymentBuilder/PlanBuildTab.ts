@@ -38,9 +38,9 @@ import { nmRulesFrom } from '../NightMarch/NightMarchRead';
 import ocokaDoctrine from '../../Data/OcokaDoctrine.json';
 import { doctrineAt, validateRecipe, validateFamilies, type Recipe, type DoctrineSet } from './PlanRecipes';
 import { solveRecipe, toPlanDocument, planText, detailLines, type SolveResult, type CheckState, type SlotResult, type Check, type XY, type EvAt } from './PlanSolve';
-import { BASIS_WORD, belowWhy, coverText, differs, evidenceLines, evidenceOf, fittedAgainst, rankWhy } from './PlanEvidence';
+import { aheadWhy, BASIS_WORD, belowWhy, coverText, differs, evidenceLines, evidenceOf, fittedAgainst, rankWhy } from './PlanEvidence';
 import { withMoves, triggerLines, enemyStartWords, type WhatIfResult } from './PlanWhatIf';
-import { fitLayout, frontNudges, nextBestSpot, rankFits, scoreRowState, SCORE_ROWS, toLocal, toWorld, type FitFrame, type FittedLayout, type FitLayoutInput } from './PlanFit';
+import { fitLayout, frontNudges, isScreen, nextBestSpot, openOf, rankFits, scoreRowState, SCORE_ROWS, toLocal, toWorld, type FitFrame, type FittedLayout, type FitLayoutInput } from './PlanFit';
 import { facePoint, frontPoint, frontValid, simplifyFront, type EnFront, type EnFrontKind } from './PlanEnFront';
 import { PlanGroundProbe } from './PlanGroundProbe';
 import { applyContext, groundNotes, defaultEnemy, echelonLabel, enemyFupM, firstLayout, terrainLabel, ENEMY_TYPES, TERRAIN_KINDS, type EnemySpec, type EnemyType, type TerrainKind, type TerrainSpec } from './PlanContext';
@@ -224,7 +224,14 @@ const ckRow = (st: CheckState, name: string, body: string, word?: string): strin
  * What the 0-100 number is (review of 4 Dec 2026): a relative index of the checks, for ranking layouts at one spot, never
  * a probability or an approval. Its tooltip everywhere it is shown.
  */
-const FIT_INDEX_TIP = 'Fit index: a relative index of this plan\'s checks where it rests (pass 1, warn and not checked \u00bd, fail 0, weighted by PlanDoctrine.scoreWeights), to rank layouts at one spot. Not a probability and not an approval of the plan: read the fails, warns and the checks not done.';
+const FIT_INDEX_TIP = 'Fit index: a relative index of this plan\'s checks where it rests (pass 1; warn, not checked and a straight-line screen \u00bd; fail 0; weighted by PlanDoctrine.scoreWeights), to rank layouts at one spot. Not a probability and not an approval of the plan: read the fails, warns and the checks not done.';
+/** An attack's Fit index is its weighed factors (PlanAttack.attackFactors), not the defence's score card. */
+const FIT_INDEX_TIP_ATTACK = 'Fit index (attack): the weighed factors where the plan rests (form of attack, the En MSR choke, going, FUP and approach hidden, the BOF\'s view, the SL, the time from the Assy Area; a warn or a factor not read \u00bd; weighted by PlanDoctrine.attack.compareWeights), to rank layouts at one spot. Not a probability and not an approval of the plan: read the fails, warns and the checks not done.';
+const fitIndexTip = (task?: string): string => (task === 'attack' ? FIT_INDEX_TIP_ATTACK : FIT_INDEX_TIP);
+/** How Auto ranks the layouts of a task (PlanFit.rankFits), in words. */
+const autoRule = (task?: string): string => task === 'attack'
+  ? 'fewest fails, then a flank before frontal (the user\'s rule), then the higher fit index (the weighed factors: warnings count inside it)'
+  : 'fewest fails, then fewest warns and checks not done together (a known warn before an unknown), then the higher fit index';
 const ckList = (rows: Check[]): string => `<ul class="pb-checks">${worstFirst(rows).map((c) => ckRow(c.st, c.name, reasonHtml(c), c.word)).join('')}</ul>`;
 /** A row of plain text under a check's name. */
 const whyHtml = (s: string): string => `<div class="pb-ck-why">${esc(s)}</div>`;
@@ -3206,7 +3213,9 @@ export class PlanBuildTab {
     const planNames = new Set(best.res.rows.map((c) => c.name));
     const bad = [...all.filter((c) => c.st === 'fail'), ...all.filter((c) => c.st === 'warn')]
       .filter((c) => !c.name.includes(': ') || !planNames.has(c.name.slice(c.name.indexOf(': ') + 2)));
-    const nPass = all.filter((c) => c.st === 'pass').length, grey = all.filter((c) => c.st === 'unchecked');
+    // a straight-line screen is green with its word, but no verdict on the route: counted apart from the passes
+    const nScreen = all.filter(isScreen).length;
+    const nPass = all.filter((c) => c.st === 'pass').length - nScreen, grey = all.filter((c) => c.st === 'unchecked');
     // the head: the plan, what it was fitted against, its score
     const ctx: string[] = [];
     if (best.terrain) ctx.push(`${terrainLabel(this._doc, best.terrain.kind)}${best.terrain.source === 'assumed' ? ' assumed' : ''}`);
@@ -3221,8 +3230,8 @@ export class PlanBuildTab {
     // fails and warns, then the passes and the checks not done, each as icon, count and word
     const nf = best.fit.fails, nw = best.fit.warns;
     const tally = (st: CheckState, n: number, word: string) => `<span class="pb-c-tl pb-${st}">${cardIcon(st)}<b>${n}</b><span>${word}</span></span>`;
-    const verdict = `<span class="pb-c-fv">${nf ? tally('fail', nf, nf > 1 ? 'fails' : 'fail') : ''}${nw ? tally('warn', nw, nw > 1 ? 'warns' : 'warn') : ''}${tally('pass', nPass, 'pass')}${grey.length ? tally('unchecked', grey.length, 'not checked') : ''}</span>`;
-    const head = `<div class="pb-c-h"><div class="pb-c-tt"><div class="pb-c-t">${esc(best.recipe.name)}${autoNow ? '<span class="pb-c-chip">Auto</span>' : ''}</div>${ctx.length ? `<div class="pb-c-ctx">${esc(ctx.join(' · '))}</div>` : ''}</div><span class="pb-c-status" role="status"></span>${verdict}<div class="pb-c-fit" title="${esc(FIT_INDEX_TIP)}"><div><span>Fit index</span><b>${score}</b><small>/100</small></div><i class="pb-c-bar"><b style="width:${score}%"></b></i></div><button type="button" class="pb-c-fold" data-dock="fold" title="Fold the ledger away (the ground and the layouts stay) / open it again" aria-label="Fold or open the ledger">${this._dockFolded ? '▴' : '▾'}</button></div>`;
+    const verdict = `<span class="pb-c-fv">${nf ? tally('fail', nf, nf > 1 ? 'fails' : 'fail') : ''}${nw ? tally('warn', nw, nw > 1 ? 'warns' : 'warn') : ''}${tally('pass', nPass, 'pass')}${nScreen ? tally('unchecked', nScreen, nScreen > 1 ? 'screens' : 'screen') : ''}${grey.length ? tally('unchecked', grey.length, 'not checked') : ''}</span>`;
+    const head = `<div class="pb-c-h"><div class="pb-c-tt"><div class="pb-c-t">${esc(best.recipe.name)}${autoNow ? '<span class="pb-c-chip">Auto</span>' : ''}</div>${ctx.length ? `<div class="pb-c-ctx">${esc(ctx.join(' · '))}</div>` : ''}</div><span class="pb-c-status" role="status"></span>${verdict}<div class="pb-c-fit" title="${esc(fitIndexTip(best.recipe.task))}"><div><span>Fit index</span><b>${score}</b><small>/100</small></div><i class="pb-c-bar"><b style="width:${score}%"></b></i></div><button type="button" class="pb-c-fold" data-dock="fold" title="Fold the ledger away (the ground and the layouts stay) / open it again" aria-label="Fold or open the ledger">${this._dockFolded ? '▴' : '▾'}</button></div>`;
     // the ledger: the worst open and two more (as the mockup), the rest counted
     const shown = bad.slice(0, 3);
     // the row that opens: the worst with something to lay out (its detail), else none
@@ -3234,7 +3243,7 @@ export class PlanBuildTab {
     const lead = Math.max(0, openAt) + 1;
     const leadCol = shown.length
       ? rows.slice(0, lead).join('')
-      : `<div class="pb-c-lr"><div class="pb-c-lh"><span class="pb-c-vb pb-pass">${cardIcon('pass')}Pass</span><span class="pb-c-n">Nothing to fix here</span><span class="pb-c-x">${nPass} checks pass on this Gr${grey.length ? `; ${grey.length} not checked: confirm on the Gr` : ''}</span></div></div>`;
+      : `<div class="pb-c-lr"><div class="pb-c-lh"><span class="pb-c-vb pb-pass">${cardIcon('pass')}Pass</span><span class="pb-c-n">Nothing to fix here</span><span class="pb-c-x">${nPass} checks pass on this Gr${nScreen ? `; ${nScreen} on the straight line only (screen)` : ''}${grey.length ? `; ${grey.length} not checked: confirm on the Gr` : ''}</span></div></div>`;
     const more = bad.length > shown.length ? `<div class="pb-c-lr pb-c-more" data-more="${bad.length - shown.length}">${moreWord(bad.length - shown.length)}</div>` : '';
     // the rest counted, the Gr moves the fit made
     const greyNames = [...new Set(grey.map((c) => c.name.replace(/^.*: /, '')))].slice(0, 3);
@@ -3287,20 +3296,42 @@ export class PlanBuildTab {
     const autoNow = this._auto && this._autoOn && this._terrain;
     const placed = ranked[0] ? baseId(ranked[0].recipe.id) : '';
     const autoOk = this._autoOn && this._terrain;
-    const autoChip = `<button type="button" class="pb-c-gc${autoNow ? ' is-on' : ''}${autoOk ? '' : ' is-off'}" data-dock="layout:auto" title="${esc(autoOk ? 'Auto: the best layout where the plan rests (fewest fails, then warns, then the fit score)' : !this._terrain ? 'Auto ranks the layouts on the ground: it needs terrain data' : 'Auto is switched off in the Options')}">Auto</button>`;
+    const task = ranked[0]?.recipe.task;
+    const autoChip = `<button type="button" class="pb-c-gc${autoNow ? ' is-on' : ''}${autoOk ? '' : ' is-off'}" data-dock="layout:auto" title="${esc(autoOk ? `Auto: the best layout where the plan rests (${autoRule(task)})` : !this._terrain ? 'Auto ranks the layouts on the ground: it needs terrain data' : 'Auto is switched off in the Options')}">Auto</button>`;
+    const pl = (n: number, w: string, ws = `${w}s`) => `${n} ${n > 1 ? ws : w}`;
     const chips = ids.map((id) => {
       const f = ranked.find((r) => baseId(r.recipe.id) === id);
-      const st: CheckState = !f ? 'unchecked' : f.fit.fails ? 'fail' : f.fit.warns ? 'warn' : 'pass';
+      // green only when every check was done and passed: a layout with checks not done (or straight-line screens) and
+      // no fail or warn is grey, never a confirmed pass (review of 4 Dec 2026, item 1)
+      const open = f ? openOf(f.fit) : 0;
+      const st: CheckState = !f ? 'unchecked' : f.fit.fails ? 'fail' : f.fit.warns ? 'warn' : open ? 'unchecked' : 'pass';
       const on = id === placed;
       const star = !autoNow && f && id === this._autoPick && id !== placed;
+      const unc = f?.fit.unchecked ?? 0, scr = f?.fit.screens ?? 0;
       const tip = f
-        ? `${this._layoutWord(id)}: fit index ${Math.round(f.fit.score)}/100${f.fit.fails ? `, ${f.fit.fails} fail${f.fit.fails > 1 ? 's' : ''}` : ''}${f.fit.warns ? `, ${f.fit.warns} warn${f.fit.warns > 1 ? 's' : ''}` : ''}${on ? ' (placed)' : ''}${star ? '; Auto ranks it first here' : ''}`
+        ? `${this._layoutWord(id)}: fit index ${Math.round(f.fit.score)}/100${f.fit.fails ? `, ${pl(f.fit.fails, 'fail')}` : ''}${f.fit.warns ? `, ${pl(f.fit.warns, 'warn')}` : ''}${unc ? `, ${unc} not checked` : ''}${scr ? `, ${pl(scr, 'straight-line screen')}` : ''}${!f.fit.fails && !f.fit.warns && !open ? ', every check passed' : ''}${on ? ' (placed)' : ''}${star ? '; Auto ranks it first here' : ''}`
         : `${this._layoutWord(id)}: not fitted here (Auto fits at most planBuilder.auto.maxLayouts); click to lay it`;
-      // the icon carries the count of its verdict (2 fails, or 3 warns when none fails): Auto ranks on those before the score
-      const n = f ? f.fit.fails || f.fit.warns : 0;
+      // the icon carries the count of its verdict (2 fails, or 3 warns when none fails, or the checks not done when
+      // neither): Auto ranks on those before the score
+      const n = f ? f.fit.fails || f.fit.warns || open : 0;
       return `<button type="button" class="pb-c-lay pb-${st}${on ? ' is-on' : ''}${star ? ' is-best' : ''}" data-dock="layout:${esc(id)}" title="${esc(tip)}">${f ? `<span class="pb-c-vn">${cardIcon(st)}${n ? `<em>${n}</em>` : ''}</span>` : ''}<span class="pb-c-ln">${esc(this._layoutWord(id))}</span>${star ? '<i>Auto\'s pick</i>' : ''}<b>${f ? Math.round(f.fit.score) : '–'}</b></button>`;
     }).join('');
-    return `<div class="pb-c-col pb-c-sec is-layouts"><div class="pb-c-sl">Layouts here<span>${kbd('N')}</span></div><div class="pb-c-chips is-grid">${autoChip}${chips}</div><div class="pb-c-det">${autoNow ? 'Auto places the best: fewest fails, then fewest warns, then the higher fit index' : 'Chosen by hand; the others fitted beside it'} · ${cardIcon('fail')} 2 = two fails</div></div>`;
+    return `<div class="pb-c-col pb-c-sec is-layouts"><div class="pb-c-sl">Layouts here<span>${kbd('N')}</span></div><div class="pb-c-chips is-grid">${autoChip}${chips}</div><div class="pb-c-det">${autoNow ? esc(this._autoWhy(ranked, ids.length)) : `Chosen by hand; ${ranked.length - 1} other${ranked.length === 2 ? '' : 's'} fitted beside it${ids.length > ranked.length ? `, ${ids.length - ranked.length} not fitted (dash)` : ''}`} · ${cardIcon('fail')} 2 = two fails</div></div>`;
+  }
+
+  /**
+   * The dock's line under the layouts while Auto places: the pick among how many were fitted (Auto fits at most
+   * planBuilder.auto.maxLayouts, the layout chosen first, so the family may not all be in it), why it leads the next
+   * (PlanEvidence.aheadWhy, the keys of PlanFit.rankFits for the task) and the rule.
+   */
+  private _autoWhy(ranked: Fitted[], famN: number): string {
+    const best = ranked[0];
+    if (!best) return '';
+    const notFitted = famN - ranked.length;
+    const nf = notFitted > 0 ? ` (${notFitted} not fitted: dash)` : '';
+    const among = ranked.length > 1 ? `Auto's pick: best of ${ranked.length} fitted${nf}` : `Auto's pick: the only layout fitted${nf}`;
+    const why = ranked[1] ? `; ${aheadWhy(best, ranked[1])}` : '';
+    return `${among}${why}. Ranked by ${autoRule(best.recipe.task)}`;
   }
 
   /** The card's last line for a crossing: the obstacle, the bridge, the tanks across, his observers. */
@@ -3730,11 +3761,13 @@ export class PlanBuildTab {
   }
 
   /** The verdicts at a glance: the heading (with the score when there is one), a bar and the counts. */
-  private _tally(rows: { st: CheckState }[], title: string, score: number | null): string {
-    const n = (s: CheckState) => rows.filter((r) => r.st === s).length;
+  private _tally(rows: { st: CheckState; word?: string }[], title: string, score: number | null): string {
+    // a straight-line screen is counted with the checks not done: no verdict on the route
+    const scr = (r: { st: CheckState; word?: string }) => r.st === 'pass' && r.word === 'Screen';
+    const n = (s: CheckState) => rows.filter((r) => (s === 'pass' ? r.st === 'pass' && !scr(r) : s === 'unchecked' ? r.st === 'unchecked' || scr(r) : r.st === s)).length;
     const order: CheckState[] = ['pass', 'warn', 'fail', 'unchecked'];
-    const words: Record<CheckState, string> = { pass: 'pass', warn: 'warn', fail: 'fail', unchecked: 'not checked' };
-    return `<div class="pb-tallyhead"><div class="pb-sum">${title}</div>${score !== null ? `<div class="pb-score" title="${esc(FIT_INDEX_TIP)}">Fit index<b>${score}</b></div>` : ''}</div>
+    const words: Record<CheckState, string> = { pass: 'pass', warn: 'warn', fail: 'fail', unchecked: rows.some(scr) ? 'not checked or screen' : 'not checked' };
+    return `<div class="pb-tallyhead"><div class="pb-sum">${title}</div>${score !== null ? `<div class="pb-score" title="${esc(fitIndexTip(this._result?.recipe.task))}">Fit index<b>${score}</b></div>` : ''}</div>
       <div class="pb-tally" role="img" aria-label="${order.map((s) => `${n(s)} ${words[s]}`).join(', ')}">${order.map((s) => (n(s) ? `<span class="s-${s}" style="flex:${n(s)}"></span>` : '')).join('')}</div>
       <div class="pb-tl">${order.filter((s) => n(s)).map((s) => `<span class="c-${s}">${icon(VERDICT_ICON[s], 'pb-ic-sm')}<b>${n(s)}</b>${words[s]}</span>`).join('')}</div>`;
   }
@@ -4282,15 +4315,15 @@ export class PlanBuildTab {
     const rows = small ? smallRows() : attack
       ? (list[0].fit.attack?.factors ?? []).map((fa) => `<tr><td>${esc(fa.label)} <span class="pb-dim">×${fa.w}</span></td>${list.map((f) => { const x = f.fit.attack?.factors.find((y) => y.key === fa.key); return x ? `<td title="${esc(x.reason)}">${fpill(x.v)}</td>` : '<td>—</td>'; }).join('')}</tr>`).join('')
       : SCORE_ROWS.map((s) => `<tr><td>${esc(s.label)} <span class="pb-dim">${W[s.key] != null ? `×${W[s.key]}` : ''}</span></td>${list.map((f) => { const hit = f.res.rows.filter((r) => s.rows.includes(r.name)); return `<td title="${esc(hit.map((r) => `${r.name}: ${r.reason}`).join('\n'))}"${cellMap(f, hit)}>${pill(scoreRowState(f.res.rows, s.rows))}</td>`; }).join('')}</tr>`).join('');
-    const score = `<tr><td title="${esc(FIT_INDEX_TIP)}"><b>Fit index</b></td>${list.map((f) => `<td><b>${f.fit.score}</b></td>`).join('')}</tr>`;
-    const fw = `<tr><td>Fail · warn</td>${list.map((f) => `<td>${f.fit.fails} · ${f.fit.warns}</td>`).join('')}</tr>`;
+    const score = `<tr><td title="${esc(fitIndexTip(list[0].recipe.task))}"><b>Fit index</b></td>${list.map((f) => `<td><b>${f.fit.score}</b></td>`).join('')}</tr>`;
+    const fw = `<tr><td>Fail · warn · not checked</td>${list.map((f) => `<td>${f.fit.fails} · ${f.fit.warns} · ${openOf(f.fit)}</td>`).join('')}</tr>`;
     const pv = `<tr><td></td>${list.map((f) => `<td class="pb-cmp-pv">${this._preview(f.res, 110)}</td>`).join('')}</tr>`;
     const use = `<tr><td></td>${list.map((f) => `<td>${this._chip(baseId(f.recipe.id) === this._recipeId && !this._auto, 'Use', `useLayout:${baseId(f.recipe.id)}`)}</td>`).join('')}</tr>`;
     return `
-      <div class="pb-sum">${attack ? 'Left against right, frontal for reference' : 'Every layout fitted at the same spot'} <span class="pb-dim">(ranked: fewest fails, then warnings, then the fit index, not a probability; ${small ? 'hover a cell for its reason' : `weights E, PlanDoctrine.${attack ? 'attack.compareWeights; hover a cell for its reason' : 'scoreWeights'}`})</span></div>
+      <div class="pb-sum">${attack ? 'Left against right, frontal for reference' : 'Every layout fitted at the same spot'} <span class="pb-dim">(ranked: ${esc(autoRule(list[0].recipe.task))}; the fit index is not a probability; ${small ? 'hover a cell for its reason' : `weights E, PlanDoctrine.${attack ? 'attack.compareWeights; hover a cell for its reason' : 'scoreWeights'}`})</span></div>
       <div class="pb-actions">${btn('What differs', 'cmpDiff', { sm: true, title: 'Two layouts side by side: only the checks they disagree on, why one ranks above the other, and what each assumed' })}</div>
       <div class="pb-cmp"><table class="pb-t"><tr><th></th>${head}</tr>${pv}${rank}${rows}${score}${fw}${assumed}${use}</table></div>
-      <div class="pb-dim pb-p">Rank: the rule that placed each layout (fewest fails, then warns, then the Fit index, and the books' ordering rules). A coloured cell lights its ground on the map; a click zooms to it.</div>
+      <div class="pb-dim pb-p">Rank: the rule that placed each layout (${esc(autoRule(list[0].recipe.task))}, and the books' ordering rules). A coloured cell lights its ground on the map; a click zooms to it.</div>
       <div class="pb-actions">${btn('Compare again', 'compareRun', { sm: true })}</div>`;
   }
 

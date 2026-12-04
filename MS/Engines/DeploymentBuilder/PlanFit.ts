@@ -143,6 +143,10 @@ export interface FitResult {
   score: number;
   fails: number;
   warns: number;
+  /** Checks not done (no data, or not loaded) and straight-line screens (PlanCoverage.straightLineScreen): no verdict
+   *  either way, counted for the ranking and the layout chips (review of 4 Dec 2026). */
+  unchecked?: number;
+  screens?: number;
   pending: boolean;
   data: string;
   /** The enemy's start: the threat marker, or assumed along the front. */
@@ -1036,21 +1040,21 @@ export function fitPlan(inp: FitInput): FitResult {
   // 5. score (PlanDoctrine.scoreWeights): pass 1, warn 0.5, fail 0, unchecked 0.5
   out.pending = g.pending();
   const all = [...out.rows, ...Object.values(out.slots).flat()];
-  out.fails = all.filter((c) => c.st === 'fail').length;
-  out.warns = all.filter((c) => c.st === 'warn').length;
+  Object.assign(out, tallyChecks(all));
   const W = (doctrineAt(doc, 'scoreWeights') ?? {}) as Record<string, number>;
-  const v = (st?: CheckState) => (st === 'pass' ? 1 : st === 'fail' ? 0 : 0.5);
-  const row = (n: string) => [...(inp.rowsOver ?? []), ...out.rows, ...res.rows].find((r) => r.name === n)?.st;   // a layout's own reader, then the fit's answer
-  const groundAvg = boxes.length ? boxes.reduce((a, b) => a + v(out.slots[b.role]?.[0]?.st), 0) / boxes.length : 0.5;
+  const v = checkValue;
+  const row = (n: string) => [...(inp.rowsOver ?? []), ...out.rows, ...res.rows].find((r) => r.name === n);   // a layout's own reader, then the fit's answer
+  const groundAvg = boxes.length ? boxes.reduce((a, b) => a + v(out.slots[b.role]?.[0]), 0) / boxes.length : 0.5;
   out.score = Math.round(100 * (
     (W.approaches ?? 0.25) * v(row('Approaches covered')) +
-    // a layout with no reserve is not scored as if its reserve were in time
-    (W.depth ?? 0.2) * (v(row('Depth')) + v(row('Reserve reach') ?? (recipe.slots.some((x) => x.kind === 'res') ? 'pass' : 'warn'))) / 2 +
+    // no Reserve reach row is never scored as a reserve in time: a layout with no reserve, or one whose reach was not
+    // worked out, takes the half a check not done takes (review of 4 Dec 2026, item 5)
+    (W.depth ?? 0.2) * (v(row('Depth')) + v(row('Reserve reach'))) / 2 +
     (W.obstacle ?? 0.15) * (v(row('Fields of fire')) + groundAvg) / 2 +
     (W.gaps ?? 0.15) * v(row('Gaps')) +
     (W.flanks ?? 0.1) * v(row('Flanks')) +
     (W.exposure ?? 0.1) * v(row('Exposure')) +
-    (W.alternates ?? 0.05) * v(row('Alternates') ?? 'pass')));
+    (W.alternates ?? 0.05) * (row('Alternates') ? v(row('Alternates')) : 1)));
   void kindOf;
   return out;
 }
@@ -1193,11 +1197,10 @@ function fitAttack(inp: FitInput): FitResult {
       : { name: 'BOF sees the Obj', st: 'unchecked', reason: 'the ground between is not loaded' });
   }
   out.pending = g.pending();
-  out.fails = out.rows.filter((r) => r.st === 'fail').length;
-  out.warns = out.rows.filter((r) => r.st === 'warn').length;
-  const v = (st: CheckState) => (st === 'pass' ? 1 : st === 'fail' ? 0 : 0.5);
+  Object.assign(out, tallyChecks(out.rows));
+  const v = checkValue;
   const all = [...res.rows.filter((r) => r.st !== 'unchecked'), ...out.rows];
-  out.score = all.length ? Math.round((100 * all.reduce((a, r) => a + v(r.st), 0)) / all.length) : 0;
+  out.score = all.length ? Math.round((100 * all.reduce((a, r) => a + v(r), 0)) / all.length) : 0;
   return out;
 }
 
@@ -1297,9 +1300,47 @@ export function mergeChecks(res: SolveResult, fit: FitResult): { rows: Check[]; 
   return { rows, slots };
 }
 
+/** A straight-line screen (PlanCoverage.straightLineScreen): shown green with the word Screen, but no verdict on the route. */
+export const isScreen = (c: Check): boolean => c.st === 'pass' && c.word === 'Screen';
+
+/** A check's value in the Fit index: pass 1, fail 0; warn, not checked and a screen 1/2; no row at all 1/2. */
+export function checkValue(c?: Check | null): number {
+  if (!c) return 0.5;
+  return isScreen(c) ? 0.5 : c.st === 'pass' ? 1 : c.st === 'fail' ? 0 : 0.5;
+}
+
+/** The counts Auto ranks on: fails, warns, checks not done and straight-line screens. */
+export function tallyChecks(all: Check[]): { fails: number; warns: number; unchecked: number; screens: number } {
+  return {
+    fails: all.filter((c) => c.st === 'fail').length,
+    warns: all.filter((c) => c.st === 'warn').length,
+    unchecked: all.filter((c) => c.st === 'unchecked').length,
+    screens: all.filter(isScreen).length,
+  };
+}
+
+/** Checks with no verdict: not done, or straight-line screens. */
+export const openOf = (fit: { unchecked?: number; screens?: number }): number => (fit.unchecked ?? 0) + (fit.screens ?? 0);
+
+type FitKeys = { fails: number; warns: number; score: number; unchecked?: number; screens?: number };
 /**
- * Auto's order (PlanBuilder_Plan.md 7.4): fewest fails, then fewest warnings, then the higher weighted score; a tie
- * goes to the layout listed first in the family (the safer, doctrinal default).
+ * Auto's keys for every layout but an attack (review of 4 Dec 2026, item 2), negative when `a` ranks first: fewest
+ * fails; then fewest checks not known to pass (warns, checks not done and screens together: a check not done may hide a
+ * warn or worse, so it never ranks a layout above one whose warn is known); then, level on that, the one with more of
+ * them read (a known warn before an unknown); then the higher Fit index.
+ */
+export function compareFitKeys(a: FitKeys, b: FitKeys): number {
+  return a.fails - b.fails
+    || (a.warns + openOf(a)) - (b.warns + openOf(b))
+    || openOf(a) - openOf(b)
+    || b.score - a.score;
+}
+
+/**
+ * Auto's order (PlanBuilder_Plan.md 7.4): fewest fails, then fewest checks not known to pass (warns, not checked and
+ * screens), then the fewer of those not read, then the higher weighted score (compareFitKeys); an attack: fewest fails,
+ * a flank before frontal, then the weighed factors. A tie goes to the layout listed first in the family (the safer,
+ * doctrinal default).
  */
 export function rankFits<T extends { fit: FitResult; recipe?: Recipe; res?: { frontageM: number } }>(list: T[], opts: { holdM?: number | null } = {}): T[] {
   // an attack (user, 14 Nov 2026): frontal only if unavoidable, so a feasible flank (no fail) comes before it whatever
@@ -1307,7 +1348,7 @@ export function rankFits<T extends { fit: FitResult; recipe?: Recipe; res?: { fr
   const frontal = (x: T) => (x.recipe?.task === 'attack' && x.recipe.layout === 'frontal' ? 1 : 0);
   const attack = (x: T) => x.recipe?.task === 'attack';
   const out = list.map((x, i) => ({ x, i })).sort((a, b) => a.x.fit.fails - b.x.fit.fails
-    || (attack(a.x) && attack(b.x) ? frontal(a.x) - frontal(b.x) || b.x.fit.score - a.x.fit.score : a.x.fit.warns - b.x.fit.warns || b.x.fit.score - a.x.fit.score)
+    || (attack(a.x) && attack(b.x) ? frontal(a.x) - frontal(b.x) || b.x.fit.score - a.x.fit.score : compareFitKeys(a.x.fit, b.x.fit))
     || a.i - b.i).map((e) => e.x);
   // a Coy defence: two up, one in depth, normally; three up only "if the frontages are over extended" (IC s74 para 11 p
   // 391), so three up ranks after the family's two up, unless two up fails more, or the frontage to hold (opts.holdM,
@@ -1667,8 +1708,7 @@ export function fitLayout(inp: FitLayoutInput): FittedLayout | null {
   }
   // Auto ranks on every check the plan shows, the geometry ones (frontage, depth, gaps) as well as the ground's
   const all = [...merged.rows, ...merged.slots.flatMap((s) => s.checks)];
-  fit.fails = all.filter((c) => c.st === 'fail').length;
-  fit.warns = all.filter((c) => c.st === 'warn').length;
+  Object.assign(fit, tallyChecks(all));
   const res: SolveResult = { ...raw, mode: 'terrain', rows: merged.rows, slots: merged.slots, confirm: canal ? [...raw.confirm, ...canal.confirm] : raw.confirm, assumptions: [...raw.assumptions.filter((a) => !/terrain was not read/.test(a)), `Fitted to the ground: ${fit.data}.`] };
   return { recipe, res, raw, fit, frame, anchor: inp.anchor, bearing: inp.bearing, manual: manualJ, terrain, detected, enemy, unit };
 }
@@ -1848,7 +1888,7 @@ export function nextBestSpot(inp: FitLayoutInput, current: FittedLayout, skip: R
         const bad = posnBad(f, s.role);
         // the posn must do better, and the plan as a whole must rank better (a move that helps one posn by pushing
         // another into NO-GO, or that only shuffles the trouble, is not offered)
-        const planBetter = f.fit.fails < current.fit.fails || (f.fit.fails === current.fit.fails && (f.fit.warns < current.fit.warns || (f.fit.warns === current.fit.warns && f.fit.score > current.fit.score)));
+        const planBetter = compareFitKeys(f.fit, current.fit) < 0;
         if (bad >= here || !planBetter) continue;
         if (!best || bad < best.bad || (bad === best.bad && f.fit.score > best.f.fit.score)) best = { move, d: r, f, bad };
       }

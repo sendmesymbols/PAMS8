@@ -435,5 +435,17 @@ check('No Movement Guide reader: the geometry stands, the ground rows grey', g0.
   check('...as drawn, with a canal just beyond the drawn BH line: warn, lay the line beyond it', cr?.st === 'warn' && /just beyond the BH line as drawn/.test(cr.reason), cr?.reason);
 }
 
+// ── Assy areas: a sight line not read is never "hidden" (review of 4 Dec 2026, item 4) ─────────────────────────────
+{
+  const base = row(F.fitLayout(inpOf(rec('bn-cross-two-up'), H)).res.rows, 'Assy areas');
+  // the far bank cannot be read toward anything on the home side behind the bund (outside the data)
+  const sightN = (ox, oy, eyeM, tx, ty, targetM) => (local(tx, ty).n < -150 ? null : sight(ox, oy, eyeM, tx, ty, targetM));
+  const probeN = { ...probe, sight: sightN, sight2: (...a) => { const v = sightN(...a); return { p: v, pTerrain: v }; } };
+  const fl = F.fitLayout(inpOf(rec('bn-cross-two-up'), H, { ground: { ...ground, sight: sightN, mov: () => probeN } }));
+  const r = row(fl.res.rows, 'Assy areas');
+  check('Assy areas with the sight lines to them not read: not checked with the share read, never "hidden from the far bank"',
+    base && r && r.st === 'unchecked' && /0 % of the sight lines from the far bank to the Assy areas read/.test(r.reason), `${base?.st} -> ${r?.st}: ${r?.reason}`);
+}
+
 console.log(`\n${n - fails} of ${n} checks passed`);
 process.exit(fails ? 1 : 0);

@@ -25,6 +25,7 @@ import { tamBreach, type EngrType } from './PlanEngr';
 import { doctrineAt, resolveRange } from './PlanRecipes';
 import type { Check, CheckState, SolveResult, XY } from './PlanSolve';
 import { liftRings } from './PlanSolve';
+import { coverPct } from './PlanCoverage';
 import { toLocal, toWorld, type FitFrame, type PlanGround } from './PlanFit';
 import { footKmh, type TerrainKind } from './PlanContext';
 import { nightMarchChart, type NightMarchChart, type Rules as NmRules } from '../NightMarch/NightMarchRead';
@@ -946,23 +947,26 @@ export function attackFactors(layout: string, rows: Check[], res: SolveResult, f
   fs.push({ key: 'going', label: 'Going', w: Wt.going ?? 0.1, v: stV(row('Approach going')?.st), reason: row('Approach going')?.reason ?? 'not read' });
   fs.push({ key: 'fupHidden', label: 'FUP hidden', w: Wt.fupHidden ?? 0.15, v: stV(row('FUP unseen')?.st), reason: row('FUP unseen')?.reason ?? 'not read' });
   // the approach (Assy Area to the SL) hidden from the objective
-  let hid: number | null = null;
+  let hid: number | null = null, hidCover: { read: number; of: number } | null = null;
   const obj = res.items.find((i) => i.role === 'obj');
   if (f && g?.sight && obj && route && route.length >= 2) {
     const O = toWorld(f, centre(obj.pts));
-    let n = 0, seen = 0;
+    let n = 0, seen = 0, nu = 0;
     for (let i = 1; i < route.length; i++) {
       const L = dist(route[i - 1], route[i]), k = Math.max(1, Math.ceil(L / 250));
       for (let s = 0; s <= k; s++) {
         const p = toWorld(f, P(route[i - 1].x + ((route[i].x - route[i - 1].x) * s) / k, route[i - 1].y + ((route[i].y - route[i - 1].y) * s) / k));
         const v = g.sight(O.x, O.y, 3, p.x, p.y, 1.7);
-        if (v === null) continue;
+        if (v === null) { nu++; continue; }
         n++; if (v >= 0.5) seen++;
       }
     }
-    hid = n ? 1 - seen / n : null;
+    // a point not read is taken as seen (the worst case, PlanCoverage's rule; review of 4 Dec 2026, item 4): the part
+    // read never stands for the whole route
+    hid = n ? (n - seen) / (n + nu) : null;
+    hidCover = { read: n, of: n + nu };
   }
-  fs.push({ key: 'approachHidden', label: 'Approach hidden', w: Wt.approachHidden ?? 0.15, v: hid ?? 0.5, reason: hid === null ? 'not read' : `${Math.round(hid * 100)} % of the route from the Assy Area likely hidden from the Obj` });
+  fs.push({ key: 'approachHidden', label: 'Approach hidden', w: Wt.approachHidden ?? 0.15, v: hid ?? 0.5, reason: hid === null ? 'not read' : `${Math.round(hid * 100)} % of the route from the Assy Area likely hidden from the Obj${hidCover && hidCover.read < hidCover.of ? ` (${coverPct({ ...hidCover, what: '' })} % of the route read; the rest taken as seen)` : ''}` });
   fs.push({ key: 'bofView', label: 'BOF sees the Obj', w: Wt.bofView ?? 0.1, v: stV(row('BOF sees the Obj')?.st), reason: row('BOF sees the Obj')?.reason ?? 'not read' });
   fs.push({ key: 'sl', label: 'SL on a feature', w: Wt.sl ?? 0.05, v: stV(row('SL a linear feature')?.st), reason: row('SL a linear feature')?.reason ?? 'not read' });
   if (h?.phase2) {

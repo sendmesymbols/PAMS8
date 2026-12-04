@@ -581,13 +581,20 @@ function readCrossing(c: Ctx): Read {
   if (near.length) rows.push({ name: 'Crossings near', st: 'pass', reason: near.map((q) => `${q.label}${q.name ? ` ${q.name}` : ''}${q.load ? ` (${q.load})` : ''} ${fmtM(q.distM)} ${q.dir}`).join('; ') + ': a party to seize a bridge intact before the En blows it' });
   const seenAssy: string[] = [];
   const crest = Array.from({ length: Math.max(2, Math.round((xMax - xMin) / 500)) }, (_, i) => O.world(xMin + i * 500, farEdge + 50));
+  // a sight line not read is never taken as hidden: a pass needs every line to the areas read (PlanCoverage; review of
+  // 4 Dec 2026, item 4), a warn stands on the lines that were read
+  let assyReads = 0, assyUnread = 0;
   for (const it of items.filter((i) => /^assy|^vwa/.test(i.role))) {
     const cx = it.pts.reduce((a2, p) => a2 + p.x, 0) / it.pts.length, cy = it.pts.reduce((a2, p) => a2 + p.y, 0) / it.pts.length;
     const w = W({ x: cx, y: cy });
-    if (crest.some((o) => (mov.sight(o[0], o[1], eye, w[0], w[1], 3) ?? 0) >= 0.5)) seenAssy.push(it.label || it.role);
+    const vs = crest.map((o) => mov.sight(o[0], o[1], eye, w[0], w[1], 3));
+    assyReads += vs.length;
+    assyUnread += vs.filter((v) => v === null).length;
+    if (vs.some((v) => v !== null && v >= 0.5)) seenAssy.push(it.label || it.role);
   }
-  rows.push(seenAssy.length ? { name: 'Assy areas', st: 'warn', reason: `the far bank may see ${seenAssy.join(', ')}`, detail: { head: `${seenAssy.join(', ')}: seen from the far bank`, why: 'Open ground on the home side faces the En bank: troops and boats gathering there are found before H.', fix: ['Move them back into cover (trees, villages, dead ground)', 'Occupy them by night only; the boats come forward at the last moment (boat off-loading point, IC s71 para 7 d p 362)'] } }
-    : { name: 'Assy areas', st: 'pass', reason: 'hidden from the far bank' });
+  const assyCover = { read: assyReads - assyUnread, of: assyReads, what: 'the sight lines from the far bank to the Assy areas' };
+  rows.push(seenAssy.length ? gateByCover({ name: 'Assy areas', st: 'warn', reason: `the far bank may see ${seenAssy.join(', ')}`, detail: { head: `${seenAssy.join(', ')}: seen from the far bank`, why: 'Open ground on the home side faces the En bank: troops and boats gathering there are found before H.', fix: ['Move them back into cover (trees, villages, dead ground)', 'Occupy them by night only; the boats come forward at the last moment (boat off-loading point, IC s71 para 7 d p 362)'] } }, assyCover)
+    : gateByCover({ name: 'Assy areas', st: 'pass', reason: 'hidden from the far bank' }, assyCover));
   // a sight line not read could be an observer outside the bridgehead: a pass needs every one read (PlanCoverage)
   const sightCover = { read: reads - unknown, of: reads, what: 'the sight lines from the far side' };
   const obsEv: CheckEvidence = {

@@ -173,7 +173,7 @@ const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
   const L = (lay, fails, warns, score, rows = [], task = 'defence', ech = '16') => ({ recipe: { task, layout: lay, echelon: ech, family: 'f' }, fit: { fails, warns, score }, res: { rows } });
   const a = L('two-up', 0, 2, 80, [{ name: 'Depth', st: 'pass' }]), b = L('three-up', 0, 3, 85, [{ name: 'Depth', st: 'warn' }]), c = L('one-up', 1, 0, 90, [{ name: 'Ground', st: 'fail' }]);
   const rw = EV.rankWhy([a, b, c]);
-  check('rank: fewer warns decides over a higher Fit index (the same fails)', /1 warn more \(Depth\)/.test(rw[1].why), rw[1].why);
+  check('rank: fewer warns decides over a higher Fit index (the same fails)', /1 more warn or check not known to pass \(Depth\)/.test(rw[1].why), rw[1].why);
   check('rank: a fail more decides, naming the check', /1 fail more \(Ground\)/.test(rw[2].why), rw[2].why);
   check('rank: the first says what it leads on', /fewer/.test(rw[0].why) && rw[0].place === '1st' && rw[2].place === '3rd', rw[0].why);
   const coyTwo = L('two-up', 0, 2, 70, [], 'defence', '15'), coyThree = L('three-up', 0, 1, 80, [], 'defence', '15');
@@ -185,6 +185,39 @@ const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
   const ag2 = EV.fittedAgainst({ terrain: { kind: 'plains', source: 'assumed', why: 'east not read' }, enemy: { echelon: '16', type: 'mech', source: 'default' }, fit: { from: {}, fromAssumed: true, fromAssumedM: 3000, pending: false }, res: { rows: [{ st: 'unchecked' }] } },
     { terrain: (k) => k, echelon: (e) => e, enemyType: (t) => t });
   check('Fitted against: ground assumed with why, En Auto, threat assumed, checks not done', /assumed \(east not read\)/.test(ag2[0]) && /Auto/.test(ag2[1]) && /Threat assumed 3000 m/.test(ag2[2]) && /1 check not done/.test(ag2[3]), ag2.join(' | '));
+}
+
+// ── Auto's ranking and the layout chips (review of 4 Dec 2026, items 1, 2, 4 and 5) ───────────────────────────────
+{
+  const L = (lay, fit, task = 'defence', rows = []) => ({ recipe: { task, layout: lay, echelon: '16', family: 'f' }, fit: { score: 70, ...fit }, res: { rows } });
+  // item 2: a check not done never ranks a layout above a known warn
+  const known = L('known', { fails: 0, warns: 1, unchecked: 0, score: 60 }, 'defence', [{ name: 'Gaps', st: 'warn' }]);
+  const unknown = L('unknown', { fails: 0, warns: 0, unchecked: 1, score: 90 }, 'defence', [{ name: 'Exposure', st: 'unchecked' }]);
+  check('Auto: a layout with a known warn ranks before one with a check not done in its place (whatever the Fit index)', F.rankFits([unknown, known])[0] === known);
+  const twoWarns = L('two', { fails: 0, warns: 2, unchecked: 0, score: 95 });
+  check('...but one check not done still ranks before two known warns', F.rankFits([twoWarns, unknown])[0] === unknown);
+  const screened = L('scr', { fails: 0, warns: 0, unchecked: 0, screens: 1, score: 99 }, 'defence', [{ name: 'Reserve reach', st: 'pass', word: 'Screen' }]);
+  const clean = L('clean', { fails: 0, warns: 0, unchecked: 0, screens: 0, score: 80 });
+  check('...a straight-line screen counts as not known: every check passed ranks first', F.rankFits([screened, clean])[0] === clean);
+  check('...the rank says why: a known warn before a check not done', /a known warn ranks before a check not done/.test(EV.belowWhy(known, unknown)), EV.belowWhy(known, unknown));
+  check('...and the counts show the checks not done', /1 not checked/.test(EV.rankWhy([known, unknown])[1].counts), EV.rankWhy([known, unknown])[1].counts);
+  // item 3: an attack keeps its own rule (fewest fails, flank before frontal, then the factors)
+  const flank = L('left-flank', { fails: 0, warns: 4, unchecked: 2, score: 55 }, 'attack'), front = L('frontal', { fails: 0, warns: 0, unchecked: 0, score: 90 }, 'attack');
+  check('Attack: a feasible flank before frontal whatever its warns and checks not done (the user\'s rule)', F.rankFits([front, flank])[0] === flank);
+  check('...said of the pick: a feasible flank', /a feasible flank/.test(EV.aheadWhy(flank, front)), EV.aheadWhy(flank, front));
+  // item 5: a screen is half in the Fit index and counted apart; no Reserve reach row is never a reserve in time
+  check('Fit index: a straight-line screen scores 1/2, a pass 1, a missing row 1/2', F.checkValue({ st: 'pass', word: 'Screen' }) === 0.5 && F.checkValue({ st: 'pass' }) === 1 && F.checkValue(undefined) === 0.5);
+  const t = F.tallyChecks([{ st: 'pass' }, { st: 'pass', word: 'Screen' }, { st: 'unchecked' }, { st: 'warn' }, { st: 'fail' }]);
+  check('tallyChecks: fails, warns, checks not done and screens counted apart', t.fails === 1 && t.warns === 1 && t.unchecked === 1 && t.screens === 1 && F.openOf(t) === 2, JSON.stringify(t));
+  // the real fit carries the counts the chips use (item 1: grey, not green, with checks not done)
+  const fd = F.fitLayout({ recipe: rec('bn-def-two-up'), ctx, opts: {}, ground: ground(), anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } });
+  check('a fitted Bn Def counts its straight-line screen (Reserve reach) for the chips and the rank', fd.fit.screens >= 1 && typeof fd.fit.unchecked === 'number', `screens ${fd.fit.screens}, unchecked ${fd.fit.unchecked}`);
+  // item 4: the attack's approach read in part is never wholly hidden
+  const ra = rec('bn-attk-frontal');
+  const at = (g) => F.fitLayout({ recipe: ra, ctx, opts: {}, ground: g, anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } }).fit.attack?.factors.find((x) => x.key === 'approachHidden');
+  const fullH = at(ground()), partH = at(ground({ sight: (x, y) => (Math.abs(x) < 1 && y > 3100 ? null : 0.2) }));
+  check('Attack: Approach hidden read in full: 100 % hidden', fullH?.v === 1, fullH?.reason);
+  check('...a third of the route not read: the rest taken as seen, the share read said (was 100 % on the part read)', partH && partH.v < 0.9 && /taken as seen/.test(partH.reason), partH?.reason);
 }
 
 console.log(`\n${n - fails} of ${n} checks passed`);
