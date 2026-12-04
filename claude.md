@@ -754,6 +754,13 @@ MS/
   a restart **Replay from the recorded inputs** (GeoCore `POST /runs/{id}/replay`). Tabs Start / Board / Compare /
   Report, Finding while open, More ▾ (Air, Cells, Analyst); text 14 / 13 px. `run.mjs` 596 (709 with the service),
   `doctrine.mjs` 747.
+  **Ways on the map and Play** (4 Dec 2026; `23-wargame.md`): GeoCore `GET /runs/{id}/tracks` reads its own picture at
+  every step of the window (the bands left out, `model.BandsOnly`) and sends each unit's way once (points where it turns,
+  stops, starts or changes state; within 10 m of the picture). The map (`WargameMap`, pure `WargameTracks.ts`) draws every
+  way dashed ahead and solid to the clock time, the clock's hours where it moves, an arrow at its end, the unit at its
+  head, moved in place as the slider moves; the clock's ▶ Play runs it at `wargame.playSpeedH` (1 h a second; speeds
+  15 min/s to 8 h/s), the En's areas read as it goes. `wargame.tracks`, `wargame.trackTimes`. The plan's own symbols do
+  not move. `run.mjs` 608 (724 with the service).
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

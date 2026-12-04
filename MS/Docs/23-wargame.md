@@ -1089,6 +1089,49 @@ the `steady` flag and where Runs auto stops changed, and at 1 and 20 runs (below
 either way. Where Runs auto stops was measured on all 22 examples under the old test, the wider test with one
 agreement and with two (above).
 
+## Ways on the map and Play (4 Dec 2026)
+
+The user asked whether the map moves with the clock, and for spatial tracks to watch how things unfold. Until now the
+map drew the units only as dots at the clock time, the plan's own symbols staying where they were drawn, and a way
+only in the open finding.
+
+**The tracks** (GeoCore `GET /runs/{id}/tracks`, `WargameClient.tracks`, `RunTracks` in the contract). For the run on
+the board the service reads its own picture (`state`) at every step of the window and sends each unit's way once: its
+places at the clock times where the way turns, the unit stops or starts or its state changes. It is the picture the
+clock shows, not a second model of the moves (checked at every seventh step, within 10 m and in the same state). The
+board reads them once for the runs a set rests on (`_readTracks`, again when a set rests on more) and the map draws
+(`WargameMap`, pure helpers in `WargameTracks.ts`):
+
+- every unit's way faint and dashed, Own blue and En red, solid where the unit has been by the clock time, an arrow at
+  its end (`endBearing`);
+- the clock's hours (as on its axis) along each way where the unit is moving then (`tickMarks`; none where it waits or
+  has arrived, so the marks never pile up at a place);
+- the unit's dot and label at the head (`trackAt`), bigger while it moves, faint while it waits, as before.
+
+The slider moves the heads and the solid parts at once, in place (no graphic is added); the En's likely and possible
+areas follow when the slider rests, as before. A service without `GET tracks` (8748 before the swap) answers 404 and
+the map draws the dots from the picture as before. The Cells view keeps its own picture and draws no tracks.
+
+**Play** (the clock's ▶ Play / ❚❚ Pause and its speed list, `wargame.playSpeedH`, 1 clock hour a second by default;
+15 min/s to 8 h/s). Play runs the clock from where it is, from the window's start once at its end, frame by frame
+(`playStep`: a slow frame keeps the pace, a hidden tab counts as a second at most), the units riding their ways; the
+board patches only the clock about ten times a second, and reads the picture again for the En's areas as soon as the
+last one is in (no more often than every 400 ms; the clock's words say "playing · the En's areas as read at H+3:10").
+Moving the slider, closing the board or another run stops it; stopping reads the picture at the clock time and checks
+the decision alarm, which Play leaves alone while it runs. It plays in the Finding view too, the finding's lines with
+the units moving over them.
+
+What it does not do: the plan's own symbols on the map do not move (the wargame's dots and ways are its own layer);
+moving a symbol by hand changes nothing in a finished run (the Start view says the map changed, and Run waits for
+Gather), and an Own unit is moved in a run only as an order in the Report view (a branch).
+
+Settings: `wargame.tracks` (Ways on the map, on), `wargame.trackTimes` (the clock's hours along the ways, on),
+`wargame.playSpeedH` (1). Tests: `run.mjs` 608 (724 with the service), of them 12 offline (where a track puts its
+unit, the way gone, the hours only where it moves, the arrow, Play's step, the clock's Play and speeds) and 3 with the
+service (the tracks over the window for the runs a set rests on, every unit of the picture on its track at the clock
+times read, 404 for no such run); GeoCore `run/tracks_test.go`, and the tracks address in the access test of every
+role.
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -1107,8 +1150,9 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Start, Board, Compare, Report; Finding while one is open; Air, Cells, Analyst under More) |
 | `MS/Engines/Wargame/WargameCells.ts` | Phase 8: the Cells view's state and actions (two-sided play) |
 | `MS/Engines/Wargame/WargameAnalyst.ts` | Phase 8: the Analyst view's state and actions (batch, what happened, calibration) |
-| `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes and the clock-time slider (pure HTML) |
-| `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding; Phase 7 the Own units to drag, a report's place and error, orders not yet sent, one click to pick a place |
+| `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes, the clock-time slider, Play and its speed (pure HTML) |
+| `MS/Engines/Wargame/WargameMap.ts` | The map layer `ms-wargame`: bands, units at the clock time, the open finding; Phase 7 the Own units to drag, a report's place and error, orders not yet sent, one click to pick a place; 4 Dec 2026 every unit's way, solid to the clock time, moved in place |
+| `MS/Engines/Wargame/WargameTracks.ts` | 4 Dec 2026: where a track puts its unit at a clock time, the way gone, the hours along it, the arrow's bearing, Play's step (pure) |
 | `MS/Data/WargameDoctrine.json` | The figures the service's models add (section 14 of the plan) |
 | `tools/wargame-test/doctrine.mjs`, `fixtures.mjs` | Every wargame figure backed; the agreement check's cases |
 | `MS/Engines/WargameSettingsManifest.ts`, `WargameSettingsWidget.ts` | Settings, Ctrl+K |

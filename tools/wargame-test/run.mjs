@@ -1039,6 +1039,36 @@ let p6 = null;
   p6 = b.scenario;
 }
 
+// ── 4 Dec 2026: the units' tracks (GET tracks) on the map and Play on the clock ──
+{
+  const T = await import('../../MS/Engines/Wargame/WargameTracks.ts');
+  const CK = await import('../../MS/Engines/Wargame/WargameClock.ts');
+  // a unit waits at A until H, goes north 1 km by H+1 (moving), turns east 1 km by H+2, arrives
+  const A = [74.0, 32.0], B = [74.0, 32.0 + 1000 / 110574], E = [74.0 + 1000 / (111320 * Math.cos((32.009 * Math.PI) / 180)), 32.0 + 1000 / 110574];
+  const tr = { id: 'u1', label: 'B Coy', side: 'own', move: 'm1', points: [
+    { h: -2, at: A, state: 'waiting' }, { h: 0, at: A, state: 'moving' }, { h: 1, at: B, state: 'moving' }, { h: 2, at: E, state: 'arrived' }, { h: 6, at: E, state: 'arrived' }] };
+  const near = (a, b, m = 0.5) => !!a && !!b && T.distM(a, b) <= m;
+  check('Tracks: outside the track the unit is not there', T.trackAt(tr, -3) === null && T.trackAt(tr, 7) === null);
+  check('Tracks: waiting before H at its place', T.trackAt(tr, -1)?.state === 'waiting' && near(T.trackAt(tr, -1)?.at, A));
+  check('Tracks: half way up the first leg at H+0:30, moving', T.trackAt(tr, 0.5)?.state === 'moving' && Math.abs(T.distM(A, T.trackAt(tr, 0.5).at) - 500) < 1, JSON.stringify(T.trackAt(tr, 0.5)));
+  check('Tracks: a kept point gives its own state', T.trackAt(tr, 2)?.state === 'arrived' && T.trackAt(tr, 0)?.state === 'moving');
+  const g = T.goneBy(tr, 1.5);
+  check('Tracks: the way gone by H+1:30 is A, B and the head half way east', g.length === 3 && near(g[0], A) && near(g[1], B) && Math.abs(T.distM(B, g[2]) - 500) < 1, JSON.stringify(g));
+  check('Tracks: nothing gone before the track, the whole way after it', T.goneBy(tr, -5).length === 0 && T.goneBy(tr, 9).length === 3 && T.wayOf(tr).length === 3);
+  check('Tracks: a way that goes somewhere moves, one that waits does not', T.moves(tr) && !T.moves({ ...tr, points: [{ h: 0, at: A, state: 'waiting' }, { h: 5, at: A, state: 'waiting' }] }));
+  const tm = T.tickMarks(tr, [-2, 0, 0.5, 1, 1.5, 2, 4]);
+  check("Tracks: the clock's hours only where the unit moves (none while it waits or after it arrives)", tm.map((m) => m.h).join(',') === '0,0.5,1,1.5', tm.map((m) => m.h).join(','));
+  check('Tracks: the arrow at the end points east (90)', Math.abs(T.endBearing(tr) - 90) < 0.5 && T.endBearing({ ...tr, points: [tr.points[0]] }) === null, String(T.endBearing(tr)));
+  check('Tracks: the key is side, id and move', T.trackKey('own', 'u1', 'm1') === 'own|u1|m1' && T.trackKey('en', 'o1') === 'en|o1|');
+  const p1 = T.playStep(2, 100, 1, 24), p2 = T.playStep(23.99, 100, 1, 24), p3 = T.playStep(2, 5000, 4, 24), p4 = T.playStep(2, 600, 1, 24);
+  check('Play: 1 h a second moves the clock 0.1 h in 100 ms, a slow 600 ms frame 0.6 h; the window end stops it; a long pause counts as a second',
+    Math.abs(p1.h - 2.1) < 1e-9 && !p1.done && Math.abs(p4.h - 2.6) < 1e-9 && p2.h === 24 && p2.done && Math.abs(p3.h - 6) < 1e-9 && !p3.done, JSON.stringify([p1, p2, p3, p4]));
+  const html = CK.clockHtml({ fromH: -6, toH: 24, h: 3, state: null, busy: false, error: null, playing: false, speedH: 2 });
+  const htmlP = CK.clockHtml({ fromH: -6, toH: 24, h: 3, state: null, busy: false, error: null, playing: true, speedH: 3 });
+  check('Play: the clock has Play and its speeds, the chosen one selected; playing it says Pause',
+    html.includes('data-act="play"') && html.includes('▶ Play') && html.includes('<option value="2" selected>2 h/s</option>') && htmlP.includes('❚❚ Pause') && htmlP.includes('aria-pressed="true"') && htmlP.includes('<option value="3" selected>3 h/s</option>') && htmlP.includes('playing'));
+}
+
 // ── against a running service (optional) ──
 const url = process.env.WARGAME_TEST_URL;
 // ── Phase 3: sensors from the map (Own OPs and drones), the En's OPs as his fixed posns, the user's inputs ──
@@ -1537,6 +1567,29 @@ if (url) {
   const det = await get(`/runs/${auto.body.run}/findings/${encodeURIComponent(f0.id)}`);
   check('service: a finding in full, with its sample runs', det.status === 200 && det.body.finding.id === f0.id && det.body.samples.length > 0 && det.body.samples[0].run === 0, f0.id);
   check('service: a bad clock time is refused', (await get(`/runs/${auto.body.run}/state?h=soon`)).status === 400);
+  // 4 Dec 2026: the tracks agree with the picture at the clock times the service read
+  {
+    const T = await import('../../MS/Engines/Wargame/WargameTracks.ts');
+    const tk = await get(`/runs/${auto.body.run}/tracks`);
+    const t = tk.body ?? {};
+    check('service: the tracks over the window, for the runs the findings rest on', tk.status === 200 && t.basedOn === 37 && Array.isArray(t.tracks) && t.tracks.length > 0 && t.stepH >= 1 / 60 - 1e-9 && t.toH > t.fromH,
+      `${tk.status} ${JSON.stringify(t).slice(0, 200)}`);
+    let worst = 0, states = 0, missing = 0, asked = 0;
+    for (let k = 0; t.tracks && k * t.stepH <= t.toH - t.fromH + 1e-9; k += 11) {
+      const h = Math.round((t.fromH + k * t.stepH) * 1e4) / 1e4;
+      const st = (await get(`/runs/${auto.body.run}/state?h=${h}`)).body;
+      asked++;
+      for (const u of st?.units ?? []) {
+        const x = t.tracks.map((tr) => (tr.side === u.side && tr.id === u.id && (tr.move ?? '') === (u.move ?? '') ? T.trackAt(tr, h) : null)).find(Boolean);
+        if (!x) { missing++; continue; }
+        worst = Math.max(worst, T.distM(x.at, u.at));
+        if (x.state !== u.state) states++;
+      }
+    }
+    check(`service: at ${asked} clock times every unit of the picture is on its track, within its tolerance, in the same state`,
+      asked > 5 && missing === 0 && states === 0 && worst <= (t.toleranceM ?? 10) + 0.5, `worst ${worst.toFixed(1)} m, ${states} states differ, ${missing} on no track`);
+    check('service: the tracks of no such run are 404', (await get('/runs/r-99999/tracks')).status === 404);
+  }
   // Phase 3: an OP on the map watches the approach; an En OP looks at the Own moves; the mean time to detect is given
   {
     const c0 = S.planCentre(plan);

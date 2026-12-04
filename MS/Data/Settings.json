@@ -1006,6 +1006,9 @@
     "bridgeClasses": [],
     "alarmMin": 30,
     "reportErrorM": 500,
+    "tracks": true,
+    "trackTimes": true,
+    "playSpeedH": 1,
     "local": {
       "bundleUrl": "/terrain-bundle",
       "orbatUrl": "/MS/Data/Orbat/PK",

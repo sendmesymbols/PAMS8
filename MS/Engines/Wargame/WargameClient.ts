@@ -4,7 +4,7 @@
 // `wargame:status` event on document. The run stream is read over fetch (so the key can ride in a header) and
 // falls back to polling by itself when no event arrives within streamWaitMs.
 
-import type { Actual, ActualIn, Batch, BatchRequest, BranchRequest, Calibration, CompareResult, EndEvent, FindingDetail, FindingSet, GameEntry, GameInject, GameOrders, GameOverrule, GameRecord, GameRequest, GameStatus, Info, Picture, RunListItem, RunOptions, RunState, RunStatus, Scenario, StageEvent, ValidateResult, WhoAmI } from './WargameContract';
+import type { Actual, ActualIn, Batch, BatchRequest, BranchRequest, Calibration, CompareResult, EndEvent, FindingDetail, FindingSet, GameEntry, GameInject, GameOrders, GameOverrule, GameRecord, GameRequest, GameStatus, Info, Picture, RunListItem, RunOptions, RunState, RunStatus, RunTracks, Scenario, StageEvent, ValidateResult, WhoAmI } from './WargameContract';
 
 export const WARGAME_STATUS_EVENT = 'wargame:status';
 
@@ -149,6 +149,11 @@ export class WargameClient {
   /** The picture at a clock time, hours from H (phase 2): bands, units, the battle clock's lanes. */
   state(id: string, h: number): Promise<WgResult<RunState>> {
     return this._req<RunState>('GET', `/runs/${encodeURIComponent(id)}/state?h=${encodeURIComponent(String(Math.round(h * 1000) / 1000))}`);
+  }
+
+  /** 4 Dec 2026: each unit's way over the run's window (GET tracks), for the map and Play. */
+  tracks(id: string): Promise<WgResult<RunTracks>> {
+    return this._req<RunTracks>('GET', `/runs/${encodeURIComponent(id)}/tracks`);
   }
 
   /**

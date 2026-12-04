@@ -570,6 +570,26 @@ export interface RunState {
   basedOn: number;
 }
 
+/**
+ * GET /runs/{id}/tracks (4 Dec 2026, additive): each unit's way over the run's window, read from the picture GET state
+ * gives at every step (the book run; the bands left out), a point kept where the way turns, the unit stops or starts or
+ * its state changes. Between two points the unit goes straight at an even pace (within toleranceM of the picture).
+ */
+export interface RunTracks {
+  fromH: number;
+  toH: number;
+  stepH: number;
+  toleranceM: number;
+  tracks: Track[];
+  basedOn: number;
+}
+
+/** One unit on one move over a stretch of the window it is in the picture. */
+export interface Track { id: string; label: string; side: 'own' | 'en'; move?: string; points: TrackPoint[] }
+
+/** Where the unit is at a clock time and its state there (waiting, moving, arrived, en route). */
+export interface TrackPoint { h: number; at: LonLat; state: string }
+
 /** GET /runs/{id}/findings/{fid}: one finding in full with its sample runs (phase 2). */
 export interface FindingDetail {
   finding: Finding;

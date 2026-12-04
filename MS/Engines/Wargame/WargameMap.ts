@@ -3,13 +3,20 @@
 // is in WGS 84 and the view projects it, in 2D and 3D. Rebuilt on the host's view switch, removed on disable.
 // Phase 7: while the Report view is open, the Own units are handles to drag ("move a unit and see"), a report's place
 // is marked with its error circle, the orders not yet sent are dashed lines, and one click can pick a place.
+// 4 Dec 2026 (tracks and Play): with the run's tracks (GET tracks) every unit's way is drawn faint and dashed, solid
+// where the unit has been by the clock time, with the clock's hours along it where the unit is moving and an arrow at
+// its end; the unit's dot rides at its head. setClock moves the heads and the solid part in place (no redraw), so Play
+// runs on the map without asking the service for each moment.
 
 import Graphic from '@arcgis/core/Graphic';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import Polygon from '@arcgis/core/geometry/Polygon';
 import Polyline from '@arcgis/core/geometry/Polyline';
-import type { Finding, LonLat, RunState } from './WargameContract';
+import type { Finding, LonLat, RunState, RunTracks, Track } from './WargameContract';
+import { ticks } from './WargameClock';
+import { hClock } from './WargameFormat';
+import { endBearing, goneBy, moves, tickMarks, trackAt, trackKey, wayOf } from './WargameTracks';
 
 export const WARGAME_LAYER_ID = 'ms-wargame';
 
@@ -125,6 +132,17 @@ const POLY_STYLE: Record<string, { c: number[]; fill: number; dash: string }> = 
 /** Label text in a map label: plain, short. */
 const short = (s: string | undefined, n = 40) => (s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+const toLine = (l: LonLat[]) => new Polyline({ paths: [l.map((p) => [p[0], p[1]])], spatialReference: WGS });
+const toPt = (p: LonLat) => new Point({ x: p[0], y: p[1], spatialReference: WGS });
+/** A unit's dot: bigger while it moves, faint while it waits. */
+const dotSymbol = (c: number[], state: string) => ({ type: 'simple-marker', style: 'circle', size: state === 'moving' ? 10 : 8,
+  color: rgba(c, state === 'waiting' ? 0.45 : 0.95), outline: { color: [255, 255, 255, 0.9], width: 1.2 } } as any);
+const labelSymbol = (text: string, color: number[], size = 9, yoffset = 10) => ({ type: 'text', text, color: [255, 255, 255, 0.85],
+  haloColor: rgba(color, 0.85), haloSize: 1.5, yoffset, font: { size, weight: 'bold', family: 'Arial' } } as any);
+
+/** One track on the layer: the solid part gone by the clock time, the unit's dot and its label, moved in place. */
+interface DynTrack { t: Track; c: number[]; moving: boolean; trail: Graphic; head: Graphic; label: Graphic; state: string }
+
 /** Phase 7: an Own unit the Report view lets the user drag. */
 export interface MapHandle { id: string; label: string; at: LonLat }
 /** Phase 7: an order not yet sent: from where the unit is to where it is ordered. */
@@ -158,6 +176,11 @@ export class WargameMap {
   private _evView: any = null;
   private _hoverSeq = 0;
   private _raf = 0;
+  // 4 Dec 2026: the run's tracks, the clock time they are drawn at, and the graphics moved in place
+  private _tracks: RunTracks | null = null;
+  private _times = true;
+  private _h = 0;
+  private _dyn: DynTrack[] = [];
 
   constructor(private readonly _getView: () => any) {}
 
@@ -263,6 +286,24 @@ export class WargameMap {
     }));
   }
 
+  /**
+   * 4 Dec 2026: the run's tracks (null: none, the units from the picture as before); times: the clock's hours along
+   * each way.
+   */
+  setTracks(t: RunTracks | null, times = true): void {
+    if (t === this._tracks && times === this._times) return;
+    this._tracks = t;
+    this._times = times;
+    this._paint();
+  }
+
+  /** 4 Dec 2026: the clock time the tracks are drawn at: their heads and solid parts move in place. */
+  setClock(h: number): void {
+    if (!Number.isFinite(h)) return;
+    this._h = h;
+    this._moveTracks();
+  }
+
   /** Draw the picture at a clock time and the open finding (either may be null). */
   draw(state: RunState | null, finding: Finding | null): void {
     this._state = state;
@@ -284,6 +325,8 @@ export class WargameMap {
     this._orders = [];
     this._report = null;
     this._drag = null;
+    this._tracks = null;
+    this._dyn = [];
     this.pick(null);
     this._layer?.removeAll();
   }
@@ -318,7 +361,8 @@ export class WargameMap {
   }
 
   private _paint(): void {
-    if (!this._state && !this._finding && !this._handles.length && !this._orders.length && !this._report) {
+    if (!this._state && !this._finding && !this._handles.length && !this._orders.length && !this._report && !this._tracks) {
+      this._dyn = [];
       this._layer?.removeAll();
       return;
     }
@@ -326,13 +370,9 @@ export class WargameMap {
     if (!layer) return;
     const g: Graphic[] = [];
     const ring = (r: LonLat[]) => new Polygon({ rings: [r.map((p) => [p[0], p[1]])], spatialReference: WGS });
-    const line = (l: LonLat[]) => new Polyline({ paths: [l.map((p) => [p[0], p[1]])], spatialReference: WGS });
-    const pt = (p: LonLat) => new Point({ x: p[0], y: p[1], spatialReference: WGS });
-    const label = (p: LonLat, text: string, color: number[]) => new Graphic({
-      geometry: pt(p),
-      symbol: { type: 'text', text, color: [255, 255, 255, 0.85], haloColor: rgba(color, 0.85), haloSize: 1.5, yoffset: 10,
-        font: { size: 9, weight: 'bold', family: 'Arial' } } as any,
-    });
+    const line = toLine;
+    const pt = toPt;
+    const label = (p: LonLat, text: string, color: number[]) => new Graphic({ geometry: pt(p), symbol: labelSymbol(text, color) });
     for (const b of this._state?.bands ?? []) {
       const c = b.side === 'en' ? EN : OWN;
       if (b.possible.length >= 4) {
@@ -371,12 +411,50 @@ export class WargameMap {
       g.push(new Graphic({ geometry: pt(m.at), symbol: sym as any }));
       if (m.label) g.push(label(m.at, short(m.label), ms ? ms.c : [20, 24, 29]));
     }
+    // 4 Dec 2026: each unit's way, faint and dashed ahead, solid where it has been; the clock's hours where it moves,
+    // an arrow at its end; its dot and label at the head (moved in place by setClock)
+    const tracked = new Set<string>();
+    const dyn: DynTrack[] = [];
+    if (this._tracks) {
+      const tk = ticks(this._tracks.fromH, this._tracks.toH);
+      for (const t of this._tracks.tracks) {
+        if (!t.points?.length) continue;
+        tracked.add(trackKey(t.side, t.id, t.move));
+        const c = t.side === 'en' ? EN : OWN;
+        const mv = moves(t);
+        if (mv) {
+          const w = wayOf(t);
+          g.push(new Graphic({ geometry: line(w), attributes: { kind: 'way', id: t.id, move: t.move ?? '' },
+            symbol: { type: 'simple-line', color: rgba(c, 0.5), width: 2, style: 'dash' } as any }));
+          const b = endBearing(t);
+          if (b != null) {
+            g.push(new Graphic({ geometry: pt(w[w.length - 1]), symbol: { type: 'simple-marker', style: 'triangle', size: 9, angle: b,
+              color: rgba(c, 0.75), outline: { color: [255, 255, 255, 0.7], width: 0.8 } } as any }));
+          }
+          if (this._times) {
+            for (const m of tickMarks(t, tk)) {
+              g.push(new Graphic({ geometry: pt(m.at), symbol: { type: 'simple-marker', style: 'circle', size: 5, color: [255, 255, 255, 0.9],
+                outline: { color: rgba(c, 0.95), width: 1.5 } } as any }));
+              g.push(new Graphic({ geometry: pt(m.at), symbol: labelSymbol(hClock(m.h) ?? '', c, 7.5, -10) }));
+            }
+          }
+        }
+        dyn.push({ t, c, moving: mv, state: '',
+          trail: new Graphic({ symbol: { type: 'simple-line', color: rgba(c, 0.95), width: 3.5, style: 'solid' } as any }),
+          head: new Graphic({ symbol: dotSymbol(c, 'waiting') }),
+          label: new Graphic({ symbol: labelSymbol('', c) }) });
+      }
+      for (const d of dyn) if (d.moving) g.push(d.trail);
+    }
     for (const u of this._state?.units ?? []) {
+      if (tracked.has(trackKey(u.side, u.id, u.move))) continue; // its track's head shows it
       const c = u.side === 'en' ? EN : OWN;
-      g.push(new Graphic({ geometry: pt(u.at), symbol: { type: 'simple-marker', style: 'circle', size: u.state === 'moving' ? 10 : 8,
-        color: rgba(c, u.state === 'waiting' ? 0.45 : 0.95), outline: { color: [255, 255, 255, 0.9], width: 1.2 } } as any }));
+      g.push(new Graphic({ geometry: pt(u.at), symbol: dotSymbol(c, u.state) }));
       g.push(label(u.at, `${short(u.label, 20)} (${u.note ?? u.state})`, c));
     }
+    for (const d of dyn) g.push(d.head, d.label);
+    this._dyn = dyn;
+    this._moveTracks();
     // phase 7: the report's place and error, the orders not yet sent, the Own units to drag
     if (this._report) {
       g.push(new Graphic({ geometry: ring(circle(this._report.at, this._report.errorM)), symbol: { type: 'simple-fill', color: rgba(EN, 0.08), outline: { color: rgba(EN, 0.95), width: 1.5, style: 'dash' } } as any }));
@@ -400,5 +478,30 @@ export class WargameMap {
     }
     layer.removeAll();
     layer.addMany(g);
+  }
+
+  /** Put each track's head, label and solid part where the clock time puts them (in place: no graphic is added). */
+  private _moveTracks(): void {
+    const h = this._h;
+    for (const d of this._dyn) {
+      if (d.moving) {
+        const gone = goneBy(d.t, h);
+        d.trail.geometry = (gone.length >= 2 ? toLine(gone) : null) as any;
+      }
+      const at = trackAt(d.t, h);
+      if (!at) {
+        d.head.geometry = null as any;
+        d.label.geometry = null as any;
+        continue;
+      }
+      const p = toPt(at.at);
+      d.head.geometry = p;
+      d.label.geometry = p;
+      if (at.state !== d.state) {
+        d.state = at.state;
+        d.head.symbol = dotSymbol(d.c, at.state);
+        d.label.symbol = labelSymbol(`${short(d.t.label || d.t.id, 20)} (${at.state})`, d.c);
+      }
+    }
   }
 }

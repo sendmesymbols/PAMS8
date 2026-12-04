@@ -173,6 +173,10 @@ export interface BoardActions {
   openFinding(id: string): void;
   /** Move the battle clock (hours from H). */
   clockH(h: number): void;
+  /** 4 Dec 2026: play the clock on its own, or pause it. */
+  play(): void;
+  /** 4 Dec 2026: Play's speed, clock hours a second. */
+  playSpeed(h: number): void;
   /** Show or hide the Wargame's map layer. */
   toggleMap(): void;
   /** Phase 5: compare the run's courses again (with the weights set). */
@@ -505,6 +509,7 @@ export class WargameBoard {
       case 'sz-hold': { const h = t.dataset.hold; if (h === 'turn' || h === 'outflank' || h === 'reach') this._act.szHold(h); break; }
       case 'finding': if (t.dataset.fid) this._act.openFinding(t.dataset.fid); break;
       case 'map': this._act.toggleMap(); break;
+      case 'play': this._act.play(); break;
       case 'compare': this._act.compare(); break;
       case 'aprc': this._act.copyAprc(); break;
       case 'aprc-send': this._act.sendAprc(); break;
@@ -533,6 +538,9 @@ export class WargameBoard {
     const t = e.target as HTMLInputElement;
     if (t?.dataset?.clock !== undefined) {
       this._act.clockH(Number(t.value));
+    } else if (t?.dataset?.playSpeed !== undefined) {
+      const h = Number(t.value);
+      if (Number.isFinite(h) && h > 0) this._act.playSpeed(h);
     } else if (t?.dataset?.weight !== undefined) {
       this._act.setWeight(t.dataset.weight, t.value === '' ? null : Number(t.value));
     } else if (t?.name === 'ms-wg-ex') {
@@ -564,17 +572,24 @@ export class WargameBoard {
     if (!el || !s || !el.classList.contains('ms-open')) return;
     const active = document.activeElement as HTMLElement | null;
     const keepFocus = active && el.contains(active) ? active.dataset.act ?? (active as HTMLInputElement).name ?? null : null;
-    // while the clock's slider is held, only the clock's words and lanes are redrawn, so the drag is not broken
-    if (active?.dataset?.clock !== undefined && el.contains(active) && this._view === 'board' && s.clock) {
+    // while the clock's slider is held, or the clock plays (4 Dec 2026), only the clock's words, lanes, slider and Play
+    // button are redrawn, so the drag is not broken and the board does not flicker at every frame
+    const held = active?.dataset?.clock !== undefined && el.contains(active);
+    if ((held || s.clock?.playing) && this._view === 'board' && s.clock) {
       const box = el.querySelector('.ms-wgc');
       const tmp = document.createElement('div');
       tmp.innerHTML = clockHtml(s.clock);
       const fresh = tmp.firstElementChild;
       if (box && fresh) {
-        for (const sel of ['.ms-wgc-top b', '.ms-wgc-top .ms-wg-meta']) {
+        for (const sel of ['.ms-wgc-top b', '.ms-wgc-top .ms-wg-meta', '.ms-wgc-play']) {
           const a = box.querySelector(sel), b = fresh.querySelector(sel);
-          if (a && b) a.innerHTML = b.innerHTML;
+          if (a && b) {
+            a.innerHTML = b.innerHTML;
+            for (const at of ['aria-pressed', 'title']) { const v = b.getAttribute(at); if (v != null) a.setAttribute(at, v); }
+          }
         }
+        const range = box.querySelector('input[data-clock]') as HTMLInputElement | null;
+        if (range && !held) range.value = String(s.clock.h);
         const lanes = fresh.querySelectorAll('.ms-wgc-lane');
         box.querySelectorAll('.ms-wgc-lane').forEach((lane, i) => { if (lanes[i]) lane.innerHTML = lanes[i].innerHTML; });
         return;
@@ -668,7 +683,7 @@ export class WargameBoard {
     if (s.clock) {
       parts.push(clockHtml(s.clock));
       parts.push(`<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="map" aria-pressed="${s.mapOn}">${s.mapOn ? 'Hide on map' : 'Show on map'}</button>`
-        + `<span class="ms-wg-meta">On the map: where the En could be at the clock time (filled: likely, dashed: possible) and where the units are. Click a finding to open it.</span></div>`);
+        + `<span class="ms-wg-meta">On the map: each unit's way (dashed ahead, solid where it has been by the clock time, the clock's hours along it, an arrow at its end) with the unit at its head, and where the En could be (filled: likely, dashed: possible). Play runs the clock. Click a finding to open it.</span></div>`);
     }
     const tally = gateTally(s.set);
     if (tally.length) {

@@ -6,12 +6,16 @@
 // Esc closes it (or stops picking a place on the map). Phase 7: a new report, orders and moves set off at the clock
 // time go to the service as a branch of the run (the Report view; drag an Own unit to order it), a lever can be tried
 // the same way, and the decision alarm names the decisions due within wargame.alarmMin of the clock.
+// 4 Dec 2026 (tracks and Play): the run's tracks (GET tracks) draw every unit's way on the map, solid where it has been
+// by the clock time; Play runs the clock at wargame.playSpeedH clock hours a second, the units riding their ways frame
+// by frame, the En's areas read from the service as it goes.
 
 import { GroundGuideKeyNotice } from '../GroundGuide/GroundGuideKeyNotice';
 import type { PlanRecord } from '../DeploymentBuilder/PlanCheck';
 import { VIEW_LABEL, WargameBoard, type BoardState, type BoardView, type CompareView, type ReportView } from './WargameBoard';
 import { WargameClient, type WgResult } from './WargameClient';
-import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, Report, RunOptions, RunState, RunStatus, Scenario } from './WargameContract';
+import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, LonLat, Problem, Report, RunOptions, RunState, RunStatus, RunTracks, Scenario } from './WargameContract';
+import { playStep } from './WargameTracks';
 import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
 import { WargameAnalyst } from './WargameAnalyst';
@@ -78,6 +82,12 @@ export interface WargameOptions {
   alarmMin: number;
   /** Phase 7: how far off a report's place may be, metres, as the Report view starts it. */
   reportErrorM: number;
+  /** 4 Dec 2026: every unit's way on the map (the run's tracks), solid where it has been by the clock time. */
+  tracks: boolean;
+  /** 4 Dec 2026: the clock's hours marked along each way where the unit is moving. */
+  trackTimes: boolean;
+  /** 4 Dec 2026: Play's speed, clock hours a second of play. */
+  playSpeedH: number;
   /**
    * 2 Dec 2026: bridge classes known beforehand (engineer recce), sent with every scenario round them as answers:
    * [{ at: [lon, lat], class, label }]. Answers given on the board are kept with the plan and come after these.
@@ -141,6 +151,9 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   alarmMin: 30,
   reportErrorM: 500,
   bridgeClasses: [],
+  tracks: true,
+  trackTimes: true,
+  playSpeedH: 1,
 };
 
 /** What the engine reads from the host; every hook may return null. */
@@ -290,6 +303,11 @@ export default class Wargame {
   private _stateErr: string | null = null;
   private _stateTimer: ReturnType<typeof setTimeout> | null = null;
   private _stateSeq = 0;
+  private _stateInFlight = false;
+  /** 4 Dec 2026: the run's tracks (for the run and the runs they rest on, `_tracksKey`), and Play while it runs. */
+  private _tracks: RunTracks | null = null;
+  private _tracksKey = '';
+  private _play: { raf: number; last: number; stateAt: number; renderAt: number } | null = null;
   private _detail: { id: string; data: FindingDetail | null; busy: boolean; error: string | null } | null = null;
   /** Phase 5: the last comparison of the run's courses, the weights the user set, and a short notice. */
   private _compare: CompareView = { data: null, busy: false, error: null, weights: {} };
@@ -370,6 +388,8 @@ export default class Wargame {
       showCourse: (planId, on) => this.showCourse(planId, on),
       openFinding: (id) => void this.openFinding(id),
       clockH: (h) => this.setClock(h),
+      play: () => this.togglePlay(),
+      playSpeed: (h) => { this._opts = { ...this._opts, playSpeedH: h }; this._render(); },
       toggleMap: () => { this._mapOn = !this._mapOn; this._draw(); this._render(); },
       compare: () => void this.compare(),
       setWeight: (m, w) => this.setWeight(m, w),
@@ -548,6 +568,9 @@ export default class Wargame {
     this._set = null;
     this._run = null;
     this._state = null;
+    this._stopPlay(false);
+    this._tracks = null;
+    this._tracksKey = '';
     this._detail = null;
     this._compare = { ...this._compare, data: null, error: null };
     this._compareKey = '';
@@ -787,6 +810,10 @@ export default class Wargame {
     next.areaMarginM = num(next.areaMarginM, d.areaMarginM, 0, 50000);
     next.alarmMin = Math.round(num(next.alarmMin, d.alarmMin, 0, 600));
     next.reportErrorM = Math.round(num(next.reportErrorM, d.reportErrorM, 1, 50000));
+    next.tracks = next.tracks !== false;
+    next.trackTimes = next.trackTimes !== false;
+    next.playSpeedH = num(next.playSpeedH, d.playSpeedH, 0.05, 24);
+    const tracksChanged = next.tracks !== this._opts.tracks || next.trackTimes !== this._opts.trackTimes;
     if (!this._draft.orders.length && !this._draft.at) this._draft.errorM = next.reportErrorM;
     next.bridgeClasses = cleanBridgeClasses(next.bridgeClasses);
     next.exampleGates = next.exampleGates === 'terrain' ? 'terrain' : 'geometry';
@@ -800,6 +827,10 @@ export default class Wargame {
     this._runs = next.runs;
     this._client.setConfig(this._clientCfg());
     if (urlChanged && this._enabled) void this.checkService();
+    if (tracksChanged) {
+      if (next.tracks) void this._readTracks();
+      this._draw();
+    }
     // 4 Dec 2026: a setting the scenario was gathered with changed: say so, and Run waits for Gather again
     this._checkStale(false);
     this._render();
@@ -913,6 +944,7 @@ export default class Wargame {
     this._analyst.close();
     this._board.close();
     this._notice?.hide();
+    this._stopPlay(false);
     if (this._stateTimer) clearTimeout(this._stateTimer);
     this._stateTimer = null;
     this._map.clear();
@@ -946,6 +978,7 @@ export default class Wargame {
       if (this._board.view === 'cells') void this._cells.open();
       if (this._board.view === 'analyst') void this._analyst.open();
     } else {
+      this._stopPlay(false);
       this._cells.close();
       this._analyst.close();
       this._board.close();
@@ -1455,11 +1488,78 @@ export default class Wargame {
   /** Move the battle clock (hours from H); the picture is read once the clock rests. */
   setClock(h: number): void {
     if (!Number.isFinite(h)) return;
+    this._stopPlay(false); // the user took the clock
     const w = this._window();
     this._clockH = Math.max(w.fromH, Math.min(w.toH, Math.round(h * 4) / 4));
+    this._map.setClock(this._clockH); // the units ride their ways at once; the En's areas once the slider rests
     this._render();
     this._readState(250);
     this._checkAlarm();
+  }
+
+  /** 4 Dec 2026: Play the battle clock from where it is (from the window's start once at its end), or pause it. */
+  togglePlay(): void {
+    if (this._play) this._stopPlay(true);
+    else this._startPlay();
+  }
+
+  /** 4 Dec 2026: the battle clock is playing. */
+  get playing(): boolean {
+    return !!this._play;
+  }
+
+  private _startPlay(): void {
+    if (this._play || !this._set || !this._run || typeof requestAnimationFrame !== 'function') return;
+    const w = this._window();
+    if (this._clockH >= w.toH - 1e-6) this._clockH = w.fromH;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this._play = { raf: 0, last: now, stateAt: 0, renderAt: 0 };
+    const frame = (t: number) => {
+      const p = this._play;
+      if (!p) return;
+      const { h, done } = playStep(this._clockH, t - p.last, this._opts.playSpeedH, this._window().toH);
+      p.last = t;
+      this._clockH = h;
+      this._map.setClock(h);
+      // the board shows the clock only in its Board view: patched in place about ten times a second
+      if (t - p.renderAt > 100 && this._board.view === 'board') { p.renderAt = t; this._render(); }
+      // the En's areas: the picture read again as soon as the last one is in (no more often than every 400 ms)
+      if (!this._stateInFlight && t - p.stateAt > 400) { p.stateAt = t; void this._fetchState(true); }
+      if (done) { this._stopPlay(true); return; }
+      p.raf = requestAnimationFrame(frame);
+    };
+    this._play.raf = requestAnimationFrame(frame);
+    this._render();
+  }
+
+  /** Stop Play; settle: show the board again in full and read the picture at the clock time it stopped at. */
+  private _stopPlay(settle: boolean): void {
+    const p = this._play;
+    if (!p) return;
+    this._play = null;
+    if (p.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(p.raf);
+    if (!settle) return;
+    this._render();
+    this._readState(0);
+    this._checkAlarm();
+  }
+
+  /** 4 Dec 2026: the run's tracks, read once for the runs the findings rest on (again when a set rests on more). */
+  private async _readTracks(): Promise<void> {
+    const id = this._run?.run;
+    const n = this._set?.basedOn ?? 0;
+    if (!this._opts.tracks || !id || n < 1) return;
+    const key = `${id}@${n}`;
+    if (key === this._tracksKey) return;
+    this._tracksKey = key;
+    const r = await this._client.tracks(id);
+    if (this._tracksKey !== key) return; // another run, or more runs, since
+    if (r.ok) this._tracks = r.data;
+    else {
+      this._tracksKey = ''; // a service without GET tracks, or the runs no longer held: the dots from the picture as before
+      this._tracks = null;
+    }
+    this._draw();
   }
 
   /** The battle clock's time, hours from H. */
@@ -1478,25 +1578,31 @@ export default class Wargame {
     this._stateTimer = setTimeout(() => { this._stateTimer = null; void this._fetchState(); }, delayMs);
   }
 
-  private async _fetchState(): Promise<void> {
+  private async _fetchState(quiet = false): Promise<void> {
     const id = this._run?.run;
     if (!id || !this._set || this._set.basedOn < 1) return;
     const seq = ++this._stateSeq;
-    this._stateBusy = true;
-    this._render();
+    // quiet (while Play runs): no "reading…" and no board redraw before the answer
+    if (!quiet) {
+      this._stateBusy = true;
+      this._render();
+    }
+    this._stateInFlight = true;
     const r = await this._client.state(id, this._clockH);
+    if (seq === this._stateSeq) this._stateInFlight = false;
     if (seq !== this._stateSeq) return; // a later clock time was asked for
     this._stateBusy = false;
     if (r.ok) {
       this._state = r.data;
       this._stateErr = null;
       this._held = true;
+      void this._readTracks();
     } else {
       if (r.reason === 'conflict') this._held = false;
       this._stateErr = r.reason === 'conflict' ? 'The service restarted since this run and no longer holds its runs: the picture, the sample runs and Compare need them. The findings above are as recorded. Replay the run to see the rest.' : `No picture: ${r.error}`;
     }
     this._draw();
-    this._render();
+    if (!quiet || this._board.view === 'board') this._render();
   }
 
   /** Open a finding in the Finding view, and read it in full (its sample runs). */
@@ -1523,6 +1629,7 @@ export default class Wargame {
     }
     // phase 8: while the Cells view is open the map shows the picture this key is given, and the orders not yet sent
     if (this._board.isOpen && this._board.view === 'cells') {
+      this._map.setTracks(null);
       this._map.draw(this._cells.mapState(), null);
       this._map.setHandles([], null);
       this._map.setReport(null);
@@ -1532,6 +1639,9 @@ export default class Wargame {
     const f = this._board.view === 'finding' && this._detail
       ? this._detail.data?.finding ?? this._set?.findings.find((x) => x.id === this._detail!.id) ?? null
       : null;
+    // 4 Dec 2026: every unit's way, solid to the clock time (the tracks of the run on the board)
+    this._map.setClock(this._clockH);
+    this._map.setTracks(this._opts.tracks && this._run && this._tracksKey.startsWith(`${this._run.run}@`) ? this._tracks : null, this._opts.trackTimes);
     this._map.draw(this._state, f);
     // phase 7: while the Report view is open, the report's place, the orders not yet sent, the Own units to drag
     const d = this._draft;
@@ -1645,7 +1755,8 @@ export default class Wargame {
       stream: this._run?.stream ?? null,
       busy: this._busy,
       guide: !!g?.isEnabled,
-      clock: this._set && this._run ? { ...this._window(), h: this._clockH, state: this._state, busy: this._stateBusy, error: this._stateErr } : null,
+      clock: this._set && this._run ? { ...this._window(), h: this._clockH, state: this._state, busy: this._stateBusy, error: this._stateErr,
+        playing: !!this._play, speedH: this._opts.playSpeedH } : null,
       detail: this._detail,
       mapOn: this._mapOn,
       compare: this._compare,

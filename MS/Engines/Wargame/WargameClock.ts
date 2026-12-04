@@ -2,10 +2,13 @@
 // Light) with a
 // slider for the clock time the board and the map show. Pure: it returns HTML from the service's state (GET
 // /runs/{id}/state); every text from the service goes through esc().
+// 4 Dec 2026: Play runs the clock on its own at a speed chosen beside it (clock hours a second); the map's units ride
+// their tracks as it goes.
 
 import { TONE } from '../GroundGuide/GroundGuideTokens';
 import type { LaneItem, RunState } from './WargameContract';
 import { esc, hClock } from './WargameFormat';
+import { PLAY_SPEEDS } from './WargameTracks';
 
 export interface ClockView {
   fromH: number;
@@ -14,6 +17,9 @@ export interface ClockView {
   state: RunState | null;
   busy: boolean;
   error: string | null;
+  /** 4 Dec 2026: the clock is playing; speedH clock hours a second. */
+  playing?: boolean;
+  speedH?: number;
 }
 
 /** The lanes shown, top to bottom, with their words. */
@@ -44,6 +50,9 @@ const CSS = `
 .ms-wgc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ms-wgc-top b{font-size:16px;color:#fff;min-width:64px}
 .ms-wgc-top input[type=range]{flex:1;min-width:200px;accent-color:#8ec1ea}
+.ms-wgc-play{min-width:86px}
+.ms-wgc-spd{padding:4px 6px;border-radius:7px;border:1px solid #5d6772;background:#262d36;color:#f1f3f6;font:600 13px/1.2 system-ui,Segoe UI,Arial,sans-serif}
+.ms-wgc-spd:focus-visible{outline:2px solid var(--gg-accent,#8ec1ea);outline-offset:1px}
 .ms-wgc-lane{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px}
 .ms-wgc-lane>span{font-size:13px;color:#d0d7de;text-align:right}
 .ms-wgc-bar{position:relative;height:22px;border-radius:5px;background:#171b21;overflow:hidden}
@@ -72,9 +81,13 @@ export function clockHtml(c: ClockView): string {
   const wid = (a: number, b: number) => `${(Math.max(0, Math.min(1, (Math.min(b, c.toH) - Math.max(a, c.fromH)) / span)) * 100).toFixed(3)}%`;
   const s = c.state;
   const light = s?.light ? ` · ${s.light === 'night' ? 'night' : 'day'}` : '';
-  const head = `<div class="ms-wgc-top"><b>${esc(hClock(c.h) ?? 'H')}</b>`
+  const speed = c.speedH ?? 1;
+  const speeds = PLAY_SPEEDS.some((p) => p.h === speed) ? PLAY_SPEEDS : [...PLAY_SPEEDS, { h: speed, label: `${speed} h/s` }].sort((a, b) => a.h - b.h);
+  const play = `<button class="ms-wg-btn ms-wgc-play" data-act="play" aria-pressed="${!!c.playing}" title="${c.playing ? 'Pause the clock' : 'Run the clock on its own from here (from the start once at the end); the units ride their ways on the map'}">${c.playing ? '❚❚ Pause' : '▶ Play'}</button>`
+    + `<select class="ms-wgc-spd" data-play-speed aria-label="Play speed, clock time a second">${speeds.map((p) => `<option value="${p.h}"${p.h === speed ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
+  const head = `<div class="ms-wgc-top"><b>${esc(hClock(c.h) ?? 'H')}</b>${play}`
     + `<input type="range" data-clock min="${c.fromH}" max="${c.toH}" step="0.25" value="${c.h}" aria-label="Clock time, hours from H">`
-    + `<span class="ms-wg-meta">${c.busy ? 'reading…' : c.error ? esc(c.error) : s ? `the picture at ${esc(s.clock)}${esc(light)}` : 'no picture yet'}</span></div>`;
+    + `<span class="ms-wg-meta">${c.error ? esc(c.error) : c.playing ? `playing${s ? ` · the En's areas as read at ${esc(s.clock)}${esc(light)}` : ''}` : c.busy ? 'reading…' : s ? `the picture at ${esc(s.clock)}${esc(light)}` : 'no picture yet'}</span></div>`;
   const item = (it: LaneItem): string => {
     const kind = it.kind ?? 'move';
     const moment = it.toH <= it.fromH;
