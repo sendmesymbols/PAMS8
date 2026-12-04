@@ -22,7 +22,7 @@
 
 import type { GrotbcLetter } from './GroundGuideBrief';
 import { COVER_FIELD_LABEL, COVER_FIELDS, COVER_KIND, COVER_WORD, type CoverField, type CoverLevel } from './GroundGuideCover';
-import { fmtDistance, titleCase } from './GroundGuideEvaluator';
+import { fmtDistance, pctText, titleCase } from './GroundGuideEvaluator';
 import { GOING_WORD, RATING_LABEL } from './GroundGuideGoing';
 import { fmtPeople } from './GroundGuidePopulationView';
 import type { ObstacleHit } from './GroundGuideSections';
@@ -273,13 +273,21 @@ function answerG(v: GroundGuideVerdict): LetterAnswer | null {
     soil ? soil.label.toLowerCase() : null,
   ].filter(Boolean).join(' · ');
   const label = `Gr for ${v.profileLabel}`;
+  const cov = v.coverage?.partial ? v.coverage : null;
+  // Not assessed (no rule for the mover, or part of the shape outside the data with no NO-GO on the rest): never GO.
+  if (!step && (v.noRule || cov)) {
+    const text = v.noRule ? 'No rule' : `${pctText(cov!.assessed)}% read`;
+    return { label, parts: [{ text: 'Not assessed' }, { text, small: true }], sub: sub || null, tone: null, tab: 'Not assessed' };
+  }
   if (!step) return { label, parts: [{ text: 'Checking' }], sub: sub || null, tone: null, tab: 'Checking' };
   const parts: AnswerPart[] = [{ text: GOING_WORD[step], tone: step }];
-  const pct = v.samples > 1 && v.fraction > 0 ? Math.max(1, Math.round(v.fraction * 100)) : 0;
+  // An estimate from the samples (area share of an area, length share of a line), of the part read.
+  const pct = v.samples > 1 && v.fraction > 0 ? pctText(v.fraction) : '';
   if (tone === 'marg') {
     const n = v.nearest;
     parts.push({ text: n && n.kind === 'no-go' && n.distanceM >= 1 ? `NO-GO ${at(n)}` : 'NO-GO at the edge', small: true });
-  } else if (pct > 0) parts.push({ text: `${pct}% inside`, small: true });
+  } else if (pct) parts.push({ text: `~${pct}% inside`, small: true });
+  if (cov) parts.push({ text: `${pctText(cov.assessed)}% read`, small: true });
   return { label, parts, sub: sub || null, tone: tone === 'marg' ? 'marg' : step, tab: GOING_WORD[step] };
 }
 

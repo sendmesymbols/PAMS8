@@ -1271,6 +1271,20 @@ export interface GroundGuideSpacing {
   message: string | null;
 }
 
+/** Why some of a shape's samples had no terrain data (counts of samples). */
+export interface GroundGuideCoverage {
+  /** Share of the samples with a terrain class, 0–1. */
+  assessed: number;
+  /** In tiles still on their way (or failed and waiting to retry): passes once they arrive. */
+  loading: number;
+  /** Outside the bundle's bounds, or in tiles the bundle does not have. */
+  outside: number;
+  /** In tiles that hold no data there (beyond the boundary the bundle is clipped to, a gap in the source). */
+  nodata: number;
+  /** Judged on part of its ground only, for a reason that will not pass (outside or nodata > 0). */
+  partial: boolean;
+}
+
 export interface GroundGuideVerdict {
   verdict: GroundGuideVerdictKind;
   profile: GroundGuideProfile;
@@ -1286,10 +1300,23 @@ export interface GroundGuideVerdict {
   className: string | null;
   /** Smallest distance to no-go among deployable samples, metres. */
   distanceM: number | null;
-  /** Share of known samples inside no-go, 0–1. */
+  /**
+   * Share of the shape inside no-go, 0–1, of the part with terrain data: an area share for an area (its interior grid;
+   * edge samples find NO-GO but weigh nothing), a length share for a line. An estimate from samples, not a measured area.
+   */
   fraction: number;
   samples: number;
   unknown: number;
+  /** Share of the samples that had terrain data, 0–1 (the rest are `unknown`). */
+  assessed?: number;
+  /**
+   * Set when some samples had no terrain data: how many, and why. `partial` marks a shape judged on part of its ground
+   * only for a reason that will not pass (outside the data or no data there, not tiles on their way): it is never
+   * called GO or suitable, and enforce mode asks for Shift to place it.
+   */
+  coverage?: GroundGuideCoverage | null;
+  /** Set when the terrain data holds no rule for this profile: the verdict is "not assessed", never GO. */
+  noRule?: boolean;
   message: string;
   /** Set when the search for the nearest terrain of the other kind found none within this many metres. */
   noneWithinM?: number;
@@ -1616,6 +1643,10 @@ export interface GroundGuideStamp {
   profileOverride?: true;
   /** The verdict was given on part of the shape only (tiles not loaded at the time); a Gr Check judges it again. */
   incomplete?: true;
+  /** Share of the shape read when part of it had no terrain data (outside the data, or none there), 0–1. */
+  assessed?: number;
+  /** The terrain data held no rule for the profile: not assessed. */
+  noRule?: true;
   /** The way out by road to the nearest MSR, asked of the road server just after placing (`traffic.access`). */
   access?: GroundGuideAccess;
 }

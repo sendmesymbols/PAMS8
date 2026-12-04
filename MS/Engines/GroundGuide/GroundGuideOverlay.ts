@@ -84,7 +84,7 @@ export function createOverlayLayer(inputs: OverlayInputs, opacity: number): any 
 
     const profile = inputs.getProfile();
     const cp = compile(profile);
-    if (cp.exempt) return blank();
+    if (cp.exempt || cp.noRule) return blank(); // no rule: nothing painted, never all GO
     const names = layerNames(m, profile);
     const ax = col >> dz;
     const ay = row >> dz;

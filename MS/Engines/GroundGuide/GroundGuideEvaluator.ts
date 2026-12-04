@@ -19,6 +19,11 @@ import { NODATA_CLASS } from './GroundGuideTypes';
 export interface CompiledProfile {
   name: GroundGuideProfile;
   exempt: boolean;
+  /**
+   * Set when the bundle's rules.json holds no rule for this profile. Its sets are empty, so nothing would be NO-GO:
+   * every reading with it is "not assessed", never GO (a missing rule must not read as "all terrain passes").
+   */
+  noRule?: boolean;
   /** 256 flags: 1 = no-go for this profile. */
   nogo: Uint8Array;
   /** 256 flags: 1 = deployable with warning. */
@@ -37,9 +42,9 @@ export function compileProfile(rules: TerrainRules | null, name: GroundGuideProf
 
   const rule = rules?.profiles?.[name];
   if (!rule) {
-    // No rule for this profile in the bundle — nothing is no-go rather than
-    // everything, so a half-configured bundle never blocks placement.
-    return { name, exempt: false, nogo, caution, target: nogo };
+    // No rule for this profile in the bundle: nothing can be judged NO-GO, so nothing can be judged GO either.
+    // Flagged, and every verdict for it reads "not assessed" (it used to pass all ground, a fail-open).
+    return { name, exempt: false, noRule: true, nogo, caution, target: nogo };
   }
   if (rule.requires && rule.requires.length > 0) {
     nogo.fill(1);
@@ -120,15 +125,31 @@ export function profileLabel(rules: TerrainRules | null, name: GroundGuideProfil
   return rules?.profiles?.[name]?.label ?? name;
 }
 
+/** The message for a profile the bundle has no rule for. */
+export function noRuleMessage(rules: TerrainRules | null, name: GroundGuideProfile): string {
+  return `No rule for ${profileLabel(rules, name)} in the terrain data: not assessed`;
+}
+
+/** A share as a whole percent for a headline: "<1" below half a percent, never "0" for something that is there. */
+export function pctText(f: number): string {
+  return f > 0 && f < 0.005 ? '<1' : String(Math.round(f * 100));
+}
+
 /**
  * Aggregate samples into one verdict. Point symbols pass a single sample;
  * lines/areas pass many — then `fraction` drives `partial` vs `in`.
+ *
+ * `weights` (one per sample, from `samplePointsWeighted`) makes the shares area shares for an area: its edge samples
+ * (one per pixel, so a thin stream on the edge is not stepped over) still find NO-GO but weigh nothing in the share,
+ * which the interior grid's equal cells carry. Without weights every sample counts the same (a line's are evenly
+ * spaced, so its shares are length shares). Shares are of the part with terrain data; `assessed` says how much that is.
  */
 export function evaluateSamples(
   samples: TerrainSample[],
   profile: CompiledProfile,
   opts: EvaluateOptions,
   rules: TerrainRules | null,
+  weights?: ArrayLike<number> | null,
 ): GroundGuideVerdict {
   const label = profileLabel(rules, profile.name);
   const base = {
@@ -148,29 +169,41 @@ export function evaluateSamples(
   if (profile.exempt) {
     return { ...base, verdict: 'exempt', message: 'Not Terrain-Bound' };
   }
+  if (profile.noRule) {
+    return { ...base, verdict: 'unknown', message: noRuleMessage(rules, profile.name), noRule: true, assessed: 0 };
+  }
 
+  const useW = !!weights && weights.length === samples.length;
   let known = 0;
   let inCount = 0;
   let cautionCount = 0;
+  let wKnown = 0;
+  let wIn = 0;
+  let wCaution = 0;
   let minDist: number | null = null;
   const inHistogram = new Map<number, number>();
   const cautionHistogram = new Map<number, number>();
   let singleClass: number | null = null;
 
-  for (const s of samples) {
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
     if (s.classCode === null || s.classCode === NODATA_CLASS) {
       base.unknown++;
       continue;
     }
+    const w = useW ? weights![i] : 1;
     known++;
+    wKnown += w;
     singleClass = s.classCode;
     if (profile.nogo[s.classCode]) {
       inCount++;
+      wIn += w;
       inHistogram.set(s.classCode, (inHistogram.get(s.classCode) ?? 0) + 1);
       continue;
     }
     if (profile.caution[s.classCode]) {
       cautionCount++;
+      wCaution += w;
       cautionHistogram.set(s.classCode, (cautionHistogram.get(s.classCode) ?? 0) + 1);
     }
     if (s.distanceM !== null && (minDist === null || s.distanceM < minDist)) {
@@ -178,11 +211,16 @@ export function evaluateSamples(
     }
   }
 
+  const assessed = samples.length > 0 ? known / samples.length : 0;
   if (known === 0) {
-    return { ...base, verdict: 'unknown', message: 'No Terrain Data Yet' };
+    return { ...base, verdict: 'unknown', message: 'No Terrain Data Yet', assessed };
   }
 
-  const fraction = inCount / known;
+  // Weighted shares; with every known sample on the edge (a tiny area) the plain counts stand in.
+  const byW = useW && wKnown > 0;
+  // NO-GO found on the edge alone still makes the share above zero ("<1%"): callers read fraction > 0 as "encroaching".
+  const fraction = byW ? (inCount > 0 ? Math.max(wIn / wKnown, 0.001) : 0) : inCount / known;
+  const cautionShare = byW ? wCaution / wKnown : cautionCount / known;
   base.fraction = fraction;
   base.distanceM = minDist;
 
@@ -200,7 +238,9 @@ export function evaluateSamples(
   let message: string;
   let detail: string | null = null;
   let noneWithinM: number | undefined;
-  const pct = (f: number) => Math.max(1, Math.round(f * 100));
+  // Shares are of the part read: when some of the shape had no terrain data the headline says so.
+  const part = base.unknown > 0 ? ' of the Part Read' : '';
+  const pct = (f: number) => `${pctText(f)}%${part}`;
   const unitName = titleCase(label);
 
   if (inCount > 0 && (samples.length === 1 || fraction >= 0.5)) {
@@ -210,19 +250,19 @@ export function evaluateSamples(
     message =
       samples.length === 1
         ? `${titleCase(base.className ?? '')}: NO-GO for ${unitName}`
-        : `Mostly in ${titleCase(base.className ?? '')} (${pct(fraction)}%): NO-GO for ${unitName}`;
+        : `Mostly in ${titleCase(base.className ?? '')} (${pct(fraction)}): NO-GO for ${unitName}`;
   } else if (inCount > 0 && fraction >= opts.partialFraction) {
     verdict = 'partial';
     base.classCode = dominant(inHistogram);
     base.className = classLabel(rules, base.classCode);
-    message = `Partially in ${titleCase(base.className ?? '')} (${pct(fraction)}%): NO-GO for ${unitName}`;
+    message = `Partially in ${titleCase(base.className ?? '')} (${pct(fraction)}): NO-GO for ${unitName}`;
   } else if (inCount > 0) {
     // A sliver of the shape (below the partial threshold) touches no-go terrain.
     verdict = 'near';
     base.distanceM = 0;
     base.classCode = dominant(inHistogram);
     base.className = classLabel(rules, base.classCode);
-    message = `Encroaching on ${titleCase(base.className ?? '')} (${pct(fraction)}%): NO-GO for ${unitName}`;
+    message = `Encroaching on ${titleCase(base.className ?? '')} (${pct(fraction)}): NO-GO for ${unitName}`;
   } else if (cautionCount > 0) {
     verdict = 'caution';
     base.classCode = dominant(cautionHistogram);
@@ -230,7 +270,7 @@ export function evaluateSamples(
     message =
       samples.length === 1
         ? `SLOW-GO: ${titleCase(base.className ?? '')}`
-        : `SLOW-GO: ${titleCase(base.className ?? '')} (${pct(cautionCount / known)}% of Frontage)`;
+        : `SLOW-GO: ${titleCase(base.className ?? '')} (${pct(cautionShare)}${part ? '' : ' of Frontage'})`;
     detail = `SLOW-GO terrain for ${label}`;
   } else if (minDist !== null && minDist < opts.nearThresholdM) {
     verdict = 'near';
@@ -252,5 +292,5 @@ export function evaluateSamples(
       }
     }
   }
-  return { ...base, verdict, message, detail, ...(noneWithinM !== undefined && { noneWithinM }) };
+  return { ...base, verdict, message, detail, assessed, ...(noneWithinM !== undefined && { noneWithinM }) };
 }

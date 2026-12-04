@@ -24,6 +24,7 @@ import type { SzGround, SzPlan } from './PlanSz';
 import { layPhaseLine, phaseLineLabel } from './PlanPhaseLine';
 import { wrapMinefield, screenAcross, type WrapBox } from './PlanObstacles';
 import { coyArrowsFor } from './PlanCoyArrows';
+import { straightLineScreen } from './PlanCoverage';
 
 export type CheckState = 'pass' | 'warn' | 'fail' | 'unchecked';
 /** A check laid out for the reader (the cursor card, the Check step, Copy as Text): what was measured, why, what fixes it. */
@@ -739,9 +740,9 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       const howMounted = resSlot?.mounted && !opts.mountedReserve
         ? (armrRes ? 'on tracks (IPB p 18 vehicle rate)' : 'mounted (transport from the Div\'s pool, GSP p 122; IPB p 18 vehicle rate)')
         : 'mounted (the unit\'s APCs, ORBAT; IPB p 18 vehicle rate)';
-      rows.push({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: groups.length > 1
+      rows.push(straightLineScreen({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: groups.length > 1
         ? `${each}the reserve split ${groups.length} ways, the slowest in ${min} min ${mountedRes ? howMounted : 'on foot'}, straight line (wants ${want} min${wantSrc})${bdeFoot}`
-        : `${resSlot!.label} to the C Pen posns in ${min} min ${mountedRes ? howMounted : 'on foot'}, straight line (wants ${want} min${wantSrc})${bdeFoot}` });
+        : `${resSlot!.label} to the C Pen posns in ${min} min ${mountedRes ? howMounted : 'on foot'}, straight line (wants ${want} min${wantSrc})${bdeFoot}` }));
       conf.push(`${resSlot!.label}: walk the routes to the C Pen posns and time them`);
     }
     // a formation's reserve share: its reserve slots against its manoeuvre units (measured, judged on the ground by
@@ -880,7 +881,7 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       const kmh = num(doctrineAt(doc, 'cpen.footKmPerH'), 5);
       const min = Math.round((d / 1000) * (60 / kmh) + num(doctrineAt(doc, 'cpen.settleMin'), 5));
       const want = num(doctrineAt(doc, 'attack.reserveToObjMin'), 60);
-      rows.push({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: `${res.label} to the Obj in ${min} min on foot, straight line (wants ${want} min, E)` });
+      rows.push(straightLineScreen({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: `${res.label} to the Obj in ${min} min on foot, straight line (wants ${want} min, E)` }));
     }
     // a Div attack (GSP 1947 Inf Div in Battle s19 pp 84-91): the formation, clear Bde axes, the main attack and the reserve
     const dv = divAttackRows(items, recipe, doc);

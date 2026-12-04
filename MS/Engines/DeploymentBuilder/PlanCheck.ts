@@ -46,6 +46,7 @@ const AD_ROLES = /^(ad\d+|gunArea\d*|hq|assy\d*|vwa|res|bridge\d*)$/;
 const GUN_ROLES = /^gunArea\d*(S\d+)?$/;
 import { engrShare, inundation, ownEngrTypes } from './PlanEngr';
 import type { ForceSides } from './PlanContext';
+import { straightLineScreen } from './PlanCoverage';
 
 // ── reading ──────────────────────────────────────────────────────────────────────────────────────────────────────
 export interface PlanRecord { id: string; drawEss: any; attrs?: Record<string, any> }
@@ -725,7 +726,7 @@ function checkDefence(mp: MappedPlan, doc: DoctrineSet, opts: CheckOptions): Che
       const far = Math.max(...fwd.map((p) => dist(r.c!, P(p.c!.x, p.c!.y - p.h! / 2 - behind))));
       const settle = resolveRange(doc, doctrineAt(doc, 'cpen.settleMin'))?.[0] ?? 5;
       const min = Math.round((far / 1000 / kmh) * 60 + settle);
-      rows.push({ name: 'Reserve reach', st: min <= wantMin ? 'pass' : 'warn', reason: `${r.label} to behind the farthest forward posn in ${min} min ${mounted ? 'mounted' : 'on foot'}, straight line (wants ${wantMin} min)` });
+      rows.push(straightLineScreen({ name: 'Reserve reach', st: min <= wantMin ? 'pass' : 'warn', reason: `${r.label} to behind the farthest forward posn in ${min} min ${mounted ? 'mounted' : 'on foot'}, straight line (wants ${wantMin} min)` }));
       confirm.push(`${r.label}: walk (or drive) the routes to the counter-attack and C Pen posns and time them`);
     }
     // alternates (Coy and Bn plans; Bdes and Divs use a D line, Demo 2)

@@ -1363,3 +1363,22 @@ every `refs[].quote`) are untouched. Found on the way: an earlier pass had chang
 `withdrawal.intermediateMinM.src` ("move En field artillery before the En can"); restored to the book ("move his
 field artillery before he can"). Out of scope and left as they are: the Ground Guide's and Aprc's own texts ("under his
 AD", "His mover taken as armour"), which are other engines.
+
+## Verdict coverage (4 Dec 2026, review of how terrain data becomes a verdict)
+
+- **The coverage contract** (`PlanCoverage.ts`, pure): a ground, sight or route read that came back with samples
+  missing (not loaded, or outside the terrain data) keeps a FAIL and a WARN with the share read said, but a PASS
+  stands only when the unread part could not overturn it (the caller works out the worst case); otherwise the row
+  is **not checked**: how much was read, nothing wrong on it, read it again or check it on the ground. Applied to
+  each posn's Ground (15 samples), FUP unseen, Approach going (every 50 m of the axis), SL a linear feature, BOF
+  sees the Obj and the crossing's Observed fire (every sight line; it used to need a third missing to say so).
+- **Ground kind**: Auto's plains is what is left when nothing else is found; when the samples not read could still
+  make it mountains, an obstacle or desert, it is plains *assumed* (`source: 'assumed'`, the Terrain row grey,
+  the dock says "Not read", never "Read here").
+- **Reserve reach** on the straight line: a pass reads **Screen**, not Pass, and names the route and its going as
+  not timed here (Moves in time times the moves on the terrain); a warn stands (the route is only longer).
+- **Fit index**: the 0-100 number is named *Fit index* in the dock, the Check step and Compare, its tooltip saying
+  what it is (pass 1, warn and not checked ½, fail 0, weighted; for ranking layouts at one spot, not a probability
+  or an approval). The dock's context says "plains assumed" and "Auto pick provisional" when Auto ranked with checks
+  not done or the ground assumed.
+- Checks: `node tools/verdict-coverage-test/run.mjs` (24, with the Ground Guide's side).

@@ -36,7 +36,7 @@ import Graphic from '@arcgis/core/Graphic';
 import { SYMBOL_LAYER_IDS } from '../../Managers/GraphicsLayerManager';
 import EngineLogger from '../../Support/EngineLogger';
 import { setSetting } from '../../Support/SettingsBus';
-import { compileProfile, evaluateSamples, fmtDistance, setDistanceUnits, titleCase, type CompiledProfile } from './GroundGuideEvaluator';
+import { compileProfile, evaluateSamples, fmtDistance, noRuleMessage, pctText, setDistanceUnits, titleCase, type CompiledProfile } from './GroundGuideEvaluator';
 import { GroundGuideAuditPanel, type AuditPanelHandlers } from './GroundGuideAuditPanel';
 import { GroundGuideBadge, plainLabel } from './GroundGuideBadge';
 import { GroundGuideBoundary } from './GroundGuideBoundary';
@@ -136,7 +136,7 @@ import { createOverlayLayer, OVERLAY_COLORS, OVERLAY_LEGEND, type OverlayRenderi
 import { verdictTone } from './GroundGuideTokens';
 import { WorkerTileSource } from './WorkerTileSource';
 import { resolveProfile } from './GroundGuideProfiles';
-import { boundaryPaths, fromMercatorXY, nearEdges, samplePoints, toMercatorShape, type MercShape } from './GroundGuideSampling';
+import { boundaryPaths, fromMercatorXY, nearEdges, samplePointsWeighted, toMercatorShape, type MercShape } from './GroundGuideSampling';
 import {
   DEFAULT_GROUND_GUIDE_OPTIONS,
   DIST_FAR,
@@ -273,6 +273,10 @@ interface ReadContext {
   dt: Uint8Array | null | undefined;
   /** Set when a sample needed a tile that has not arrived (as opposed to one with no coverage). */
   waiting: boolean;
+  /** Samples read with no data because their tile is on its way (counted; reset per shape by whoever reads them). */
+  nLoading?: number;
+  /** Samples outside the bundle's bounds or in a tile the bundle does not have. */
+  nOutside?: number;
 }
 
 /**
@@ -5121,11 +5125,20 @@ export default class GroundGuide {
     const verdict = this.evaluateGeometry(geometry, sidc);
     const stamp = this._stampOf(verdict);
     if (stamp && this._profileOverride !== null && verdict.profile === this._profileOverride) stamp.profileOverride = true;
-    // Enforce mode never passes a shape judged on part of its ground only: the tiles still to come may hold NO-GO.
-    const partial = this._opts.mode === 'enforce' && !!verdict.incomplete && !this._refuses(verdict);
+    // Enforce mode never passes a shape judged on part of its ground only: the tiles still to come, or the ground
+    // outside the data, may hold NO-GO. Loading passes with a moment's wait; a gap in the data needs Shift.
+    // Nothing read yet because every tile it needs is still on its way (`waiting`) is loading too, not "outside the data".
+    const gapped = !!verdict.coverage?.partial;
+    const loading = !!verdict.incomplete || (verdict.verdict === 'unknown' && !!verdict.waiting);
+    const partial = this._opts.mode === 'enforce' && (loading || gapped) && !this._refuses(verdict);
     if (partial) {
-      verdict.message = 'Terrain still loading for part of this shape';
-      verdict.detail = 'Judged on the part already loaded only; try again in a moment';
+      const read = pctText(verdict.coverage?.assessed ?? 0);
+      verdict.message = loading
+        ? verdict.incomplete ? 'Terrain still loading for part of this shape' : 'Terrain still loading for this shape'
+        : `Part of this shape has no terrain data (${read}% read)`;
+      verdict.detail = loading
+        ? verdict.incomplete ? 'Judged on the part already loaded only; try again in a moment' : 'Not judged yet; try again in a moment'
+        : 'Judged on the part read only; the rest may be NO-GO: check it on the ground';
       verdict.reason = null; // the reason of the part that is known would read as a clear verdict
     }
     const refused = partial || this._refuses(verdict);
@@ -5166,6 +5179,8 @@ export default class GroundGuide {
       distanceM: verdict.distanceM,
       fraction: verdict.fraction,
       ...(verdict.incomplete && { incomplete: true as const }),
+      ...(verdict.coverage?.partial && { assessed: verdict.coverage.assessed }),
+      ...(verdict.noRule && { noRule: true as const }),
       ...(verdict.footprint && {
         echelon: verdict.footprint.echelon,
         frontageM: verdict.footprint.frontageM,
@@ -6004,6 +6019,8 @@ export default class GroundGuide {
     if (!this.isActive) return this._blank('off', profile, 'Ground Guide off');
     const compiled = this._profile(profile);
     if (compiled.exempt) return this._blank('exempt', profile, 'Not Terrain-Bound');
+    // No rule for this profile in the bundle: not assessed (never "all ground passes").
+    if (compiled.noRule) return { ...this._blank('unknown', profile, noRuleMessage(this._rules, profile)), noRule: true, assessed: 0 };
 
     const shape = toMercatorShape(geometry);
     if (!shape) return this._blank('unknown', profile, 'Cannot check this geometry');
@@ -6028,16 +6045,21 @@ export default class GroundGuide {
       pts: MercXY[];
       cand: FootprintCandidate | null;
       shape: MercShape;
+      gaps: { loading: number; outside: number };
     } | null = null;
     for (const c of candidates) {
-      // One sample per tile pixel along edges, so a 1–2 px wide feature (a stream) is not stepped over.
-      const cpts = samplePoints(c.shape, resolutionAt(ctx.z, ctx.ts), this._opts.maxSamples);
+      // One sample per tile pixel along edges, so a 1–2 px wide feature (a stream) is not stepped over; the shares are
+      // area shares (the interior grid), not counts of samples (`samplePointsWeighted`).
+      const { pts: cpts, weights } = samplePointsWeighted(c.shape, resolutionAt(ctx.z, ctx.ts), this._opts.maxSamples);
       const csamples: TerrainSample[] = new Array(cpts.length);
+      ctx.nLoading = 0;
+      ctx.nOutside = 0;
       for (let i = 0; i < cpts.length; i++) csamples[i] = this._read(ctx, cpts[i][0], cpts[i][1]);
-      const cv = evaluateSamples(csamples, compiled, evalOpts, this._rules);
-      if (!best || severity(cv) > severity(best.v)) best = { v: cv, samples: csamples, pts: cpts, cand: c.cand, shape: c.shape };
+      const cv = evaluateSamples(csamples, compiled, evalOpts, this._rules, weights);
+      const gaps = { loading: ctx.nLoading, outside: ctx.nOutside };
+      if (!best || severity(cv) > severity(best.v)) best = { v: cv, samples: csamples, pts: cpts, cand: c.cand, shape: c.shape, gaps };
     }
-    const { v, samples, pts, cand, shape: judged } = best!;
+    const { v, samples, pts, cand, shape: judged, gaps } = best!;
     const stats = this._cache?.stats();
     if (v.verdict === 'unknown') {
       // Judge by the tiles this shape needed, not the cache-wide counts: a prefetch burst keeps
@@ -6061,6 +6083,7 @@ export default class GroundGuide {
       // Samples in tiles not here yet (still on their way, or failed and waiting to retry): the verdict stands on part of
       // the shape only and may get worse. The audit waits for them; enforce mode does not pass it as clear.
       if (v.unknown > 0 && ctx.waiting) v.incomplete = true;
+      if (v.unknown > 0) this._applyCoverage(v, samples, gaps);
     }
     if (plan && cand) {
       this._applyFootprint(v, plan, cand, effSidc, !opts?.light, opts?.self);
@@ -6377,6 +6400,32 @@ export default class GroundGuide {
    * else the class's `note` (rules.json). Next to no-go (nothing touching), it is the nearest no-go that
    * counts. Null when the bundle carries no text; the guide never makes any up.
    */
+  /**
+   * Some samples had no terrain data. Say how much was read and why the rest was not; a shape with part of its ground
+   * outside the data or with no data there (not tiles on their way, which pass) is never called GO or suitable: a clear
+   * reading on the part read becomes "not assessed in full", and any other verdict says it stands on the part read.
+   */
+  private _applyCoverage(v: GroundGuideVerdict, samples: TerrainSample[], gaps: { loading: number; outside: number }): void {
+    let nodata = 0;
+    for (const s of samples) if (s.classCode === NODATA_CLASS) nodata++;
+    const assessed = v.assessed ?? (v.samples > 0 ? (v.samples - v.unknown) / v.samples : 0);
+    const partial = gaps.outside + nodata > 0;
+    v.coverage = { assessed, loading: gaps.loading, outside: gaps.outside, nodata, partial };
+    if (!partial) return;
+    const read = pctText(assessed);
+    const why =
+      gaps.outside > 0 && nodata > 0 ? 'outside the terrain data or with no data there' : gaps.outside > 0 ? 'outside the terrain data' : 'with no terrain data there';
+    const gap = `${pctText(1 - assessed)}% of it ${why}: not assessed`;
+    if (v.verdict === 'ok') {
+      v.verdict = 'unknown';
+      v.message = `Not Assessed in Full: ${read}% Read`;
+      v.detail = `No NO-GO on the part read · ${gap}`;
+      v.noneWithinM = undefined;
+      return;
+    }
+    v.detail = v.detail ? `${gap} · ${v.detail}` : gap;
+  }
+
   private _reasonFor(v: GroundGuideVerdict): string | null {
     const rules = this._rules;
     if (!rules || v.verdict === 'unknown' || v.verdict === 'off' || v.verdict === 'exempt') return null;
@@ -8587,9 +8636,15 @@ export default class GroundGuide {
 
   private _read(c: ReadContext, mx: number, my: number): TerrainSample {
     const b = this._boundsMerc;
-    if (!this._cache || mx < b[0] || mx > b[2] || my < b[1] || my > b[3]) return NULL_SAMPLE;
+    if (!this._cache || mx < b[0] || mx > b[2] || my < b[1] || my > b[3]) {
+      c.nOutside = (c.nOutside ?? 0) + 1;
+      return NULL_SAMPLE;
+    }
     const tp = mercatorToTilePixel(mx, my, c.z, c.ts);
-    if (tp.tx < 0 || tp.ty < 0 || tp.tx >= 2 ** c.z || tp.ty >= 2 ** c.z) return NULL_SAMPLE;
+    if (tp.tx < 0 || tp.ty < 0 || tp.tx >= 2 ** c.z || tp.ty >= 2 ** c.z) {
+      c.nOutside = (c.nOutside ?? 0) + 1;
+      return NULL_SAMPLE;
+    }
 
     // Consecutive samples almost always share a tile — touch the cache (key
     // string + LRU bump) once per tile instead of once per sample.
@@ -8600,13 +8655,17 @@ export default class GroundGuide {
       c.dt = c.dist ? this._cache.peek(c.dist, c.z, tp.tx, tp.ty) : undefined;
     }
     if (!c.ct) {
-      if (c.ct === undefined) c.waiting = true;
+      if (c.ct === undefined) {
+        c.waiting = true;
+        c.nLoading = (c.nLoading ?? 0) + 1;
+      } else c.nOutside = (c.nOutside ?? 0) + 1; // the bundle has no such tile
       return NULL_SAMPLE;
     }
     // Class tile arrived but its distance tile has not: report unknown rather than a verdict
     // computed without the distance (a transient wrong "ok" next to a marsh).
     if (c.dist && c.dt === undefined) {
       c.waiting = true;
+      c.nLoading = (c.nLoading ?? 0) + 1;
       return NULL_SAMPLE;
     }
     const idx = tp.py * c.ts + tp.px;
@@ -9482,6 +9541,10 @@ export default class GroundGuide {
     if (!(m.distScaleM > 0)) throw new Error('manifest distScaleM invalid');
     if (!Array.isArray(m.profiles)) throw new Error('manifest profiles missing');
     if (!r || typeof r.classes !== 'object' || typeof r.profiles !== 'object') throw new Error('rules.json invalid');
+    // A profile the manifest serves with no rule in rules.json would pass all ground: flagged here, read as "not
+    // assessed" (compileProfile `noRule`). Not fatal: the other profiles still work.
+    const ruleless = m.profiles.filter((p) => p !== 'exempt' && !r.profiles[p]);
+    if (ruleless.length) EngineLogger.error(ENGINE, `rules.json has no rule for ${ruleless.join(', ')}: those profiles read "not assessed"`);
   }
 
   private _emitState(state: 'enabled' | 'disabled' | 'ready' | 'no-bundle', error: string | null = null): void {

@@ -124,13 +124,27 @@ export function pointInRings(x: number, y: number, rings: XY[][]): boolean {
  * at the sampling zoom); the effective step grows to respect `maxSamples`.
  */
 export function samplePoints(shape: MercShape, stepM: number, maxSamples: number): XY[] {
+  return samplePointsWeighted(shape, stepM, maxSamples).pts;
+}
+
+/** Fewest interior samples for an area's shares to rest on its interior grid rather than on every sample alike. */
+const MIN_INTERIOR = 4;
+
+/**
+ * `samplePoints` with a weight per sample for the shares (`evaluateSamples`): for an area the interior grid's equal
+ * cells weigh 1 and its edge samples 0 (they are one per pixel along the edge, so counting them alike made a stream on
+ * the edge weigh as much as the whole middle); a line's evenly spaced samples and a point weigh 1 each. An area too
+ * small for `MIN_INTERIOR` grid cells weighs every sample alike.
+ */
+export function samplePointsWeighted(shape: MercShape, stepM: number, maxSamples: number): { pts: XY[]; weights: Float32Array } {
+  const ones = (pts: XY[]) => ({ pts, weights: new Float32Array(pts.length).fill(1) });
   const step0 = Math.max(stepM, 1e-6);
 
   if (shape.kind === 'point') {
     const pts = shape.parts.flat();
-    if (pts.length <= maxSamples) return pts;
+    if (pts.length <= maxSamples) return ones(pts);
     const stride = Math.ceil(pts.length / maxSamples);
-    return pts.filter((_, i) => i % stride === 0);
+    return ones(pts.filter((_, i) => i % stride === 0));
   }
 
   const closed = shape.kind === 'area';
@@ -152,6 +166,7 @@ export function samplePoints(shape: MercShape, stepM: number, maxSamples: number
     pushPath(out, path, step, closed);
   }
 
+  const edgeN = out.length;
   if (shape.kind === 'area') {
     let minX = Infinity;
     let minY = Infinity;
@@ -184,11 +199,17 @@ export function samplePoints(shape: MercShape, stepM: number, maxSamples: number
     if (pointInRings(cx, cy, shape.parts)) out.push([cx, cy]);
   }
 
+  let pts = out;
+  let firstInterior = edgeN;
   if (out.length > maxSamples) {
     const s = Math.ceil(out.length / maxSamples);
-    return out.filter((_, i) => i % s === 0);
+    pts = out.filter((_, i) => i % s === 0);
+    firstInterior = Math.ceil(edgeN / s); // the filter keeps order: edge samples first, then the interior grid
   }
-  return out;
+  if (shape.kind !== 'area' || pts.length - firstInterior < MIN_INTERIOR) return ones(pts);
+  const weights = new Float32Array(pts.length);
+  weights.fill(1, firstInterior);
+  return { pts, weights };
 }
 
 /**

@@ -2311,11 +2311,25 @@ Until 6 Nov 2026 land-equipment tanks and APCs were judged as wheeled; the Speed
   filtered by point-in-polygon, same cap.
 - Geometry in WGS84 (SceneView) is converted with `webMercatorUtils.lngLatToXY`;
   any other spatial reference yields `unknown`.
-- Aggregation (first match wins): `fraction` = IN samples ÷ known samples.
-  Point: any IN → `in`. Multi-sample: `fraction ≥ 0.5` → `in`;
+- Aggregation (first match wins): `fraction` = the IN share of the known samples, **area-weighted for an
+  area** (`samplePointsWeighted`: the interior grid's equal cells weigh 1, the edge samples 0, so a stream on
+  the edge no longer counts as much as the whole middle; edge samples still find NO-GO, and a share found on
+  the edge alone reads "<1%"); a line's evenly spaced samples give length shares. An estimate from samples,
+  not a measured area. Point: any IN → `in`. Multi-sample: `fraction ≥ 0.5` → `in`;
   `≥ partialFraction` → `partial`; any IN below that → `near` ("touches");
   any CAUTION → `caution`; min distance < `nearThresholdM` → `near`; else `ok`.
   All samples unknown → `unknown`.
+- **Coverage** (review of 4 Dec 2026): a verdict carries `assessed` (share of samples with data) and, when some
+  had none, `coverage` = { loading, outside (beyond the bounds or a tile the bundle lacks), nodata (no data in the
+  tile, e.g. beyond the boundary the bundle is clipped to), partial }. Shares in the headline then say "of the Part
+  Read". A shape with part of it outside the data or with no data there (`partial`) is never GO or suitable: a clear
+  reading becomes `unknown` "Not Assessed in Full: 54% Read"; any other verdict names the share not assessed.
+  Enforce mode refuses (Shift overrides) a shape still loading, part loading, or partly outside the data; a shape
+  wholly outside the data is placed as before (the guide has nothing to say there). The stamp keeps `assessed`.
+- **No rule for a profile**: `compileProfile` flags `noRule` (it used to return empty sets: every class passed).
+  The verdict is `unknown` "No rule for … in the terrain data: not assessed", the overlay paints nothing for it,
+  and loading a bundle whose manifest lists a profile rules.json has no rule for logs it in the Engine Log.
+  `node tools/verdict-coverage-test/run.mjs` checks both (24 checks, with the Plan Builder's side).
 - The sampling zoom follows the view resolution (clamped to the bundle's levels);
   in a view that cannot report one (3D without an extent) it uses the finest level.
   A feature narrower than a screen pixel at the current zoom is therefore only

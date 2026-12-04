@@ -16,6 +16,7 @@ import type { DoctrineSet, Recipe } from './PlanRecipes';
 import { doctrineAt, resolveRange, frontageRow, SMALL_TASKS, isCanalLayout } from './PlanRecipes';
 import type { Check, CheckState, SlotResult, SolveResult, SolveCtx, SolveOptions, XY } from './PlanSolve';
 import { plSpots, solveRecipe } from './PlanSolve';
+import { gateByCover } from './PlanCoverage';
 import { shapePosn, curveOf, type ShapeGround, type ShapeParams } from './PlanShape';
 import { atgmPairs, type UnitBrief } from './PlanOrbat';
 import { attackBreach, attackFactors, attackTimes, atOnObj, counterAttack, findAttackSpots, findMsrChoke, hSumRow, nightBrief, nightRow, phase2Row, phase3Row, type AttackFind, type CounterApch, type Factor, type HSum, type MsrChoke, type NightBrief } from './PlanAttack';
@@ -193,9 +194,9 @@ const boxPt = (b: Box, u: number, v: number): XY => {
 
 /** Ground under a posn: 5 x 3 samples. */
 /** `hi`: the mean of its five highest samples, the high ground it holds (a knoll inside a 1.5 km posn counts). */
-interface GroundRead { known: number; nogo: number; slow: number; water: number; bua: number; centreNogo: boolean; top: number | null; elev: number; hi: number }
+interface GroundRead { known: number; total: number; nogo: number; slow: number; water: number; bua: number; centreNogo: boolean; top: number | null; elev: number; hi: number }
 function readGround(g: PlanGround, f: FitFrame, b: Box, going: { nogo: ReadonlySet<number>; caution: ReadonlySet<number> }): GroundRead {
-  const r: GroundRead = { known: 0, nogo: 0, slow: 0, water: 0, bua: 0, centreNogo: false, top: null, elev: NaN, hi: NaN };
+  const r: GroundRead = { known: 0, total: 0, nogo: 0, slow: 0, water: 0, bua: 0, centreNogo: false, top: null, elev: NaN, hi: NaN };
   const count = new Map<number, number>();
   const all: number[] = [];
   let es = 0, en = 0;
@@ -204,6 +205,7 @@ function readGround(g: PlanGround, f: FitFrame, b: Box, going: { nogo: ReadonlyS
     const c = g.cls(w.x, w.y);
     const e = g.elev(w.x, w.y);
     if (Number.isFinite(e)) { es += e; en++; all.push(e); }
+    r.total++;
     if (c === null) continue;
     r.known++;
     count.set(c, (count.get(c) ?? 0) + 1);
@@ -237,6 +239,14 @@ function readThresholds(doc: DoctrineSet): void {
 
 function groundCheck(g: PlanGround, gr: GroundRead, kind: string, buaMin: number | null = null): Check {
   if (!gr.known) return { name: 'Ground', st: 'unchecked', reason: 'no ground data here' };
+  // a pass on part of the posn stands only when NO-GO on every sample not read would still not reach the warn share
+  const unread = Math.max(0, gr.total - gr.known);
+  const cover = { read: gr.known, of: gr.total, what: 'the posn' };
+  const overturn = unread > 0 && (gr.nogo + unread) / gr.total > TH.nogoWarn;
+  const c = groundCheckRead(g, gr, kind, buaMin);
+  return gateByCover(c, cover, overturn);
+}
+function groundCheckRead(g: PlanGround, gr: GroundRead, kind: string, buaMin: number | null): Check {
   const share = (n: number) => Math.round((100 * n) / gr.known);
   const top = gr.top !== null ? g.label(gr.top) : 'unknown';
   if (gr.centreNogo || gr.nogo / gr.known > TH.nogoFail) return { name: 'Ground', st: 'fail', reason: `${share(gr.nogo)} % NO-GO on foot (${top}): move it` };
@@ -974,15 +984,16 @@ function fitAttack(inp: FitInput): FitResult {
     const fc = centreOf(fup.pts);
     const pts = [fc, ...fup.pts];
     const ps = pts.map((p) => sightP(oc, p, 2, 1.7)).filter((p): p is number => p !== null);
+    // an FUP point not read could be one the Obj sees: a pass needs every point read
     out.rows.push(ps.length >= 2
-      ? (() => { const seen = ps.filter((p) => p >= 0.5).length; return { name: 'FUP unseen', st: seen ? 'warn' as CheckState : 'pass' as CheckState, reason: seen ? `${seen} of ${ps.length} points of the FUP likely seen from the Obj: move it into dead ground or screen it` : 'likely hidden from the Obj (30 m elevation and what stands on it: confirm by recce)' }; })()
+      ? (() => { const seen = ps.filter((p) => p >= 0.5).length; return gateByCover({ name: 'FUP unseen', st: seen ? 'warn' as CheckState : 'pass' as CheckState, reason: seen ? `${seen} of ${ps.length} points of the FUP likely seen from the Obj: move it into dead ground or screen it` : 'likely hidden from the Obj (30 m elevation and what stands on it: confirm by recce)' }, { read: ps.length, of: pts.length, what: 'the FUP' }); })()
       : { name: 'FUP unseen', st: 'unchecked', reason: 'the ground between is not loaded' });
   } else out.rows.push({ name: 'FUP unseen', st: 'unchecked', reason: 'no sight data' });
   // going from the SL to the Obj on foot and for tanks
   if (axis) {
     // along the axis as drawn (a curve round NO-GO when the fit laid it on the ground), every 50 m
     const foot = g.going('dismounted'), tank = g.going('tracked');
-    let n = 0, footNo = 0, tankNo = 0, slow = 0, goM = 0, slowM = 0, climb = 0, lastE = NaN;
+    let n = 0, nu = 0, footNo = 0, tankNo = 0, slow = 0, goM = 0, slowM = 0, climb = 0, lastE = NaN;
     const seen = new Map<number, number>();
     for (let i = 1; i < axis.pts.length; i++) {
       const a = axis.pts[i - 1], b = axis.pts[i];
@@ -993,7 +1004,7 @@ function fitAttack(inp: FitInput): FitResult {
         const e = g.elev(w.x, w.y);
         if (Number.isFinite(e)) { if (Number.isFinite(lastE) && e > lastE) climb += e - lastE; lastE = e; }
         const c = g.cls(w.x, w.y);
-        if (c === null) { goM += L / steps; continue; }
+        if (c === null) { nu++; goM += L / steps; continue; }
         n++;
         if (foot.nogo.has(c)) { footNo++; seen.set(c, (seen.get(c) ?? 0) + 1); }
         else if (foot.caution.has(c)) { slow++; slowM += L / steps; }
@@ -1003,16 +1014,18 @@ function fitAttack(inp: FitInput): FitResult {
     }
     const worst = [...seen.entries()].sort((x, y) => y[1] - x[1])[0];
     const curved = axis.pts.length > 2 ? ' (laid round NO-GO on the ground)' : '';
+    // a stretch with no ground data could hold the NO-GO this row looks for: a pass needs the whole axis read
+    const axisCover = { read: n, of: n + nu, what: 'the axis' };
     out.rows.push(!n ? { name: 'Approach going', st: 'unchecked', reason: 'no ground data along the axis' }
-      : footNo ? { name: 'Approach going', st: 'fail', reason: `the axis crosses NO-GO on foot (${g.label(worst[0])}): turn it or plan the crossing` }
-      : { name: 'Approach going', st: slow / n > 0.5 ? 'warn' : 'pass', reason: `${Math.round((100 * slow) / n)} % SLOW-GO on foot${curved}; ${tankNo ? `${Math.round((100 * tankNo) / n)} % NO-GO for tanks: infantry-heavy` : 'tanks can go with it'}` });
+      : gateByCover(footNo ? { name: 'Approach going', st: 'fail', reason: `the axis crosses NO-GO on foot (${g.label(worst[0])}): turn it or plan the crossing` }
+      : { name: 'Approach going', st: slow / n > 0.5 ? 'warn' : 'pass', reason: `${Math.round((100 * slow) / n)} % SLOW-GO on foot${curved}; ${tankNo ? `${Math.round((100 * tankNo) / n)} % NO-GO for tanks: infantry-heavy` : 'tanks can go with it'}` }, axisCover));
     // the pace along the axis is the H-hour sum's (PlanAttack.attackTimes: the assault slowed over SLOW-GO)
     void goM; void slowM; void climb;
   }
   // the SL on a linear feature (IBB: a linear feature square to the axis)
   if (sl) {
     const a = sl.pts[0], b = sl.pts[sl.pts.length - 1];
-    let n = 0, hit = 0;
+    let n = 0, hit = 0, nu = 0;
     const kinds = new Map<number, number>();
     for (let t = 0; t <= 1.0001; t += 0.125) {
       const p = P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
@@ -1024,20 +1037,23 @@ function fitAttack(inp: FitInput): FitResult {
         known = true;
         if (LINEAR.has(c)) { any = true; kinds.set(c, (kinds.get(c) ?? 0) + 1); }
       }
-      if (known) { n++; if (any) hit++; }
+      if (known) { n++; if (any) hit++; } else nu++;
     }
     const top = [...kinds.entries()].sort((x, y) => y[1] - x[1])[0];
     out.rows.push(!n ? { name: 'SL a linear feature', st: 'unchecked', reason: 'no ground data along the SL' }
-      : hit / n >= 0.6 ? { name: 'SL a linear feature', st: 'pass', reason: `${Math.round((100 * hit) / n)} % of it along ${g.label(top[0])}` }
-      : { name: 'SL a linear feature', st: 'warn', reason: `no linear feature along most of it (${Math.round((100 * hit) / n)} %): mark it with tape, or slide it to one` });
+      : gateByCover(hit / n >= 0.6 ? { name: 'SL a linear feature', st: 'pass', reason: `${Math.round((100 * hit) / n)} % of it along ${g.label(top[0])}` }
+      : { name: 'SL a linear feature', st: 'warn', reason: `no linear feature along most of it (${Math.round((100 * hit) / n)} %): mark it with tape, or slide it to one` },
+        { read: n, of: n + nu, what: 'the SL' }, hit / (n + nu) < 0.6));
   }
   // the BOF sees the objective
   if (bof && obj && g.sight) {
     const bp = bof.pts[0];
-    const ps = [oc!, ...obj.pts].map((p) => sightP(bp, p, 2, 1.7)).filter((p): p is number => p !== null);
+    const objPts = [oc!, ...obj.pts];
+    const ps = objPts.map((p) => sightP(bp, p, 2, 1.7)).filter((p): p is number => p !== null);
     const seen = ps.filter((p) => p >= 0.5).length;
     out.rows.push(ps.length >= 3
-      ? { name: 'BOF sees the Obj', st: seen / ps.length >= 0.6 ? 'pass' : seen ? 'warn' : 'fail', reason: `${seen} of ${ps.length} points of the Obj likely in view from the BOF` }
+      ? gateByCover({ name: 'BOF sees the Obj', st: seen / ps.length >= 0.6 ? 'pass' : seen ? 'warn' : 'fail', reason: `${seen} of ${ps.length} points of the Obj likely in view from the BOF` },
+        { read: ps.length, of: objPts.length, what: 'the sight lines to the Obj' }, seen / objPts.length < 0.6)
       : { name: 'BOF sees the Obj', st: 'unchecked', reason: 'the ground between is not loaded' });
   }
   out.pending = g.pending();
@@ -1062,6 +1078,8 @@ export function detectTerrain(g: PlanGround, f: FitFrame, res: SolveResult, reci
   const mt = at('terrain.detect.mountain');
   const within = Number(mt.withinM) || 5000, rise = Number(mt.riseM) || 400;
   let lo = Infinity, hi = -Infinity, ne = 0;
+  // samples not read that could each have turned the reading (the plains fall-back below stands only with none)
+  const couldTurn: string[] = [];
   for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
     const w = off((i / 4) * within, (j / 4) * within);
     const e = g.elev(w.x, w.y);
@@ -1069,6 +1087,7 @@ export function detectTerrain(g: PlanGround, f: FitFrame, res: SolveResult, reci
     ne++; lo = Math.min(lo, e); hi = Math.max(hi, e);
   }
   if (ne >= 20 && hi - lo >= rise) return { kind: 'mountain', source: 'auto', why: `the ground within ${fmtM(within)} rises ${Math.round(hi - lo)} m` };
+  if (ne < 81) couldTurn.push(`${81 - ne} of 81 heights within ${fmtM(within)}`);
   // an obstacle in front
   const ob = at('terrain.detect.obstacle');
   const obCls = new Set<number>(ob.classes ?? [20, 21, 22, 24, 25]);
@@ -1094,6 +1113,8 @@ export function detectTerrain(g: PlanGround, f: FitFrame, res: SolveResult, reci
       if (k) { lines++; if (hit) hits++; }
     }
     known += lines;
+    // every line not read taken as an obstacle line: would it be an obstacle in front?
+    if (lines < 9 && (hits + 9 - lines) / 9 >= (Number(ob.share) || 0.5)) couldTurn.push(`${9 - lines} of 9 lines in front`);
     if (lines >= 5 && hits / lines >= (Number(ob.share) || 0.5)) {
       const top = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0];
       return { kind: 'obstacle', source: 'auto', why: `${top ? g.label(top[0]) : 'an obstacle'} in front of ${hits} of ${lines} points along the front, inside ${fmtM(reach)}` };
@@ -1112,8 +1133,13 @@ export function detectTerrain(g: PlanGround, f: FitFrame, res: SolveResult, reci
   }
   known += n;
   if (n >= 20 && sand / n >= (Number(de.share) || 0.5)) return { kind: 'desert', source: 'auto', why: `${Math.round((100 * sand) / n)} % of the ground within ${fmtM(dw)} is bare, sand or dunes` };
+  // every point not read taken as sand: would it be desert?
+  if (n < 81 && (sand + 81 - n) / 81 >= (Number(de.share) || 0.5)) couldTurn.push(`${81 - n} of 81 points within ${fmtM(dw)}`);
   // no class sample read yet (elevation alone cannot tell plains from an obstacle or desert): not known, never a Pass
   if (!known) return null;
+  // plains is what is left when nothing else was found: on a sparse read it is an assumption, said so (the dock and
+  // Check my plan show an assumed kind as such, never as read)
+  if (couldTurn.length) return { kind: 'plains', source: 'assumed', why: `the ground is not read in full (${couldTurn.join('; ')} not read): mountains, an obstacle or desert not ruled out` };
   const mtw = at('terrain.detect.mountain');
   return { kind: 'plains', source: 'auto', why: `no mountain relief (${Number(mtw.riseM) || 400} m rise within ${fmtM(Number(mtw.withinM) || 5000)}), obstacle in front or desert found round it` };
 }
