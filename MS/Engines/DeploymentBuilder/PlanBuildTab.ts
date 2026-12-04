@@ -37,7 +37,8 @@ import nightMarchDoctrine from '../../Data/NightMarchDoctrine.json';
 import { nmRulesFrom } from '../NightMarch/NightMarchRead';
 import ocokaDoctrine from '../../Data/OcokaDoctrine.json';
 import { doctrineAt, validateRecipe, validateFamilies, type Recipe, type DoctrineSet } from './PlanRecipes';
-import { solveRecipe, toPlanDocument, planText, detailLines, type SolveResult, type CheckState, type SlotResult, type Check, type XY } from './PlanSolve';
+import { solveRecipe, toPlanDocument, planText, detailLines, type SolveResult, type CheckState, type SlotResult, type Check, type XY, type EvAt } from './PlanSolve';
+import { BASIS_WORD, belowWhy, coverText, differs, evidenceLines, evidenceOf, fittedAgainst, rankWhy } from './PlanEvidence';
 import { withMoves, triggerLines, enemyStartWords, type WhatIfResult } from './PlanWhatIf';
 import { fitLayout, frontNudges, nextBestSpot, rankFits, scoreRowState, SCORE_ROWS, toLocal, toWorld, type FitFrame, type FittedLayout, type FitLayoutInput } from './PlanFit';
 import { facePoint, frontPoint, frontValid, simplifyFront, type EnFront, type EnFrontKind } from './PlanEnFront';
@@ -426,7 +427,13 @@ export class PlanBuildTab {
   private _ambushFrom: XY[] = [];
   private _noteNext = '';
   /** Check step: this plan, or every layout of the family fitted at the same spot. */
-  private _checkView: 'plan' | 'compare' = 'plan';
+  private _checkView: 'plan' | 'compare' | 'evidence' = 'plan';
+  /** Compare's What differs (D2): on, and the two layouts it sets side by side (indexes in the ranked list). */
+  private _cmpDiff = false;
+  private _cmpPick: [number, number] = [0, 1];
+  /** The places the Evidence view and Compare can light on the map, by key (filled as the Check step renders). */
+  private _evAt = new Map<string, { at: EvAt; frame: FitFrame | null }>();
+  private _hlTimer: ReturnType<typeof setTimeout> | null = null;
   private _compare: Fitted[] | null = null;
   /** The last fit's routes kept on the map after the placement (Check step). */
   private _routesShown = false;
@@ -595,6 +602,7 @@ export class PlanBuildTab {
     this._host = host;
     this._box.addEventListener('click', this._onClick);
     this._box.addEventListener('change', this._onChange);
+    this._box.addEventListener('mouseover', this._onHover);
     this._aside = host.aside?.() ?? null;
     this._aside?.addEventListener('click', this._onClick);
   }
@@ -666,6 +674,8 @@ export class PlanBuildTab {
     this._removeNote();
     this._box.removeEventListener('click', this._onClick);
     this._box.removeEventListener('change', this._onChange);
+    this._box.removeEventListener('mouseover', this._onHover);
+    if (this._hlTimer) clearTimeout(this._hlTimer);
     this._box.innerHTML = '';
     this._aside?.removeEventListener('click', this._onClick);
     if (this._aside) this._aside.innerHTML = '';
@@ -1662,6 +1672,62 @@ export class PlanBuildTab {
   }
 
   // ── actions ──────────────────────────────────────────────────────────────────────────────────────────────────
+  /** Hovering a Compare cell or an Evidence row's On map lights its ground (no zoom; a click zooms). */
+  private _onHover = (e: MouseEvent): void => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pbmap]');
+    if (t?.dataset.pbmap) this._highlight(t.dataset.pbmap, false);
+  };
+
+  /** A place the Evidence view or Compare points to, registered for the map under a short key. */
+  private _mapKey(at: EvAt | null | undefined, frame: FitFrame | null): string | null {
+    if (!at || !at.pts.length || (at.frame === 'plan' && !frame)) return null;
+    const k = `m${this._evAt.size}`;
+    this._evAt.set(k, { at, frame });
+    return k;
+  }
+
+  /**
+   * Light the ground a check is about (yellow, over the plan) for a few seconds; `zoom` also brings it into view. Plan
+   * metres go through the fit's frame; world points are Web Mercator already.
+   */
+  private _highlight(key: string, zoom: boolean): void {
+    const hit = this._evAt.get(key);
+    const layer = this._layerOn();
+    if (!hit || !layer) return;
+    layer.graphics.removeMany(layer.graphics.filter((g) => g.attributes?.kind === 'evhl').toArray());
+    const w = hit.at.pts.map((p) => (hit.at.frame === 'plan' ? toWorld(hit.frame!, p) : p));
+    const gold: [number, number, number] = [255, 210, 122];
+    const gs: Graphic[] = [];
+    let geom: Polygon | Polyline | Point;
+    if (hit.at.kind === 'area' && w.length >= 3) {
+      geom = new Polygon({ rings: [[...w.map((p) => [p.x, p.y]), [w[0].x, w[0].y]]], spatialReference: MERC });
+      gs.push(new Graphic({ geometry: geom, symbol: new SimpleFillSymbol({ color: [...gold, 0.16], outline: { color: [...gold, 1], width: 3 } }), attributes: { kind: 'evhl' } }));
+    } else if (hit.at.kind === 'line' && w.length >= 2) {
+      geom = new Polyline({ paths: [w.map((p) => [p.x, p.y])], spatialReference: MERC });
+      gs.push(new Graphic({ geometry: geom, symbol: new SimpleLineSymbol({ color: [20, 24, 29, 0.85], width: 8 }), attributes: { kind: 'evhl' } }));
+      gs.push(new Graphic({ geometry: geom, symbol: new SimpleLineSymbol({ color: [...gold, 1], width: 4 }), attributes: { kind: 'evhl' } }));
+    } else {
+      geom = new Point({ x: w[0].x, y: w[0].y, spatialReference: MERC });
+      gs.push(new Graphic({ geometry: geom, symbol: new SimpleMarkerSymbol({ style: 'circle', size: 22, color: [0, 0, 0, 0], outline: { color: [...gold, 1], width: 3 } }), attributes: { kind: 'evhl' } }));
+    }
+    if (hit.at.label) {
+      const c = w.reduce((a, p) => ({ x: a.x + p.x / w.length, y: a.y + p.y / w.length }), { x: 0, y: 0 });
+      gs.push(new Graphic({ geometry: new Point({ x: c.x, y: c.y, spatialReference: MERC }), symbol: new TextSymbol({ text: hit.at.label, color: [...gold, 1], haloColor: [20, 24, 29], haloSize: 2, yoffset: 16, font: { size: 11, weight: 'bold' } }), attributes: { kind: 'evhl' } }));
+    }
+    layer.addMany(gs);
+    if (this._hlTimer) clearTimeout(this._hlTimer);
+    this._hlTimer = setTimeout(() => {
+      this._hlTimer = null;
+      const l = this._layer;
+      if (l) l.graphics.removeMany(l.graphics.filter((g) => g.attributes?.kind === 'evhl').toArray());
+    }, zoom ? 12000 : 6000);
+    if (zoom) {
+      const view = this._host.view() as any;
+      const target = geom.type === 'point' ? geom : geom.extent?.clone().expand(2.5);
+      if (view?.goTo && target) view.goTo(geom.type === 'point' ? { target, scale: Math.min(view.scale ?? 25000, 25000) } : target).catch(() => undefined);
+    }
+  }
+
   private _onClick = (e: MouseEvent): void => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pb]');
     if (!t) return;
@@ -1783,9 +1849,19 @@ export class PlanBuildTab {
       case 'opts': this._optsOpen = !this._optsOpen; break;
       case 'opt': this._setOpt(val, t.dataset.v ?? ''); return;
       case 'checkView':
-        this._checkView = val === 'compare' ? 'compare' : 'plan';
+        this._checkView = val === 'compare' ? 'compare' : val === 'evidence' ? 'evidence' : 'plan';
         if (this._checkView === 'compare' && !this._compare) { this._startCompare(); return; }
         break;
+      case 'cmpDiff': this._cmpDiff = !this._cmpDiff; break;
+      case 'cmpA': case 'cmpB': {
+        const i = Number(val);
+        if (!Number.isFinite(i)) break;
+        if (act === 'cmpA') this._cmpPick = [i, this._cmpPick[1] === i ? this._cmpPick[0] : this._cmpPick[1]];
+        else this._cmpPick = [this._cmpPick[0] === i ? this._cmpPick[1] : this._cmpPick[0], i];
+        break;
+      }
+      case 'evMap': this._highlight(val, true); return;
+      case 'copyEvidence': void this._copyEvidence(); return;
       case 'compareRun': this._startCompare(); return;
       case 'routes': this._toggleRoutes(); break;
       case 'useLayout':
@@ -4076,10 +4152,99 @@ export class PlanBuildTab {
 
   private _stepCheck(): string {
     const fam = this._families.find((f) => f.id === this._familyId);
-    const toggle = this._famIds(fam).length > 1
-      ? `<div class="pb-subtabs">${seg([{ on: this._checkView === 'plan', label: 'This plan', data: 'checkView:plan' }, { on: this._checkView === 'compare', label: 'Compare layouts', data: 'checkView:compare' }], { sm: true })}</div>`
-      : '';
-    return toggle + (this._checkView === 'compare' && toggle ? this._compareView() : this._planChecks());
+    const many = this._famIds(fam).length > 1;
+    this._evAt.clear();
+    // Evidence (review of 4 Dec 2026, item 3; the user's pick: its own tab, the ledger and these rows stay as they are)
+    const toggle = `<div class="pb-subtabs">${seg([
+      { on: this._checkView === 'plan', label: 'This plan', data: 'checkView:plan' },
+      ...(many ? [{ on: this._checkView === 'compare', label: 'Compare layouts', data: 'checkView:compare' }] : []),
+      { on: this._checkView === 'evidence', label: 'Evidence', data: 'checkView:evidence', title: 'Each check taken apart: what the map shows, the rule that gave its status, what is assumed, what to check on the ground' },
+    ], { sm: true })}</div>`;
+    if (this._checkView === 'evidence') return toggle + this._evidenceView();
+    return toggle + (this._checkView === 'compare' && many ? this._compareView() : this._planChecks());
+  }
+
+  /** The fit the shown result came from (its frame turns plan metres into the map), else null (geometry only). */
+  private _resultFit(): Fitted | null {
+    return this._lastFit && this._result === this._lastFit.res ? this._lastFit : null;
+  }
+
+  /** What a fit was laid against, in words (Compare's Assumed row, the Evidence view's head). */
+  private _against(f: Fitted): string[] {
+    const doc = this._doc;
+    return fittedAgainst(f, {
+      terrain: (k) => terrainLabel(doc, k as TerrainKind),
+      echelon: (e) => echelonLabel(doc, e),
+      enemyType: (t) => String((planDoctrine as any).enemy?.types?.[t]?.label ?? t),
+    });
+  }
+
+  /** One check taken apart (style B, two columns): Data beside Rule, then Assumed, Check on Gr and Fix. */
+  private _evRow(c: Check, frame: FitFrame | null, name = c.name): string {
+    const e = evidenceOf(c);
+    const key = this._mapKey(e.at, frame);
+    const word = c.word ?? WORD[c.st];
+    const cov = e.cover ? `<span class="pb-ev-cov" title="${esc(`${e.cover.read} of ${e.cover.of} samples had data`)}"><i><b style="width:${Math.round((100 * e.cover.read) / Math.max(1, e.cover.of))}%"></b></i>${esc(coverText(e.cover))}</span>` : '';
+    const li = (a: string[]) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const rules = e.rule.length
+      ? `<ul>${e.rule.map((r) => `<li>${esc(r.t)}${r.ref ? ` <span class="pb-ev-src">· ${esc(r.ref)}</span>` : ''}${r.b ? `<span class="pb-ev-b pb-ev-b-${esc(r.b)}" title="${esc(BASIS_WORD[r.b] ?? r.b)}">${esc(r.b)}</span>` : ''}</li>`).join('')}</ul>`
+      : '<p class="pb-ev-none">No rule recorded for this row.</p>';
+    const strip = (k: string, cls: string, a: string[], chip: (x: string) => string) => (a.length ? `<div class="pb-ev-strip"><span class="pb-ev-k ${cls}">${k}</span>${a.map(chip).join('')}</div>` : '');
+    return `<div class="pb-ev">
+      <div class="pb-ev-h">${pillHtml(c.st, c.word)}<span class="pb-ev-n">${esc(name)}</span>${key ? `<button type="button" class="pb-ev-map" data-pb="evMap:${key}" data-pbmap="${key}" title="Show on the map${e.at?.label ? `: ${esc(e.at.label)}` : ''}">On map</button>` : ''}</div>
+      <div class="pb-ev-x">${esc(c.reason)}</div>
+      ${e.split ? `<div class="pb-ev-cols">
+        <div><div class="pb-ev-k">Data ${cov}</div>${li(e.data)}${e.src ? `<div class="pb-ev-src">${esc(e.src)}</div>` : ''}</div>
+        <div><div class="pb-ev-k">Rule <span class="pb-ev-src">that gave ${esc(word)}</span></div>${rules}</div>
+      </div>` : '<p class="pb-ev-none">One line: not taken apart yet. The line holds the data and the rule together.</p>'}
+      ${strip('Assumed', '', e.assumed, (x) => `<span class="pb-ev-chip">${esc(x)}</span>`)}
+      ${strip('Check on Gr', 'pb-ev-k-v', e.verify, (x) => `<span class="pb-ev-chip pb-ev-chip-v">☐ ${esc(x)}</span>`)}
+      ${strip('Fix', 'pb-ev-k-f', e.fix, (x) => `<span class="pb-ev-fix">${esc(x)}</span>`)}
+    </div>`;
+  }
+
+  /** The Evidence view: every check of the plan shown, taken apart, worst first; the posns' own checks after. */
+  private _evidenceView(): string {
+    const res = this._result;
+    if (!res) return '<p class="pb-p pb-dim">No plan yet.</p>';
+    const f = this._resultFit();
+    const frame = f?.frame ?? null;
+    const against = f ? this._against(f) : ['Geometry only: the ground is not read (place the plan, or rest it on the map, with terrain data)'];
+    const split = res.rows.filter((r) => r.ev).length;
+    const posns = res.slots.flatMap((sl) => sl.checks.filter((c) => c.ev || c.st !== 'pass').map((c) => ({ c, name: `${sl.label}: ${c.name}` })));
+    return `
+      <div class="pb-sum">Evidence <span class="pb-dim">(${split} of ${res.rows.length} checks taken apart so far; the rest show their one line)</span></div>
+      <div class="pb-ev-against"><span class="pb-ev-k">Fitted against</span>${against.map((x) => `<span class="pb-ev-chip">${esc(x)}</span>`).join('')}</div>
+      <div class="pb-actions">${btn('Copy as Text', 'copyEvidence', { sm: true, icon: 'copy' })}</div>
+      ${worstFirst(res.rows).map((c) => this._evRow(c, frame)).join('')}
+      ${posns.length ? `<div class="pb-sum">Posns</div>${worstFirst(posns.map((x) => ({ ...x, st: x.c.st }))).map((x) => this._evRow(x.c, frame, x.name)).join('')}` : ''}
+      <p class="pb-p pb-dim">Basis: ${Object.entries(BASIS_WORD).map(([k, v]) => `<b>${k}</b> ${esc(v)}`).join(' · ')}.</p>`;
+  }
+
+  /** The Evidence view as text (its own Copy as Text; the plan's Copy as Text stays as it is). */
+  private async _copyEvidence(): Promise<void> {
+    const res = this._result;
+    if (!res) return;
+    const f = this._resultFit();
+    const L: string[] = [`EVIDENCE: ${res.recipe.name}`, ...(f ? this._against(f).map((x) => `  ${x}`) : ['  Geometry only: the ground not read']), ''];
+    for (const c of worstFirst(res.rows)) L.push(`  ${c.name.padEnd(22)} ${(c.word ?? WORD[c.st]).padEnd(12)} ${c.reason}`, ...evidenceLines(c), '');
+    for (const sl of res.slots) for (const c of sl.checks.filter((x) => x.ev)) L.push(`  ${`${sl.label}: ${c.name}`.padEnd(22)} ${(c.word ?? WORD[c.st]).padEnd(12)} ${c.reason}`, ...evidenceLines(c), '');
+    const list = this._compare;
+    if (list && list.length > 1) {
+      L.push('COMPARE (the same spot)');
+      rankWhy(list).forEach((r, i) => L.push(`  ${r.place.padEnd(5)} ${String(LAYOUT_LABEL[list[i].recipe.layout] ?? list[i].recipe.layout).padEnd(16)} ${r.counts}: ${r.why}`));
+    }
+    L.push('', `Basis: ${Object.entries(BASIS_WORD).map(([k, v]) => `${k} ${v}`).join('; ')}`);
+    const text = L.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      this._msg = 'Evidence copied to the clipboard.';
+      this._fallbackText = null;
+    } catch {
+      this._msg = 'The clipboard is not available here: select the text below and copy it.';
+      this._fallbackText = text;
+    }
+    this._render();
   }
 
   /** Every layout of the family side by side at the same spot: the score card's rows, the score, a preview each. */
@@ -4097,20 +4262,70 @@ export class PlanBuildTab {
     const attack = list[0].recipe.task === 'attack';
     const fpill = (v: number) => `<span class="pb-pill pb-${v >= 0.75 ? 'pass' : v >= 0.4 ? 'warn' : 'fail'}">${Math.round(v * 100)}</span>`;
     const head = list.map((f, i) => `<th>${i === 0 ? '★ ' : ''}${esc(LAYOUT_LABEL[f.recipe.layout] ?? f.recipe.layout)}</th>`).join('');
+    // a cell lights the ground of its worst row that knows where it is
+    const cellMap = (f: Fitted, rows: Check[]): string => {
+      const r = worstFirst(rows.filter((x) => x.st !== 'pass' && x.ev?.at))[0];
+      const k = r ? this._mapKey(r.ev!.at, f.frame) : null;
+      return k ? ` class="pb-cmp-map" data-pb="evMap:${k}" data-pbmap="${k}"` : '';
+    };
+    const ranks = rankWhy(list);
+    const rank = `<tr class="pb-cmp-rk"><td>Rank</td>${ranks.map((r) => `<td class="pb-cmp-why"><b>${esc(r.place)}</b> <span class="pb-dim">${esc(r.counts)}</span><small>${esc(r.why)}</small></td>`).join('')}</tr>`;
+    // what every layout was fitted against once, across the table; what only some were, under each
+    const ags = list.map((f) => this._against(f));
+    const common = ags[0].filter((x) => ags.every((a) => a.includes(x)));
+    const own = ags.map((a) => a.filter((x) => !common.includes(x)));
+    const assumed = `<tr class="pb-cmp-as"><td>Assumed</td><td class="pb-cmp-why" colspan="${list.length}"><small>${common.length ? `All: ${esc(common.join(' · '))}` : 'Each its own, below'}</small></td></tr>${own.some((o) => o.length) ? `<tr class="pb-cmp-as"><td>This layout only</td>${own.map((o) => `<td class="pb-cmp-why"><small>${o.length ? esc(o.join(' · ')) : '—'}</small></td>`).join('')}</tr>` : ''}`;
+    if (this._cmpDiff && list.length > 1) return this._compareDiff(list);
     const small = SMALL_TASKS.includes(list[0].recipe.task) || list[0].recipe.task === 'crossing' || list[0].recipe.task === 'advance';
     // an ambush, patrol or recce: its own rows side by side (hover a cell for its reason)
-    const smallRows = () => [...new Set(list.flatMap((f) => f.res.rows.map((r) => r.name)))].map((name) => `<tr><td>${esc(name)}</td>${list.map((f) => { const r = f.res.rows.find((x) => x.name === name); return r ? `<td title="${esc(r.reason)}">${pillHtml(r.st, r.word)}</td>` : '<td>—</td>'; }).join('')}</tr>`).join('');
+    const smallRows = () => [...new Set(list.flatMap((f) => f.res.rows.map((r) => r.name)))].map((name) => `<tr><td>${esc(name)}</td>${list.map((f) => { const r = f.res.rows.find((x) => x.name === name); return r ? `<td title="${esc(r.reason)}"${cellMap(f, [r])}>${pillHtml(r.st, r.word)}</td>` : '<td>—</td>'; }).join('')}</tr>`).join('');
     const rows = small ? smallRows() : attack
       ? (list[0].fit.attack?.factors ?? []).map((fa) => `<tr><td>${esc(fa.label)} <span class="pb-dim">×${fa.w}</span></td>${list.map((f) => { const x = f.fit.attack?.factors.find((y) => y.key === fa.key); return x ? `<td title="${esc(x.reason)}">${fpill(x.v)}</td>` : '<td>—</td>'; }).join('')}</tr>`).join('')
-      : SCORE_ROWS.map((s) => `<tr><td>${esc(s.label)} <span class="pb-dim">${W[s.key] != null ? `×${W[s.key]}` : ''}</span></td>${list.map((f) => `<td>${pill(scoreRowState(f.res.rows, s.rows))}</td>`).join('')}</tr>`).join('');
+      : SCORE_ROWS.map((s) => `<tr><td>${esc(s.label)} <span class="pb-dim">${W[s.key] != null ? `×${W[s.key]}` : ''}</span></td>${list.map((f) => { const hit = f.res.rows.filter((r) => s.rows.includes(r.name)); return `<td title="${esc(hit.map((r) => `${r.name}: ${r.reason}`).join('\n'))}"${cellMap(f, hit)}>${pill(scoreRowState(f.res.rows, s.rows))}</td>`; }).join('')}</tr>`).join('');
     const score = `<tr><td title="${esc(FIT_INDEX_TIP)}"><b>Fit index</b></td>${list.map((f) => `<td><b>${f.fit.score}</b></td>`).join('')}</tr>`;
     const fw = `<tr><td>Fail · warn</td>${list.map((f) => `<td>${f.fit.fails} · ${f.fit.warns}</td>`).join('')}</tr>`;
     const pv = `<tr><td></td>${list.map((f) => `<td class="pb-cmp-pv">${this._preview(f.res, 110)}</td>`).join('')}</tr>`;
     const use = `<tr><td></td>${list.map((f) => `<td>${this._chip(baseId(f.recipe.id) === this._recipeId && !this._auto, 'Use', `useLayout:${baseId(f.recipe.id)}`)}</td>`).join('')}</tr>`;
     return `
       <div class="pb-sum">${attack ? 'Left against right, frontal for reference' : 'Every layout fitted at the same spot'} <span class="pb-dim">(ranked: fewest fails, then warnings, then the fit index, not a probability; ${small ? 'hover a cell for its reason' : `weights E, PlanDoctrine.${attack ? 'attack.compareWeights; hover a cell for its reason' : 'scoreWeights'}`})</span></div>
-      <div class="pb-cmp"><table class="pb-t"><tr><th></th>${head}</tr>${pv}${rows}${score}${fw}${use}</table></div>
+      <div class="pb-actions">${btn('What differs', 'cmpDiff', { sm: true, title: 'Two layouts side by side: only the checks they disagree on, why one ranks above the other, and what each assumed' })}</div>
+      <div class="pb-cmp"><table class="pb-t"><tr><th></th>${head}</tr>${pv}${rank}${rows}${score}${fw}${assumed}${use}</table></div>
+      <div class="pb-dim pb-p">Rank: the rule that placed each layout (fewest fails, then warns, then the Fit index, and the books' ordering rules). A coloured cell lights its ground on the map; a click zooms to it.</div>
       <div class="pb-actions">${btn('Compare again', 'compareRun', { sm: true })}</div>`;
+  }
+
+  /** Compare's What differs (D2): two layouts, only the checks they disagree on, why the order, what each assumed. */
+  private _compareDiff(list: Fitted[]): string {
+    const n = list.length;
+    let [ia, ib] = this._cmpPick;
+    if (ia >= n) ia = 0;
+    if (ib >= n || ib === ia) ib = ia === 0 ? 1 : 0;
+    const name = (i: number) => String(LAYOUT_LABEL[list[i].recipe.layout] ?? list[i].recipe.layout);
+    const ord = rankWhy(list);
+    const pick = (act: string, on: number, off: number) => seg(list.map((_, i) => ({ on: i === on, label: `${ord[i].place} ${name(i)}`, data: `${act}:${i}`, ...(i === off && { title: 'Set on the other side' }) })), { sm: true });
+    const A = list[ia], B = list[ib];
+    const d = differs(A.res.rows, B.res.rows);
+    const same = new Set([...A.res.rows, ...B.res.rows].map((r) => r.name)).size - d.length;
+    const cell = (r: Check | null) => (r ? `<td title="${esc(r.reason)}">${pillHtml(r.st, r.word)}<div class="pb-cmp-r">${esc(r.reason)}</div></td>` : '<td class="pb-dim">—</td>');
+    const rowsHtml = d.map((x) => {
+      const at = worstFirst([x.a, x.b].filter((r): r is Check => !!r && r.st !== 'pass' && !!r.ev?.at))[0];
+      const f = at === x.a ? A : B;
+      const k = at ? this._mapKey(at.ev!.at, f.frame) : null;
+      return `<tr${k ? ` class="pb-cmp-map" data-pb="evMap:${k}" data-pbmap="${k}"` : ''}><td>${esc(x.name)}</td>${cell(x.a)}${cell(x.b)}</tr>`;
+    }).join('');
+    const [iu, il] = ia < ib ? [ia, ib] : [ib, ia];
+    const why = `${name(iu)} ranks above ${name(il)}. ${name(il)}: ${belowWhy(list[iu], list[il])}.`;
+    const aa = this._against(A), ab = this._against(B);
+    const sameAss = aa.join('|') === ab.join('|');
+    return `
+      <div class="pb-actions">${btn('Back to the table', 'cmpDiff', { sm: true })}</div>
+      <div class="pb-sum">What differs</div>
+      ${row('This', pick('cmpA', ia, ib))}
+      ${row('With', pick('cmpB', ib, ia))}
+      <div class="pb-dim pb-p">${d.length} of ${d.length + same} checks differ; the ${same} the same are hidden.</div>
+      <div class="pb-cmp"><table class="pb-t pb-cmp-diff"><tr><th>Check</th><th>${esc(name(ia))}</th><th>${esc(name(ib))}</th></tr>${rowsHtml || '<tr><td colspan="3" class="pb-dim">No check differs.</td></tr>'}</table></div>
+      <div class="pb-ev-against"><span class="pb-ev-k">Why the order</span><span>${esc(why)}</span></div>
+      <div class="pb-ev-against"><span class="pb-ev-k">Assumed</span><span>${sameAss ? `The same for both (${esc(aa.join(' · '))}): nothing assumed decides between them.` : `${esc(name(ia))}: ${esc(aa.join(' · '))}. ${esc(name(ib))}: ${esc(ab.join(' · '))}.`}</span></div>`;
   }
 
   private _planChecks(): string {

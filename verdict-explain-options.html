@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verdicts that explain themselves</title>
+<!--
+  PAMS8 mockup for approval, 4 Dec 2026: review items 3 and 4.
+    3. Separate what the data says, which rule gave the status, what is assumed and what to check on the ground.
+    4. Compare layouts with the reason for the ranking, what differs, the assumptions, and the decisive ground on the map.
+  Surfaces: the Intelligent Deployment dock's opened ledger row (PlanBuildTab._dockHtml / ledgerRow), its Compare view
+  (_compareView), the Ground Guide's Ground Detail G tab, Copy as Text. The cursor cards do NOT change.
+  Colours and sizes are GroundGuideTokens.ts (TONE, SURFACE, TEXT, LINE): no new hex for verdicts.
+  Every figure, page and distance here is a SAMPLE to show the layout, not a reading.
+  One self-contained file: no network, no build.
+-->
+<style>
+:root{
+  --font:system-ui,'Segoe UI',Arial,sans-serif;
+  --s-ring:#14181d;--s-card:#1b1f25;--s-strip:#20262e;--s-raised:#222830;--s-head:#262d36;
+  --t-strong:#f7f8fa;--t-main:#f1f3f6;--t-label:#c3cbd3;--t-soft:#b8c1ca;
+  --l-hair:rgba(255,255,255,.14);--l-soft:rgba(255,255,255,.1);--accent:#8ec1ea;
+  --go:#2fa862;--go-t:#74dca3;--wn:#ee8a1f;--wn-t:#ffb46b;--no:#e5484d;--no-t:#ff8a8d;--ck:#7f8893;--ck-t:#c3cbd3;
+  --pg:#121519;--pg-t:#d5dbe3;--pg-m:#9aa4af;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--pg);color:var(--pg-t);font:400 14.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+.pg{max-width:1320px;margin:0 auto;padding:36px 28px 90px}
+h1{font-size:26px;line-height:1.2;font-weight:700;margin:0 0 8px;color:#f1f3f6}
+h2{font-size:19px;font-weight:650;margin:56px 0 6px;color:#f1f3f6}
+h3{font-size:15px;font-weight:650;margin:0 0 6px;color:#f1f3f6}
+p{margin:0 0 10px;max-width:80ch}
+.lede{color:var(--pg-m);font-size:15px}
+.mut{color:var(--pg-m)}
+code{font:12.5px/1.4 Consolas,monospace;color:#c9d6e3;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px}
+ul.pts{margin:6px 0 0;padding-left:18px;max-width:80ch}
+ul.pts li{margin:3px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;color:#121519;background:var(--accent);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.grey{background:#3a424c;color:#dfe4ea}
+
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0 14px}
+.ctl .grp{display:flex;align-items:center;gap:8px}
+.ctl .lb{font-size:13px;color:var(--pg-m)}
+.seg{display:inline-flex;border:1px solid var(--l-hair);border-radius:7px;overflow:hidden;background:#1b1f25}
+.seg button{appearance:none;border:0;background:none;color:#c3cbd3;font:600 13px/1 var(--font);padding:8px 12px;cursor:pointer;border-left:1px solid var(--l-soft)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:#232a33;color:#f1f3f6}
+.seg button[aria-pressed="true"]{background:#2a3644;color:#f7f8fa;box-shadow:inset 0 -2px 0 var(--accent)}
+
+/* layout of a section: the surface beside the map */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:26px;align-items:start}
+@media (max-width:1100px){.row2{grid-template-columns:1fr}}
+.panel{background:#171b20;border:1px solid var(--l-soft);border-radius:12px;padding:18px}
+.cap{font-size:13px;color:var(--pg-m);margin-top:8px}
+
+/* the dock, as live (.pb-card docked) */
+.dock{background:var(--s-card);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:var(--t-main);font:400 13.5px/1.42 var(--font);overflow:hidden;font-variant-numeric:tabular-nums}
+.dock-h{display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--s-head);border-bottom:1px solid var(--l-soft)}
+.dock-h .t{font-weight:700;font-size:15px}
+.dock-h .ctx{font-size:12px;color:var(--t-label)}
+.dock-h .tl{margin-left:auto;display:flex;gap:10px;font-size:12.5px}
+.dock-h .tl b{margin:0 3px}
+.c-fail{color:var(--no-t)}.c-warn{color:var(--wn-t)}.c-pass{color:var(--go-t)}.c-unchecked{color:var(--ck-t)}
+.lr{padding:10px 16px 11px;border-top:1px solid rgba(255,255,255,.08)}
+.lr:first-child{border-top:0}
+.lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vb{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border-radius:5px;font-size:12px;font-weight:750;white-space:nowrap}
+.vb.fail{background:rgba(229,72,77,.15);color:var(--no-t);box-shadow:inset 0 0 0 1px rgba(229,72,77,.55)}
+.vb.warn{background:rgba(238,138,31,.14);color:var(--wn-t);box-shadow:inset 0 0 0 1px rgba(238,138,31,.5)}
+.vb.pass{background:rgba(47,168,98,.14);color:var(--go-t);box-shadow:inset 0 0 0 1px rgba(47,168,98,.5)}
+.vb.unchecked{background:rgba(127,136,147,.16);color:var(--ck-t);box-shadow:inset 0 0 0 1px rgba(127,136,147,.5)}
+.vb.screen{background:rgba(142,193,234,.12);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(142,193,234,.45)}
+.lh .n{font-weight:700;font-size:15px}
+.lh .x{color:#dfe4ea;flex-basis:100%}
+.lr.dim .lh .n{font-weight:600;font-size:13.5px}
+.lr.dim .lh .x{color:var(--t-label);font-size:12.5px}
+.why{margin-top:6px;color:var(--t-soft);font-size:13px}
+.fix{margin:4px 0 0;padding-left:18px;font-size:13px}
+.k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-label);font-weight:700}
+.onmap{appearance:none;border:1px solid var(--l-hair);background:#232a33;color:#dfe4ea;border-radius:5px;font:600 12px/1 var(--font);padding:5px 8px;cursor:pointer;margin-left:auto}
+.onmap:hover,.onmap:focus-visible{border-color:var(--accent);color:#fff;outline:none}
+
+/* item 3 option A: labelled lines */
+.ll{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:13px}
+.ll .k{padding-top:2px}
+.ll ul{margin:0;padding-left:16px}
+.ll li{margin:1px 0}
+.src{color:var(--t-label);font-size:12px}
+.basis{display:inline-block;font:700 10.5px/1 var(--font);padding:2px 4px;border-radius:3px;margin-left:5px;vertical-align:1px;background:#2f3843;color:#dfe4ea}
+.basis.R{background:#1f3b2c;color:#9be3bb}.basis.E{background:#433418;color:#ffd27a}.basis.T{background:#1f3044;color:#a9d1f2}.basis.M{background:#2f3843;color:#dfe4ea}
+.cov{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t-label)}
+.cov i{display:inline-block;width:70px;height:6px;border-radius:3px;background:#39414b;overflow:hidden}
+.cov i b{display:block;height:100%;background:var(--accent)}
+.ll .fixk{color:var(--accent)}
+
+/* option B: two columns + strips */
+.tc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.tc>div{background:var(--s-strip);border-radius:7px;padding:8px 10px;font-size:13px}
+.tc ul{margin:4px 0 0;padding-left:16px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:12.5px}
+.chip{background:#262d36;border:1px dashed #5a6470;border-radius:12px;padding:2px 9px;color:#dfe4ea}
+.chip.v{border-style:solid;border-color:rgba(255,210,122,.45);color:#ffd27a}
+
+/* option C: chain */
+.chain{display:grid;grid-template-columns:1fr 22px 1fr 22px auto;align-items:stretch;margin-top:8px;font-size:13px}
+.chain>.box{background:var(--s-strip);border-radius:7px;padding:8px 10px}
+.chain>.arr{display:flex;align-items:center;justify-content:center;color:var(--t-label);font-size:16px}
+.chain>.st{display:flex;align-items:center;padding:0 4px}
+
+/* the map */
+.map{background:#0d0f12;border:1px solid var(--l-soft);border-radius:12px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map .ml{font:600 11px var(--font);fill:#dfe4ea}
+.map .hl{opacity:0;transition:opacity .15s}
+.map .hl.on{opacity:1;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.map .hl.on{animation:none}}
+.maplg{font-size:12px;color:var(--pg-m);padding:8px 12px;border-top:1px solid var(--l-soft)}
+
+/* Compare */
+.cmp{width:100%;border-collapse:collapse;font-size:13px;color:var(--t-main);background:var(--s-card);border-radius:10px;overflow:hidden}
+.cmp th,.cmp td{padding:7px 10px;border-top:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top}
+.cmp thead th{background:var(--s-head);border-top:0;font-size:13.5px}
+.cmp td:first-child{color:var(--t-label);white-space:nowrap}
+.cmp .rk td{background:#1f252c}
+.cmp .rk b{font-size:14px}
+.cmp .rk small{display:block;color:var(--t-label);font-size:12px;line-height:1.35;margin-top:2px}
+.cmp .as td{font-size:12px;color:var(--t-soft)}
+.cmp td.cell{cursor:pointer}
+.cmp td.cell:hover,.cmp td.cell.on{background:#26303a}
+.cmp .pick{color:var(--accent);font-size:11.5px;font-weight:700;margin-left:4px}
+.dif{display:grid;gap:8px}
+.dif .dr{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;align-items:start;background:var(--s-card);border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer}
+.dif .dr:hover,.dif .dr.on{background:#232b34}
+.dif .hd{background:none;cursor:default;font-weight:700;color:var(--t-label);padding-bottom:0}
+.dif .hd:hover{background:none}
+.sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+
+/* Ground Detail and cursor card */
+.gd{background:var(--s-card);border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:hidden;color:var(--t-main);font:400 13.5px/1.42 var(--font)}
+.gd-tabs{display:flex;background:var(--s-head);border-bottom:1px solid var(--l-soft)}
+.gd-tabs span{padding:8px 13px;font-weight:700;color:var(--t-label);font-size:13px}
+.gd-tabs span.on{color:#fff;box-shadow:inset 0 -2px 0 var(--accent)}
+.gd-a{padding:12px 16px;border-bottom:1px solid var(--l-soft);display:flex;gap:12px;align-items:center}
+.gd-a .big{font-size:20px;font-weight:800;color:var(--wn-t)}
+.gd-b{padding:10px 16px 14px}
+.cc{width:300px;background:var(--s-card);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;font-size:13px}
+.cc .v{font-weight:800;color:var(--wn-t);font-size:15px}
+
+pre.txt{background:#0f1215;border:1px solid var(--l-soft);border-radius:10px;padding:14px 16px;font:12.5px/1.5 Consolas,monospace;color:#d5dbe3;overflow-x:auto;white-space:pre}
+.note{border-left:3px solid var(--accent);padding:6px 12px;background:#161b21;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px;max-width:90ch}
+</style>
+</head>
+<body>
+<div class="pg">
+
+<h1>Verdicts that explain themselves</h1>
+<p class="lede">A mockup for review items 3 and 4. All figures are samples to show the layout, not readings.
+Pick one option from each part, or say what to change.</p>
+<div class="note"><b>Picked (5 Dec 2026) and built:</b> B, two columns, in its own <b>Evidence</b> tab of the Check step
+(the normal rows stay as they are); Part 2 not changed (the Ground Detail's G tab stays as it is); Part 3 both, D2 a
+toggle; on the map both (a row's button and a Compare cell's hover); labels Data / Rule / Assumed / Check on Gr / Fix.</div>
+<div class="note"><b>Unchanged:</b> the Ground Guide cursor card, the Platoon Guide halo and the dock's folded tally.
+The new lines appear only in <b>a ledger row you open</b>, the <b>Ground Detail (D)</b>, <b>Compare</b> and <b>Copy as
+Text / export</b>.</div>
+
+<!-- ════════════════════════ PART 1 ════════════════════════ -->
+<h2>1. One check row, opened in the dock's ledger <span class="tag">item 3</span></h2>
+<p class="mut">The example check changes the content; the style changes the layout. "Now" is today's row, for comparison.
+<b>On map</b> lights the ground the row is about.</p>
+<div class="ctl">
+  <div class="grp"><span class="lb">Check</span><div class="seg" id="segRow">
+    <button data-v="going" aria-pressed="true">Approach going (fail)</button>
+    <button data-v="obs">Observed fire (not checked)</button>
+    <button data-v="res">Reserve reach (screen)</button>
+  </div></div>
+  <div class="grp"><span class="lb">Style</span><div class="seg" id="segSty">
+    <button data-v="now">Now</button>
+    <button data-v="A" aria-pressed="true">A Labelled lines</button>
+    <button data-v="B">B Two columns</button>
+    <button data-v="C">C Chain</button>
+  </div></div>
+</div>
+<div class="row2">
+  <div>
+    <div class="dock">
+      <div class="dock-h"><span class="t">Coy Def · two up</span><span class="ctx">Plains · En Bn Mech · faces the threat</span>
+        <span class="tl"><span class="c-fail">✕<b>1</b>fail</span><span class="c-warn">!<b>2</b>warns</span><span class="c-pass">✓<b>11</b>pass</span><span class="c-unchecked">○<b>1</b>not checked</span></span></div>
+      <div id="rowOut"></div>
+      <div class="lr dim"><div class="lh"><span class="vb warn">! Warn</span><span class="n">Fields of fire</span><span class="x">B Coy sees 380 m of its front (wants 600 m)</span></div></div>
+      <div class="lr dim"><div class="lh"><span class="vb warn">! Warn</span><span class="n">Mines in time</span><span class="x">1 Pl lays 1.4 km in 9 h (wants 6 h)</span></div></div>
+    </div>
+    <div id="styNote" class="cap"></div>
+  </div>
+  <div class="map" id="map1"></div>
+</div>
+
+<!-- ════════════════════════ PART 2 ════════════════════════ -->
+<h2>2. Ground Guide: the Ground Detail's G tab <span class="tag">item 3</span></h2>
+<p class="mut">The same four parts for a verdict, in the style picked above. The cursor card stays as it is.</p>
+<div class="row2">
+  <div class="gd">
+    <div class="gd-tabs"><span class="on">G</span><span>R</span><span>O</span><span>T</span><span>B</span><span>C</span><span>K</span></div>
+    <div class="gd-a"><span class="big">SLOW-GO</span><span>Gr for Wheeled vehicles · ~38 % Sand inside · 92 % read</span></div>
+    <div class="gd-b" id="gdOut"></div>
+  </div>
+  <div>
+    <div class="k" style="margin-bottom:6px">Cursor card (unchanged)</div>
+    <div class="cc"><div class="v">SLOW-GO: Sand</div><div class="mut">Wheeled vehicles · D for detail</div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════ PART 3 ════════════════════════ -->
+<h2>3. Compare layouts <span class="tag">item 4</span></h2>
+<p class="mut">The table as today plus two new rows: <b>Rank</b> (the rule that decided the place) and <b>Assumed</b>.
+Hover or click a fail or warn cell to light its ground on the map. <b>What differs</b> keeps only the checks two
+layouts disagree on.</p>
+<div class="ctl">
+  <div class="grp"><span class="lb">View</span><div class="seg" id="segCmp">
+    <button data-v="table" aria-pressed="true">D1 Table with rank and assumed</button>
+    <button data-v="diff">D2 What differs</button>
+  </div></div>
+</div>
+<div class="row2">
+  <div id="cmpOut"></div>
+  <div class="map" id="map2"></div>
+</div>
+
+<!-- ════════════════════════ PART 4 ════════════════════════ -->
+<h2>4. Copy as Text and export <span class="tag">item 3 + 4</span></h2>
+<p class="mut">The same parts as text, every row, so a printed plan carries them.</p>
+<pre class="txt" id="txtOut"></pre>
+
+<h2>What you choose</h2>
+<ul class="pts">
+  <li><b>Part 1 style</b>: A Labelled lines, B Two columns or C Chain (it also sets Part 2 and the text).</li>
+  <li><b>Part 3 view</b>: D1, D2, or both (D2 as a toggle inside Compare).</li>
+  <li><b>On map</b>: a button on the row, hover on the cell, or both.</li>
+  <li>Label words: <i>Data / Rule / Assumed / Check on Gr / Fix</i>, or others you prefer.</li>
+</ul>
+
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const VB = { fail: '✕ Fail', warn: '! Warn', pass: '✓ Pass', unchecked: '○ Not checked', screen: '◇ Screen' };
+
+// ── sample rows ───────────────────────────────────────────────────────────────────────────────
+const ROWS = {
+  going: {
+    name: 'Approach going', st: 'fail', map: 'marsh',
+    now: { reason: 'the axis crosses NO-GO on foot (Marsh): turn it or plan the crossing',
+      why: 'Troops on foot cannot cross the marsh by night in the assault.', fix: ['Turn the axis round the marsh west (+600 m)', 'Plan the crossing: duckboards and guides'] },
+    headline: 'The axis crosses 340 m of Marsh, NO-GO on foot',
+    data: ['Axis SL to Obj 3.2 km, read every 50 m (64 points)', 'Marsh across it 1.9 to 2.2 km from the SL', '12 % SLOW-GO on foot; 22 % NO-GO for tanks'],
+    cover: [64, 64], src: '1:50k map class grid · 30 m elevation · terrain data of 2 Nov 2026',
+    rule: [{ t: 'Marsh is NO-GO on foot', ref: 'terrain rules, Dismounted', b: 'T' }, { t: 'Any NO-GO on the axis fails this check', ref: 'Plan Builder rule', b: 'M' }],
+    assumed: ['November going (dry)', 'The axis as drawn, not a route found on the ground'],
+    verify: ['Recce the marsh edge: a crossing on foot by night?'],
+    fix: ['Turn the axis round the marsh west (+600 m)', 'Plan the crossing: duckboards and guides'],
+  },
+  obs: {
+    name: 'Observed fire', st: 'unchecked', map: 'gap',
+    now: { reason: 'not checked in full: 88 % of the sight lines from the far side read, no ground within 2.5 km of the far bank sees the crossing places on that part; the rest has no ground data', why: 'The part not read could hold what this check looks for, so the part read cannot pass it.', fix: ['Pan or zoom so the ground loads and check again', 'Outside the terrain data: recce it on the ground'] },
+    headline: 'No observer found on the 88 % read; 6 sight lines not read',
+    data: ['42 of 48 sight lines from the far side read', 'None of the 42 sees the crossing places', 'The 6 not read lie 1.6 to 2.4 km east, outside the terrain data'],
+    cover: [42, 48], src: '30 m elevation + building density · terrain data of 2 Nov 2026',
+    rule: [{ t: 'Ground that sees the crossing places must lie inside the bridgehead', ref: 'IBB S46 para 24 c p 240', b: 'R' }, { t: 'A pass needs every sight line read', ref: 'coverage rule', b: 'M' }],
+    assumed: ['Sight is a chance from 30 m elevation, not a surveyed line of sight'],
+    verify: ['Look from the far bank east of the bridge site (the ground not read)'],
+    fix: ['Pan east so the ground loads, then check again'],
+  },
+  res: {
+    name: 'Reserve reach', st: 'screen', map: 'route',
+    now: { reason: 'C Coy to behind the farthest forward posn in 36 min on foot, straight line (wants 45 min); a straight-line screen only: the route and the going on it are not timed here', why: null, fix: [] },
+    headline: '36 min on the straight line, inside 45 min; the route is not timed',
+    data: ['C Coy to behind B Coy: 2.6 km on the straight line', '31 min on foot + 5 min to settle = 36 min'],
+    cover: null, src: 'map geometry only (no ground read)',
+    rule: [{ t: 'The reserve reaches the C Pen posns within 45 min', ref: 'PlanDoctrine cpen.wantMin', b: 'E' }, { t: 'A straight line is a screen, never a pass', ref: 'Plan Builder rule', b: 'M' }],
+    assumed: ['Straight line (the route is longer)', 'Foot 5 km/h, no climb, by day'],
+    verify: ['Walk the route to the C Pen posns and time it'],
+    fix: [],
+  },
+};
+const BASIS = { R: 'Pakistani book', U: 'US doctrine', T: 'terrain rules', M: 'method', E: 'decision, no book figure' };
+
+const pill = (st) => `<span class="vb ${st}">${VB[st]}</span>`;
+const basis = (b) => `<span class="basis ${b}" title="${esc(BASIS[b])}">${b}</span>`;
+const cov = (c) => c ? `<span class="cov"><i><b style="width:${(100 * c[0] / c[1]).toFixed(0)}%"></b></i>${Math.round(100 * c[0] / c[1])} % read</span>` : '';
+const list = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+const ruleLine = (r) => `${esc(r.t)} <span class="src">· ${esc(r.ref)}</span>${basis(r.b)}`;
+const btnMap = (m) => `<button class="onmap" data-map="${m}" type="button">On map</button>`;
+
+function body(r, sty) {
+  if (sty === 'A') return `<div class="ll">
+      <span class="k">Data</span><div>${list(r.data)}<div class="src">${esc(r.src)} ${cov(r.cover)}</div></div>
+      <span class="k">Rule</span><div>${r.rule.map((x) => `<div>${ruleLine(x)}</div>`).join('')}</div>
+      <span class="k">Assumed</span><div>${list(r.assumed)}</div>
+      <span class="k" style="color:#ffd27a">Check on Gr</span><div>${list(r.verify)}</div>
+      ${r.fix.length ? `<span class="k fixk">Fix</span><div>${list(r.fix)}</div>` : ''}
+    </div>`;
+  if (sty === 'B') return `<div class="tc">
+      <div><span class="k">What the map shows</span> ${cov(r.cover)}${list(r.data)}<div class="src">${esc(r.src)}</div></div>
+      <div><span class="k">Rule that gave ${esc(VB[r.st].slice(2))}</span><ul>${r.rule.map((x) => `<li>${ruleLine(x)}</li>`).join('')}</ul></div>
+    </div>
+    <div class="strip"><span class="k">Assumed</span>${r.assumed.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+    <div class="strip"><span class="k" style="color:#ffd27a">Check on Gr</span>${r.verify.map((x) => `<span class="chip v">☐ ${esc(x)}</span>`).join('')}</div>
+    ${r.fix.length ? `<div class="strip"><span class="k fixk">Fix</span>${r.fix.map((x) => `<span>${esc(x)}</span>`).join('<span class="mut">·</span>')}</div>` : ''}`;
+  // C chain
+  return `<div class="chain">
+      <div class="box"><span class="k">Data</span> ${cov(r.cover)}${list(r.data)}</div><div class="arr">→</div>
+      <div class="box"><span class="k">Rule</span>${r.rule.map((x) => `<div style="margin-top:3px">${ruleLine(x)}</div>`).join('')}</div><div class="arr">→</div>
+      <div class="st">${pill(r.st)}</div>
+    </div>
+    <div class="ll"><span class="k">Assumed</span><div>${esc(r.assumed.join('; '))}</div>
+      <span class="k" style="color:#ffd27a">Check on Gr</span><div>${esc(r.verify.join('; '))}</div>
+      ${r.fix.length ? `<span class="k fixk">Fix</span><div>${esc(r.fix.join('; '))}</div>` : ''}</div>`;
+}
+
+let rowId = 'going', sty = 'A', cmpView = 'table';
+function renderRow() {
+  const r = ROWS[rowId];
+  const nowPill = r.st === 'screen' ? pill('screen') : pill(r.st);
+  if (sty === 'now') {
+    $('#rowOut').innerHTML = `<div class="lr"><div class="lh">${nowPill}<span class="n">${esc(r.name)}</span><span class="x">${esc(r.now.reason)}</span></div>
+      ${r.now.why ? `<div class="why"><b>Why</b> ${esc(r.now.why)}</div>` : ''}${r.now.fix.length ? `<div class="why"><b>Fix</b></div><ul class="fix">${r.now.fix.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</div>`;
+    $('#styNote').textContent = 'Now: the data, the rule, the limit and the advice share one sentence; assumptions and the ground checks are listed elsewhere (Check my plan, Copy as Text).';
+  } else {
+    $('#rowOut').innerHTML = `<div class="lr"><div class="lh">${nowPill}<span class="n">${esc(r.name)}</span>${btnMap(r.map)}<span class="x">${esc(r.headline)}</span></div>${body(r, sty)}</div>`;
+    $('#styNote').textContent = { A: 'A: one labelled line each, top to bottom; the basis letter (R book, U US, T terrain rules, M method, E decision) on each rule.',
+      B: 'B: the facts and the rule side by side; assumptions as chips, ground checks as tick boxes.',
+      C: 'C: Data → Rule → status reads as a chain; assumptions and checks below in one line each.' }[sty];
+  }
+  renderGd(); renderTxt(); light('map1', sty === 'now' ? null : r.map);
+}
+
+// ── Ground Detail G ───────────────────────────────────────────────────────────────────────────
+const GD = {
+  name: 'Gr for Wheeled vehicles', st: 'warn', headline: 'SLOW-GO: Sand',
+  data: ['Area 1.2 km², 9 x 7 grid inside + every pixel of its edge', '~38 % of the area is Sand; no NO-GO', 'Nearest NO-GO: Marsh 420 m NE'],
+  cover: [92, 100], src: '1:50k map class grid · terrain data of 2 Nov 2026',
+  rule: [{ t: 'Sand is SLOW-GO for Wheeled vehicles', ref: 'terrain rules, Wheeled', b: 'T' }],
+  assumed: ['Wheeled vehicles, from the symbol (mobility amplifier)', 'November (dry)'],
+  verify: ['8 % of the area outside the terrain data (east edge): look at it on the ground'],
+  fix: ['Firm ground 600 m W (H shows it)'],
+};
+function renderGd() { $('#gdOut').innerHTML = sty === 'now'
+  ? `<div class="mut">Now: SLOW-GO: Sand (38 % of Frontage) · SLOW-GO terrain for Wheeled vehicles · <i>sand: soft going for wheels</i> (the class note). The rule and the profile's source are not shown.</div>`
+  : body(GD, sty); }
+
+// ── map (shared by parts 1 and 3) ─────────────────────────────────────────────────────────────
+function mapSvg(id) {
+  return `<svg viewBox="0 0 440 340" role="img" aria-label="Sample map of the plan">
+    <defs><pattern id="h${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#5a6470" stroke-width="2"/></pattern></defs>
+    <rect width="440" height="340" fill="#1d2420"/>
+    <rect x="380" y="0" width="60" height="340" fill="url(#h${id})" opacity=".55"/>
+    <text class="ml" x="386" y="16">no data</text>
+    <path d="M150 120 C190 105 240 112 262 128 C250 148 200 152 160 142 Z" fill="#2c5b6d" opacity=".75"/>
+    <text class="ml" x="186" y="134">Marsh</text>
+    <path d="M60 300 Q120 230 205 135 T290 40" fill="none" stroke="#e8e2c4" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <text class="ml" x="296" y="40">Obj</text><text class="ml" x="40" y="318">SL</text>
+    <rect x="70" y="200" width="90" height="38" rx="5" fill="none" stroke="#8ec1ea" stroke-width="2"/><text class="ml" x="78" y="224">A Coy</text>
+    <rect x="200" y="210" width="90" height="38" rx="5" fill="none" stroke="#8ec1ea" stroke-width="2"/><text class="ml" x="208" y="234">B Coy</text>
+    <rect x="135" y="270" width="90" height="38" rx="5" fill="none" stroke="#8ec1ea" stroke-width="2"/><text class="ml" x="143" y="294">C Coy</text>
+    <path d="M232 210 l20 0 l6 14 l-26 6 Z" fill="#e5484d" opacity=".55"/>
+    <!-- highlights -->
+    <g class="hl" data-hl="marsh"><path d="M176 158 Q192 140 214 116" stroke="#ff8a8d" stroke-width="7" fill="none" stroke-linecap="round"/><text class="ml" x="214" y="170" fill="#ff8a8d">340 m NO-GO on the axis</text></g>
+    <g class="hl" data-hl="gap"><rect x="378" y="60" width="60" height="120" fill="none" stroke="#c3cbd3" stroke-width="2.5" stroke-dasharray="5 4"/><text class="ml" x="300" y="196">6 sight lines not read</text></g>
+    <g class="hl" data-hl="route"><line x1="180" y1="270" x2="245" y2="250" stroke="#8ec1ea" stroke-width="4"/><text class="ml" x="232" y="282">2.6 km straight line</text></g>
+    <g class="hl" data-hl="bnogo"><rect x="196" y="206" width="98" height="46" rx="6" fill="none" stroke="#ff8a8d" stroke-width="3"/><text class="ml" x="200" y="266" fill="#ff8a8d">B Coy: 34 % NO-GO</text></g>
+    <g class="hl" data-hl="fof"><path d="M245 210 L215 150 L275 150 Z" fill="#ffb46b" opacity=".35"/><text class="ml" x="282" y="160" fill="#ffb46b">sees 380 m</text></g>
+    <g class="hl" data-hl="depth"><rect x="131" y="266" width="98" height="46" rx="6" fill="none" stroke="#ffb46b" stroke-width="3"/><text class="ml" x="232" y="322" fill="#ffb46b">no depth Coy behind</text></g>
+  </svg><div class="maplg">Sample ground. The lit part is what the selected row or cell is about.</div>`;
+}
+function light(mapId, key) {
+  document.querySelectorAll(`#${mapId} .hl`).forEach((g) => g.classList.toggle('on', g.dataset.hl === key));
+}
+
+// ── Compare ───────────────────────────────────────────────────────────────────────────────────
+const LAYS = ['Two up', 'Three up', 'One up', 'All round'];
+const CROWS = [
+  { n: 'Ground', c: [['pass'], ['pass'], ['fail', 'B Coy 34 % NO-GO on foot (Marsh)', 'bnogo'], ['pass']] },
+  { n: 'Fields of fire', c: [['warn', 'B Coy sees 380 m (wants 600 m)', 'fof'], ['warn', 'B Coy sees 380 m (wants 600 m)', 'fof'], ['pass'], ['warn', 'B Coy sees 380 m', 'fof']] },
+  { n: 'Depth', c: [['pass'], ['warn', 'no Coy in depth behind the centre', 'depth'], ['pass'], ['pass']] },
+  { n: 'Frontage', c: [['pass'], ['pass'], ['warn', 'one Coy up holds 900 m of 1500 m'], ['fail', 'all round holds no front of 1500 m']] },
+  { n: 'Reserve reach', c: [['screen'], ['unchecked', 'no reserve slot'], ['screen'], ['screen']] },
+  { n: 'Mines in time', c: [['warn', '1.4 km in 9 h (wants 6 h)'], ['warn', '1.9 km in 12 h'], ['pass'], ['warn', '2.2 km in 14 h']] },
+];
+const RANK = [
+  { p: '1st', why: '0 fails; fewest warns among the layouts with none' },
+  { p: '2nd', why: '0 fails, 1 warn more (Depth); three up ranks after two up unless the frontage is overextended (IC s74 para 11 p 391)' },
+  { p: '3rd', why: '1 fail (Ground: B Coy on Marsh), 1 warn' },
+  { p: '4th', why: '1 fail (Frontage), 2 warns: one more than One up' },
+];
+const ASSUMED = [
+  'Gr read: Plains · En Bn Mech (Auto) · threat: marker',
+  'Gr read: Plains · En Bn Mech (Auto) · threat: marker · 1 not checked',
+  'Gr read: Plains · En Bn Mech (Auto) · threat: marker',
+  'Plains <b>assumed</b> (east not read) · En Bn Mech (Auto)',
+];
+const cpill = (s) => `<span class="vb ${s}" style="height:20px;font-size:11.5px">${VB[s]}</span>`;
+function renderCmp() {
+  if (cmpView === 'table') {
+    $('#cmpOut').innerHTML = `<table class="cmp"><thead><tr><th></th>${LAYS.map((l, i) => `<th>${l}${i === 0 ? '<span class="pick">Auto\'s pick</span>' : ''}</th>`).join('')}</tr></thead><tbody>
+      <tr class="rk"><td>Rank</td>${RANK.map((r) => `<td><b>${r.p}</b><small>${esc(r.why)}</small></td>`).join('')}</tr>
+      ${CROWS.map((row) => `<tr><td>${row.n}</td>${row.c.map((c) => `<td class="${c[1] ? 'cell' : ''}" ${c[2] ? `data-map="${c[2]}"` : ''} title="${esc(c[1] ?? '')}">${cpill(c[0])}${c[1] ? `<div class="src" style="margin-top:3px">${esc(c[1])}</div>` : ''}</td>`).join('')}</tr>`).join('')}
+      <tr class="as"><td>Assumed</td>${ASSUMED.map((a) => `<td>${a}</td>`).join('')}</tr>
+      <tr><td>Fit index</td><td>82</td><td>76</td><td>61</td><td>48</td></tr>
+    </tbody></table><div class="cap">Rank says which rule placed each layout (fewest fails, then warns, then the Fit index, and the book's ordering rules). Assumed says what each was fitted against.</div>`;
+  } else {
+    const a = 0, b = 2;
+    const diff = CROWS.filter((r) => r.c[a][0] !== r.c[b][0]);
+    $('#cmpOut').innerHTML = `<div class="sel"><span class="mut">Compare</span><span class="vb pass">Two up</span><span class="mut">with</span><span class="vb fail">One up</span><span class="mut">· ${diff.length} of ${CROWS.length} checks differ; ${CROWS.length - diff.length} the same (hidden)</span></div>
+      <div class="dif"><div class="dr hd"><span>Check</span><span>Two up (1st)</span><span>One up (3rd)</span></div>
+      ${diff.map((r) => { const m = r.c[a][2] || r.c[b][2]; return `<div class="dr" ${m ? `data-map="${m}"` : ''}><span>${r.n}</span><span>${cpill(r.c[a][0])}<div class="src">${esc(r.c[a][1] ?? '')}</div></span><span>${cpill(r.c[b][0])}<div class="src">${esc(r.c[b][1] ?? '')}</div></span></div>`; }).join('')}
+      <div class="dr" style="cursor:default"><span><b>Why the order</b></span><span style="grid-column:2/4">Two up has 0 fails; One up fails Ground (B Coy on Marsh). Fails decide before warns, so One up's fewer warns do not lift it.</span></div>
+      <div class="dr" style="cursor:default"><span><b>Assumed</b></span><span style="grid-column:2/4">The same for both: Plains read, En Bn Mech (Auto), threat at the marker. Nothing assumed decides between them.</span></div></div>
+      <div class="cap">Click a row to light its ground on the map.</div>`;
+  }
+}
+
+// ── text ──────────────────────────────────────────────────────────────────────────────────────
+function renderTxt() {
+  const r = ROWS[rowId];
+  if (sty === 'now') { $('#txtOut').textContent = `  ${r.name.padEnd(20)} ${(r.st === 'screen' ? 'Screen' : VB[r.st].slice(2)).padEnd(11)} ${r.now.reason}`; return; }
+  const L = [`  ${r.name.padEnd(20)} ${(VB[r.st].slice(2)).toUpperCase()}: ${r.headline}`,
+    `      Data:    ${r.data.join('; ')}${r.cover ? ` (${Math.round(100 * r.cover[0] / r.cover[1])} % read)` : ''}`,
+    `               ${r.src}`,
+    ...r.rule.map((x, i) => `      ${i ? '         ' : 'Rule:    '}${x.t} (${x.ref}; ${x.b} = ${BASIS[x.b]})`),
+    `      Assumed: ${r.assumed.join('; ')}`,
+    `      Check on Gr: ${r.verify.join('; ')}`,
+    ...(r.fix.length ? [`      Fix:     ${r.fix.join('; ')}`] : []),
+    '',
+    'COMPARE (same spot)',
+    ...RANK.map((k, i) => `  ${k.p.padEnd(4)} ${LAYS[i].padEnd(10)} ${k.why}`)];
+  $('#txtOut').textContent = L.join('\n');
+}
+
+// ── wiring ────────────────────────────────────────────────────────────────────────────────────
+function seg(id, set) {
+  $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $(id).querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    set(b.dataset.v);
+  });
+}
+seg('#segRow', (v) => { rowId = v; renderRow(); });
+seg('#segSty', (v) => { sty = v; renderRow(); });
+seg('#segCmp', (v) => { cmpView = v; renderCmp(); light('map2', null); });
+$('#map1').innerHTML = mapSvg('a');
+$('#map2').innerHTML = mapSvg('b');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.onmap'); if (b) { light('map1', b.dataset.map); return; }
+  const c = e.target.closest('#cmpOut [data-map]');
+  if (c) { document.querySelectorAll('#cmpOut .on').forEach((x) => x.classList.remove('on')); c.classList.add('on'); light('map2', c.dataset.map); }
+});
+document.addEventListener('mouseover', (e) => { const c = e.target.closest('#cmpOut [data-map]'); if (c) light('map2', c.dataset.map); });
+renderRow(); renderCmp();
+</script>
+</body>
+</html>

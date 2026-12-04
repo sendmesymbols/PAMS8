@@ -129,5 +129,63 @@ function ground({ cls = () => 2, elev = () => 200, sight = () => 0.2 } = {}) {
   check('...with part of the axis outside the data: not checked, the share read said', ah && ah.st !== 'pass' && (ah.st !== 'unchecked' || /% of the axis read/.test(ah.reason)), `${ah?.st}: ${ah?.reason}`);
 }
 
+// ── Evidence (items 3 and 4): rows taken apart, Compare's rank reasons and What differs ───────────────────────────
+const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
+{
+  const r2 = rec('bn-def-two-up');
+  const res = S.solveRecipe(r2, ctx, {});
+  const rr = res.rows.find((r) => r.name === 'Reserve reach');
+  const e = EV.evidenceOf(rr);
+  check('Reserve reach taken apart: data, rules with refs, the straight line assumed, a ground check, a line on the map',
+    e.split && e.data.length >= 2 && e.rule.length >= 3 && e.rule.every((x) => x.ref) && e.assumed.some((x) => /straight line/i.test(x)) && e.verify.length > 0 && e.at?.kind === 'line' && e.at.frame === 'plan',
+    JSON.stringify({ d: e.data.length, r: e.rule.length, at: e.at?.kind }));
+  check('...its foot rate cites the book (IBB p 18, basis D)', e.rule.some((x) => /IBB p 18/.test(x.ref ?? '') && x.b === 'D'), e.rule.map((x) => x.ref).join(' | '));
+  const plain = EV.evidenceOf({ name: 'Gaps', st: 'warn', reason: 'widest gap 900 m', detail: { fix: ['close it'] } });
+  check('a row not taken apart keeps its one line under Data, no rule made up, its fix kept', !plain.split && plain.data[0] === 'widest gap 900 m' && plain.rule.length === 0 && plain.fix[0] === 'close it');
+  check('a pass shows no fix', EV.evidenceOf({ name: 'X', st: 'pass', reason: 'ok', detail: { fix: ['x'] } }).fix.length === 0);
+  const txt = EV.evidenceLines(rr).join('\n');
+  check('evidence as text: Data, Rule, Assumed, Check on Gr lines', /Data:/.test(txt) && /Rule:/.test(txt) && /Assumed:/.test(txt) && /Check on Gr:/.test(txt), txt.split('\n')[0]);
+  const dr = EV.docRule(doc, 'fit.ground.nogoFailShare', 'X');
+  check('docRule: a figure with no refs names its path and basis', dr.ref === 'PlanDoctrine fit.ground.nogoFailShare' && dr.b === 'M', `${dr.ref} ${dr.b}`);
+
+  // the fit's rows: posn Ground with its outline, attack axis with its NO-GO stretch, coverage carried into the evidence
+  const fitD = F.fitLayout({ recipe: r2, ctx, opts: {}, ground: ground(), anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } });
+  const gch = Object.values(fitD.fit.slots).flat().find((c) => c.name === 'Ground');
+  check('a posn\'s Ground check: 15 points, the shares, the NO-GO rules with their figures, its outline on the map',
+    gch?.ev && /15 points/.test(gch.ev.data[0]) && gch.ev.rule.some((x) => /fit\.ground\.nogoFailShare/.test(x.ref ?? '')) && gch.ev.at?.kind === 'area', gch?.ev?.data?.[0]);
+  for (const nm of ['Flanks', 'Fields of fire', 'Exposure']) {
+    const r = fitD.res.rows.find((x) => x.name === nm);
+    check(`a fitted defence's ${nm}: data, rules with refs${nm === 'Flanks' ? ', the open flank on the map' : ''}`,
+      r?.ev && r.ev.data.length > 0 && r.ev.rule.length > 0 && r.ev.rule.every((x) => x.ref) && (nm !== 'Flanks' || r.st === 'pass' || r.ev.at?.kind === 'area'), `${r?.st} ${JSON.stringify(r?.ev?.at?.label)}`);
+  }
+  const ra = rec('bn-attk-frontal');
+  const marsh =Object.entries(brules.classes).find(([, v]) => /marsh/i.test(v.label ?? ''))?.[0];
+  const footNo = new Set(brules.profiles.dismounted?.nogo ?? []);
+  const noGoCls = marsh && footNo.has(Number(marsh)) ? Number(marsh) : [...footNo][0];
+  const band = F.fitLayout({ recipe: ra, ctx, opts: {}, ground: ground({ cls: (x, y) => (y > 1200 && y < 1500 ? noGoCls : 2) }), anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } });
+  const ag = band.res.rows.find((r) => r.name === 'Approach going');
+  check('an axis across a NO-GO band: the row points at the stretch, not the whole axis', ag?.ev?.at && /NO-GO on the axis/.test(ag.ev.at.label ?? ''), `${ag?.st} ${ag?.ev?.at?.label}`);
+  const half = F.fitLayout({ recipe: ra, ctx, opts: {}, ground: ground({ cls: (x, y) => (y > 1000 ? null : 2) }), anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } });
+  const ah = half.res.rows.find((r) => r.name === 'Approach going');
+  check('part of the axis not read: the evidence carries the share read and the coverage rule', ah?.ev?.cover && ah.ev.cover.read < ah.ev.cover.of && ah.ev.rule.some((x) => /coverage rule/.test(x.ref ?? '')), JSON.stringify(ah?.ev?.cover));
+
+  // Compare: the rank's reasons follow rankFits' keys
+  const L = (lay, fails, warns, score, rows = [], task = 'defence', ech = '16') => ({ recipe: { task, layout: lay, echelon: ech, family: 'f' }, fit: { fails, warns, score }, res: { rows } });
+  const a = L('two-up', 0, 2, 80, [{ name: 'Depth', st: 'pass' }]), b = L('three-up', 0, 3, 85, [{ name: 'Depth', st: 'warn' }]), c = L('one-up', 1, 0, 90, [{ name: 'Ground', st: 'fail' }]);
+  const rw = EV.rankWhy([a, b, c]);
+  check('rank: fewer warns decides over a higher Fit index (the same fails)', /1 warn more \(Depth\)/.test(rw[1].why), rw[1].why);
+  check('rank: a fail more decides, naming the check', /1 fail more \(Ground\)/.test(rw[2].why), rw[2].why);
+  check('rank: the first says what it leads on', /fewer/.test(rw[0].why) && rw[0].place === '1st' && rw[2].place === '3rd', rw[0].why);
+  const coyTwo = L('two-up', 0, 2, 70, [], 'defence', '15'), coyThree = L('three-up', 0, 1, 80, [], 'defence', '15');
+  check('rank: a Coy\'s three up after two up cites IC s74 para 11 p 391', /IC s74 para 11 p 391/.test(EV.belowWhy(coyTwo, coyThree)));
+  const fl = L('left', 0, 3, 60, [], 'attack'), fr = L('frontal', 0, 0, 90, [], 'attack');
+  check('rank: frontal after a feasible flank, said as the rule', /frontal ranks after a feasible flank/.test(EV.belowWhy(fl, fr)));
+  const d = EV.differs([{ name: 'A', st: 'pass' }, { name: 'B', st: 'warn' }, { name: 'C', st: 'pass', word: 'Screen' }], [{ name: 'A', st: 'pass' }, { name: 'B', st: 'fail' }, { name: 'C', st: 'pass' }, { name: 'D', st: 'warn' }]);
+  check('What differs: only the checks the two disagree on (a Screen is not a Pass; one side only counts)', d.map((x) => x.name).join(',') === 'B,C,D', d.map((x) => x.name).join(','));
+  const ag2 = EV.fittedAgainst({ terrain: { kind: 'plains', source: 'assumed', why: 'east not read' }, enemy: { echelon: '16', type: 'mech', source: 'default' }, fit: { from: {}, fromAssumed: true, fromAssumedM: 3000, pending: false }, res: { rows: [{ st: 'unchecked' }] } },
+    { terrain: (k) => k, echelon: (e) => e, enemyType: (t) => t });
+  check('Fitted against: ground assumed with why, En Auto, threat assumed, checks not done', /assumed \(east not read\)/.test(ag2[0]) && /Auto/.test(ag2[1]) && /Threat assumed 3000 m/.test(ag2[2]) && /1 check not done/.test(ag2[3]), ag2.join(' | '));
+}
+
 console.log(`\n${n - fails} of ${n} checks passed`);
 process.exit(fails ? 1 : 0);

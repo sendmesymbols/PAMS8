@@ -30,6 +30,8 @@ import type { Check, PlanItem, SolveResult, XY } from './PlanSolve';
 import { solveRecipe, crossingGeometryRows } from './PlanSolve';
 import type { FitFrame, FitLayoutInput, FitResult, FittedLayout, PlanGround } from './PlanFit';
 import { gateByCover } from './PlanCoverage';
+import { docRule } from './PlanEvidence';
+import type { CheckEvidence } from './PlanSolve';
 import { bearingOf, compass8, groundDist, offsetPt, type MercXY } from '../MovementGuide/MovementGuideScan';
 import { readReach, readWater, worst, SRC_WORD, type Fig, type WaterProbe, type WaterReading, type WaterRules } from '../MovementGuide/MovementGuideWater';
 
@@ -588,13 +590,27 @@ function readCrossing(c: Ctx): Read {
     : { name: 'Assy areas', st: 'pass', reason: 'hidden from the far bank' });
   // a sight line not read could be an observer outside the bridgehead: a pass needs every one read (PlanCoverage)
   const sightCover = { read: reads - unknown, of: reads, what: 'the sight lines from the far side' };
+  const obsEv: CheckEvidence = {
+    data: [
+      `${reads} sight lines from the ground on the far side, every ${fmtM(stepM)} out to ${fmtM(maxM)}, to the crossing places`,
+      obs.length ? `${obs.length} places see the crossing places: ${obs.length - beyond.length} inside the bridgehead, ${beyond.length} outside it` : 'No place read sees the crossing places',
+    ],
+    src: 'terrain data: 30 m elevation and what stands on it',
+    rule: [
+      { t: 'The ground that overlooks the crossing places is taken as the bridgehead\'s objectives (IBB S46 para 24 c p 240)', ref: 'IBB S46 para 24 c p 240', b: 'D' },
+      docRule(doc, 'crossing.observe.maxM', `Ground out to ${fmtM(maxM)} from the far bank is looked at`),
+      { t: 'A place seen with a chance of 50 % or more counts as seeing; any outside the bridgehead warns', ref: 'Plan Builder rule', b: 'M' },
+    ],
+    assumed: ['Sight is a chance on 30 m elevation and what stands on it, not a surveyed line of sight'],
+    verify: ['From the home bank: what on the far side looks down on the crossing places'],
+  };
   if (pendingSight) rows.push({ name: 'Observed fire', st: 'unchecked', reason: 'the ground on the far side is still loading' });
-  else if (!obs.length) rows.push(gateByCover({ name: 'Observed fire', st: 'pass', reason: `no ground within ${fmtM(maxM)} of the far bank sees the crossing places (banks or folds hide them: a chance on 30 m elevation)` }, sightCover));
+  else if (!obs.length) rows.push(gateByCover({ name: 'Observed fire', st: 'pass', reason: `no ground within ${fmtM(maxM)} of the far bank sees the crossing places (banks or folds hide them: a chance on 30 m elevation)`, ev: obsEv }, sightCover));
   else {
     const take = obs.length - beyond.length;
     const near2 = beyond.length ? Math.min(...beyond.map((o) => o.d)) : 0, far2 = beyond.length ? Math.max(...beyond.map((o) => o.d)) : 0;
-    rows.push(!beyond.length ? gateByCover({ name: 'Observed fire', st: 'pass', reason: `${obs.length} places on the far side see the crossing places: all inside the bridgehead, taken as its objectives (IBB S46 para 24 c p240)` }, sightCover)
-      : { name: 'Observed fire', st: 'warn', reason: `${obs.length} places on the far side see the crossing places: ${take} inside the bridgehead, ${inFront.length} in front of it, ${onFlank.length} on its flanks (${fmtM(near2)}-${fmtM(far2)} from the bund)`,
+    rows.push(!beyond.length ? gateByCover({ name: 'Observed fire', st: 'pass', reason: `${obs.length} places on the far side see the crossing places: all inside the bridgehead, taken as its objectives (IBB S46 para 24 c p240)`, ev: obsEv }, sightCover)
+      : { name: 'Observed fire', st: 'warn', reason: `${obs.length} places on the far side see the crossing places: ${take} inside the bridgehead, ${inFront.length} in front of it, ${onFlank.length} on its flanks (${fmtM(near2)}-${fmtM(far2)} from the bund)`, ev: obsEv,
         detail: { head: `${beyond.length} observers outside the bridgehead`, items: [`${take} taken inside it`, ...(inFront.length ? [`${inFront.length} in front, deeper than the BH line`] : []), ...(onFlank.length ? [`${onFlank.length} on the flanks, wider than the bridgehead`] : []), `${fmtM(near2)} to ${fmtM(far2)} from the far bund`], why: 'The En posns there overlook the obstacle and direct the En artillery onto the crossing places (IBB S46 para 24 c p240).', whyShort: 'the En OPs overlook the crossings', fix: [...(recipe.echelon === '18' && !four && inFront.some((o) => o.d <= 2500) ? ['Four battalions: the brigade phase reaches 2.5 km (IBB S46 para 23 p239; Compare)'] : []), ...(onFlank.length ? ['Smoke and fire on the flanks; widen the bridgehead as it expands sideways (IBB S46 para 22)'] : []), 'Smoke and counter-battery fire on them from H', 'Cross where the far side cannot see (another site, Bridge site search)'] } });
   }
   for (const x of r.recce.slice(0, 6)) confirm.push(x);

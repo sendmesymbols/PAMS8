@@ -1382,3 +1382,33 @@ AD", "His mover taken as armour"), which are other engines.
   or an approval). The dock's context says "plains assumed" and "Auto pick provisional" when Auto ranked with checks
   not done or the ground assumed.
 - Checks: `node tools/verdict-coverage-test/run.mjs` (24, with the Ground Guide's side).
+
+## Evidence and Compare that explains (5 Dec 2026, review items 3 and 4)
+
+User's picks from `verdict-explain-options.html`: the normal rows, the dock and the cursor cards stay as they are;
+the evidence goes in its own **Evidence** tab of the Check step (style B, two columns: a normal user does not need
+it); the Ground Guide's Ground Detail G tab is NOT changed; Compare gets both the table's new rows (D1) and a
+**What differs** toggle (D2); the map lights both from a row's button and from hovering a Compare cell; labels
+Data / Rule / Assumed / Check on Gr / Fix.
+
+- **Model** (`PlanSolve.ts`): a `Check` may carry `ev: CheckEvidence` = `data` (what was read), `cover` (read of),
+  `src` (the data's sources and dates), `rule` (each `{ t, ref, b }`: the rule's words, book and page or the
+  PlanDoctrine path, its basis letter), `assumed`, `verify` (check on the ground) and `at` (points, line or area in
+  plan or world metres for the map). Pure helpers in `PlanEvidence.ts`: `evidenceOf` (a row with no `ev` keeps its
+  one line, no rule made up; a pass shows no fix), `docRule` (a PlanDoctrine figure with its refs and basis),
+  `evidenceLines` (text), `rankWhy` / `belowWhy` (the rule that placed each layout, rankFits' order: the three-up
+  rule IC s74 para 11 p 391, fails, frontal last (user), warns, Fit index, the family's order), `fittedAgainst`,
+  `differs`.
+- **Rows taken apart so far**: Reserve reach (defence and attack), each posn's Ground, FUP unseen, Approach going
+  (the NO-GO stretch on the map), SL, BOF sees the Obj, the crossing's Observed fire, Flanks (the open flank),
+  Fields of fire (the posn with the shortest field), Exposure (the ground that overlooks), and the coverage rule
+  `gateByCover` / `straightLineScreen` add to any row. The rest show their one line with "not taken apart yet".
+  `ev` is built only at the final reading, not inside the slide searches.
+- **Evidence tab** (`PlanBuildTab._evidenceView`): Fitted against chips (ground and its source, the En and his
+  source, the threat marked or assumed, checks not done), the rows worst first, the posns' own checks, the basis
+  legend; On map lights the place in gold (6 s on hover, 12 s and a zoom on click); its own Copy as Text.
+- **Compare**: a Rank row (place, fails and warns, why below the one above), Assumed once across the table with a
+  "This layout only" row when one differs, a cell lights its worst row's place on the map; **What differs** picks two
+  layouts, shows only the checks they disagree on with both reasons, why the order and what each assumed.
+- Not yet: Check my plan's rows (PlanCheck) carry no `ev`; the what-if's moves (Moves in time) are not taken apart.
+- Checks: `node tools/verdict-coverage-test/run.mjs` (43).

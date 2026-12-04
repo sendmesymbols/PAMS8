@@ -3367,6 +3367,43 @@
 #deploymentBuilderWidget .pb-cmp th { color: var(--ms-text); font-weight: 650; white-space: nowrap; }
 #deploymentBuilderWidget .pb-cmp td { white-space: nowrap; }
 #deploymentBuilderWidget .pb-cmp-pv .pb-preview { width: 110px; max-height: 96px; margin: 0; }
+/* Compare: Rank and Assumed rows (they wrap), cells that light their ground, What differs */
+#deploymentBuilderWidget .pb-cmp td.pb-cmp-why { white-space: normal; min-width: 130px; max-width: 220px; vertical-align: top; }
+#deploymentBuilderWidget .pb-cmp td.pb-cmp-why small { display: block; margin-top: 2px; color: var(--pb-dim); font-size: 12px; line-height: 1.35; }
+#deploymentBuilderWidget .pb-cmp tr.pb-cmp-rk td { background: rgba(255, 255, 255, 0.035); }
+#deploymentBuilderWidget .pb-cmp .pb-cmp-map { cursor: pointer; }
+#deploymentBuilderWidget .pb-cmp .pb-cmp-map:hover, #deploymentBuilderWidget .pb-cmp .pb-cmp-map:focus-visible { background: rgba(255, 210, 122, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 210, 122, 0.45); }
+#deploymentBuilderWidget .pb-cmp-diff td { white-space: normal; vertical-align: top; }
+#deploymentBuilderWidget .pb-cmp-r { margin-top: 3px; color: var(--pb-dim); font-size: 12px; line-height: 1.35; max-width: 260px; }
+
+/* Check step: Evidence (review of 4 Dec 2026, item 3; the user's pick B, two columns, in its own tab) */
+#deploymentBuilderWidget .pb-ev { margin: 8px 0; padding: 9px 11px 10px; border: 1px solid var(--pb-line); border-radius: 8px; background: rgba(255, 255, 255, 0.02); }
+#deploymentBuilderWidget .pb-ev-h { display: flex; align-items: center; gap: 8px; }
+#deploymentBuilderWidget .pb-ev-n { font-weight: 700; color: var(--ms-text); }
+#deploymentBuilderWidget .pb-ev-map { margin-left: auto; appearance: none; border: 1px solid var(--pb-line-2); background: rgba(255, 255, 255, 0.04); color: var(--ms-text); border-radius: 5px; font: 600 12px/1 inherit; padding: 5px 8px; cursor: pointer; }
+#deploymentBuilderWidget .pb-ev-map:hover, #deploymentBuilderWidget .pb-ev-map:focus-visible { border-color: #ffd27a; color: #ffd27a; outline: none; }
+#deploymentBuilderWidget .pb-ev-x { margin: 5px 0 0; color: var(--pb-dim); font-size: 12.5px; line-height: 1.4; }
+#deploymentBuilderWidget .pb-ev-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+#deploymentBuilderWidget .pb-ev-cols > div { background: rgba(255, 255, 255, 0.035); border-radius: 6px; padding: 7px 9px; font-size: 12.5px; line-height: 1.4; }
+#deploymentBuilderWidget .pb-ev-cols ul { margin: 4px 0 0; padding-left: 16px; }
+#deploymentBuilderWidget .pb-ev-cols li { margin: 1px 0; }
+#deploymentBuilderWidget .pb-ev-k { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--pb-dim); margin-right: 6px; }
+#deploymentBuilderWidget .pb-ev-k-v { color: #ffd27a; }
+#deploymentBuilderWidget .pb-ev-k-f { color: #8ec1ea; }
+#deploymentBuilderWidget .pb-ev-src { color: var(--pb-dim); font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+#deploymentBuilderWidget .pb-ev-none { margin: 4px 0 0; color: var(--pb-dim); font-style: italic; }
+#deploymentBuilderWidget .pb-ev-b { display: inline-block; margin-left: 5px; padding: 1px 4px; border-radius: 3px; font: 700 10.5px/1.2 inherit; background: #2f3843; color: #dfe4ea; vertical-align: 1px; }
+#deploymentBuilderWidget .pb-ev-b-D, #deploymentBuilderWidget .pb-ev-b-R { background: #1f3b2c; color: #9be3bb; }
+#deploymentBuilderWidget .pb-ev-b-E { background: #433418; color: #ffd27a; }
+#deploymentBuilderWidget .pb-ev-b-T { background: #1f3044; color: #a9d1f2; }
+#deploymentBuilderWidget .pb-ev-cov { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--pb-dim); }
+#deploymentBuilderWidget .pb-ev-cov i { display: inline-block; width: 52px; height: 5px; border-radius: 3px; background: #39414b; overflow: hidden; }
+#deploymentBuilderWidget .pb-ev-cov b { display: block; height: 100%; background: #8ec1ea; }
+#deploymentBuilderWidget .pb-ev-strip, #deploymentBuilderWidget .pb-ev-against { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; font-size: 12.5px; }
+#deploymentBuilderWidget .pb-ev-against { margin: 6px 0 4px; }
+#deploymentBuilderWidget .pb-ev-chip { background: rgba(255, 255, 255, 0.05); border: 1px dashed var(--pb-line-2); border-radius: 11px; padding: 1px 8px; color: var(--ms-text); }
+#deploymentBuilderWidget .pb-ev-chip-v { border-style: solid; border-color: rgba(255, 210, 122, 0.45); color: #ffd27a; }
+#deploymentBuilderWidget .pb-ev-fix + .pb-ev-fix::before { content: '·'; margin-right: 5px; color: var(--pb-dim); }
 
 /* Options: the planBuilder settings with no control elsewhere in the tab, folded */
 #deploymentBuilderWidget .pb-opts { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--pb-line); }

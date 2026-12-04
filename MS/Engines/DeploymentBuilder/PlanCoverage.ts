@@ -13,7 +13,18 @@
  *     was wrong on it, and that the rest must be read or checked on the ground. Never a green row on part of the ground.
  */
 
-import type { Check } from './PlanSolve';
+import type { Check, CheckEvidence } from './PlanSolve';
+
+/** The row's evidence with the read's coverage set (and a rule / a check on the ground added when given). */
+function withCover(c: Check, cover: ReadCover, add?: { rule?: CheckEvidence['rule'][number]; verify?: string }): CheckEvidence {
+  const ev = c.ev ?? { data: [], rule: [] };
+  return {
+    ...ev,
+    cover: { read: cover.read, of: cover.of },
+    rule: add?.rule ? [...ev.rule, add.rule] : ev.rule,
+    ...(add?.verify && { verify: [...(ev.verify ?? []), add.verify] }),
+  };
+}
 
 /** How many samples a read took and how many had data. */
 export interface ReadCover {
@@ -48,12 +59,14 @@ export function fullyRead(c: ReadCover): boolean {
  * change a pass (a NO-GO strip, an observer) unless the caller showed the worst case still passes.
  */
 export function gateByCover(c: Check, cover: ReadCover, canOverturn = true): Check {
-  if (fullyRead(cover) || cover.of <= 0) return c;
+  if (cover.of <= 0) return c;
+  if (fullyRead(cover)) return c.ev ? { ...c, ev: withCover(c, cover) } : c;
   const said = coverWord(cover);
   if (c.st === 'pass') {
-    if (!canOverturn) return { ...c, reason: `${c.reason} (${said}; the rest could not change it)` };
+    if (!canOverturn) return { ...c, reason: `${c.reason} (${said}; the rest could not change it)`, ev: withCover(c, cover, { rule: { t: 'A pass on part of the read stands when the part not read, taken at its worst, could not change it', ref: 'coverage rule (PlanCoverage)', b: 'M' } }) };
     return {
       ...c,
+      ev: withCover(c, cover, { rule: { t: 'A pass needs every sample read: the part not read could hold what this check looks for', ref: 'coverage rule (PlanCoverage)', b: 'M' }, verify: `The ${100 - Math.round((100 * cover.read) / cover.of)} % of ${cover.what} not read: load it, or look at it on the ground` }),
       st: 'unchecked',
       reason: `not checked in full: ${said}, ${c.reason} on that part; the rest has no ground data (not loaded, or outside the terrain data): read it again or check it on the ground`,
       detail: {
@@ -64,8 +77,8 @@ export function gateByCover(c: Check, cover: ReadCover, canOverturn = true): Che
       },
     };
   }
-  if (c.st === 'unchecked') return c;
-  return { ...c, reason: `${c.reason} (${said})` };
+  if (c.st === 'unchecked') return c.ev ? { ...c, ev: withCover(c, cover) } : c;
+  return { ...c, reason: `${c.reason} (${said})`, ...(c.ev && { ev: withCover(c, cover) }) };
 }
 
 /**
@@ -75,9 +88,16 @@ export function gateByCover(c: Check, cover: ReadCover, canOverturn = true): Che
  */
 export function straightLineScreen(c: Check): Check {
   if (c.st !== 'pass') return c;
+  const ev = c.ev ?? { data: [], rule: [] };
   return {
     ...c,
     word: 'Screen',
+    ev: {
+      ...ev,
+      rule: [...ev.rule, { t: 'A time on the straight line is a screen, never a pass: the route is longer', ref: 'Plan Builder rule (PlanCoverage)', b: 'M' }],
+      assumed: [...(ev.assumed ?? []), 'The straight line (the route on the ground is longer and not timed here)'],
+      verify: [...(ev.verify ?? []), 'Walk or drive the route and time it'],
+    },
     reason: `${c.reason}; a straight-line screen only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them)`,
   };
 }

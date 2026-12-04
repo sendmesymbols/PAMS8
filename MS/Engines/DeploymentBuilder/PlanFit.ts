@@ -17,6 +17,8 @@ import { doctrineAt, resolveRange, frontageRow, SMALL_TASKS, isCanalLayout } fro
 import type { Check, CheckState, SlotResult, SolveResult, SolveCtx, SolveOptions, XY } from './PlanSolve';
 import { plSpots, solveRecipe } from './PlanSolve';
 import { gateByCover } from './PlanCoverage';
+import { docRule } from './PlanEvidence';
+import type { CheckEvidence, EvAt } from './PlanSolve';
 import { shapePosn, curveOf, type ShapeGround, type ShapeParams } from './PlanShape';
 import { atgmPairs, type UnitBrief } from './PlanOrbat';
 import { attackBreach, attackFactors, attackTimes, atOnObj, counterAttack, findAttackSpots, findMsrChoke, hSumRow, nightBrief, nightRow, phase2Row, phase3Row, type AttackFind, type CounterApch, type Factor, type HSum, type MsrChoke, type NightBrief } from './PlanAttack';
@@ -192,6 +194,13 @@ const boxPt = (b: Box, u: number, v: number): XY => {
   return P(b.c.x + u * Math.cos(t) + v * Math.sin(t), b.c.y - u * Math.sin(t) + v * Math.cos(t));
 };
 
+/** The ground in front of a posn: its front edge out to `fromM`-`toM` m, as an area to light on the map. */
+const aheadAt = (b: Box, fromM: number, toM: number, label: string): EvAt => ({
+  pts: [boxPt(b, -b.w / 2, b.h / 2 + fromM), boxPt(b, b.w / 2, b.h / 2 + fromM), boxPt(b, b.w / 2, b.h / 2 + toM), boxPt(b, -b.w / 2, b.h / 2 + toM)],
+  kind: 'area', frame: 'plan', label,
+});
+const ST_ORDER: Record<string, number> = { fail: 0, warn: 1, unchecked: 2, pass: 3 };
+
 /** Ground under a posn: 5 x 3 samples. */
 /** `hi`: the mean of its five highest samples, the high ground it holds (a knoll inside a 1.5 km posn counts). */
 interface GroundRead { known: number; total: number; nogo: number; slow: number; water: number; bua: number; centreNogo: boolean; top: number | null; elev: number; hi: number }
@@ -261,6 +270,41 @@ function groundCheckRead(g: PlanGround, gr: GroundRead, kind: string, buaMin: nu
   if (gr.slow / gr.known > 0.5) return { name: 'Ground', st: 'warn', reason: `${share(gr.slow)} % SLOW-GO on foot (${top})` };
   return { name: 'Ground', st: 'pass', reason: `mostly ${top}` };
 }
+/**
+ * The posn's Ground check taken apart (the Evidence view): the 15 points read, the shares, the rules with their
+ * figures and where the posn lies. Only for the reading the plan shows, never inside the slide searches (they call
+ * groundCheck many times).
+ */
+function groundEv(g: PlanGround, gr: GroundRead, b: Box, doc: DoctrineSet, buaMin: number | null, prior: CheckEvidence | undefined, moved: string | null): CheckEvidence {
+  const pc = (n: number) => (gr.known ? Math.round((100 * n) / gr.known) : 0);
+  const top = gr.top !== null ? g.label(gr.top) : 'unknown';
+  const rule = [
+    { t: 'NO-GO and SLOW-GO on foot by ground class', ref: 'terrain rules, Dismounted', b: 'T' },
+    docRule(doc, 'fit.ground.nogoFailShare', `More than ${Math.round(TH.nogoFail * 100)} % NO-GO, or the centre on NO-GO, fails`),
+    docRule(doc, 'fit.ground.nogoWarnShare', `More than ${Math.round(TH.nogoWarn * 100)} % NO-GO warns`),
+    ...(buaMin !== null
+      ? [docRule(doc, 'bua.buaShareMin', `A BUA locality wants ${Math.round(buaMin * 100)} % or more built-up (IC s52 para 1 c p 203)`)]
+      : [docRule(doc, 'fit.ground.buaWarnShare', `A forward posn more than ${Math.round(TH.buaWarn * 100)} % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)`),
+        { t: 'More than half SLOW-GO on foot warns', ref: 'Plan Builder rule', b: 'M' }]),
+    ...(prior?.rule ?? []),
+  ];
+  const c = (u: number, v: number) => boxPt(b, u, v);
+  return {
+    data: [
+      `${b.label}: ${gr.total} points on a 5 x 3 grid over its ${fmtM(b.w)} x ${fmtM(b.h)}`,
+      `${pc(gr.nogo)} % NO-GO on foot, ${pc(gr.slow)} % SLOW-GO, ${pc(gr.bua)} % built-up${gr.centreNogo ? '; its centre on NO-GO' : ''}`,
+      `Mostly ${top}`,
+      ...(moved ? [moved] : []),
+    ],
+    ...(prior?.cover && { cover: prior.cover }),
+    src: g.dataLine(),
+    rule,
+    assumed: ['15 points stand for the whole posn: a sample, not a survey'],
+    verify: [...(moved ? ['The posn where it was moved to: walk it'] : []), ...(prior?.verify ?? [])],
+    at: { pts: [c(-b.w / 2, -b.h / 2), c(b.w / 2, -b.h / 2), c(b.w / 2, b.h / 2), c(-b.w / 2, b.h / 2)], kind: 'area', frame: 'plan', label: b.label },
+  };
+}
+
 /**
  * The BUA defence's field of fire at a posn (IC s52 para 4 a (3) p 204: a building for defence 'should have a clear field
  * of fire and observation (approximately from 50 to 100 metres)'): the clear distance on five rays across its front in
@@ -604,6 +648,8 @@ export function fitPlan(inp: FitInput): FitResult {
     if (slid && gc.st !== 'fail' && !(it && it.distM)) gc.reason += slid.why === 'high' ? `; moved ${fmtM(slid.distM)} up to ground ${slid.riseM} m higher, confirm on the ground` : `; slid ${fmtM(slid.distM)} out of NO-GO, confirm on the ground`;
     if (it) gc.reason += it.distM === null ? `; ${it.label} not taken in: ${it.why}, so it stays as the annex lays it` : it.distM ? `; moved ${fmtM(it.distM)} to take in ${it.label}` : `; holds ${it.label}`;
     if (out.outlines?.[b.role]) gc.reason += '; its outline follows the ground, off obstacles';
+    const moved = slid ? (slid.why === 'high' ? `Moved ${fmtM(slid.distM)} up to ground ${slid.riseM} m higher` : `Slid ${fmtM(slid.distM)} out of NO-GO`) : it?.distM ? `Moved ${fmtM(it.distM)} to take in ${it.label}` : null;
+    gc.ev = groundEv(g, gr, b, doc, buaMin, gc.ev, moved);
     checks.push(gc);
     const isFront = b.kind === 'fwd' || b.kind === 'round';
     if (isFront) {
@@ -832,19 +878,62 @@ export function fitPlan(inp: FitInput): FitResult {
     };
     const l = side(left, -1), r = side(right, 1);
     const desert = kindT === 'desert';
-    out.rows.push({ name: 'Flanks', st: l && r && !desert ? 'pass' : 'warn', reason: `Lt ${l ? `rests on ${l}` : 'open to tanks'}; Rt ${r ? `rests on ${r}` : 'open to tanks'}${l && r ? '' : ': cover the open flank with mines, fire and a patrol'}${desert ? '. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns' : ''}` });
+    // the open flank (Lt first) lit on the map: 1 km out from the forward posns' outer edge
+    const openX: [number, number] | null = !l ? [left, -1] : !r ? [right, 1] : null;
+    const flankEv: CheckEvidence = {
+      data: [`Every 50 m out to 1 km beside each flank, on the forward posns' front and 200 m behind it`, `Lt: ${l ?? 'no tank NO-GO met'}; Rt: ${r ?? 'no tank NO-GO met'}`],
+      src: g.dataLine(),
+      rule: [
+        { t: 'A flank rests where tank NO-GO lies within 1 km of it', ref: 'terrain rules, Tracked', b: 'T' },
+        { t: 'An open flank warns: cover it with mines, fire and a patrol', ref: 'Plan Builder rule', b: 'M' },
+        ...(desert ? [{ t: 'In the desert the tank threat comes from any direction, the rear too: all-round defence', ref: 'OOW1 pp 68-69', b: 'D' }] : []),
+      ],
+      assumed: ['Tank NO-GO by ground class on the map: a canal, drain or marsh narrower than a cell may not show'],
+      verify: [`${!l ? 'The Lt flank' : !r ? 'The Rt flank' : 'Both flanks'}: an obstacle tanks cannot cross within 1 km`],
+      ...(openX && { at: { pts: [P(openX[0], frontY - 200), P(openX[0] + openX[1] * 1000, frontY - 200), P(openX[0] + openX[1] * 1000, frontY), P(openX[0], frontY)], kind: 'area', frame: 'plan', label: `${openX[1] < 0 ? 'Lt' : 'Rt'} flank open` } as EvAt }),
+    };
+    out.rows.push({ name: 'Flanks', st: l && r && !desert ? 'pass' : 'warn', reason: `Lt ${l ? `rests on ${l}` : 'open to tanks'}; Rt ${r ? `rests on ${r}` : 'open to tanks'}${l && r ? '' : ': cover the open flank with mines, fire and a patrol'}${desert ? '. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns' : ''}`, ev: flankEv });
   } else out.rows.push({ name: 'Flanks', st: 'unchecked', reason: 'all round: no flanks' });
   const fof = Object.values(out.slots).flatMap((c) => c.filter((x) => x.name === 'Fd of fire'));
   if (fof.length && fof.every((c) => c.st !== 'unchecked')) {
     const worst = fof.some((c) => c.st === 'fail') ? 'fail' : fof.some((c) => c.st === 'warn') ? 'warn' : 'pass';
     const dead = deadShare.length ? Math.round((100 * deadShare.reduce((a, b) => a + b, 0)) / deadShare.length) : null;
-    out.rows.push({ name: 'Fields of fire', st: worst === 'pass' && dead !== null && dead > TH.deadWarnPct ? 'warn' : worst, reason: `${fof.filter((c) => c.st === 'pass').length} of ${fof.length} forward posns clear ${fmtM(TH.fofWantM)} or more${dead !== null ? `; about ${dead} % of the ground 300-1200 m out is dead ground: cover it with DF and patrols` : ''}` });
+    const st: CheckState = worst === 'pass' && dead !== null && dead > TH.deadWarnPct ? 'warn' : worst;
+    // the posn with the shortest field of fire lit on the map (all clear and the dead ground warns: 300-1200 m out)
+    const byPosn = fwdBoxes.map((b) => ({ b, c: (out.slots[b.role] ?? []).find((x) => x.name === 'Fd of fire') })).filter((x) => x.c);
+    const wb = [...byPosn].sort((x, y) => (ST_ORDER[x.c!.st] ?? 9) - (ST_ORDER[y.c!.st] ?? 9))[0];
+    const fofEv: CheckEvidence = {
+      data: [
+        ...byPosn.map((x) => `${x.b.label}: ${x.c!.reason.split(' (')[0]}`),
+        ...(dead !== null ? [`Dead ground 300-1200 m out: about ${dead} % of the sight lines (3 bearings x 3 ranges a posn)`] : []),
+      ],
+      src: 'terrain data: 30 m elevation and what stands on it',
+      rule: [
+        { t: 'A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings', ref: 'Plan Builder rule', b: 'M' },
+        docRule(doc, 'fit.fieldOfFire.wantM', `${fmtM(TH.fofWantM)} or more passes (IC s72 para 6 b p 372: 270-500 m wanted)`),
+        { t: 'Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)', ref: 'IBB p 279; IC s72 para 6 b p 372', b: 'D' },
+        docRule(doc, 'fit.deadGroundWarnPct', `More than ${TH.deadWarnPct} % dead ground in front warns`),
+      ],
+      assumed: ['Sight is a chance on 30 m elevation and what stands on it, not a surveyed line of sight'],
+      verify: ['From each forward posn: how far the MGs see across the front, and where the dead ground lies'],
+      ...(wb && { at: aheadAt(wb.b, wb.c!.st === 'pass' ? 300 : 0, wb.c!.st === 'pass' ? 1200 : 500, wb.c!.st === 'pass' ? `${wb.b.label}: ground in front` : `${wb.b.label}: field of fire`) }),
+    };
+    out.rows.push({ name: 'Fields of fire', st, reason: `${fof.filter((c) => c.st === 'pass').length} of ${fof.length} forward posns clear ${fmtM(TH.fofWantM)} or more${dead !== null ? `; about ${dead} % of the ground 300-1200 m out is dead ground: cover it with DF and patrols` : ''}`, ev: fofEv });
   } else out.rows.push({ name: 'Fields of fire', st: 'unchecked', reason: 'the ground in front is not loaded' });
   // the BUA defence: its plan row on IC's 50-100 m, no dead-ground warning (fighting at close quarter, IC s52 para 1 c)
   if (buaDef) buaFofRow(out.rows, fof, buaFof);
+  const ob = fwdBoxes.find((b) => b.label === overlooked[0]);
+  const expEv: CheckEvidence = {
+    data: [`Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own`, overlooked.length ? `Overlooked: ${overlooked.join(', ')}` : 'None overlooked'],
+    src: 'terrain data: 30 m elevation',
+    rule: [docRule(doc, 'fit.overlookedM', `Ground in front ${TH.overlookM} m or more higher than the posn overlooks it`)],
+    assumed: ['30 m elevation: ditches, bunds and buildings do not show'],
+    verify: ['What in front looks down into the posns'],
+    ...(ob && { at: aheadAt(ob, 500, 1500, `${ob.label}: overlooked from here`) }),
+  };
   out.rows.push(overlooked.length
-    ? { name: 'Exposure', st: 'warn', reason: `${overlooked.join(', ')} overlooked from the front` }
-    : { name: 'Exposure', st: fwdBoxes.some((b) => Number.isFinite(readGround(g, f, b, foot).elev)) ? 'pass' : 'unchecked', reason: 'not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)' });
+    ? { name: 'Exposure', st: 'warn', reason: `${overlooked.join(', ')} overlooked from the front`, ev: expEv }
+    : { name: 'Exposure', st: fwdBoxes.some((b) => Number.isFinite(readGround(g, f, b, foot).elev)) ? 'pass' : 'unchecked', reason: 'not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)', ev: expEv });
   // on an obstacle: each forward posn has it under its MGs (IBB Annex V App 9: three up on the higher bank)
   if (kindT === 'obstacle' && fwdBoxes.length) {
     const cls = new Set<number>(((doctrineAt(doc, 'terrain.detect.obstacle.classes') as number[]) ?? [20, 21, 22, 24, 25]));
@@ -986,18 +1075,31 @@ function fitAttack(inp: FitInput): FitResult {
     const ps = pts.map((p) => sightP(oc, p, 2, 1.7)).filter((p): p is number => p !== null);
     // an FUP point not read could be one the Obj sees: a pass needs every point read
     out.rows.push(ps.length >= 2
-      ? (() => { const seen = ps.filter((p) => p >= 0.5).length; return gateByCover({ name: 'FUP unseen', st: seen ? 'warn' as CheckState : 'pass' as CheckState, reason: seen ? `${seen} of ${ps.length} points of the FUP likely seen from the Obj: move it into dead ground or screen it` : 'likely hidden from the Obj (30 m elevation and what stands on it: confirm by recce)' }, { read: ps.length, of: pts.length, what: 'the FUP' }); })()
+      ? (() => {
+        const seen = ps.filter((p) => p >= 0.5).length;
+        const ev: CheckEvidence = {
+          data: [`The FUP's centre and ${fup.pts.length} points of its edge, each looked at from the Obj's centre`, `${seen} of ${ps.length} read likely seen (a chance of 50 % or more)`],
+          src: g.dataLine(),
+          rule: [{ t: 'A point seen with a chance of 50 % or more counts as seen; any seen warns', ref: 'Plan Builder rule', b: 'M' }],
+          assumed: ['Sight is a chance on 30 m elevation and what stands on it, not a surveyed line of sight', 'An eye 2 m up on the Obj, a man 1.7 m tall in the FUP'],
+          verify: ['Confirm by recce that the FUP is hidden from the Obj'],
+          at: { pts: fup.pts.length >= 3 ? fup.pts : [fc], kind: fup.pts.length >= 3 ? 'area' : 'pt', frame: 'plan', label: 'FUP' },
+        };
+        return gateByCover({ name: 'FUP unseen', st: seen ? 'warn' as CheckState : 'pass' as CheckState, reason: seen ? `${seen} of ${ps.length} points of the FUP likely seen from the Obj: move it into dead ground or screen it` : 'likely hidden from the Obj (30 m elevation and what stands on it: confirm by recce)', ev }, { read: ps.length, of: pts.length, what: 'the FUP' });
+      })()
       : { name: 'FUP unseen', st: 'unchecked', reason: 'the ground between is not loaded' });
   } else out.rows.push({ name: 'FUP unseen', st: 'unchecked', reason: 'no sight data' });
   // going from the SL to the Obj on foot and for tanks
   if (axis) {
     // along the axis as drawn (a curve round NO-GO when the fit laid it on the ground), every 50 m
     const foot = g.going('dismounted'), tank = g.going('tracked');
-    let n = 0, nu = 0, footNo = 0, tankNo = 0, slow = 0, goM = 0, slowM = 0, climb = 0, lastE = NaN;
+    let n = 0, nu = 0, footNo = 0, tankNo = 0, slow = 0, goM = 0, slowM = 0, climb = 0, lastE = NaN, lenM = 0;
     const seen = new Map<number, number>();
+    const noGoAt: XY[] = [];
     for (let i = 1; i < axis.pts.length; i++) {
       const a = axis.pts[i - 1], b = axis.pts[i];
       const L = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.max(1, Math.ceil(L / 50));
+      lenM += L;
       for (let s = 0; s < steps; s++) {
         const t = (s + 0.5) / steps;
         const w = W(P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
@@ -1006,7 +1108,7 @@ function fitAttack(inp: FitInput): FitResult {
         const c = g.cls(w.x, w.y);
         if (c === null) { nu++; goM += L / steps; continue; }
         n++;
-        if (foot.nogo.has(c)) { footNo++; seen.set(c, (seen.get(c) ?? 0) + 1); }
+        if (foot.nogo.has(c)) { footNo++; seen.set(c, (seen.get(c) ?? 0) + 1); noGoAt.push(P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)); }
         else if (foot.caution.has(c)) { slow++; slowM += L / steps; }
         else goM += L / steps;
         if (tank.nogo.has(c)) tankNo++;
@@ -1016,9 +1118,27 @@ function fitAttack(inp: FitInput): FitResult {
     const curved = axis.pts.length > 2 ? ' (laid round NO-GO on the ground)' : '';
     // a stretch with no ground data could hold the NO-GO this row looks for: a pass needs the whole axis read
     const axisCover = { read: n, of: n + nu, what: 'the axis' };
+    const pcA = (k: number) => (n ? Math.round((100 * k) / n) : 0);
+    const axEv: CheckEvidence = {
+      data: [
+        `The axis SL to Obj ${fmtM(lenM)}${curved}, read every 50 m (${n + nu} points)`,
+        footNo ? `NO-GO on foot at ${footNo} points (about ${fmtM(footNo * 50)}): ${g.label(worst[0])}` : 'No NO-GO on foot along it',
+        `${pcA(slow)} % SLOW-GO on foot; ${pcA(tankNo)} % NO-GO for tanks`,
+      ],
+      src: g.dataLine(),
+      rule: [
+        { t: 'NO-GO and SLOW-GO on foot and for tanks by ground class', ref: 'terrain rules, Dismounted and Tracked', b: 'T' },
+        { t: 'Any NO-GO on foot on the axis fails; more than half SLOW-GO warns', ref: 'Plan Builder rule', b: 'M' },
+      ],
+      assumed: ['The axis as laid, not a route walked on the ground'],
+      verify: footNo ? [`The ${g.label(worst[0])} on the axis: a crossing on foot, or a way round`] : ['The going along the axis by night'],
+      at: noGoAt.length
+        ? { pts: noGoAt.length > 1 ? [noGoAt[0], noGoAt[noGoAt.length - 1]] : noGoAt, kind: noGoAt.length > 1 ? 'line' : 'pt', frame: 'plan', label: `NO-GO on the axis: ${g.label(worst[0])}` }
+        : { pts: axis.pts, kind: 'line', frame: 'plan', label: 'the axis' },
+    };
     out.rows.push(!n ? { name: 'Approach going', st: 'unchecked', reason: 'no ground data along the axis' }
-      : gateByCover(footNo ? { name: 'Approach going', st: 'fail', reason: `the axis crosses NO-GO on foot (${g.label(worst[0])}): turn it or plan the crossing` }
-      : { name: 'Approach going', st: slow / n > 0.5 ? 'warn' : 'pass', reason: `${Math.round((100 * slow) / n)} % SLOW-GO on foot${curved}; ${tankNo ? `${Math.round((100 * tankNo) / n)} % NO-GO for tanks: infantry-heavy` : 'tanks can go with it'}` }, axisCover));
+      : gateByCover(footNo ? { name: 'Approach going', st: 'fail', reason: `the axis crosses NO-GO on foot (${g.label(worst[0])}): turn it or plan the crossing`, ev: axEv }
+      : { name: 'Approach going', st: slow / n > 0.5 ? 'warn' : 'pass', reason: `${Math.round((100 * slow) / n)} % SLOW-GO on foot${curved}; ${tankNo ? `${Math.round((100 * tankNo) / n)} % NO-GO for tanks: infantry-heavy` : 'tanks can go with it'}`, ev: axEv }, axisCover));
     // the pace along the axis is the H-hour sum's (PlanAttack.attackTimes: the assault slowed over SLOW-GO)
     void goM; void slowM; void climb;
   }
@@ -1040,9 +1160,17 @@ function fitAttack(inp: FitInput): FitResult {
       if (known) { n++; if (any) hit++; } else nu++;
     }
     const top = [...kinds.entries()].sort((x, y) => y[1] - x[1])[0];
+    const slEv: CheckEvidence = {
+      data: [`${n + nu} points along the SL, each looked at 50 m either side`, `${hit} of ${n} read on a linear feature${top ? ` (mostly ${g.label(top[0])})` : ''}`],
+      src: g.dataLine(),
+      rule: [docRule(inp.doc, 'check.slAxisDeg', 'A start line on a linear feature, roughly square to the axis (IBB p 173)'), { t: '60 % or more of it along a linear feature passes', ref: 'Plan Builder rule', b: 'M' }],
+      assumed: ['Roads, tracks, canals, bunds and the like count as linear features (ground classes)'],
+      verify: ['That the feature can be found by night'],
+      at: { pts: [a, b], kind: 'line', frame: 'plan', label: 'SL' },
+    };
     out.rows.push(!n ? { name: 'SL a linear feature', st: 'unchecked', reason: 'no ground data along the SL' }
-      : gateByCover(hit / n >= 0.6 ? { name: 'SL a linear feature', st: 'pass', reason: `${Math.round((100 * hit) / n)} % of it along ${g.label(top[0])}` }
-      : { name: 'SL a linear feature', st: 'warn', reason: `no linear feature along most of it (${Math.round((100 * hit) / n)} %): mark it with tape, or slide it to one` },
+      : gateByCover(hit / n >= 0.6 ? { name: 'SL a linear feature', st: 'pass', reason: `${Math.round((100 * hit) / n)} % of it along ${g.label(top[0])}`, ev: slEv }
+      : { name: 'SL a linear feature', st: 'warn', reason: `no linear feature along most of it (${Math.round((100 * hit) / n)} %): mark it with tape, or slide it to one`, ev: slEv },
         { read: n, of: n + nu, what: 'the SL' }, hit / (n + nu) < 0.6));
   }
   // the BOF sees the objective
@@ -1052,7 +1180,15 @@ function fitAttack(inp: FitInput): FitResult {
     const ps = objPts.map((p) => sightP(bp, p, 2, 1.7)).filter((p): p is number => p !== null);
     const seen = ps.filter((p) => p >= 0.5).length;
     out.rows.push(ps.length >= 3
-      ? gateByCover({ name: 'BOF sees the Obj', st: seen / ps.length >= 0.6 ? 'pass' : seen ? 'warn' : 'fail', reason: `${seen} of ${ps.length} points of the Obj likely in view from the BOF` },
+      ? gateByCover({ name: 'BOF sees the Obj', st: seen / ps.length >= 0.6 ? 'pass' : seen ? 'warn' : 'fail', reason: `${seen} of ${ps.length} points of the Obj likely in view from the BOF`,
+        ev: {
+          data: [`The Obj's centre and ${obj.pts.length} points of its edge, each looked at from the BOF`, `${seen} of ${ps.length} read likely in view (a chance of 50 % or more)`],
+          src: g.dataLine(),
+          rule: [{ t: '60 % or more of the Obj in view passes; some warns; none fails', ref: 'Plan Builder rule', b: 'M' }],
+          assumed: ['Sight is a chance on 30 m elevation and what stands on it', 'An eye 2 m up at the BOF, a man 1.7 m tall on the Obj'],
+          verify: ['From the BOF: the Obj in view, its fire not masked by the assault'],
+          at: { pts: [bp, oc!], kind: 'line', frame: 'plan', label: 'BOF to the Obj' },
+        } },
         { read: ps.length, of: objPts.length, what: 'the sight lines to the Obj' }, seen / objPts.length < 0.6)
       : { name: 'BOF sees the Obj', st: 'unchecked', reason: 'the ground between is not loaded' });
   }

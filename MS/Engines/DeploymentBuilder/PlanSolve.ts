@@ -25,6 +25,7 @@ import { layPhaseLine, phaseLineLabel } from './PlanPhaseLine';
 import { wrapMinefield, screenAcross, type WrapBox } from './PlanObstacles';
 import { coyArrowsFor } from './PlanCoyArrows';
 import { straightLineScreen } from './PlanCoverage';
+import { docRule } from './PlanEvidence';
 
 export type CheckState = 'pass' | 'warn' | 'fail' | 'unchecked';
 /** A check laid out for the reader (the cursor card, the Check step, Copy as Text): what was measured, why, what fixes it. */
@@ -46,7 +47,33 @@ export interface Check {
   name: string; st: CheckState; reason: string; detail?: CheckDetail; word?: string;
   /** What was measured and its limit, for a row the ground or the light may judge again (PlanContext.applyContext). */
   m?: number; limitM?: number; limitSrc?: string;
+  /** The row taken apart for the Evidence view (PlanEvidence.ts): what the data says, the rule, what is assumed. */
+  ev?: CheckEvidence;
 }
+
+/**
+ * A check taken apart (review of 4 Dec 2026, item 3): what the map shows, which rule turned it into the status, what was
+ * taken without being read and what only the ground can settle. The Evidence view and its Copy as Text show it; the
+ * dock's ledger and the Check step's rows keep the one-line `reason`. The fix stays in `detail.fix`.
+ */
+export interface CheckEvidence {
+  /** What the data says: measured figures, one fact a line. */
+  data: string[];
+  /** Samples read of samples taken, when the read can have gaps (PlanCoverage). */
+  cover?: { read: number; of: number };
+  /** The data read and its dates (PlanGround.dataLine), or "map geometry only". */
+  src?: string;
+  /** The rules that gave the status, each with its source and basis (PlanEvidence.BASIS_WORD). */
+  rule: EvRule[];
+  /** What was taken without being read (a straight line, the month's going, a mover's rate). */
+  assumed?: string[];
+  /** What must be checked on the ground. */
+  verify?: string[];
+  /** Where on the map the row is about: plan metres ('plan', through the fit's frame) or Web Mercator ('world'). */
+  at?: EvAt;
+}
+export interface EvRule { t: string; ref?: string; b?: string }
+export interface EvAt { pts: XY[]; kind: 'pt' | 'line' | 'area'; frame: 'plan' | 'world'; label?: string }
 
 /** A check as indented text lines under its row (Copy as Text): its items, why and fixes. */
 export function detailLines(c: Check, indent = '      '): string[] {
@@ -721,8 +748,15 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       const back = num(doctrineAt(doc, recipe.echelon === '16' ? 'cpen.behindFwdM.bn' : recipe.echelon === '18' || recipe.echelon === '21' ? 'cpen.behindFwdM.bde' : 'cpen.behindFwdM.coy'), 400);
       // each reserve slot to the forward posns it serves (its rule.reach.slots, else all of them): a reserve split to guard
       // different valleys (GSP 1947 s27 para 4 p 122) is timed to its own; the row judges the slowest
-      const reachOf = (s: Recipe['slots'][number], b: Box) => { const want = (s.rule as any)?.reach?.slots as string[] | undefined; const t = want?.length ? fwd.filter((f) => want.includes(f.role)) : []; return Math.max(...(t.length ? t : fwd).map((f) => dist(b.c, P(f.c.x, f.c.y - f.h / 2 - back)))); };
-      const groups = recipe.slots.filter((s) => s.kind === 'res' && bySlot.get(s.role)).map((s) => ({ s, far: reachOf(s, bySlot.get(s.role)!) }));
+      // the farthest of the posns it serves, and the point behind it (the Evidence view draws the line)
+      const reachOf = (s: Recipe['slots'][number], b: Box) => {
+        const want = (s.rule as any)?.reach?.slots as string[] | undefined;
+        const t = want?.length ? fwd.filter((f) => want.includes(f.role)) : [];
+        let best = { d: -1, to: b.c, of: '' };
+        for (const f of t.length ? t : fwd) { const to = P(f.c.x, f.c.y - f.h / 2 - back), d = dist(b.c, to); if (d > best.d) best = { d, to, of: recipe.slots.find((x) => x.role === f.role)?.label ?? f.role }; }
+        return best;
+      };
+      const groups = recipe.slots.filter((s) => s.kind === 'res' && bySlot.get(s.role)).map((s) => { const b = bySlot.get(s.role)!, r = reachOf(s, b); return { s, b, far: r.d, to: r.to, of: r.of }; });
       const far = Math.max(...groups.map((g) => g.far));
       const mountedRes = !!opts.mountedReserve || resSlot?.mounted === true;
       const kmh = mountedRes ? num(doctrineAt(doc, 'moves.tankKmh.go'), 24) : opts.reserveKmh ?? num(doctrineAt(doc, 'cpen.footKmPerH'), 5), settle = num(doctrineAt(doc, 'cpen.settleMin'), 5);
@@ -740,9 +774,26 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       const howMounted = resSlot?.mounted && !opts.mountedReserve
         ? (armrRes ? 'on tracks (IPB p 18 vehicle rate)' : 'mounted (transport from the Div\'s pool, GSP p 122; IPB p 18 vehicle rate)')
         : 'mounted (the unit\'s APCs, ORBAT; IPB p 18 vehicle rate)';
+      const slow = groups.reduce((x, y) => (y.far > x.far ? y : x));
+      const moveMin = Math.round((far / 1000) * (60 / kmh));
       rows.push(straightLineScreen({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: groups.length > 1
         ? `${each}the reserve split ${groups.length} ways, the slowest in ${min} min ${mountedRes ? howMounted : 'on foot'}, straight line (wants ${want} min${wantSrc})${bdeFoot}`
-        : `${resSlot!.label} to the C Pen posns in ${min} min ${mountedRes ? howMounted : 'on foot'}, straight line (wants ${want} min${wantSrc})${bdeFoot}` }));
+        : `${resSlot!.label} to the C Pen posns in ${min} min ${mountedRes ? howMounted : 'on foot'}, straight line (wants ${want} min${wantSrc})${bdeFoot}`,
+        ev: {
+          data: [
+            `${slow.s.label} to behind ${slow.of}: ${fmtM(far)} on the straight line${groups.length > 1 ? ` (the slowest of ${groups.length})` : ''}`,
+            `${moveMin} min at ${kmh} km/h ${mountedRes ? 'mounted' : 'on foot'} + ${settle} min to settle = ${min} min`,
+          ],
+          src: 'map geometry only (no ground read)',
+          rule: [
+            docRule(doc, `check.reserveMin.${recipe.echelon}`, `The reserve in place within ${want} min${wantSrc ? ` (${wantSrc.replace(/^, /, '')})` : ''}`),
+            mountedRes ? docRule(doc, 'moves.tankKmh.go', `${kmh} km/h mounted`)
+              : opts.reserveKmh ? { t: `${kmh} km/h on foot on this ground (the ground's marching rate)`, ref: 'PlanDoctrine terrain foot rates', b: 'D' } : docRule(doc, 'cpen.footKmPerH', `${kmh} km/h on foot`),
+            docRule(doc, 'cpen.settleMin', `${settle} min to settle into the posn`),
+          ],
+          assumed: ['By day, no climb, no halt on the way'],
+          at: { pts: [slow.b.c, slow.to], kind: 'line', frame: 'plan', label: `${slow.s.label} to behind ${slow.of}` },
+        } }));
       conf.push(`${resSlot!.label}: walk the routes to the C Pen posns and time them`);
     }
     // a formation's reserve share: its reserve slots against its manoeuvre units (measured, judged on the ground by
@@ -881,7 +932,15 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       const kmh = num(doctrineAt(doc, 'cpen.footKmPerH'), 5);
       const min = Math.round((d / 1000) * (60 / kmh) + num(doctrineAt(doc, 'cpen.settleMin'), 5));
       const want = num(doctrineAt(doc, 'attack.reserveToObjMin'), 60);
-      rows.push(straightLineScreen({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: `${res.label} to the Obj in ${min} min on foot, straight line (wants ${want} min, E)` }));
+      const objNear = P((ext(obj.pts).x0 + ext(obj.pts).x1) / 2, ext(obj.pts).y0);
+      rows.push(straightLineScreen({ name: 'Reserve reach', st: min <= want ? 'pass' : 'warn', reason: `${res.label} to the Obj in ${min} min on foot, straight line (wants ${want} min, E)`,
+        ev: {
+          data: [`${res.label} to the near edge of the Obj: ${fmtM(d)} on the straight line`, `${min} min on foot at ${kmh} km/h, with the time to settle`],
+          src: 'map geometry only (no ground read)',
+          rule: [docRule(doc, 'attack.reserveToObjMin', `The reserve on the Obj within ${want} min`), docRule(doc, 'cpen.footKmPerH', `${kmh} km/h on foot`), docRule(doc, 'cpen.settleMin', 'The time to settle')],
+          assumed: ['By day, no climb, no halt on the way'],
+          at: { pts: [res.pts[0], objNear], kind: 'line', frame: 'plan', label: `${res.label} to the Obj` },
+        } }));
     }
     // a Div attack (GSP 1947 Inf Div in Battle s19 pp 84-91): the formation, clear Bde axes, the main attack and the reserve
     const dv = divAttackRows(items, recipe, doc);
