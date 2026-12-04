@@ -1,7 +1,7 @@
 {
   "format": "pams-wargame-doctrine",
   "version": "1",
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "status": "Phases 2 to 6 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
   "basisKey": {
     "R": "Written in a Pakistani book (IBB, IC, OoW, MW, DW, IPB, SO's Handbook, C&SC handouts), page cited",
@@ -153,8 +153,14 @@
     "steadyMin": {
       "value": 5,
       "basis": "M",
-      "src": "A set is steady only when no deadline moved by more than 5 minutes since the last set (and no odds by more than a tenth). Five minutes is finer than any decision a commander's watch keeper times.",
-      "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
+      "src": "Two sets agree only when every output a decision rests on agrees: no deadline and no clock-time range end moved by more than 5 minutes (ranges in other units by a tenth of the larger value), no odds, lever odds, why share or fails-when coverage by more than a tenth, and the same findings, fails-when conditions and levers. Five minutes is finer than any decision a commander's watch keeper times.",
+      "note": "The 5 minutes confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"); the wider test (ranges, fails-when, why, levers) from the audit of 4 Dec 2026."
+    },
+    "steadyChecks": {
+      "value": 2,
+      "basis": "M",
+      "src": "A set is steady only after this many checkpoints in a row each agree with the set before (steadyMin). One agreement can be chance: two sets alike after a third moved is not settled. Runs: auto stops at the first steady set; reaching the cap before one is said as the cap, not steady.",
+      "note": "Decision of the audit of 4 Dec 2026 (the old rule took one agreement between the last two sets)."
     },
     "steadyFromRuns": {
       "value": 300,
@@ -165,7 +171,7 @@
     "defaultMaxRuns": {
       "value": 5000,
       "basis": "M",
-      "src": "Runs: auto stops at the first steady set, or at 5,000 runs when the request gives no cap.",
+      "src": "Runs: auto stops at the first steady set, or at 5,000 runs when the request gives no cap; a run that stops at the cap says the findings are not steady.",
       "note": "Confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\")."
     }
   },

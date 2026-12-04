@@ -42,16 +42,16 @@ export function ticks(fromH: number, toH: number): number[] {
 const CSS = `
 .ms-wgc{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:9px;background:#20262e;border:1px solid rgba(255,255,255,.1)}
 .ms-wgc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ms-wgc-top b{font-size:15px;color:#fff;min-width:64px}
+.ms-wgc-top b{font-size:16px;color:#fff;min-width:64px}
 .ms-wgc-top input[type=range]{flex:1;min-width:200px;accent-color:#8ec1ea}
-.ms-wgc-lane{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:8px}
-.ms-wgc-lane>span{font-size:12px;color:#c3cbd3;text-align:right}
-.ms-wgc-bar{position:relative;height:20px;border-radius:5px;background:#171b21;overflow:hidden}
-.ms-wgc-it{position:absolute;top:2px;bottom:2px;border-radius:4px;min-width:3px;font:600 11px/16px system-ui,Segoe UI,Arial,sans-serif;color:#14181d;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.ms-wgc-lane{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px}
+.ms-wgc-lane>span{font-size:13px;color:#d0d7de;text-align:right}
+.ms-wgc-bar{position:relative;height:22px;border-radius:5px;background:#171b21;overflow:hidden}
+.ms-wgc-it{position:absolute;top:2px;bottom:2px;border-radius:4px;min-width:3px;font:600 12px/18px system-ui,Segoe UI,Arial,sans-serif;color:#14181d;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
 .ms-wgc-it[data-fid]{cursor:pointer}
-.ms-wgc-rg{position:absolute;top:8px;height:4px;border-radius:2px;background:rgba(255,255,255,.45)}
+.ms-wgc-rg{position:absolute;top:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.45)}
 .ms-wgc-now{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
-.ms-wgc-ax{position:relative;height:14px;margin-left:84px;font-size:11px;color:#9aa4ae}
+.ms-wgc-ax{position:relative;height:16px;margin-left:92px;font-size:12px;color:#b4bdc6}
 .ms-wgc-ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 `;
 

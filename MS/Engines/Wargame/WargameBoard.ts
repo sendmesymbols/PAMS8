@@ -14,11 +14,22 @@ import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Picture
 import type { Built } from './WargameScenario';
 import type { CellsView } from './WargameCells';
 import type { AnalystView } from './WargameAnalyst';
-import { branchHead, cellWord, changeTone, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, spanText, statusText, tenths, trustWord, type DataMatch } from './WargameFormat';
+import { branchHead, cellWord, changeTone, compareStanding, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, spanText, statusText, tenths, trustWord, type DataMatch, type PreflightRow } from './WargameFormat';
 
 export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells' | 'analyst';
-export const BOARD_VIEWS: BoardView[] = ['board', 'start', 'finding', 'compare', 'report', 'air', 'cells', 'analyst'];
+export const BOARD_VIEWS: BoardView[] = ['start', 'board', 'compare', 'report', 'finding', 'air', 'cells', 'analyst'];
 export const VIEW_LABEL: Record<BoardView, string> = { board: 'Board', start: 'Start', finding: 'Finding', compare: 'Compare', report: 'Report', air: 'Air', cells: 'Cells', analyst: 'Analyst' };
+/**
+ * 4 Dec 2026 (the audit): the main path stays in the tab row (review the scenario, the forecast, compare the courses,
+ * rehearse a report as a branch); Finding shows while a finding is open; the views used less often sit under More.
+ */
+export const PRIMARY_VIEWS: BoardView[] = ['start', 'board', 'compare', 'report'];
+export const MORE_VIEWS: BoardView[] = ['air', 'cells', 'analyst'];
+const MORE_WHAT: Partial<Record<BoardView, string>> = {
+  air: 'AD cover, close air support, what gets through the AD',
+  cells: 'Two-sided play: Blue, Red and White cells',
+  analyst: 'Batches of variants, what happened, calibration',
+};
 
 /**
  * Phase 7: the Report view's state: the report being written, the orders not yet sent (drag a unit or pick its new
@@ -126,6 +137,17 @@ export interface BoardState {
   bridgeAnswers?: Array<{ at: [number, number]; class: number; label?: string }>;
   /** Phase 7: the decision alarm at the clock time: decisions due within the set time, and the ids of those passed. */
   alarm?: { due: Array<{ id: string; title: string; minutes: number; text: string }>; passed: string[]; alarmMin: number } | null;
+  /** 4 Dec 2026: why the gathered scenario no longer matches the map and the settings ([] while it does): Run waits for Gather. */
+  stale?: string[];
+  /** 4 Dec 2026: the readback before Run (shown on the Start view). */
+  preflight?: PreflightRow[] | null;
+  /** 4 Dec 2026: what the run on the board was gathered from, and whether the map has changed since. */
+  snapshot?: { text: string; changed: boolean } | null;
+  /** 4 Dec 2026: false once the service says it no longer holds the run's runs (restarted); null not known yet. */
+  held?: boolean | null;
+  replaying?: boolean;
+  /** 4 Dec 2026: courses no gate checked are ranked in Compare too (the user asked). */
+  rankUnchecked?: boolean;
 }
 
 export interface BoardActions {
@@ -186,6 +208,10 @@ export interface BoardActions {
   tryLever(fid: string, xid: string): void;
   /** 2 Dec 2026: the planner's load class for a bridge a finding asks about ("" takes it back). */
   bridgeClass(askId: string, value: string): void;
+  /** 4 Dec 2026: play the run on the board again from its recorded scenario, seed and runs (after a restart). */
+  replay(): void;
+  /** 4 Dec 2026: rank the courses no gate checked with the others in Compare, or keep them apart. */
+  rankUnchecked(on: boolean): void;
 }
 
 export const DOCK_EVENT = 'ms-dock-change';
@@ -193,18 +219,18 @@ export const DOCK_EVENT = 'ms-dock-change';
 const CSS = `
 .ms-wg{position:fixed;left:10px;right:10px;bottom:10px;z-index:2147482810;height:calc(38vh + 60px);min-height:min(380px,calc(100vh - 20px));max-height:calc(100vh - 20px);
   display:none;flex-direction:column;box-sizing:border-box;border-radius:12px;background:var(--gg-card,#1b1f25);border:1px solid #5a6470;box-shadow:0 10px 30px rgba(0,0,0,.5);
-  font:400 13px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:var(--gg-text,#f1f3f6)}
+  font:400 14px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--gg-text,#f1f3f6)}
 .ms-wg.ms-open{display:flex}
 .ms-wg *{box-sizing:border-box}
 .ms-wg-h{flex:none;display:flex;align-items:center;gap:6px 10px;padding:7px 10px;background:linear-gradient(90deg,#1d2635,var(--gg-head,#262d36) 45%);border-radius:11px 11px 0 0;flex-wrap:wrap}
-.ms-wg-name{font-weight:750;font-size:13.5px;color:#fff;padding:0 4px 0 2px;white-space:nowrap}
-.ms-wg-tab{padding:5px 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:#d5dbe1;font:600 13px/1.2 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
+.ms-wg-name{font-weight:750;font-size:14.5px;color:#fff;padding:0 4px 0 2px;white-space:nowrap}
+.ms-wg-tab{padding:5px 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:#e1e6eb;font:600 14px/1.2 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
 .ms-wg-tab:hover{background:rgba(255,255,255,.08);color:#fff}
 .ms-wg-tab[aria-selected="true"]{background:#e4e8ec;border-color:#e4e8ec;color:#14181d}
 .ms-wg-sp{flex:1}
-.ms-wg-light{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#c3cbd3;white-space:nowrap}
+.ms-wg-light{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#d0d7de;white-space:nowrap}
 .ms-wg-dot{width:9px;height:9px;border-radius:50%;background:#7f8893;flex:none}
-.ms-wg-btn{padding:5px 11px;border-radius:7px;border:1px solid #5d6772;background:#262d36;color:#f1f3f6;font:600 12.5px/1.2 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.ms-wg-btn{padding:5px 11px;border-radius:7px;border:1px solid #5d6772;background:#262d36;color:#f1f3f6;font:600 13.5px/1.2 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer;white-space:nowrap}
 .ms-wg-btn:hover{background:#313a45}
 .ms-wg-btn[disabled]{opacity:.45;cursor:default}
 .ms-wg-btn.ms-pri{background:#e4e8ec;border-color:#e4e8ec;color:#14181d}
@@ -213,61 +239,72 @@ const CSS = `
 .ms-wg-x:hover{color:#fff}
 .ms-wg-tab:focus-visible,.ms-wg-btn:focus-visible,.ms-wg-x:focus-visible{outline:2px solid var(--gg-accent,#8ec1ea);outline-offset:1px}
 .ms-wg-b{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
-.ms-wg-f{flex:none;padding:5px 12px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#b8c1ca;display:flex;gap:14px;flex-wrap:wrap}
-.ms-wg-k{display:inline-block;min-width:18px;padding:0 5px;border:1px solid #5d6772;border-radius:4px;background:#14181d;color:#fff;font:600 11.5px/17px system-ui,Segoe UI,Arial,sans-serif;text-align:center;margin-right:4px}
+.ms-wg-f{flex:none;padding:5px 12px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#c9d1d9;display:flex;gap:14px;flex-wrap:wrap}
+.ms-wg-k{display:inline-block;min-width:18px;padding:0 5px;border:1px solid #5d6772;border-radius:4px;background:#14181d;color:#fff;font:600 12.5px/18px system-ui,Segoe UI,Arial,sans-serif;text-align:center;margin-right:4px}
 .ms-wg-rest{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ms-wg-rest b{font-size:15.5px;color:#fff}
-.ms-wg-meta{font-size:12px;color:#b8c1ca}
+.ms-wg-rest b{font-size:16.5px;color:#fff}
+.ms-wg-meta{font-size:13px;color:#c9d1d9}
 .ms-wg-tiles{display:flex;gap:8px;flex-wrap:wrap}
 .ms-wg-tile{min-width:170px;padding:8px 10px;border-radius:9px;background:#20262e;border:1px solid rgba(255,255,255,.12)}
-.ms-wg-tile h4{margin:0 0 4px;font-size:13.5px;color:#fff}
+.ms-wg-tile h4{margin:0 0 4px;font-size:14.5px;color:#fff}
 .ms-wg-tile.ms-stop{border-color:#b92b31}
-.ms-wg-cnt{display:flex;gap:10px;font-size:12.5px}
+.ms-wg-cnt{display:flex;gap:10px;font-size:13.5px}
 .ms-wg-list{display:flex;flex-direction:column;gap:6px}
 .ms-wg-row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;padding:7px 10px;border-radius:8px;background:#20262e;border:1px solid rgba(255,255,255,.08);transition:background .6s}
 .ms-wg-row.ms-chg{background:#2c3a4b;border-color:#8ec1ea}
-.ms-wg-chip{padding:1px 7px;border-radius:999px;font:700 11.5px/18px system-ui,Segoe UI,Arial,sans-serif;white-space:nowrap}
+.ms-wg-chip{padding:1px 7px;border-radius:999px;font:700 12.5px/19px system-ui,Segoe UI,Arial,sans-serif;white-space:nowrap}
 .ms-wg-t{font-weight:650;color:#fff}
 .ms-wg-a{color:#f1f3f6}
-.ms-wg-side{text-align:right;font-size:12px;color:#c3cbd3;white-space:nowrap}
-.ms-wg-sub{grid-column:2 / 4;font-size:12px;color:#b8c1ca}
+.ms-wg-side{text-align:right;font-size:13px;color:#d0d7de;white-space:nowrap}
+.ms-wg-sub{grid-column:2 / 4;font-size:13px;color:#c9d1d9}
 .ms-wg-msg{padding:9px 11px;border-radius:8px;background:#20262e;border:1px solid rgba(255,255,255,.12)}
 .ms-wg-msg.ms-warn{border-color:#ee8a1f}
 .ms-wg-msg.ms-bad{border-color:#e5484d}
 .ms-wg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .ms-wg-num{padding:7px 9px;border-radius:8px;background:#20262e}
-.ms-wg-num b{display:block;font-size:18px;color:#fff}
+.ms-wg-num b{display:block;font-size:19px;color:#fff}
 .ms-wg-ul{margin:0;padding-left:18px}
 .ms-wg-ul li{margin:2px 0}
 .ms-wg-runs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ms-wg-runs label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
-.ms-wg-crs{padding:3px 9px;border-radius:999px;border:1px solid #5d6772;background:#20262e;color:#d5dbe1;font:600 12px/1.3 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
+.ms-wg-crs{padding:3px 9px;border-radius:999px;border:1px solid #5d6772;background:#20262e;color:#e1e6eb;font:600 13px/1.3 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
 .ms-wg-crs[aria-pressed="true"]{background:#2c3a4b;border-color:#8ec1ea;color:#fff}
 .ms-wg-runs input[type=number]{width:90px;padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit}
 .ms-wg-row[data-fid]{cursor:pointer}
 .ms-wg-row[data-fid]:hover{background:#262e38}
-.ms-wg-fv h3{margin:0;font-size:16px;color:#fff}
-.ms-wg-big{font-size:14.5px;color:#fff;line-height:1.45}
-.ms-wg-why{display:grid;grid-template-columns:minmax(160px,1fr) 2fr 44px;gap:4px 10px;align-items:center;font-size:12.5px}
+.ms-wg-fv h3{margin:0;font-size:17px;color:#fff}
+.ms-wg-big{font-size:15.5px;color:#fff;line-height:1.45}
+.ms-wg-why{display:grid;grid-template-columns:minmax(160px,1fr) 2fr 44px;gap:4px 10px;align-items:center;font-size:13.5px}
 .ms-wg-whyb{height:10px;border-radius:5px;background:#8ec1ea}
 .ms-wg-pf{display:flex;flex-direction:column;gap:5px}
-.ms-wg-pr{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;padding:6px 9px;border-radius:7px;background:#20262e;font-size:12.5px}
-.ms-wg-pr i{color:#9aa4ae;font-style:normal}
-.ms-wg-pk{font-weight:700;color:#d5dbe1}
-.ms-wg-tbl{border-collapse:collapse;font-size:12px}
+.ms-wg-pr{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;padding:6px 9px;border-radius:7px;background:#20262e;font-size:13.5px}
+.ms-wg-pr i{color:#b4bdc6;font-style:normal}
+.ms-wg-pk{font-weight:700;color:#e1e6eb}
+.ms-wg-tbl{border-collapse:collapse;font-size:13px}
 .ms-wg-tbl td,.ms-wg-tbl th{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
-.ms-wg-tbl th{color:#c3cbd3;font-weight:600}
-.ms-wg-ta{width:100%;min-height:120px;padding:6px 8px;border-radius:7px;border:1px solid #5d6772;background:#14181d;color:#f1f3f6;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+.ms-wg-tbl th{color:#d0d7de;font-weight:600}
+.ms-wg-ta{width:100%;min-height:120px;padding:6px 8px;border-radius:7px;border:1px solid #5d6772;background:#14181d;color:#f1f3f6;font:13px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
 .ms-wg-tbl select{padding:2px 4px;border-radius:5px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit}
 .ms-wg-form{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center}
-.ms-wg-form label{color:#c3cbd3;font-size:12.5px}
+.ms-wg-form label{color:#d0d7de;font-size:13.5px}
 .ms-wg-form select,.ms-wg-form input[type=text],.ms-wg-form input[type=number]{padding:3px 6px;border-radius:6px;border:1px solid #5d6772;background:#14181d;color:#fff;font:inherit;max-width:100%}
 .ms-wg-form input[type=text]{width:100%}
 .ms-wg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
 .ms-wg-box{padding:9px 11px;border-radius:9px;background:#20262e;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
-.ms-wg-box h4{margin:0;font-size:13.5px;color:#fff}
+.ms-wg-box h4{margin:0;font-size:14.5px;color:#fff}
 .ms-wg-chg{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:start}
 .ms-wg-alarm{padding:8px 11px;border-radius:8px;background:#3a2a12;border:1px solid #ee8a1f;color:#fff}
+.ms-wg-more{position:relative}
+.ms-wg-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:5;min-width:280px;display:flex;flex-direction:column;gap:2px;padding:5px;border-radius:9px;background:#20262e;border:1px solid #5a6470;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.ms-wg-mi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 9px;border-radius:7px;border:none;background:transparent;color:#fff;font:600 14px/1.25 system-ui,Segoe UI,Arial,sans-serif;text-align:left;cursor:pointer}
+.ms-wg-mi span{font:400 13px/1.3 system-ui,Segoe UI,Arial,sans-serif;color:#c9d1d9}
+.ms-wg-mi:hover,.ms-wg-mi[aria-current="true"]{background:#2c3a4b}
+.ms-wg-mi:focus-visible{outline:2px solid var(--gg-accent,#8ec1ea);outline-offset:-2px}
+.ms-wg-pre{border-collapse:collapse;width:100%;font-size:13.5px}
+.ms-wg-pre td{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+.ms-wg-pre td:first-child{width:120px;color:#d0d7de;font-weight:650;white-space:nowrap}
+.ms-wg-pre td:last-child{color:#c9d1d9;font-size:13px}
+.ms-wg-pre tr.ms-warn td:first-child{box-shadow:inset 3px 0 0 #ee8a1f}
 ${CLOCK_CSS}`;
 
 function ensureCss(): void {
@@ -291,6 +328,7 @@ export class WargameBoard {
   private _branchNext = false;
   private _chgTimer: ReturnType<typeof setTimeout> | null = null;
   private _ro: ResizeObserver | null = null;
+  private _moreOpen = false;
 
   private readonly _act: BoardActions;
 
@@ -315,14 +353,33 @@ export class WargameBoard {
 
   setView(v: BoardView): void {
     if (!BOARD_VIEWS.includes(v)) return;
+    this._moreOpen = false;
     this._view = v;
     this._act.viewChanged(v);
     this._paint();
   }
 
+  /**
+   * Close the More menu if it is open (the engine's Esc asks first: it listens on the window, before the board); true
+   * when it was open, so Esc closes the menu, not the board.
+   */
+  closeMenu(): boolean {
+    if (!this._moreOpen) return false;
+    this._moreOpen = false;
+    this._paint();
+    (this._el?.querySelector('[data-act="more"]') as HTMLElement | null)?.focus?.();
+    return true;
+  }
+
+  /** The views Shift+Z walks: the main path, Finding while one is open, then the views under More. */
+  private _cycle(): BoardView[] {
+    return [...PRIMARY_VIEWS, ...(this._state?.detail || this._view === 'finding' ? ['finding' as BoardView] : []), ...MORE_VIEWS];
+  }
+
   nextView(back = false): BoardView {
-    const i = BOARD_VIEWS.indexOf(this._view);
-    this.setView(BOARD_VIEWS[(i + (back ? BOARD_VIEWS.length - 1 : 1)) % BOARD_VIEWS.length]);
+    const views = this._cycle();
+    const i = Math.max(0, views.indexOf(this._view));
+    this.setView(views[(i + (back ? views.length - 1 : 1)) % views.length]);
     return this._view;
   }
 
@@ -420,10 +477,22 @@ export class WargameBoard {
 
   private _onClick(e: Event): void {
     const t = (e.target as HTMLElement)?.closest?.('[data-act]') as HTMLElement | null;
+    // a click anywhere else closes the More menu
+    if (this._moreOpen && t?.dataset.act !== 'more' && t?.dataset.act !== 'view') {
+      this._moreOpen = false;
+      this._paint();
+    }
     if (!t || (t as HTMLButtonElement).disabled) return;
     const act = t.dataset.act;
     switch (act) {
       case 'view': this.setView(t.dataset.v as BoardView); break;
+      case 'more':
+        this._moreOpen = !this._moreOpen;
+        this._paint();
+        if (this._moreOpen) (this._el?.querySelector('.ms-wg-mi') as HTMLElement | null)?.focus?.();
+        break;
+      case 'replay': this._act.replay(); break;
+      case 'rank-unchecked': this._act.rankUnchecked(t.dataset.on === '1'); break;
       case 'close': this._act.close(); break;
       case 'gather': this._act.gather(); break;
       case 'run': this._act.run(); break;
@@ -518,7 +587,12 @@ export class WargameBoard {
   }
 
   private _head(s: BoardState): string {
-    const tabs = BOARD_VIEWS.map((v) => `<button class="ms-wg-tab" data-act="view" data-v="${v}" role="tab" aria-selected="${v === this._view}">${VIEW_LABEL[v]}</button>`).join('');
+    const tab = (v: BoardView) => `<button class="ms-wg-tab" data-act="view" data-v="${v}" role="tab" aria-selected="${v === this._view}">${VIEW_LABEL[v]}</button>`;
+    const inMore = MORE_VIEWS.includes(this._view);
+    const tabs = [...PRIMARY_VIEWS, ...(s.detail || this._view === 'finding' ? ['finding' as BoardView] : [])].map(tab).join('')
+      + `<div class="ms-wg-more"><button class="ms-wg-tab" data-act="more" aria-haspopup="menu" aria-expanded="${this._moreOpen}" aria-selected="${inMore}" title="Air, Cells, Analyst">${inMore ? VIEW_LABEL[this._view] : 'More'} ▾</button>`
+      + (this._moreOpen ? `<div class="ms-wg-menu" role="menu">${MORE_VIEWS.map((v) => `<button class="ms-wg-mi" role="menuitem" data-act="view" data-v="${v}" aria-current="${v === this._view}">${VIEW_LABEL[v]}<span>${esc(MORE_WHAT[v] ?? '')}</span></button>`).join('')}</div>` : '')
+      + `</div>`;
     const svc = s.service.state === 'available' ? TONE.go.dot : s.service.state === 'unavailable' ? TONE.nogo.dot : TONE.chk.dot;
     const svcWord = s.service.state === 'available' ? 'Service on' : s.service.state === 'unavailable' ? 'Service not answering' : 'Service not checked';
     const m = s.match;
@@ -536,6 +610,15 @@ export class WargameBoard {
     return `<div class="ms-wg-f">${k('Z', 'open / close')}${k('Shift Z', 'next view')}${k('Esc', 'close')}<span>Runs, not battles: every finding says what it rests on.</span></div>`;
   }
 
+  /** 4 Dec 2026: the service restarted since the run: what is missing, and the replay from the recorded inputs. */
+  private _notHeld(s: BoardState, what: string): string {
+    if (s.held !== false || !s.run) return '';
+    const off = s.service.state === 'unavailable' || s.run.status === 'running' || s.run.status === 'queued';
+    return `<div class="ms-wg-msg ms-warn"><b>Not held by the service</b> It restarted since ${esc(s.run.run)} and keeps its findings and record, not its runs: ${esc(what)} cannot be read.`
+      + ` A replay plays the recorded scenario, seed and models over the same ${esc(s.run.basedOn)} runs: the same findings, with the runs held.`
+      + `<div style="margin-top:6px"><button class="ms-wg-btn" data-act="replay"${off || s.replaying ? ' disabled' : ''}>${s.replaying ? 'Replaying…' : 'Replay from the recorded inputs'}</button></div></div>`;
+  }
+
   private _down(s: BoardState): string {
     return `<div class="ms-wg-msg ms-bad"><b>The wargame service is not answering</b> at ${esc(s.service.url)}${s.service.reason ? ` (${esc(s.service.reason)})` : ''}.
       Start it (<code>wargame serve</code>) or check <code>wargame.serverUrl</code>. Everything else in PAMS8 works as before.
@@ -546,7 +629,7 @@ export class WargameBoard {
     const parts: string[] = [];
     if (s.service.state === 'unavailable') parts.push(this._down(s));
     const running = s.run?.status === 'running' || s.run?.status === 'queued';
-    const rest = restsOn(s.set, s.stream, running);
+    const rest = restsOn(s.set, s.stream, running, !!s.run?.capped);
     const btns = running
       ? `<button class="ms-wg-btn ms-pri" data-act="stop" title="End after the batch in hand and keep the findings so far">Stop here</button><button class="ms-wg-btn" data-act="cancel">Cancel</button>`
       : `${s.set?.findings.length ? `<button class="ms-wg-btn" data-act="aprc" title="The decisions, what to watch and the courses compared, as plain text for an Aprc paragraph">Copy for the Aprc</button><button class="ms-wg-btn" data-act="aprc-send"${s.aprcOn ? '' : ' disabled'} title="${s.aprcOn ? 'Into the Aprc sheet as paragraphs to judge, under Wargame Forecast in Courses (sending again replaces them; your words stay)' : 'Turn the Aprc on (📝 Aprc) to send the forecast to its sheet'}">Send to the Aprc</button><button class="ms-wg-btn" data-act="view" data-v="compare">Compare courses</button>` : ''}<button class="ms-wg-btn" data-act="view" data-v="start">Start a run…</button>`;
@@ -555,11 +638,23 @@ export class WargameBoard {
     if (s.run || s.set) {
       const mode = running && s.mode ? ` · ${s.mode === 'stream' ? 'streaming' : 'polling'}` : '';
       parts.push(`<div class="ms-wg-rest"><b>${esc(rest)}</b><span class="ms-wg-meta">${esc(statusText(s.run))}${s.run ? ` · ${esc(s.run.run)} · seed ${esc(s.run.seed)}` : ''}${esc(mode)}</span><span class="ms-wg-sp"></span>${btns}</div>`);
+      // 4 Dec 2026: what the findings were gathered from, and whether the map has moved on since
+      if (s.snapshot) {
+        parts.push(s.snapshot.changed
+          ? `<div class="ms-wg-msg ms-warn">${esc(s.snapshot.text)} <b>The map has changed since:</b> these findings are for the plan as it was. <button class="ms-wg-btn" data-act="view" data-v="start">Gather again and Run</button></div>`
+          : `<div class="ms-wg-meta">${esc(s.snapshot.text)}</div>`);
+      }
+      // 4 Dec 2026: Auto ran into its cap before the findings were steady: say so where the findings are read
+      if (s.run?.capped && !running) {
+        parts.push(`<div class="ms-wg-msg ms-warn"><b>Not steady</b> Auto stopped at its cap of ${esc(s.run.basedOn)} runs before two checkpoints in a row agreed: the odds, ranges and levers may still move. Raise the cap or run a larger number to settle them.</div>`);
+      }
     } else if (s.service.state !== 'unavailable') {
       parts.push(`<div class="ms-wg-msg">No run yet. Open <b>Start</b> (<span class="ms-wg-k">Shift</span><span class="ms-wg-k">Z</span>) to gather the plan on the map and run it.</div>`);
     }
     if (s.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.error)}</div>`);
     if (s.report?.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(s.report.error)}</div>`);
+    const nh = this._notHeld(s, "the clock's picture, the sample runs and Compare");
+    if (nh) parts.push(nh);
     // phase 7: a branch says what it is and what changed; the alarm names the decisions due soon at the clock time
     const br = this._branchBlock(s);
     if (br) parts.push(br);
@@ -576,7 +671,8 @@ export class WargameBoard {
     if (tally.length) {
       parts.push(`<div class="ms-wg-tiles">${tally.map((t) => `<div class="ms-wg-tile${t.stopped ? ' ms-stop' : ''}"><h4>Course ${esc(t.course)}: ${esc(t.label)}</h4>`
         + `<div class="ms-wg-cnt"><span style="color:${TONE.nogo.text}">${t.fail} fail</span><span style="color:${TONE.slow.text}">${t.warn} warn</span><span style="color:${TONE.go.text}">${t.pass} pass</span>${t.unchecked ? `<span>${t.unchecked} not checked</span>` : ''}</div>`
-        + `<div class="ms-wg-meta">${t.stopped ? `Stopped: ${esc(t.why ?? 'a failed gate')} Not played further, never ranked.` : 'In play'}</div></div>`).join('')}</div>`);
+        // 4 Dec 2026: a course no gate judged is played but "not checked", never shown as passed
+        + `<div class="ms-wg-meta">${t.stopped ? `Stopped: ${esc(t.why ?? 'a failed gate')} Not played further, never ranked.` : t.pass + t.warn + t.fail === 0 ? 'Not checked: no plan check gates it. Played, but kept out of the ranking in Compare unless you ask.' : 'In play'}</div></div>`).join('')}</div>`);
     }
     // phase 6: the losses tile (the losses model's findings, or the figures it still needs) and the other models held off
     const combat = this._combatTiles(s);
@@ -680,17 +776,29 @@ export class WargameBoard {
     if (s.aprcText) parts.push(`<textarea class="ms-wg-ta" readonly aria-label="The text for the Aprc" rows="8">${esc(s.aprcText)}</textarea>`);
     if (!s.run) return parts.join('') + `<div class="ms-wg-msg">No run yet: play the courses first (Start), then compare them here.</div>`;
     if (running) parts.push(`<div class="ms-wg-meta">The run is still going: the comparison rests on the runs published so far.</div>`);
-    if (cv.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(cv.error)}</div>`);
+    const nh = this._notHeld(s, 'Compare');
+    if (nh) parts.push(nh);
+    else if (cv.error) parts.push(`<div class="ms-wg-msg ms-bad">${esc(cv.error)}</div>`);
     const c = cv.data;
-    if (!c) return parts.join('') + (cv.busy ? '' : `<div class="ms-wg-msg">Not compared yet.</div>`);
+    if (!c) return parts.join('') + (cv.busy || nh ? '' : `<div class="ms-wg-msg">Not compared yet.</div>`);
     const label = new Map(c.courses.map((k) => [k.id, k.label]));
-    const name = (id: string) => `${esc(id)}${label.get(id) ? `: ${esc(label.get(id))}` : ''}`;
-    const failed = c.courses.filter((k) => k.failed);
-    const ranked = c.courses.filter((k) => !k.failed);
+    const notChecked = new Set(c.courses.filter((k) => compareStanding(k) === 'unchecked-ranked').map((k) => k.id));
+    const name = (id: string) => `${esc(id)}${label.get(id) ? `: ${esc(label.get(id))}` : ''}${notChecked.has(id) ? ' <span class="ms-wg-meta">(not checked)</span>' : ''}`;
+    const failed = c.courses.filter((k) => compareStanding(k) === 'failed');
+    // 4 Dec 2026 (the audit): "not checked" is never "passed": kept out of the ranking unless the user asks
+    const apart = c.courses.filter((k) => compareStanding(k) === 'unchecked');
+    const ranked = c.courses.filter((k) => { const st = compareStanding(k); return st === 'ranked' || st === 'unchecked-ranked'; });
     if (failed.length) {
       parts.push(`<div class="ms-wg-msg ms-bad"><b>Not ranked</b> (a failed gate): ${failed.map((k) => `${name(k.id)}${k.why ? ` (${esc(k.why)})` : ''}`).join('; ')}.</div>`);
     }
-    if (ranked.length < 2) parts.push(`<div class="ms-wg-msg">Only ${ranked.length} course in play: nothing to compare it with. Build or draw another course and run again.</div>`);
+    if (apart.length) {
+      parts.push(`<div class="ms-wg-msg ms-warn"><b>Not checked, kept apart</b> ${apart.map((k) => name(k.id)).join('; ')}: no gate judged ${apart.length === 1 ? 'it' : 'them'} (no Check my plan), so ${apart.length === 1 ? 'it is' : 'they are'} not ranked beside courses that passed.`
+        + ` <button class="ms-wg-btn" data-act="rank-unchecked" data-on="1"${cv.busy ? ' disabled' : ''}>Rank ${apart.length === 1 ? 'it' : 'them'} too</button></div>`);
+    } else if (notChecked.size) {
+      parts.push(`<div class="ms-wg-msg ms-warn"><b>Ranked although not checked</b> ${[...notChecked].map((id) => `${esc(id)}${label.get(id) ? `: ${esc(label.get(id))}` : ''}`).join('; ')}: no gate judged ${notChecked.size === 1 ? 'it' : 'them'}.`
+        + ` <button class="ms-wg-btn" data-act="rank-unchecked" data-on="0"${cv.busy ? ' disabled' : ''}>Keep ${notChecked.size === 1 ? 'it' : 'them'} apart</button></div>`);
+    }
+    if (ranked.length < 2) parts.push(`<div class="ms-wg-msg">Only ${ranked.length} course ranked: nothing to compare it with.${apart.length ? ' Check the course kept apart (Check my plan) or rank it too,' : ' Build or draw another course and run again,'} then compare again.</div>`);
     // 2 Dec 2026: the service's verdict ("No course is better than the others ...") only when two or more are ranked
     else parts.push(`<div class="ms-wg-big">${esc(c.text)}</div>`);
     // the measures, each apart, with a weight the user may set
@@ -799,6 +907,7 @@ export class WargameBoard {
           + smp.map((r) => `<tr><td>${esc(r.run)}</td>${names.map((n) => `<td>${r.outcomes[n] === undefined ? '' : esc(/(latest|en|end|at)H$/.test(n) ? hClock(r.outcomes[n]) : r.outcomes[n])}</td>`).join('')}</tr>`).join('') + `</table></div>`);
       }
     } else if (d.busy) parts.push(`<div class="ms-wg-meta">Reading the sample runs…</div>`);
+    else if (s.held === false) parts.push(this._notHeld(s, 'the sample runs'));
     else if (d.error) parts.push(`<div class="ms-wg-meta">${esc(d.error)}</div>`);
     return `<div class="ms-wg-fv" style="display:flex;flex-direction:column;gap:10px">${parts.join('')}</div>`;
   }
@@ -907,7 +1016,7 @@ export class WargameBoard {
       const row = (u: Picture['units'][number]) => `<tr><td>${esc(u.side === 'own' ? 'Own' : 'En')}</td><td>${esc(u.label)}</td><td>${esc(u.state)}</td><td class="ms-wg-meta">${esc(src(u))}</td><td class="ms-wg-meta">${esc(u.at[1].toFixed(4))}, ${esc(u.at[0].toFixed(4))}</td></tr>`;
       pic = `<table class="ms-wg-tbl"><thead><tr><th>Side</th><th>Unit</th><th>State</th><th>Known by</th><th>Place</th></tr></thead><tbody>${p.units.map(row).join('') || '<tr><td colspan="5" class="ms-wg-meta">Nothing in the picture.</td></tr>'}</tbody></table>`
         + (p.option ? `<div class="ms-wg-meta">The En is on <b>${esc(c.options.find((o) => o.id === p.option)?.label ?? p.option)}</b>${p.side === 'blue' ? ' (as the reports put him)' : ''}.</div>` : '')
-        + (p.reports.length ? `<div><b style="font-size:12.5px">Reports</b><ul class="ms-wg-ul">${p.reports.map((r) => `<li><b>${esc(r.clock)}</b> ${esc(r.text)}</li>`).join('')}</ul></div>` : '')
+        + (p.reports.length ? `<div><b style="font-size:13.5px">Reports</b><ul class="ms-wg-ul">${p.reports.map((r) => `<li><b>${esc(r.clock)}</b> ${esc(r.text)}</li>`).join('')}</ul></div>` : '')
         + (p.notes.length ? `<div class="ms-wg-meta">${p.notes.map((n) => esc(n)).join(' ')}</div>` : '')
         + (p.working ? `<div class="ms-wg-msg ms-warn">The truth is being worked out: the picture follows.</div>` : '');
     }
@@ -1042,7 +1151,7 @@ export class WargameBoard {
           const by = new Map<string, typeof a.effects>();
           for (const e of a.effects) by.set(e.title, [...(by.get(e.title) ?? []), e]);
           parts.push(`<div class="ms-wg-box"><h4>What moves each decision</h4>`
-            + [...by.entries()].slice(0, 8).map(([title, list]) => `<div><b style="font-size:12.5px">${esc(title)}</b><ul class="ms-wg-ul">${list.slice(0, 4).map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul></div>`).join('')
+            + [...by.entries()].slice(0, 8).map(([title, list]) => `<div><b style="font-size:13.5px">${esc(title)}</b><ul class="ms-wg-ul">${list.slice(0, 4).map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul></div>`).join('')
             + `<div class="ms-wg-meta">Means over the variants that share each value; in a full batch every other part takes each of its values alike. A forecast, not a result: record what happened to test it.</div></div>`);
         }
       }
@@ -1060,7 +1169,7 @@ export class WargameBoard {
         const rec = r.actual ? `<span style="color:${r.actual.where === 'inside' ? TONE.go.text : TONE.slow.text}">${esc(r.actualText)}</span>${r.actual.note ? `<br><span class="ms-wg-meta">${esc(r.actual.note)}</span>` : ''}` : '<span class="ms-wg-meta">–</span>';
         return `<tr><td><b>${esc(r.title)}</b><br><span class="ms-wg-meta">${esc(forecastKindWord(r.kind))}${r.course ? ` · Course ${esc(r.course)}` : ''}</span></td>`
           + `<td>${esc(r.rangeText)}</td>`
-          + `<td><input type="text" data-anf="val:${esc(r.finding)}" value="${esc(a.draft.values[r.finding] ?? '')}" placeholder="${esc(ph(r.unit))}" aria-label="What happened, ${esc(r.unit)}" style="${field};width:120px${err ? `;border-color:${TONE.nogo.dot}` : ''}">${err ? `<br><span style="color:${TONE.nogo.text};font-size:12px">${esc(err)}</span>` : ''}</td>`
+          + `<td><input type="text" data-anf="val:${esc(r.finding)}" value="${esc(a.draft.values[r.finding] ?? '')}" placeholder="${esc(ph(r.unit))}" aria-label="What happened, ${esc(r.unit)}" style="${field};width:120px${err ? `;border-color:${TONE.nogo.dot}` : ''}">${err ? `<br><span style="color:${TONE.nogo.text};font-size:13px">${esc(err)}</span>` : ''}</td>`
           + `<td><input type="text" data-anf="note:${esc(r.finding)}" value="${esc(a.draft.notes[r.finding] ?? '')}" maxlength="500" placeholder="Ex, serial, source" aria-label="Note" style="${field};width:150px"></td>`
           + `<td>${rec}</td></tr>`;
       }).join('');
@@ -1141,7 +1250,7 @@ export class WargameBoard {
     const orders = `<div class="ms-wg-box"><h4>Orders</h4>${crs}`
       + `<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="drag" aria-pressed="${r.drag}">${r.drag ? 'Hide the units to drag' : 'Drag units on the map'}</button><span class="ms-wg-meta">Drag an Own unit to its new place, or:</span></div>`
       + `<div style="display:flex;gap:6px;flex-wrap:wrap">${own || '<span class="ms-wg-meta">No Own units in the scenario.</span>'}</div>`
-      + pending + `<div><b style="font-size:12.5px">Planned moves</b>${setOff}</div>`
+      + pending + `<div><b style="font-size:13.5px">Planned moves</b>${setOff}</div>`
       + `<div class="ms-wg-meta">An order is released at the clock time: the move is then in time or late, not a decision.</div></div>`;
     parts.push(`<div class="ms-wg-cols">${report}${orders}</div>`);
     const any = (r.who || r.option || r.at) || r.orders.length || r.setOff.length;
@@ -1175,6 +1284,12 @@ export class WargameBoard {
         + `<span class="ms-wg-meta">Real symbols, placed as one undo step. Gather again reads them as they are on the map, moved or edited.</span></div>`);
     }
     const b = s.built;
+    // 4 Dec 2026 (the audit): the scenario was gathered from a map or settings that have changed since
+    const stale = !!(b?.scenario && s.stale?.length);
+    if (stale) {
+      parts.push(`<div class="ms-wg-msg ms-warn" role="alert"><b>Changed since Gather</b><ul class="ms-wg-ul">${s.stale!.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`
+        + `Run waits until you gather again, so the run plays what is on the map and in the settings now. <button class="ms-wg-btn ms-pri" data-act="gather"${s.busy ? ' disabled' : ''}>Gather again</button></div>`);
+    }
     if (!b) {
       parts.push(`<div class="ms-wg-msg">${s.busy === 'gathering' ? 'Gathering the plan on the map…' : 'Nothing gathered yet.'}</div>`);
     } else {
@@ -1231,6 +1346,12 @@ export class WargameBoard {
     }
     if (s.problems?.length) parts.push(`<div class="ms-wg-msg ms-bad"><b>The service refused the scenario</b><ul class="ms-wg-ul">${s.problems.map((p) => `<li><code>${esc(p.path || '(scenario)')}</code>: ${esc(p.message)}</li>`).join('')}</ul></div>`);
     if (s.match && s.match.state !== 'match') parts.push(`<div class="ms-wg-msg ms-warn"><b>Data and rules</b><ul class="ms-wg-ul">${s.match.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>`);
+    // 4 Dec 2026 (the audit): what the run will take, read back before Run (flagged rows: a default, a month for a date, not checked)
+    if (s.preflight?.length) {
+      parts.push(`<div class="ms-wg-box"><h4>What the run takes${stale ? ' (as gathered, before the changes above)' : ''}</h4><table class="ms-wg-pre" aria-label="What the run takes">`
+        + s.preflight.map((r) => `<tr${r.warn ? ' class="ms-warn"' : ''}><td>${esc(r.k)}</td><td>${esc(r.v)}</td><td>${r.note ? esc(r.note) : ''}</td></tr>`).join('')
+        + `</table></div>`);
+    }
     const runs = s.runs;
     const n = typeof runs === 'number' && runs > 1 ? runs : '';
     parts.push(`<div class="ms-wg-runs" role="radiogroup" aria-label="Runs"><b>Runs</b>`
@@ -1238,10 +1359,10 @@ export class WargameBoard {
       + `<label><input type="radio" name="ms-wg-runs" value="1"${runs === 1 ? ' checked' : ''}>1 (book rates)</label>`
       + `<label><input type="radio" name="ms-wg-runs" value="n"${n ? ' checked' : ''}>Number <input type="number" min="1" step="1" data-runs-n value="${esc(n)}" aria-label="Number of runs"></label>`
       + `<span class="ms-wg-meta">seed ${esc(s.seed)}</span></div>`);
-    const blocked = !b || !b.scenario || s.service.state === 'unavailable' || s.busy !== '';
-    parts.push(`<div class="ms-wg-rest"><button class="ms-wg-btn" data-act="gather"${s.busy ? ' disabled' : ''}>Gather again</button>`
-      + `<button class="ms-wg-btn ms-pri" data-act="run"${blocked ? ' disabled' : ''}>${s.busy === 'starting' ? 'Starting…' : 'Run'}</button>`
-      + `<span class="ms-wg-meta">${esc(s.service.url)}</span></div>`);
+    const blocked = !b || !b.scenario || s.service.state === 'unavailable' || s.busy !== '' || stale;
+    parts.push(`<div class="ms-wg-rest"><button class="ms-wg-btn${stale ? ' ms-pri' : ''}" data-act="gather"${s.busy ? ' disabled' : ''}>Gather again</button>`
+      + `<button class="ms-wg-btn${stale ? '' : ' ms-pri'}" data-act="run"${blocked ? ' disabled' : ''}${stale ? ' title="The map or the settings changed since Gather: gather again first"' : ''}>${s.busy === 'starting' ? 'Starting…' : 'Run'}</button>`
+      + `<span class="ms-wg-meta">${stale ? 'Gather again first: the scenario no longer matches the map. ' : ''}${esc(s.service.url)}</span></div>`);
     return parts.join('');
   }
 }

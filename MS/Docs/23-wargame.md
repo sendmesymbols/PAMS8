@@ -1020,6 +1020,70 @@ Copy for the Aprc and Send to the Aprc put the read finding first under THE ATTA
 separate groups builder; a strict read differs from a check where the rule says so (ex9's plan leaves Axis 4 out: no FUP
 of its own). See `Wargame_Plan.md` "Phase 14 as built" for the whole list.
 
+## The audit of 4 Dec 2026: the snapshot, the readback, steady, not checked, replay, the tabs
+
+A static review of the board found six things; all are fixed here and in GeoCore.
+
+**The snapshot a run is gathered from** (`Wargame.ts`, `WargameFormat.mapKey` / `staleReasons`). Gather keeps what the
+scenario was read from: a key of the plan on the map (each record's id, its drawEss and pb* attributes, in id order;
+showing or hiding a symbol leaves it alone), the settings that feed the scenario (dataset, H, D Day, zone, window,
+ground, visibility, area margin, your figures, bridge classes, En follow-up, DL hold; H, D Day and the zone as Gather
+takes them, the Aprc's first), the Aprc's limits, whether the Ground Guide was on, and the plan check it read (by
+identity: a new Check my plan is a new object). An example as written minds only its own symbols and the dataset.
+While the board is open on Start or Board the inputs are compared every 2 s (and on a setting change, on opening and
+on a change of view); when they differ the Start view says what changed ("symbols on the map were added, moved,
+edited or removed", "settings changed: H, ground", "Check my plan was run again" ...), **Run is refused until Gather
+again**, and `run()` returns null. The Board view says what the run on it was gathered from and when ("Run r-0031:
+gathered at 14:05 from the plan on the map (12 Own, 9 En units, 2 courses)") and, once the map has moved on, "The map
+has changed since: these findings are for the plan as it was". A run of an earlier session says it plays the scenario
+kept with the run.
+
+**The readback before Run** (`WargameFormat.preflightRows`, the Start view's "What the run takes"): H with its zone
+and where each came from (the Aprc's, your setting, the default: H by default flagged); D Day, or "None: the month is
+taken as December" (flagged: light, moon and the month's odds are read for the month); the window in H and local
+time; ground and visibility (dry by default flagged); the data with its versions (bundle built, ORBAT version, doctrine
+files) and whether they are the same as PAMS8's copies (flagged when not read or not the same); the gates of each
+course ("Not checked: no gate judged it (no plan check). Not ranked in Compare unless you ask.", flagged; a failed gate
+flagged); the En options with their priors (none given: shared equally; some: the rest share what is left); the runs
+and seed; your figures and bridge classes. While stale it is headed "as gathered, before the changes above".
+
+**Steady, and the cap** (GeoCore `run/engine.go`, `WargameDoctrine.json stream.steadyChecks`, basis M). Two sets agree
+only when every output a decision rests on agrees: the same findings, the odds and lever odds within a tenth, the
+deadline and clock-time range ends within `steadyMin` (5 min; other ranges within a tenth of the larger value),
+fails-when on the same inputs with coverage within a tenth, every why share within a tenth, the same levers. A set
+is steady after 2 checkpoints in a row agree (`steadyChecks`): with the default checkpoints, at 1,000 runs at the
+earliest (300 before). Runs auto that reaches its cap first ends with `capped: true`: the board says "From 5,000 runs:
+the cap, not steady" and "Ended at Auto's cap of 5,000 runs before the findings were steady", and a Not steady note
+says the odds, ranges and levers may still move. A finished set that is not steady says "not steady" (it said only
+"From n runs").
+
+**Not checked is not passed** (GeoCore `finding/compare.go`; the board's `compareStanding`). A course no gate judged
+(no Check my plan, a hand-drawn attack read from its symbols) is played, and its tile says "Not checked: no plan check
+gates it" (it said "In play"). Compare keeps it apart, by default out of the measures, tables and ranking ("Not
+checked, kept apart"), and **Rank them too** asks the service to rank it with the rest (`rankUnchecked`), still marked
+"(not checked)" and headed "Ranked although not checked", with **Keep them apart** to go back. Copy for the Aprc takes
+the service's words, which say the same.
+
+**After a restart** (GeoCore `POST /runs/{id}/replay`, `WargameClient.replay`). The service keeps a run's findings and
+record on disk but its runs in memory; after a restart the clock's picture, the sample runs and Compare answer 409.
+Each says so ("Not held by the service ... the findings and record, not its runs: Compare cannot be read") with
+**Replay from the recorded inputs**: a new run of the recorded scenario, seed, models and course over the runs the
+findings rest on, so the same findings, with its runs held; it joins the run list as "(replay of r-0031)" and the
+board follows it. The service refuses a branch, a game's truth, a run still going and one whose data changed since
+(each data set named), and the board shows its reason.
+
+**The tabs and the text.** The tab row keeps the main path: **Start** (review), **Board** (the forecast), **Compare**,
+**Report** (rehearse a report as a branch); **Finding** shows while a finding is open; **More ▾** holds Air, Cells
+and Analyst, each with a line on what it is for, and shows the one open. Shift+Z walks them in that order; Esc closes
+the menu before the board. The board's text is 14 px (was 13), supporting text 13 px in #c9d1d9 (was 12 px in
+#b8c1ca), tables 13 px, chips and keys 12.5 px, the clock's lanes 13 px and its axis 12 px.
+
+Tests: `run.mjs` 596 (709 with the service; the service checks: Auto capped at 20 runs says so, its replay gives the
+same findings and holds its runs, a replay of no such run is 404), `doctrine.mjs` 747. GeoCore: `run/audit_test.go`,
+`run/steady_test.go`, `api_test.go TestReplayRoute`. A run of a given number still gives the same findings bytes: only
+the `steady` flag and where Runs auto stops changed, and at 1 and 20 runs (below `steadyFromRuns`) no set is steady
+either way (the earlier examples were not re-run for this).
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through
@@ -1033,9 +1097,9 @@ from the service. Findings are never stored in the plan.
 | `MS/Engines/Wargame/Wargame.ts` | The engine: lifecycle, host hooks, keys, gather, run, follow, plan extra |
 | `MS/Engines/Wargame/WargameContract.ts` | Contract 1 as TypeScript types (pure) |
 | `MS/Engines/Wargame/WargameScenario.ts` | The scenario from the map, with what is missing (pure) |
-| `MS/Engines/Wargame/WargameFormat.ts` | Odds, clock times, what the findings rest on, the data-match light (pure) |
-| `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel, compare, branch; the stream with polling as the fallback |
-| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Board, Start, Finding, Compare, Report, Air, Cells, Analyst) |
+| `MS/Engines/Wargame/WargameFormat.ts` | Odds, clock times, what the findings rest on, the data-match light, the snapshot key and why it is stale, the readback before Run (pure) |
+| `MS/Engines/Wargame/WargameClient.ts` | HTTP: info, validate, runs, status, findings, stop, cancel, compare, branch, replay; the stream with polling as the fallback |
+| `MS/Engines/Wargame/WargameBoard.ts` | The docked board and its views (Start, Board, Compare, Report; Finding while one is open; Air, Cells, Analyst under More) |
 | `MS/Engines/Wargame/WargameCells.ts` | Phase 8: the Cells view's state and actions (two-sided play) |
 | `MS/Engines/Wargame/WargameAnalyst.ts` | Phase 8: the Analyst view's state and actions (batch, what happened, calibration) |
 | `MS/Engines/Wargame/WargameClock.ts` | The battle clock: lanes and the clock-time slider (pure HTML) |

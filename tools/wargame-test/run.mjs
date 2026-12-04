@@ -54,6 +54,66 @@ check('rests on: nothing yet', F.restsOn(null, null, true).startsWith('Working o
 check('status words', F.statusText({ status: 'done', stopped: true, basedOn: 30 }) === 'Stopped here at 30 runs'
   && F.statusText({ status: 'running', stage: 'runs', done: 340, of: null }) === 'Running: 340 runs'
   && F.statusText({ status: 'failed', message: 'interrupted' }) === 'Failed: interrupted');
+
+// ── 4 Dec 2026 (the audit): not steady and the cap said, the snapshot a run is gathered from, the readback before Run,
+// Compare's "not checked" kept apart from "passed" ──
+check('rests on: finished, not steady', F.restsOn({ basedOn: 1000, steady: false }, { oddsFromRuns: 100 }) === 'From 1,000 runs, not steady');
+check('rests on: the cap, not steady', F.restsOn({ basedOn: 5000, steady: false }, { oddsFromRuns: 100 }, false, true) === 'From 5,000 runs: the cap, not steady');
+check('rests on: a steady set is steady whatever the cap', F.restsOn({ basedOn: 900, steady: true }, { oddsFromRuns: 100 }, false, true) === 'Steady at 900 runs');
+check('status: Auto at its cap is not "Done"', F.statusText({ status: 'done', stopped: false, capped: true, basedOn: 5000 }) === "Ended at Auto's cap of 5,000 runs before the findings were steady"
+  && F.statusText({ status: 'done', stopped: false, basedOn: 300 }) === 'Done: 300 runs');
+{
+  const recA = [{ id: 'b', drawEss: { SIDC: 'x', CTRL_PTS: [{ x: 1, y: 2 }] }, attrs: { pbRole: 'fdl', visible: true } }, { id: 'a', drawEss: { SIDC: 'y' }, attrs: {} }];
+  const k0 = F.mapKey(recA);
+  check('map key: the count first, the same on every call', k0.startsWith('2:') && k0 === F.mapKey(recA));
+  check('map key: order and showing / hiding leave it', k0 === F.mapKey([recA[1], { ...recA[0], attrs: { pbRole: 'fdl', visible: false } }]));
+  check('map key: a moved point, a changed plan role, a new symbol or one removed change it',
+    k0 !== F.mapKey([{ ...recA[0], drawEss: { SIDC: 'x', CTRL_PTS: [{ x: 1, y: 3 }] } }, recA[1]])
+    && k0 !== F.mapKey([{ ...recA[0], attrs: { pbRole: 'alt' } }, recA[1]])
+    && k0 !== F.mapKey([...recA, { id: 'c', drawEss: {} }]) && k0 !== F.mapKey([recA[0]]));
+  const chk = {};
+  const snap = { at: 1, source: 'map', map: k0, settings: { dataset: '{"bundle":"pk"}', H: '"05:30"', ground: '["dry",null]' }, aprc: '', guide: true, check: chk };
+  const same = { map: k0, settings: { ...snap.settings }, aprc: '', guide: true, check: chk };
+  check('stale: nothing changed, nothing said', F.staleReasons(snap, same).length === 0);
+  const r = F.staleReasons(snap, { map: 'x', settings: { ...snap.settings, H: '"06:00"', ground: '["wet",null]' }, aprc: '{"by":"07:00"}', guide: false, check: {} });
+  check('stale: each change named (symbols, settings by name, the Aprc, the guide, a new plan check)',
+    r.length === 5 && r[0] === 'symbols on the map were added, moved, edited or removed' && r[1] === 'settings changed: H, ground'
+    && r.some((x) => x.includes("Aprc's H")) && r.some((x) => x.includes('turned off')) && r.some((x) => x.includes('Check my plan')), r.join(' | '));
+  const ex = { ...snap, source: 'example' };
+  check('stale: an example as written minds only its symbols and the dataset',
+    F.staleReasons(ex, { ...same, settings: { ...snap.settings, H: '"06:00"' }, guide: false, check: {}, aprc: 'x' }).length === 0
+    && F.staleReasons(ex, { ...same, map: 'x' }).length === 1
+    && F.staleReasons(ex, { ...same, settings: { ...snap.settings, dataset: '{"bundle":"x"}' } })[0] === 'settings changed: dataset');
+  check('stale: no snapshot (or no reading now), no reasons', F.staleReasons(null, same).length === 0 && F.staleReasons(snap, null).length === 0);
+
+  const psc = {
+    clock: { hLocal: '05:30', utcOffsetH: 5, month: 12, fromH: -6, toH: 24 }, conditions: { ground: 'dry', visibility: 'odds' }, data: { bundle: 'pk', orbat: 'pk', doctrine: 'pams' },
+    courses: [{ id: 'A', label: 'Two up', gates: [{ st: 'pass' }, { st: 'warn' }, { st: 'unchecked' }] }, { id: 'B', label: 'One up', gates: [] }],
+    enOptions: [{ label: 'Main on axis 1', prior: 0.6 }, { label: 'Main on axis 2' }, { label: 'Main on axis 3' }], inputs: [{ path: 'detect.meanTimeMin', value: 6 }], bridges: [],
+  };
+  const pre = F.preflightRows(psc, { info: null, match: null, runs: 'auto', maxRuns: 5000, seed: 7, sources: { h: 'the default', zone: 'your setting', ground: 'the default', visibility: 'the default', window: 'the default' } });
+  const row = (k, rows = pre) => rows.find((x) => x.k === k);
+  check('readback: H with its zone and where both came from; H by default flagged', row('H')?.v === '05:30 local (UTC+5)' && row('H')?.note === 'H the default; zone your setting' && row('H')?.warn === true, JSON.stringify(row('H')));
+  check('readback: no D Day says the month taken, flagged', row('D Day')?.v === 'None: the month is taken as December' && row('D Day')?.warn === true, row('D Day')?.v);
+  check('readback: the window in H and local time', /^H-6:00 to H\+24:00 \(23:30 -1d to 05:30 \+1d\)$/.test(row('Window')?.v ?? ''), row('Window')?.v);
+  check('readback: dry ground by default flagged; the data versions not read flagged', row('Ground')?.v === 'Dry in every run' && row('Ground')?.warn === true
+    && row('Data')?.warn === true && /service has not answered/.test(row('Data')?.note ?? ''), JSON.stringify([row('Ground'), row('Data')]));
+  check('readback: a course no gate judged is "Not checked", flagged, never passed', row('Gates B')?.v.startsWith('Not checked: no gate judged it') && row('Gates B')?.warn === true
+    && row('Gates A')?.v === '1 warn, 1 pass, 1 not checked' && !row('Gates A')?.warn, JSON.stringify([row('Gates A'), row('Gates B')]));
+  check('readback: En options with no prior share what is left', row('En options')?.v === 'Main on axis 1 60 %; Main on axis 2 20 %; Main on axis 3 20 %' && row('En options')?.note === 'options with no prior share what is left', row('En options')?.v);
+  check("readback: runs, seed and the user's figures", row('Runs')?.v === 'Auto: until steady, at most 5,000' && row('Runs')?.note === 'seed 7' && row('Your figures')?.v === 'detect.meanTimeMin = 6');
+  const pre2 = F.preflightRows({ ...psc, clock: { ...psc.clock, dDay: '2026-12-04' } }, {
+    info: { data: { bundles: { pk: { built: '2026-11-30T10:00:00Z' } }, orbats: { pk: { version: 3 } }, doctrine: { pams: { files: { a: {}, b: {} } } } } },
+    match: { state: 'match', lines: [] }, runs: 1, maxRuns: 5000, seed: 7, sources: { dDay: "the Aprc's" } });
+  check('readback: with D Day the date and its source; the data with its versions, the same as PAMS8\'s',
+    row('D Day', pre2)?.v === '2026-12-04' && row('D Day', pre2)?.note === "the Aprc's" && !row('D Day', pre2)?.warn
+    && row('Data', pre2)?.v === 'bundle "pk" built 2026-11-30, ORBAT "pk" v3, doctrine "pams" (2 files)' && row('Data', pre2)?.note === "the same as PAMS8's copies" && !row('Data', pre2)?.warn
+    && row('Runs', pre2)?.v === '1 (book rates)', JSON.stringify(row('Data', pre2)));
+  check('readback: no scenario, no rows', F.preflightRows(null, { runs: 1, maxRuns: 1, seed: 1 }).length === 0);
+  check('compare: failed, not checked (apart or ranked because asked), ranked',
+    F.compareStanding({ failed: true, unchecked: true }) === 'failed' && F.compareStanding({ failed: false, unchecked: true }) === 'unchecked'
+    && F.compareStanding({ failed: false, unchecked: true, ranked: true }) === 'unchecked-ranked' && F.compareStanding({ failed: false }) === 'ranked');
+}
 const set = {
   rev: 4, basedOn: 30, steady: false, book: false,
   courses: [{ id: 'A', label: 'Two up', stopped: false }, { id: 'B', label: 'One up', stopped: true, why: 'Failed gate: Frontage.' }],
@@ -1910,6 +1970,24 @@ if (url) {
     const f7 = (await get(`/runs/${r7.body.run}/findings`)).body;
     check('service: ex7 (read from its check) has no read finding and no closing words', (f7.findings ?? []).some((f) => f.model === 'assault') && !(f7.findings ?? []).some((f) => f.id.endsWith('-read') || f.answer.text.includes('Read from the symbols')));
     if (!quiet) console.log(`INFO  phase 14 attack from the symbols (ex22, ex7, book runs): ${((Date.now() - t14) / 1000).toFixed(1)} s`);
+  }
+  // ── 4 Dec 2026 (the audit): Auto's cap said, a replay of the recorded inputs ──
+  {
+    const waitRun = async (id) => { let s = null; for (let i = 0; i < 3000; i++) { s = (await get(`/runs/${id}`)).body; if (s.status !== 'queued' && s.status !== 'running') break; await new Promise((r) => setTimeout(r, 100)); } return s; };
+    const rc = await post('/runs', { scenario: live, options: { runs: 'auto', maxRuns: 20, seed: 11 } });
+    const s1 = rc.status === 202 ? await waitRun(rc.body.run) : null;
+    check('service: Auto stopped by its cap says so (capped, not steady)', s1?.status === 'done' && s1.capped === true && s1.steady === false && s1.basedOn === 20 && (s1.stream?.steadyChecks ?? 0) >= 2,
+      JSON.stringify({ st: rc.status, s: s1?.status, c: s1?.capped, b: s1?.basedOn, k: s1?.stream?.steadyChecks }));
+    check('service: the board says the cap ended it', F.statusText(s1).startsWith("Ended at Auto's cap of 20 runs"), F.statusText(s1));
+    const rp = s1 ? await post(`/runs/${rc.body.run}/replay`, {}) : { status: 0, body: {} };
+    const s2 = rp.status === 202 ? await waitRun(rp.body.run) : null;
+    const fa = s1 ? (await get(`/runs/${rc.body.run}/findings`)).body : null;
+    const fb = s2 ? (await get(`/runs/${rp.body.run}/findings`)).body : null;
+    check('service: a replay plays the recorded scenario, seed and runs again: the same findings, its runs held',
+      rp.status === 202 && rp.body.replayOf === rc.body.run && s2?.status === 'done' && s2.replayOf === rc.body.run && s2.basedOn === 20
+      && !!fa && JSON.stringify(fa.findings) === JSON.stringify(fb?.findings) && (await get(`/runs/${rp.body.run}/state?h=0`)).status === 200,
+      `${rp.status} ${JSON.stringify(rp.body).slice(0, 200)}`);
+    check('service: a replay of no such run is 404', (await post('/runs/r-99999/replay', {})).status === 404);
   }
 } else if (!quiet) {
   console.log('SKIP  service checks (set WARGAME_TEST_URL to run them)');

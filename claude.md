@@ -744,6 +744,16 @@ MS/
   `f-atk-<c>-read` first (how each phase was read, what was left out, the check's rows not judged; map `atk-read`), every
   other attack finding ending "Read from the symbols (no plan check)." Example ex22 (Plan 7 as drawn, an Assy Area
   added, no check). `run.mjs` 575 (684 with the service), `doctrine.mjs` 744.
+  **Audit fixes** (4 Dec 2026; `23-wargame.md` "The audit of 4 Dec 2026"): Gather keeps a snapshot (`mapKey` of the plan,
+  the settings, the Aprc, the guide, the plan check); once the map or a setting changes the Start view says what and Run
+  waits for Gather again (`staleReasons`); the Board says what its run was gathered from. The Start view reads back what
+  the run takes (`preflightRows`: H and zone with their source, D Day or the month taken, window, ground, visibility,
+  data versions, gates per course, En priors, runs, seed). Steady needs `stream.steadyChecks` (2) checkpoints in a row
+  agreeing on odds, deadlines, ranges, fails-when, why and levers (GeoCore); Auto at its cap is `capped`, "the cap, not
+  steady". A course no gate judged is "Not checked", kept out of Compare's ranking unless asked (`rankUnchecked`). After
+  a restart **Replay from the recorded inputs** (GeoCore `POST /runs/{id}/replay`). Tabs Start / Board / Compare /
+  Report, Finding while open, More ▾ (Air, Cells, Analyst); text 14 / 13 px. `run.mjs` 596 (709 with the service),
+  `doctrine.mjs` 747.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;

@@ -15,7 +15,7 @@ import type { BranchRequest, CompareResult, FindingDetail, FindingSet, Info, Lon
 import { WargameMap } from './WargameMap';
 import { WargameCells } from './WargameCells';
 import { WargameAnalyst } from './WargameAnalyst';
-import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, exampleFileFor, type AprcDraft, type DataMatch, type LocalVersions } from './WargameFormat';
+import { alarmText, aprcDrafts, aprcText, dataMatch, dueSoon, exampleFileFor, mapKey, preflightRows, staleReasons, type AprcDraft, type DataMatch, type LocalVersions, type PreflightRow, type Snapshot } from './WargameFormat';
 import { attackFiguresFrom, buildScenario, droneTypesFrom, holdSz, planCentre, withdrawalFiguresFrom, type AttackFigures, type Built, type DroneTypeInfo, type WithdrawalFigures } from './WargameScenario';
 import Extent from '@arcgis/core/geometry/Extent';
 
@@ -304,6 +304,22 @@ export default class Wargame {
   /** Phase 8: the Analyst view (batches, what happened, the calibration report). */
   private _analyst: WargameAnalyst;
   private _alarmed = new Set<string>();
+  /**
+   * 4 Dec 2026 (the audit): what the gathered scenario was read from (the plan on the map, the settings, the Aprc, the
+   * guide, the plan check), why it no longer matches (Run is refused until Gather again), the snapshot each run of this
+   * session was started from, and where H, D Day and the zone came from (the readback before Run).
+   */
+  private _snap: Snapshot | null = null;
+  private _stale: string[] = [];
+  private _staleTimer: ReturnType<typeof setInterval> | null = null;
+  private _lastMap = '';
+  private _runSnaps = new Map<string, { at: number; source: 'map' | 'example'; map: string; label: string }>();
+  private _sources: NonNullable<Parameters<typeof preflightRows>[1]['sources']> = {};
+  /** 4 Dec 2026: a course no gate checked is ranked in Compare only when the user asks. */
+  private _rankUnchecked = false;
+  /** 4 Dec 2026: false once the service says it no longer holds the run's runs (it restarted); null not yet known. */
+  private _held: boolean | null = null;
+  private _replaying = false;
 
   private static _emptyDraft(errorM: number): ReportDraft {
     return { who: '', option: '', at: null, errorM, seenAtH: null, confidence: 'likely', text: '', label: '', course: '', orders: [], setOff: [],
@@ -369,6 +385,8 @@ export default class Wargame {
       toParent: () => void this.toParent(),
       tryLever: (fid, xid) => void this.tryLever(fid, xid),
       bridgeClass: (id, v) => this.answerBridge(id, v),
+      replay: () => void this.replay(),
+      rankUnchecked: (on) => this.setRankUnchecked(on),
       cells: (a, v) => this._cells.act(a, v),
       cellsSet: (f, v) => this._cells.set(f, v),
       analyst: (a, v) => this._analyst.act(a, v),
@@ -526,6 +544,7 @@ export default class Wargame {
   private _startFollowing(id: string | null, branch: boolean): void {
     this._unwatch?.();
     this._unwatch = null;
+    this._held = null;
     this._set = null;
     this._run = null;
     this._state = null;
@@ -570,15 +589,66 @@ export default class Wargame {
     }
     this._compare = { ...this._compare, busy: true, error: null };
     this._render();
-    const r = await this._client.compare([id], this._compare.weights);
-    this._compareKey = `${id}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}`;
+    const r = await this._client.compare([id], this._compare.weights, this._rankUnchecked);
+    this._compareKey = this._compareKeyNow();
+    if (!r.ok && r.reason === 'conflict') this._held = false;
     this._compare = {
       ...this._compare, busy: false,
       data: r.ok ? r.data : this._compare.data,
-      error: r.ok ? null : r.reason === 'conflict' ? 'The service no longer holds this run\'s runs (it restarted): play it again to compare.' : `Could not compare: ${r.error}`,
+      error: r.ok ? null : r.reason === 'conflict' ? 'The service restarted since this run and no longer holds its runs: Compare needs them. Replay the run (same scenario, seed and runs) to compare.' : `Could not compare: ${r.error}`,
     };
     this._render();
     return r.ok ? r.data : null;
+  }
+
+  private _compareKeyNow(): string {
+    return `${this._run?.run ?? ''}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}|${this._rankUnchecked ? 'u' : ''}`;
+  }
+
+  /**
+   * 4 Dec 2026: rank the courses no gate checked (no plan check) with the checked ones, or keep them apart (the
+   * default: "not checked" is never "passed"); compares again.
+   */
+  setRankUnchecked(on: boolean): void {
+    this._rankUnchecked = !!on;
+    void this.compare();
+  }
+
+  /**
+   * 4 Dec 2026: after the service restarted it no longer holds a run's runs, so the picture, the sample runs and Compare
+   * cannot be read. A replay is a new run of the recorded scenario, seed, models and course over the runs the findings
+   * rest on (runs are reproducible by seed): the same findings, and its runs are held. Refused, with the reason, when the
+   * data changed since, for a branch, or for a game's truth.
+   */
+  async replay(): Promise<string | null> {
+    const id = this._run?.run;
+    if (!this._enabled || !id || this._replaying) return null;
+    this._replaying = true;
+    this._error = null;
+    this._render();
+    try {
+      const r = await this._client.replay(id);
+      if (!r.ok) {
+        this._error = r.reason === 'conflict' ? `Cannot replay ${id}: ${(r.details ?? [r.error]).join(' ')}` : `Could not replay ${id}: ${r.error}`;
+        return null;
+      }
+      const nid = r.data.run;
+      const name = this._run?.name ?? id;
+      this._history.push({ run: nid, name: `${name} (replay of ${id})`, createdAt: new Date().toISOString() });
+      if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
+      const snap = this._runSnaps.get(id);
+      if (snap) this._runSnaps.set(nid, snap);
+      this._clockH = 0;
+      this._map.clear();
+      this._held = null;
+      this._startFollowing(nid, false);
+      this._board.setView('board');
+      this._showNotice(`Replaying ${id} as ${nid}: the same scenario, seed and runs, so the same findings; its runs are held for the picture, the sample runs and Compare.`);
+      return nid;
+    } finally {
+      this._replaying = false;
+      this._render();
+    }
   }
 
   /** Phase 5: a measure's weight (0 to 3), or none (null); compares again. */
@@ -730,7 +800,91 @@ export default class Wargame {
     this._runs = next.runs;
     this._client.setConfig(this._clientCfg());
     if (urlChanged && this._enabled) void this.checkService();
+    // 4 Dec 2026: a setting the scenario was gathered with changed: say so, and Run waits for Gather again
+    this._checkStale(false);
     this._render();
+  }
+
+  // ── 4 Dec 2026 (the audit): the snapshot a scenario is gathered from ──
+
+  /** H, D Day and the zone as Gather takes them (the Aprc's when it is on, else the settings), and where each came from. */
+  private _effClock(): { hLocal: string; dDay: string | undefined; utc: number; src: { h: string; dDay?: string; zone: string } } {
+    const clock = this._host.aprcClock() ?? {};
+    const o = this._opts, d = DEFAULT_WARGAME_OPTIONS;
+    const aprcH = typeof clock.hHour === 'string' && /^\d{2}:\d{2}$/.test(clock.hHour);
+    const aprcD = typeof clock.dDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(clock.dDay);
+    const aprcZ = typeof clock.utcOffsetH === 'number' && Number.isFinite(clock.utcOffsetH);
+    const word = (fromAprc: boolean, v: unknown, def: unknown) => (fromAprc ? "the Aprc's" : v === def ? 'the default' : 'your setting');
+    const dDay = aprcD ? (clock.dDay as string) : o.dDay || undefined;
+    return {
+      hLocal: aprcH ? (clock.hHour as string) : o.hLocal,
+      dDay,
+      utc: aprcZ ? (clock.utcOffsetH as number) : o.utcOffsetH,
+      src: { h: word(aprcH, o.hLocal, d.hLocal), ...(dDay ? { dDay: word(aprcD, o.dDay, d.dDay) } : {}), zone: word(aprcZ, o.utcOffsetH, d.utcOffsetH) },
+    };
+  }
+
+  /** The settings that feed the scenario, each as JSON by the label the stale notice names. */
+  private _settingsKeys(): Record<string, string> {
+    const o = this._opts, e = this._effClock();
+    const j = (v: unknown) => JSON.stringify(v ?? null);
+    return {
+      dataset: j(o.dataset), H: j(e.hLocal), 'D Day': j(e.dDay), zone: j(e.utc), window: j([o.fromH, o.toH]), ground: j([o.ground, o.pWet]),
+      visibility: j(o.visibility), 'area margin': j(o.areaMarginM), 'your figures': j(o.inputs), 'bridge classes': j([o.bridgeClasses, this._bridgeAnswers]),
+      'En follow-up': j(o.wdrFollowUp), 'DL hold': j(o.szHold),
+    };
+  }
+
+  /** The inputs as they are now (null when the map cannot be read). */
+  private _snapNow(records?: PlanRecord[] | null, check?: unknown): Omit<Snapshot, 'at' | 'source'> | null {
+    try {
+      const recs = records ?? this._host.records() ?? [];
+      let limits = '';
+      try { limits = JSON.stringify(this._host.limits() ?? null); } catch { limits = ''; }
+      const now = { map: mapKey(recs), settings: this._settingsKeys(), aprc: limits, guide: !!this._host.guide()?.isEnabled, check: check === undefined ? this._host.planCheck() : check };
+      this._lastMap = now.map;
+      return now;
+    } catch (err) {
+      console.warn('[Wargame] snapshot', err);
+      return null;
+    }
+  }
+
+  /** Compare the gathered scenario's snapshot with the inputs now; the reasons it is stale ([] while it matches). */
+  private _checkStale(render = true): string[] {
+    if (!this._snap || !this._built?.scenario) {
+      if (this._stale.length) { this._stale = []; if (render) this._render(); }
+      return [];
+    }
+    const why = staleReasons(this._snap, this._snapNow());
+    const changed = why.join('|') !== this._stale.join('|');
+    this._stale = why;
+    if (changed && render) this._render();
+    return why;
+  }
+
+  /** While the board is open on Start or the Board, look for map and setting changes every 2 s (nothing while closed). */
+  private _watchStale(on: boolean): void {
+    if (this._staleTimer) { clearInterval(this._staleTimer); this._staleTimer = null; }
+    if (!on || typeof setInterval === 'undefined') return;
+    this._staleTimer = setInterval(() => {
+      if (!this._enabled || !this._board.isOpen || this._busy !== '' || !this._snap) return;
+      const v = this._board.view;
+      if (v === 'start' || v === 'board') this._checkStale();
+    }, 2000);
+  }
+
+  /** The gathered scenario is stale: why, in words (for the board and hosts). */
+  get stale(): string[] {
+    return this._stale.slice();
+  }
+
+  /** The readback the Start view prints before Run (for the board and hosts). */
+  preflight(): PreflightRow[] {
+    return preflightRows(this._built?.scenario ?? null, {
+      info: this._info, match: this._client.availability === 'available' ? this._match : null, runs: this._runs, maxRuns: this._opts.maxRuns, seed: this._opts.seed,
+      sources: this._exampleId ? {} : this._sources, example: !!this._exampleId,
+    });
   }
 
   enable(): void {
@@ -741,6 +895,7 @@ export default class Wargame {
       this._keyBound = true;
     }
     void this.checkService();
+    this._watchStale(true);
     if (this._history.length && this._history[this._history.length - 1]) void this._resume(this._history[this._history.length - 1].run);
   }
 
@@ -753,6 +908,7 @@ export default class Wargame {
     }
     this._unwatch?.();
     this._unwatch = null;
+    this._watchStale(false);
     this._cells.close();
     this._analyst.close();
     this._board.close();
@@ -786,6 +942,7 @@ export default class Wargame {
       void this.checkService(); // each opening confirms the service is there (one small GET)
       if (this._board.view === 'start') void this.listExamples();
       if (!this._built && this._board.view === 'start') void this.gather();
+      else this._checkStale();
       if (this._board.view === 'cells') void this._cells.open();
       if (this._board.view === 'analyst') void this._analyst.open();
     } else {
@@ -816,9 +973,10 @@ export default class Wargame {
     else this._analyst.close();
     this._draw();
     // phase 5: compare again when the runs behind the last comparison have changed
-    if (v === 'compare' && this._run && this._compareKey !== `${this._run.run}|${this._set?.basedOn ?? 0}|${JSON.stringify(this._compare.weights)}`) void this.compare();
+    if (v === 'compare' && this._run && this._compareKey !== this._compareKeyNow()) void this.compare();
     if (v === 'start') void this.listExamples();
     if (v === 'start' && !this._built && this._busy === '') void this.gather();
+    else if (v === 'start' || v === 'board') this._checkStale();
   }
 
   /** The example scenarios PAMS8 ships (local.examplesUrl/index.json), read once. */
@@ -900,6 +1058,11 @@ export default class Wargame {
       ],
       counts: { own, en: sc.units.length - own, courses: sc.courses.length, options: sc.enOptions?.length ?? 0, gates: sc.courses.reduce((n, c) => n + (c.gates?.length ?? 0), 0), ...(szDls != null ? { szDls } : {}) },
     };
+    // 4 Dec 2026: the example as written is the snapshot: moving its symbols makes it stale (Gather again plays them as moved)
+    const now = this._snapNow();
+    this._snap = now ? { ...now, at: Date.now(), source: 'example' } : null;
+    this._stale = [];
+    this._sources = {};
     const ring = sc.area?.ring ?? [];
     if (ring.length >= 3) this._fit(ring);
     this._render();
@@ -980,6 +1143,10 @@ export default class Wargame {
         this.togglePanel();
       }
       this._keyNotice();
+    } else if (e.key === 'Escape' && this._board.isOpen && this._board.closeMenu()) {
+      // 4 Dec 2026: Esc closes the board's More menu first
+      e.preventDefault();
+      e.stopPropagation();
     } else if (e.key === 'Escape' && this._board.isOpen) {
       e.preventDefault();
       e.stopPropagation();
@@ -1100,6 +1267,9 @@ export default class Wargame {
     try {
       const records = this._host.records() ?? [];
       const check: any = this._host.planCheck();
+      // 4 Dec 2026: the snapshot is taken from the same reads the scenario is built from
+      const snapAt = Date.now();
+      const snapNow = this._snapNow(records, check);
       // change B: Check my plan on each built course, so every course has gates of its own
       const per = this._courseChecks(records);
       let apchs: any = null;
@@ -1114,9 +1284,8 @@ export default class Wargame {
       try { air = guide?.isEnabled && typeof guide.ipbAir === 'function' ? guide.ipbAir() : null; } catch { air = null; }
       const clock = this._host.aprcClock() ?? {};
       const o = this._opts;
-      const hLocal = typeof clock.hHour === 'string' && /^\d{2}:\d{2}$/.test(clock.hHour) ? clock.hHour : o.hLocal;
-      const dDay = typeof clock.dDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(clock.dDay) ? clock.dDay : o.dDay || undefined;
-      const utc = typeof clock.utcOffsetH === 'number' && Number.isFinite(clock.utcOffsetH) ? clock.utcOffsetH : o.utcOffsetH;
+      const eff = this._effClock();
+      const hLocal = eff.hLocal, dDay = eff.dDay, utc = eff.utc;
       const bundle = this._info?.data?.bundles?.[o.dataset.bundle];
       const ds = { bundle: o.dataset.bundle, orbat: o.dataset.orbat || undefined, doctrine: o.dataset.doctrine || undefined };
       if (this._info && ds.orbat && !this._info.data.orbats?.[ds.orbat]) ds.orbat = undefined;
@@ -1155,6 +1324,11 @@ export default class Wargame {
         },
       });
       if (clock.hHour && hLocal === clock.hHour) this._built.notes.push(`H is the Aprc's (${hLocal}).`);
+      const dflt = DEFAULT_WARGAME_OPTIONS;
+      const word = (v: unknown, def: unknown) => (JSON.stringify(v) === JSON.stringify(def) ? 'the default' : 'your setting');
+      this._sources = { ...eff.src, ground: word([o.ground, o.pWet], [dflt.ground, dflt.pWet]), visibility: word(o.visibility, dflt.visibility), window: word([o.fromH, o.toH], [dflt.fromH, dflt.toH]) };
+      this._snap = snapNow ? { ...snapNow, at: snapAt, source: 'map' } : null;
+      this._stale = [];
       if (!this._info) this._built.notes.push('The service has not answered: the movers and the area cap are not checked yet.');
       // fresh copies of PAMS8's data for the light, in case they changed since
       this._local = null;
@@ -1179,6 +1353,12 @@ export default class Wargame {
     if (!this._built?.scenario) await this.gather();
     const sc = this._built?.scenario;
     if (!sc) { this._render(); return null; }
+    // 4 Dec 2026: never run a snapshot the map or the settings have left behind: Gather again first
+    if (this._checkStale(false).length) {
+      this._board.setView('start');
+      this._render();
+      return null;
+    }
     this._busy = 'starting';
     this._error = null;
     this._problems = null;
@@ -1193,6 +1373,11 @@ export default class Wargame {
       if (!r.ok) { this._fail(r); return null; }
       const id = r.data.run;
       this._lastScenario = sc;
+      if (this._snap) {
+        const c = this._built?.counts;
+        this._runSnaps.set(id, { at: this._snap.at, source: this._snap.source, map: this._snap.map,
+          label: this._exampleId ? `the example ${sc.name} as written` : `the plan on the map${c ? ` (${c.own} Own, ${c.en} En units, ${c.courses} course${c.courses === 1 ? '' : 's'})` : ''}` });
+      }
       this._history.push({ run: id, name: sc.name, createdAt: new Date().toISOString() });
       if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
       this._clockH = 0;
@@ -1305,8 +1490,10 @@ export default class Wargame {
     if (r.ok) {
       this._state = r.data;
       this._stateErr = null;
+      this._held = true;
     } else {
-      this._stateErr = r.reason === 'conflict' ? 'The service no longer holds this run\'s runs (it was restarted): run it again for the picture.' : `No picture: ${r.error}`;
+      if (r.reason === 'conflict') this._held = false;
+      this._stateErr = r.reason === 'conflict' ? 'The service restarted since this run and no longer holds its runs: the picture, the sample runs and Compare need them. The findings above are as recorded. Replay the run to see the rest.' : `No picture: ${r.error}`;
     }
     this._draw();
     this._render();
@@ -1474,7 +1661,26 @@ export default class Wargame {
       alarm: this._alarmState(),
       cells: this._board.view === 'cells' ? this._cells.view() : null,
       analyst: this._board.view === 'analyst' ? this._analyst.view() : null,
+      // 4 Dec 2026 (the audit): the snapshot left behind, the readback before Run, what the run on the board was
+      // gathered from, whether the service still holds its runs, and the switch for courses not checked
+      stale: this._stale,
+      // cheap, and a change of view repaints the last state: worked out on every render, not only on Start
+      preflight: this._built?.scenario ? this.preflight() : null,
+      snapshot: this._snapView(),
+      held: this._held,
+      replaying: this._replaying,
+      rankUnchecked: this._rankUnchecked,
     });
+  }
+
+  /** What the run on the board was gathered from, and whether the map has changed since (null: not known here). */
+  private _snapView(): BoardState['snapshot'] {
+    const id = this._run?.run;
+    if (!id) return null;
+    const s = this._runSnaps.get(id);
+    const t = (ms: number) => new Date(ms).toTimeString().slice(0, 5);
+    if (!s) return { text: `Run ${id}${this._run?.replayOf ? `, a replay of ${this._run.replayOf}` : ''}: the scenario it was sent, kept with the run${this._run?.createdAt ? ` (${this._run.createdAt.slice(0, 16).replace('T', ' ')} UTC)` : ''}.`, changed: false };
+    return { text: `Run ${id}${this._run?.replayOf ? `, a replay of ${this._run.replayOf}` : ''}: gathered at ${t(s.at)} from ${s.label}.`, changed: s.source === 'map' && !!this._lastMap && this._lastMap !== s.map };
   }
 
   /** The decision alarm for the board: due within alarmMin of the clock, and passed. */

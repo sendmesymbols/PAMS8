@@ -597,6 +597,8 @@ export interface StreamSettings {
   every: number;
   steadyMin: number;
   steadyFromRuns: number;
+  /** 4 Dec 2026 (additive): checkpoints in a row that must each agree with the set before (odds, deadlines, ranges, fails-when, why, fixes). */
+  steadyChecks?: number;
   defaultMaxRuns: number;
   source: string;
 }
@@ -629,6 +631,12 @@ export interface RunStatus {
   parent: string | null;
   /** Phase 7 (additive): what the branch changed from its parent. */
   branch?: BranchInfo;
+  /** 4 Dec 2026 (additive): Runs auto reached its cap before a set was steady: the findings rest on the cap. */
+  capped?: boolean;
+  /** 4 Dec 2026 (additive): the one course the run played (options.course). */
+  course?: string | null;
+  /** 4 Dec 2026 (additive): the run whose recorded scenario, seed and options this run replays (POST /runs/{id}/replay). */
+  replayOf?: string | null;
   models: string[];
   stream: StreamSettings;
   versions: { bundle?: BundleVersion; orbat?: OrbatVersion; doctrine?: DoctrineVersion };
@@ -666,7 +674,11 @@ export interface EndEvent { status: RunStatusWord; message?: string }
 export interface CompareResult {
   runs: string[];
   basedOn: number;
-  courses: Array<{ id: string; label: string; run: string; failed: boolean; why?: string }>;
+  /**
+   * 4 Dec 2026 (additive): `unchecked`: no gate judged the course (no plan check), so it is not "passed"; `ranked`: it is
+   * in the measures, the by-option table and the ranking (not failed, and checked unless rankUnchecked was asked).
+   */
+  courses: Array<{ id: string; label: string; run: string; failed: boolean; why?: string; unchecked?: boolean; ranked?: boolean }>;
   measures: CompareMeasure[];
   byOption: ByOption | null;
   weights: WeightResult | null;

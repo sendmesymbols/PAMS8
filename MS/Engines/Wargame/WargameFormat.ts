@@ -1,7 +1,7 @@
 // WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
 // on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
 
-import type { Actual, Batch, Calibration, CompareResult, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, StreamSettings, Trust } from './WargameContract';
+import type { Actual, Batch, Calibration, CompareResult, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, Scenario, StreamSettings, Trust } from './WargameContract';
 
 /** HTML-escape text that came from the user, the map or the service. */
 export function esc(s: unknown): string {
@@ -62,14 +62,18 @@ export function localClock(h: number | null | undefined, hLocal: string): string
   return day === 0 ? s : `${s} ${day > 0 ? '+' : ''}${day}d`;
 }
 
-/** What the current findings rest on, in words. */
-export function restsOn(set: Pick<FindingSet, 'basedOn' | 'steady'> | null, st?: Pick<StreamSettings, 'oddsFromRuns'> | null, running = false): string {
+/**
+ * What the current findings rest on, in words. A finished set that is not steady says so (4 Dec 2026): "From 1,000
+ * runs, not steady", and when Runs auto ran into its cap (the run status's `capped`), that the cap ended it.
+ */
+export function restsOn(set: Pick<FindingSet, 'basedOn' | 'steady'> | null, st?: Pick<StreamSettings, 'oddsFromRuns'> | null, running = false, capped = false): string {
   if (!set || set.basedOn <= 0) return running ? 'Working out run 0 (book rates)…' : 'No findings yet';
   const n = set.basedOn;
   if (n === 1) return 'Book rates, one run';
   if (set.steady) return `Steady at ${count(n)} runs`;
   if (st && n < st.oddsFromRuns) return `From ${count(n)} runs, odds not yet shown`;
-  return running ? `From ${count(n)} runs, still tightening` : `From ${count(n)} runs`;
+  if (running) return `From ${count(n)} runs, still tightening`;
+  return capped ? `From ${count(n)} runs: the cap, not steady` : `From ${count(n)} runs, not steady`;
 }
 
 /** Where a run stands, in words. */
@@ -79,7 +83,9 @@ export function statusText(s: RunStatus | null): string {
   switch (s.status) {
     case 'queued': return 'Waiting for a free slot on the service';
     case 'running': return s.stage === 'runs' ? `Running: ${count(s.done)}${of} runs` : `Running: ${stageWord(s.stage)}`;
-    case 'done': return s.stopped ? `Stopped here at ${count(s.basedOn)} runs` : `Done: ${count(s.basedOn)} runs`;
+    case 'done': return s.stopped ? `Stopped here at ${count(s.basedOn)} runs`
+      // 4 Dec 2026: Auto that ran into its cap is not "done" the way a steady run is
+      : s.capped ? `Ended at Auto's cap of ${count(s.basedOn)} runs before the findings were steady` : `Done: ${count(s.basedOn)} runs`;
     case 'cancelled': return 'Cancelled';
     case 'failed': return `Failed${s.message ? `: ${s.message}` : ''}`;
   }
@@ -823,4 +829,150 @@ export function calibrationText(c: Calibration | null, at = ''): string {
  */
 export function exampleFileFor(ex: { file: string; terrainFile?: string | null }, gates: 'geometry' | 'terrain'): string {
   return gates === 'terrain' && ex.terrainFile ? ex.terrainFile : ex.file;
+}
+
+// ── 4 Dec 2026 (the audit): the snapshot a run is gathered from, and the readback before Run ──
+
+/** A short, stable hash of a text (FNV-1a, two lanes): equal inputs give equal keys on every machine. */
+export function textHash(t: string): string {
+  let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ c ^ (i & 0xff), 0x01000193) >>> 0;
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}
+
+/**
+ * The key of the plan on the map as Gather reads it: each record's id, its drawEss (geometry, SIDC, labels) and the
+ * plan attributes (pb*), in id order. Showing or hiding a symbol (its `visible`) and the selection leave it unchanged.
+ */
+export function mapKey(records: Array<{ id: string; drawEss?: unknown; attrs?: Record<string, unknown> }>): string {
+  const rows = (records ?? []).map((r) => {
+    const pb: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(r?.attrs ?? {})) if (k.startsWith('pb')) pb[k] = v;
+    return [String(r?.id ?? ''), r?.drawEss ?? null, pb] as const;
+  }).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  let text = '';
+  try { text = JSON.stringify(rows); } catch { text = String(rows.length); }
+  return `${rows.length}:${textHash(text)}`;
+}
+
+/** What a scenario was gathered from (Wargame.ts keeps one per gather), compared by `staleReasons`. */
+export interface Snapshot {
+  /** When it was gathered (ms), and whether it is the plan on the map or an example as written. */
+  at: number;
+  source: 'map' | 'example';
+  map: string;
+  /** The settings that feed the scenario, each as JSON by its label ("H", "ground" ...). */
+  settings: Record<string, string>;
+  /** The Aprc's H, D Day, zone and limitations, as JSON ("" while it is off). */
+  aprc: string;
+  /** The Ground Guide was on (its approaches were read). */
+  guide: boolean;
+  /** The plan check Gather read, compared by identity (a new Check my plan is a new object). */
+  check: unknown;
+}
+
+/**
+ * Why a gathered scenario no longer matches the map and the settings, in words; [] while it still does. An example
+ * as written takes only the dataset from the settings, and no plan check.
+ */
+export function staleReasons(was: Snapshot | null, now: Omit<Snapshot, 'at' | 'source'> | null): string[] {
+  if (!was || !now) return [];
+  const out: string[] = [];
+  if (was.map !== now.map) out.push('symbols on the map were added, moved, edited or removed');
+  const keys = was.source === 'example' ? ['dataset'] : [...new Set([...Object.keys(was.settings), ...Object.keys(now.settings)])];
+  const changed = keys.filter((k) => was.settings[k] !== now.settings[k]);
+  if (changed.length) out.push(`settings changed: ${changed.join(', ')}`);
+  if (was.source === 'map') {
+    if (was.aprc !== now.aprc) out.push("the Aprc's H, D Day, zone or limitations changed");
+    if (was.guide !== now.guide) out.push(`the Ground Guide was turned ${now.guide ? 'on' : 'off'} (the En approaches come from it)`);
+    if (was.check !== now.check) out.push('Check my plan was run again');
+  }
+  return out;
+}
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** One line of the readback before Run: what the run takes, and where it came from or why it is flagged. */
+export interface PreflightRow { k: string; v: string; note?: string; warn?: boolean }
+
+/**
+ * The readback before Run (4 Dec 2026): the clock (H, the date or the month taken, the zone, the window), the ground
+ * and visibility taken, the datasets with their versions, the gates of each course ("Not checked" kept apart from
+ * "passed"), the En options with their priors, the runs and seed, and the user's own figures. `sources` names where H,
+ * D Day and the zone came from ("the Aprc's", "your setting", "the default"). Pure: the board prints it as it is.
+ */
+export function preflightRows(sc: Scenario | null, o: {
+  info?: Info | null; match?: DataMatch | null; runs: 'auto' | number; maxRuns: number; seed: number;
+  sources?: Partial<Record<'h' | 'dDay' | 'zone' | 'ground' | 'visibility' | 'window', string>>; example?: boolean;
+}): PreflightRow[] {
+  if (!sc) return [];
+  const rows: PreflightRow[] = [];
+  const src = o.sources ?? {};
+  const c = sc.clock;
+  const off = c.utcOffsetH;
+  rows.push({ k: 'H', v: `${c.hLocal} local (UTC${off >= 0 ? '+' : ''}${off})`, note: [src.h && `H ${src.h}`, src.zone && `zone ${src.zone}`].filter(Boolean).join('; ') || undefined,
+    warn: src.h === 'the default' });
+  if (c.dDay) rows.push({ k: 'D Day', v: c.dDay, note: src.dDay });
+  else rows.push({ k: 'D Day', v: c.month ? `None: the month is taken as ${MONTH_NAMES[c.month - 1] ?? c.month}` : 'None, and no month', warn: true,
+    note: "light, moon and the month's odds are read for the month, not a date" });
+  const lc = (h: number) => localClock(h, c.hLocal);
+  rows.push({ k: 'Window', v: `${hClock(c.fromH)} to ${hClock(c.toH)}${lc(c.fromH) && lc(c.toH) ? ` (${lc(c.fromH)} to ${lc(c.toH)})` : ''}`, note: src.window });
+  const g = sc.conditions;
+  const ground = g.ground === 'odds'
+    ? (g.pWet != null ? `Odds: wet in ${Math.round(g.pWet * 100)} % of the runs` : "Odds: the month's share of wet-ground days (rain grid)")
+    : g.ground === 'wet' ? 'Wet in every run' : 'Dry in every run';
+  rows.push({ k: 'Ground', v: ground, note: src.ground, warn: src.ground === 'the default' && g.ground !== 'odds' });
+  const vis = g.visibility === 'odds' ? "Odds: the month's clear, haze and fog days (GSOD)" : g.visibility === 'clear' ? 'Clear in every run' : g.visibility === 'haze' ? 'Haze in every run' : 'Fog in every run';
+  rows.push({ k: 'Visibility', v: vis, note: src.visibility });
+  // the datasets and the versions the service holds of them
+  const d = sc.data;
+  const b = o.info?.data?.bundles?.[d.bundle];
+  const ob = d.orbat ? o.info?.data?.orbats?.[d.orbat] : undefined;
+  const dc = d.doctrine ? o.info?.data?.doctrine?.[d.doctrine] : undefined;
+  const parts = [
+    `bundle "${d.bundle}"${b ? ` built ${String(b.built).slice(0, 10)}` : ''}`,
+    d.orbat ? `ORBAT "${d.orbat}"${ob ? ` v${ob.version}` : ''}` : 'no ORBAT',
+    d.doctrine ? `doctrine "${d.doctrine}"${dc ? ` (${Object.keys(dc.files ?? {}).length} files)` : ''}` : 'no doctrine set',
+  ];
+  const m = o.match;
+  rows.push({ k: 'Data', v: parts.join(', '),
+    note: !o.info ? 'the service has not answered: versions not read' : !m ? "not checked against PAMS8's copies" : m.state === 'match' ? "the same as PAMS8's copies" : m.lines.join(' '),
+    warn: !o.info || !m || m.state !== 'match' });
+  // the gates of each course: "Not checked" is never "passed"
+  for (const k of sc.courses ?? []) {
+    const t: Record<string, number> = { pass: 0, warn: 0, fail: 0, unchecked: 0 };
+    for (const gt of k.gates ?? []) t[gt.st in t ? gt.st : 'unchecked']++;
+    const judged = t.pass + t.warn + t.fail;
+    const v = !judged
+      ? 'Not checked: no gate judged it (no plan check). Not ranked in Compare unless you ask.'
+      : `${t.fail ? `${t.fail} fail, ` : ''}${t.warn} warn, ${t.pass} pass${t.unchecked ? `, ${t.unchecked} not checked` : ''}`;
+    rows.push({ k: `Gates ${k.id}`, v, note: k.label, warn: !judged || t.fail > 0 });
+  }
+  // the En options and their priors: none given = shared equally
+  const opts = sc.enOptions ?? [];
+  if (!opts.length) rows.push({ k: 'En options', v: 'None', warn: true });
+  else {
+    const has = (x: { prior?: number | null }) => x.prior != null && Number.isFinite(x.prior);
+    const given = opts.filter(has);
+    const rest = Math.max(0, 1 - given.reduce((a, x) => a + (x.prior as number), 0));
+    const share = opts.length - given.length ? rest / (opts.length - given.length) : 0;
+    rows.push({ k: 'En options', v: opts.map((x) => `${x.label} ${Math.round((has(x) ? (x.prior as number) : share) * 100)} %`).join('; '),
+      note: given.length === opts.length ? 'priors as given' : given.length ? 'options with no prior share what is left' : 'no priors given: shared equally' });
+  }
+  rows.push({ k: 'Runs', v: o.runs === 'auto' ? `Auto: until steady, at most ${count(o.maxRuns)}` : o.runs === 1 ? '1 (book rates)' : `${count(o.runs)}`, note: `seed ${o.seed}` });
+  if (sc.inputs?.length) rows.push({ k: 'Your figures', v: sc.inputs.map((i) => `${i.path} = ${i.value}`).join('; ') });
+  if (sc.bridges?.length) rows.push({ k: 'Bridge classes', v: sc.bridges.map((x) => `${x.label ?? x.id} Cl ${x.class}`).join('; ') });
+  if (o.example) rows.push({ k: 'Scenario', v: 'An example as written (its clock and conditions are its own)' });
+  return rows;
+}
+
+/** 4 Dec 2026: a compared course's standing: failed, not checked (kept apart, or ranked because asked), or ranked. */
+export function compareStanding(k: { failed: boolean; unchecked?: boolean; ranked?: boolean }): 'failed' | 'unchecked' | 'unchecked-ranked' | 'ranked' {
+  if (k.failed) return 'failed';
+  if (k.unchecked) return k.ranked ? 'unchecked-ranked' : 'unchecked';
+  return 'ranked';
 }

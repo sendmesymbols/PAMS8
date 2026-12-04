@@ -155,10 +155,21 @@ export class WargameClient {
    * Phase 5: the courses of held runs side by side. weights (0 to 3 per measure id) only when the user set them: the
    * service never proposes any, and gives no ranking without them.
    */
-  compare(runs: string[], weights?: Record<string, number> | null): Promise<WgResult<CompareResult>> {
-    const body: { runs: string[]; weights?: Record<string, number> } = { runs };
+  compare(runs: string[], weights?: Record<string, number> | null, rankUnchecked = false): Promise<WgResult<CompareResult>> {
+    const body: { runs: string[]; weights?: Record<string, number>; rankUnchecked?: boolean } = { runs };
     if (weights && Object.keys(weights).length) body.weights = weights;
+    // 4 Dec 2026: a course no gate checked is ranked only when the user asks
+    if (rankUnchecked) body.rankUnchecked = true;
     return this._req<CompareResult>('POST', '/compare', body);
+  }
+
+  /**
+   * 4 Dec 2026: a new run of a finished run's recorded scenario, seed, models and course over the runs its findings
+   * rest on, so its runs are held again after the service restarted (the picture, the sample runs, Compare). Refused
+   * (conflict, with the reason in details) when the data changed since, for a branch or a game's truth.
+   */
+  replay(id: string): Promise<WgResult<{ run: string; status: string; replayOf: string }>> {
+    return this._req('POST', `/runs/${encodeURIComponent(id)}/replay`);
   }
 
   /**
