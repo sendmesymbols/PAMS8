@@ -157,10 +157,10 @@
       "note": "The 5 minutes confirmed by the user, 1 Dec 2026 (Wargame open items: \"Accept all\"); the wider test (ranges, fails-when, why, levers) from the audit of 4 Dec 2026."
     },
     "steadyChecks": {
-      "value": 2,
+      "value": 1,
       "basis": "M",
-      "src": "A set is steady only after this many checkpoints in a row each agree with the set before (steadyMin). One agreement can be chance: two sets alike after a third moved is not settled. Runs: auto stops at the first steady set; reaching the cap before one is said as the cap, not steady.",
-      "note": "Decision of the audit of 4 Dec 2026 (the old rule took one agreement between the last two sets)."
+      "src": "A set is steady only after this many checkpoints in a row each agree with the set before (steadyMin: odds, deadlines, ranges, fails-when, why, levers). Runs: auto stops at the first steady set; reaching the cap before one is said as the cap, not steady.",
+      "note": "Decision of 4 Dec 2026, measured: Runs auto at seed 7 on all 22 examples. The old rule (odds and deadlines only, one agreement) stopped all at 300 runs, where ex5's fails-when and ex13's why still moved. The wider comparison with one agreement ran those on (ex5 3,000, ex13 2,000; ex7, ex14, ex22 1,000) and stopped the rest at 300. Two in a row stopped each a checkpoint later (ex5 at the cap of 5,000) and moved no odds, deadline, range, why, fails-when or lever in any of the 1,052 findings: so 1. Set 2 to ask for a second check."
     },
     "steadyFromRuns": {
       "value": 300,

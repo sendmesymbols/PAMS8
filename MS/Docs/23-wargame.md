@@ -1051,8 +1051,12 @@ and seed; your figures and bridge classes. While stale it is headed "as gathered
 only when every output a decision rests on agrees: the same findings, the odds and lever odds within a tenth, the
 deadline and clock-time range ends within `steadyMin` (5 min; other ranges within a tenth of the larger value),
 fails-when on the same inputs with coverage within a tenth, every why share within a tenth, the same levers. A set
-is steady after 2 checkpoints in a row agree (`steadyChecks`): with the default checkpoints, at 1,000 runs at the
-earliest (300 before). Runs auto that reaches its cap first ends with `capped: true`: the board says "From 5,000 runs:
+is steady once its checkpoint agrees with the one before (`steadyChecks` 1): with the default checkpoints, at 300
+runs at the earliest, as before. Two in a row was tried and measured: on all 22 examples at seed 7 the wider test with
+one agreement already ran on the two examples where the old test (odds and deadlines only) stopped early (ex5's
+fails-when, ex13's why still moving at 300; now 3,000 and 2,000 runs), and a second check stopped every example one
+checkpoint later (ex5 at the cap) without moving any odds, deadline, range, why, fails-when or lever in the 1,052
+findings; `steadyChecks` 2 stays a setting for a user who wants it. Runs auto that reaches its cap first ends with `capped: true`: the board says "From 5,000 runs:
 the cap, not steady" and "Ended at Auto's cap of 5,000 runs before the findings were steady", and a Not steady note
 says the odds, ranges and levers may still move. A finished set that is not steady says "not steady" (it said only
 "From n runs").
@@ -1082,7 +1086,8 @@ Tests: `run.mjs` 596 (709 with the service; the service checks: Auto capped at 2
 same findings and holds its runs, a replay of no such run is 404), `doctrine.mjs` 747. GeoCore: `run/audit_test.go`,
 `run/steady_test.go`, `api_test.go TestReplayRoute`. A run of a given number still gives the same findings bytes: only
 the `steady` flag and where Runs auto stops changed, and at 1 and 20 runs (below `steadyFromRuns`) no set is steady
-either way (the earlier examples were not re-run for this).
+either way. Where Runs auto stops was measured on all 22 examples under the old test, the wider test with one
+agreement and with two (above).
 
 ## The plan file
 

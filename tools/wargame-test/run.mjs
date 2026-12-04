@@ -1976,7 +1976,7 @@ if (url) {
     const waitRun = async (id) => { let s = null; for (let i = 0; i < 3000; i++) { s = (await get(`/runs/${id}`)).body; if (s.status !== 'queued' && s.status !== 'running') break; await new Promise((r) => setTimeout(r, 100)); } return s; };
     const rc = await post('/runs', { scenario: live, options: { runs: 'auto', maxRuns: 20, seed: 11 } });
     const s1 = rc.status === 202 ? await waitRun(rc.body.run) : null;
-    check('service: Auto stopped by its cap says so (capped, not steady)', s1?.status === 'done' && s1.capped === true && s1.steady === false && s1.basedOn === 20 && (s1.stream?.steadyChecks ?? 0) >= 2,
+    check('service: Auto stopped by its cap says so (capped, not steady)', s1?.status === 'done' && s1.capped === true && s1.steady === false && s1.basedOn === 20 && (s1.stream?.steadyChecks ?? 0) >= 1,
       JSON.stringify({ st: rc.status, s: s1?.status, c: s1?.capped, b: s1?.basedOn, k: s1?.stream?.steadyChecks }));
     check('service: the board says the cap ended it', F.statusText(s1).startsWith("Ended at Auto's cap of 20 runs"), F.statusText(s1));
     const rp = s1 ? await post(`/runs/${rc.body.run}/replay`, {}) : { status: 0, body: {} };

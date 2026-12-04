@@ -646,7 +646,10 @@ export class WargameBoard {
       }
       // 4 Dec 2026: Auto ran into its cap before the findings were steady: say so where the findings are read
       if (s.run?.capped && !running) {
-        parts.push(`<div class="ms-wg-msg ms-warn"><b>Not steady</b> Auto stopped at its cap of ${esc(s.run.basedOn)} runs before two checkpoints in a row agreed: the odds, ranges and levers may still move. Raise the cap or run a larger number to settle them.</div>`);
+        const k = Math.max(1, s.run.stream?.steadyChecks ?? 1);
+        const before = k === 1 ? 'before the findings at one checkpoint agreed with those at the one before'
+          : `before ${k} checkpoints in a row each agreed with the one before`;
+        parts.push(`<div class="ms-wg-msg ms-warn"><b>Not steady</b> Auto stopped at its cap of ${esc(s.run.basedOn)} runs ${before}: the odds, ranges and levers may still move. Raise the cap or run a larger number to settle them.</div>`);
       }
     } else if (s.service.state !== 'unavailable') {
       parts.push(`<div class="ms-wg-msg">No run yet. Open <b>Start</b> (<span class="ms-wg-k">Shift</span><span class="ms-wg-k">Z</span>) to gather the plan on the map and run it.</div>`);
