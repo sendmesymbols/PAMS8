@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligent Deployment: the map while placing</title>
+<!--
+  PAMS8 Deployment Mgr, Intelligent Deployment tab: what the map shows while a built plan is being placed (PlanBuildTab
+  _drawProducts and the quick ghost). Mockup for approval, 5 Dec 2026.
+  Proposal: map groups on Shift + number (the Ground Guide F view's own design of 20 Nov 2026), X = whose approaches,
+  Q = tags, ` = everything for now; two speeds (moving / at rest); only what touches the plan; one tag per item.
+  Content: a Bn Def, two up, and a Bn Attk on the Rt flank, on a SAMPLE map. Figures are SAMPLE, not a real reading.
+  Colours and sizes from GroundGuideTokens.ts. One self-contained file: no network, no build.
+  The user's picks are kept in localStorage ('pb-map-options-picks') and on window.PICKS.
+-->
+<style>
+:root{
+  --font:system-ui,'Segoe UI',Arial,sans-serif;
+  /* GroundGuideTokens.ts */
+  --s-ring:#14181d;--s-card:#1b1f25;--s-strip:#20262e;--s-raised:#222830;--s-head:#262d36;
+  --t-strong:#f7f8fa;--t-main:#f1f3f6;--t-label:#c3cbd3;--t-soft:#b8c1ca;--t-warn:#ffd27a;
+  --l-hair:rgba(255,255,255,.14);--l-soft:rgba(255,255,255,.1);--accent:#8ec1ea;
+  --go:#2fa862;--go-t:#74dca3;--wn:#ee8a1f;--wn-t:#ffb46b;--no:#e5484d;--no-t:#ff8a8d;--ck:#7f8893;--ck-t:#c3cbd3;
+  --pg:#121519;--pg-2:#171b20;--pg-t:#d5dbe3;--pg-m:#9aa4af;
+}
+*{box-sizing:border-box}
+html{background:var(--pg)}
+body{margin:0;background:var(--pg);color:var(--pg-t);font:400 14.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+.pg{max-width:1300px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:26px;line-height:1.2;font-weight:700;margin:0 0 8px;color:#f1f3f6;letter-spacing:-.01em}
+h2{font-size:19px;font-weight:650;margin:48px 0 6px;color:#f1f3f6}
+p{margin:0 0 10px;max-width:80ch}
+.lede{color:var(--pg-m);font-size:15px}
+.mut{color:var(--pg-m)}
+code{font:12.5px/1.4 Consolas,'SF Mono',monospace;color:#c9d6e3;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px}
+ul.pts{margin:8px 0 0;padding-left:18px;max-width:90ch}
+ul.pts li{margin:5px 0}
+ul.pts li::marker{color:#5d6772}
+.k{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--l-hair);border-bottom-width:2px;border-radius:4px;font:700 11.5px/17px var(--font);color:var(--t-strong);text-align:center;background:#232a33}
+
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0 12px}
+.ctl .grp{display:flex;align-items:center;gap:8px}
+.ctl .lb{font-size:13px;color:var(--pg-m)}
+.seg-b{display:inline-flex;border:1px solid var(--l-hair);border-radius:7px;overflow:hidden;background:#1b1f25;flex-wrap:wrap}
+.seg-b button{appearance:none;border:0;background:none;color:#c3cbd3;font:600 13px/1 var(--font);padding:8px 12px;cursor:pointer;border-left:1px solid var(--l-soft)}
+.seg-b button:first-child{border-left:0}
+.seg-b button:hover{background:#232a33;color:#f1f3f6}
+.seg-b button[aria-pressed="true"]{background:#2a3644;color:#f7f8fa;box-shadow:inset 0 -2px 0 var(--accent)}
+.seg-b button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seg-b .rec{font-size:11px;font-weight:700;color:var(--accent);margin-left:6px}
+
+/* the stage */
+.stage-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--l-soft);background:#0d0f12}
+.stage{position:relative;width:1240px;height:760px;user-select:none}
+.stage>svg{display:block;cursor:crosshair}
+.cap{font-size:13.5px;color:var(--pg-m);margin-top:10px;max-width:none}
+
+/* map palettes */
+.m-topo{--f1:#ece6d2;--f2:#e3e4c9;--f3:#dbe5cb;--f4:#e8dec3;--fb:#cbbf9f;--water:#7fb0d8;--bank:#5b8db6;--road:#f4d37a;--roadC:#a98a3a;--road2:#fbfaf6;--road2C:#9a988d;--track:#857c66;--bua:#d9cab3;--buaS:#9c8a70;--tree:#b7d2a2;--treeS:#89ab74;--cont:#c19b6c;--marsh:#7fa3a8;--grid:rgba(60,80,110,.2);--gridT:#5f6f84;--lbl:#4b4436;--halo:#f4efe2;--own:#1e64c8;--ownF:rgba(30,100,200,.08);--apch:#d93c42}
+.m-dark{--f1:#252a2e;--f2:#282d2a;--f3:#232a27;--f4:#2b2a27;--fb:#363c40;--water:#2f6491;--bank:#244a6a;--road:#8c7a45;--roadC:#4d4228;--road2:#9ea4a8;--road2C:#3b4044;--track:#6c675c;--bua:#47423d;--buaS:#6b625a;--tree:#29382a;--treeS:#3c5440;--cont:#6e5a40;--marsh:#3f5e63;--grid:rgba(160,180,210,.13);--gridT:#8793a3;--lbl:#b9b3a6;--halo:#1c2023;--own:#5d9cf2;--ownF:rgba(93,156,242,.08);--apch:#ff6b6f}
+.mf{stroke:var(--fb);stroke-width:.8}
+.f1{fill:var(--f1)}.f2{fill:var(--f2)}.f3{fill:var(--f3)}.f4{fill:var(--f4)}
+.mlbl{font:italic 600 12px var(--font);fill:var(--lbl);paint-order:stroke;stroke:var(--halo);stroke-width:3px}
+.mgt{font:600 11px var(--font);fill:var(--gridT)}
+.bp ellipse,.bp rect{fill:var(--ownF);stroke:var(--own);stroke-width:2.2;stroke-dasharray:7 4}
+.bp.solid ellipse{stroke-dasharray:none;stroke-width:2}
+.bp text,.own-t{font:700 13px var(--font);fill:var(--own);text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-width:3px}
+.bp .ech{font-size:12px}
+.en-t{font:700 12px var(--font);fill:var(--apch);paint-order:stroke;stroke:var(--halo);stroke-width:3px}
+.so-t{font:700 11px var(--font);paint-order:stroke;stroke:var(--halo);stroke-width:3px}
+.tag-t{font:600 12px var(--font)}
+
+/* the dock (PlanBuildTab._dockCard, simplified) */
+.dock{position:absolute;left:10px;right:10px;bottom:10px;height:152px;display:grid;grid-template-rows:auto 1fr;color:var(--t-main);font:400 13px/1.4 var(--font);background:var(--s-card);border:1px solid rgba(255,255,255,.16);border-radius:10px;box-shadow:0 0 0 1px rgba(11,13,16,.85),0 18px 38px -10px rgba(0,0,0,.6);overflow:hidden;font-variant-numeric:tabular-nums}
+.dk-h{display:flex;gap:12px;align-items:center;padding:6px 12px;background:var(--s-head);border-bottom:1px solid var(--l-soft);white-space:nowrap}
+.dk-h .t{font-size:14.5px;font-weight:650;color:var(--t-strong)}
+.dk-h .ctx{font-size:12px;color:var(--t-label)}
+.dk-h .st{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--t-label)}
+.dk-h .st i{width:8px;height:8px;border-radius:50%;background:var(--go)}
+.dk-h .st.mv i{background:#7f8893}
+.dk-h .tal{display:inline-flex;gap:10px;font-size:12px;color:var(--t-label)}
+.dk-h .tal b{color:var(--t-strong)}
+.dk-b{display:grid;grid-template-columns:minmax(0,1fr) 352px 196px;min-height:0}
+.dk-led{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,20px);grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding:7px 12px;min-width:0;transition:opacity .15s}
+.dk-led.dim{opacity:.45}
+.row{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;line-height:20px;border-radius:4px;padding:0 4px;margin:0 -4px;cursor:default}
+.row:hover,.row.hl{background:rgba(142,193,234,.12)}
+.row .n{font-weight:650;color:var(--t-strong);white-space:nowrap}
+.row .x{color:var(--t-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row.warn .n{color:var(--wn-t)}.row.fail .n{color:var(--no-t)}
+.row .new{font-size:10.5px;font-weight:700;color:#121519;background:var(--accent);border-radius:3px;padding:0 4px;line-height:15px}
+.row.more{color:var(--t-label);font-size:12px}
+.ic{width:16px;height:16px;flex:none}
+.dk-map{border-left:1px solid var(--l-soft);padding:7px 12px;display:grid;align-content:start;gap:6px}
+.dk-map .lb,.dk-keys .lb{font-size:11.5px;font-weight:650;color:var(--t-label);letter-spacing:.02em}
+.gks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.gk{appearance:none;height:25px;padding:0 7px;border-radius:5px;border:1px solid var(--l-hair);background:none;color:var(--t-label);font:600 12px/1 var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gk b{font-size:11px;color:var(--t-soft);font-weight:700}
+.gk:hover{background:#232a33;color:#f1f3f6}
+.gk[aria-pressed="true"]{background:#2a3644;color:#f7f8fa;box-shadow:inset 0 -2px 0 var(--accent)}
+.gk[aria-pressed="true"] b{color:var(--accent)}
+.gk.tmp{box-shadow:inset 0 -2px 0 var(--t-warn);background:#2e2c25;color:#f7f8fa}
+.gk2{display:flex;gap:5px}
+.gk2 .gk{flex:1;justify-content:center}
+.dk-keys{border-left:1px solid var(--l-soft);padding:7px 12px;display:grid;align-content:start;gap:3px;font-size:12px;color:var(--t-label)}
+.dk-keys div{white-space:nowrap}
+.kn{position:absolute;left:50%;bottom:174px;transform:translate(-50%,6px);opacity:0;pointer-events:none;background:#14181d;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 14px;color:var(--t-main);font:600 13px/1.45 var(--font);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);transition:opacity .15s,transform .15s;text-align:center;white-space:nowrap}
+.kn.on{opacity:1;transform:translate(-50%,0)}
+.kn .m{color:var(--t-strong);font-size:14px}
+.kn .s{color:var(--t-label);font-weight:500;font-size:12px}
+@media (prefers-reduced-motion:reduce){.kn,.dk-led{transition:none}}
+
+/* tables */
+table.gt{border-collapse:collapse;margin-top:14px;font-size:13.5px;width:100%;max-width:1240px}
+.gt th,.gt td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--l-soft)}
+.gt th{font-size:12.5px;color:var(--pg-m);font-weight:650}
+.gt td:first-child{white-space:nowrap}
+.gt td.src{color:var(--pg-m);font-size:12.5px}
+
+/* picks */
+.picks{display:grid;gap:12px;margin-top:16px;padding:18px 20px;border-radius:12px;background:var(--pg-2);border:1px solid var(--l-soft);max-width:1100px}
+.picks .grp{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.picks .lb{width:170px;font-size:13.5px;color:var(--pg-m)}
+.sum{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--l-soft);padding-top:14px}
+.sum output{font:600 14px var(--font);color:#f1f3f6}
+.btn{appearance:none;border:1px solid var(--l-hair);background:#232a33;color:#f1f3f6;font:600 13px/1 var(--font);padding:8px 12px;border-radius:7px;cursor:pointer}
+.btn:hover{background:#2b3440}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#2fa862"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#0f1d15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.6l7 12.5H1z" fill="#ee8a1f" stroke="#ee8a1f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6.1v3.5" stroke="#21170a" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.9" r="1" fill="#21170a"/></symbol>
+    <symbol id="i-fail" viewBox="0 0 16 16"><path d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1z" fill="#e5484d"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff5f5" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <pattern id="marshP" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M1 6h4M6 2h3" stroke="var(--marsh)" stroke-width="1.2"/></pattern>
+    <pattern id="enHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v9" stroke="var(--apch)" stroke-width="1.2" stroke-opacity=".35"/></pattern>
+  </defs>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="mapDefs"></defs></svg>
+
+<main class="pg">
+  <h1>Intelligent Deployment: what the map shows while a plan is placed</h1>
+  <p class="lede">Context drawn on the map while a built plan follows the mouse: approaches both ways, obstacles and crossings, roads and the MSR, key ground, fire, the flanks. Each group is turned on with <span class="k">⇧</span> + its number, so the map shows only what you ask for. The map and all figures are a SAMPLE, not a real reading.</p>
+
+  <h2>On the map</h2>
+  <div class="ctl" role="group" aria-label="Stage controls">
+    <div class="grp"><span class="lb">Plan</span>
+      <div class="seg-b" data-ctl="task"><button data-v="def" aria-pressed="true">Bn Def, two up</button><button data-v="attk">Bn Attk, Rt flank</button></div></div>
+    <div class="grp"><span class="lb">Map</span>
+      <div class="seg-b" data-ctl="map"><button data-v="topo" aria-pressed="true">Topo</button><button data-v="dark">Dark</button></div></div>
+  </div>
+  <div class="stage-wrap"><div class="stage" id="stage">
+    <svg id="stageSvg" class="m-topo" viewBox="0 0 1240 760" width="1240" height="760" role="img" aria-label="Sample map with the ghost of a plan being placed">
+      <use href="#mapBase"/><use href="#mapSyms"/><g id="layers"></g>
+    </svg>
+    <div class="kn" id="kn" role="status" aria-live="polite"></div>
+    <div class="dock" id="dock"></div>
+  </div></div>
+  <p class="cap">Move the mouse over the map: the plan follows (quick ghost); stop and after a moment it rests and the reading is drawn. Try
+    <span class="k">⇧</span><span class="k">1</span> … <span class="k">⇧</span><span class="k">8</span> (or the chips in the dock),
+    <span class="k">X</span> whose approaches, <span class="k">Q</span> tags, <span class="k">`</span> everything for now. Hover a ledger row to light its item. Pointer onto the dock puts the plan back where it rested.</p>
+
+  <h2>The groups</h2>
+  <table class="gt" id="groupTable"></table>
+
+  <h2>What keeps it clear</h2>
+  <ul class="pts">
+    <li><b>The default stays as today.</b> Approaches and chokes, the stand-off and the verdict tags. Every new group waits behind <span class="k">⇧</span> + number, as in the Ground Guide's F view (your design of 20 Nov). <span class="k">`</span> shows everything until pressed again, <span class="k">Q</span> turns the tags off.</li>
+    <li><b>Two speeds.</b> While the mouse moves: the ghost and the ground lines (obstacles, roads, key ground glyphs) only. Lines that depend on where the plan sits (approaches, ties, gaps, arcs), every tag and every verdict wait until the plan rests (<code>fit.restMs</code>).</li>
+    <li><b>Only what touches the plan.</b> Within 2.5 km of the plan, or about 330 m of an approach shown. The rest is left to the base map; a road or canal far away is not drawn again.</li>
+    <li><b>One colour per meaning.</b> En red, Own blue, obstacles one colour with teeth on the En side, roads dark on topo and light on dark, a warning amber. No fills except the arcs of fire.</li>
+    <li><b>One short tag per item, ranked.</b> Verdicts first, then approaches, obstacles, key ground, roads, flanks, fire. A tag that would cover a higher one is dropped (its row in the dock still says it); none under the dock.</li>
+    <li><b>The dock says why.</b> A group adds a ledger row only when it has a verdict (marked <span style="font:700 10.5px var(--font);color:#121519;background:var(--accent);border-radius:3px;padding:0 4px">new</span> here); hovering the row lights the item on the map.</li>
+  </ul>
+
+  <h2>Your picks</h2>
+  <p class="mut">They change the map above at once, are kept in this page after a reload, and I can read them from the open tab.</p>
+  <div class="picks" id="picks">
+    <div class="grp"><span class="lb">Group keys</span><div class="seg-b" data-pick="keys"><button data-v="gg">As the Ground Guide: 1 Fire 2 Key Gr 3 Apchs 6 Obs 7 Rds 8 Flanks<span class="rec">Rec</span></button><button data-v="own">Own order: 1 Apchs 2 Obs 3 Rds 4 Key Gr 5 Fire 6 Flanks</button></div></div>
+    <div class="grp"><span class="lb">While the mouse moves</span><div class="seg-b" data-pick="move"><button data-v="dim">Ground lines dimmed<span class="rec">Rec</span></button><button data-v="hide">Nothing until rest</button><button data-v="full">Ground lines in full</button></div></div>
+    <div class="grp"><span class="lb">Obstacle colour</span><div class="seg-b" data-pick="obs"><button data-v="green">Green, dark casing<span class="rec">Rec</span></button><button data-v="brown">Brown</button><button data-v="mono">Black / white</button></div></div>
+    <div class="grp"><span class="lb">X shows</span><div class="seg-b" data-pick="x"><button data-v="swap">One side at a time<span class="rec">Rec</span></button><button data-v="both">Both, the other faint</button></div></div>
+    <div class="grp"><span class="lb">Shown at first</span><div class="seg-b" data-pick="start"><button data-v="today">As today: Apchs only<span class="rec">Rec</span></button><button data-v="task">By task (Def: Apchs, Obs · Attk: Apchs, Obs, Rds)</button></div></div>
+    <div class="grp"><span class="lb">Group verdicts</span><div class="seg-b" data-pick="rows"><button data-v="dock">Map and a dock row<span class="rec">Rec</span></button><button data-v="map">Map only</button></div></div>
+    <div class="sum"><output id="pickOut"></output><button class="btn" id="copyPick" type="button">Copy picks</button><span class="mut" id="copyMsg" role="status"></span></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+// ── helpers ────────────────────────────────────────────────────────────────────────────────────────────────────
+const W = 1240, H = 760, DOCK_TOP = H - 10 - 152, KMPX = 120;
+const toM = (px) => (px * 1000) / KMPX;
+const fmtM = (m) => (m >= 995 ? `${(m / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`);
+const f = (n) => n.toFixed(1);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dOf = (pts) => 'M' + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join(' L');
+function catmull(P, n = 12) {
+  if (P.length < 3) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n; out.push([P[0][0] + (P[1][0] - P[0][0]) * t, P[0][1] + (P[1][1] - P[0][1]) * t]); } return out; }
+  const out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || P[i + 1];
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+    }
+  }
+  out.push(P[P.length - 1]);
+  return out;
+}
+function nearestOn(pts, p) {
+  let best = { d: Infinity, pt: pts[0] };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
+    const q = [a[0] + dx * t, a[1] + dy * t], d = dist(p, q);
+    if (d < best.d) best = { d, pt: q };
+  }
+  return best;
+}
+const lenOf = (pts) => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
+function along(pts, frac) {
+  const L = lenOf(pts) * frac; let acc = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const s = dist(pts[i], pts[i + 1]); if (acc + s >= L) { const t = (L - acc) / (s || 1); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]; } acc += s; }
+  return pts[pts.length - 1];
+}
+function interp(pts, v, a, b) { // value of coordinate b where coordinate a = v
+  for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; if ((v >= p[a] && v <= q[a]) || (v <= p[a] && v >= q[a])) { const t = (v - p[a]) / ((q[a] - p[a]) || 1); return p[b] + (q[b] - p[b]) * t; } }
+  return v < pts[0][a] ? pts[0][b] : pts[pts.length - 1][b];
+}
+function runs(pts, ok) { const out = []; let cur = []; for (const p of pts) { if (ok(p)) cur.push(p); else { if (cur.length > 1) out.push(cur); cur = []; } } if (cur.length > 1) out.push(cur); return out; }
+function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
+const ell = (cx, cy, rx, ry, n = 36) => Array.from({ length: n + 1 }, (_, i) => [cx + rx * Math.cos((i / n) * 2 * Math.PI), cy + ry * Math.sin((i / n) * 2 * Math.PI)]);
+
+// ── the sample ground ──────────────────────────────────────────────────────────────────────────────────────────
+const NULLAH = catmull([[-10, 252], [180, 234], [400, 222], [600, 213], [800, 195], [960, 184], [1046, 180]], 16);
+const CANAL = catmull([[1064, -10], [1054, 180], [1036, 400], [1020, 600], [1012, 770]], 16);
+const ny = (x) => interp(NULLAH, x, 0, 1);
+const north = (p) => p[1] < ny(p[0]);
+const CROSS = [
+  { id: 'ford', name: 'Ford', at: [312, ny(312)], cls: 70, note: 'firm bed, 0.8 m' },
+  { id: 'bridge', name: 'Br Cl 40', at: [590, ny(590)], cls: 40 },
+  { id: 'culvert', name: 'Culvert Cl 20', at: [800, ny(800)], cls: 20 },
+];
+const MSR = catmull([[500, 770], [502, 660], [500, 545]], 8);
+const RD_N = catmull([[500, 545], [548, 420], [590, ny(590)], [622, 110], [640, -10]], 10);
+const LAT = catmull([[-10, 562], [250, 552], [500, 545], [760, 540], [1022, 536], [1250, 530]], 12);
+const EN_MSR = catmull([[-10, 30], [300, 22], [640, 14], [1056, 18], [1250, 10]], 12);
+const TRACK = catmull([[880, -10], [905, 300], [940, 610], [952, 770]], 10);
+const JN = [500, 545];
+// the track fords the nullah too (tracked vehicles yes)
+{ const i = TRACK.findIndex((p, k) => k < TRACK.length - 1 && north(p) !== north(TRACK[k + 1])); const x = i >= 0 ? TRACK[i][0] : 900; CROSS.push({ id: 'trford', name: 'Ford (Tr)', at: [x, ny(x)], cls: 70 }); }
+const CHOKE = (() => { const x = interp(CANAL, 18, 1, 0); return [x, interp(EN_MSR, x, 0, 1)]; })();
+const FRONT = catmull([[-10, 80], [200, 72], [420, 88], [560, 94], [650, 114], [730, 92], [900, 76], [1040, 68], [1250, 62]], 10);
+const EN_AREA = catmull([[400, 40], [600, 28], [820, 48], [884, 118], [806, 186], [600, 196], [430, 168], [380, 100], [400, 40]], 8);
+const MARSH = ell(150, 152, 92, 44);
+const LT_BN = { x: 180, y: 365, rx: 70, ry: 28 };
+const BDY = catmull([[318, 770], [322, 400], [326, 100], [330, -10]], 10);
+const MF = { x0: 608, y0: 250, x1: 682, y1: 262 };
+const ITGS = [
+  { id: 'pt216', n: 'Pt 216', at: [930, 122], h: 216, glyph: 'hill' },
+  { id: 'r204', n: 'Ridge 204', at: [360, 150], h: 204, glyph: 'hill' },
+  { id: 'jn', n: 'Rd jn Dhok Sial', at: JN, h: 197, glyph: 'jn' },
+];
+const GR_H = 198; // the plan's own ground (sample)
+
+function buildBase() {
+  const r = rng(11), C = 10, R = 7, cw = W / C, ch = H / R, V = [];
+  for (let j = 0; j <= R; j++) { V[j] = []; for (let i = 0; i <= C; i++) { const ex = i === 0 || i === C, ey = j === 0 || j === R; V[j][i] = [i * cw + (ex ? 0 : (r() - 0.5) * 44), j * ch + (ey ? 0 : (r() - 0.5) * 40)]; } }
+  const P = (p) => p.map((q) => `${f(q[0])},${f(q[1])}`).join(' ');
+  let s = '<g id="mapBase">';
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
+    const a = V[j][i], b = V[j][i + 1], c = V[j + 1][i + 1], d = V[j + 1][i];
+    if (r() < 0.6) { const t = 0.35 + r() * 0.3, m1 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], m2 = [d[0] + (c[0] - d[0]) * t, d[1] + (c[1] - d[1]) * t]; s += `<polygon class="mf f${1 + Math.floor(r() * 4)}" points="${P([a, m1, m2, d])}"/><polygon class="mf f${1 + Math.floor(r() * 4)}" points="${P([m1, b, c, m2])}"/>`; }
+    else s += `<polygon class="mf f${1 + Math.floor(r() * 4)}" points="${P([a, b, c, d])}"/>`;
+  }
+  for (let x = 40; x < W; x += KMPX) s += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--grid)"/><text class="mgt" x="${x + 4}" y="${H - 172}">${41 + (x - 40) / KMPX}</text>`;
+  for (let y = 60; y < H; y += KMPX) s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--grid)"/><text class="mgt" x="4" y="${y - 4}">${66 - (y - 60) / KMPX}</text>`;
+  // hills
+  [[86, 54], [58, 36], [30, 18]].forEach(([rx, ry], i) => { s += `<ellipse cx="${930 + i * 3}" cy="${122 - i * 2}" rx="${rx}" ry="${ry}" fill="none" stroke="var(--cont)" stroke-width="${i ? 1 : 1.4}"/>`; });
+  s += `<circle cx="933" cy="120" r="2" fill="var(--lbl)"/><text class="mlbl" x="941" y="116">216</text>`;
+  [[74, 26], [44, 14]].forEach(([rx, ry], i) => { s += `<ellipse cx="360" cy="150" rx="${rx}" ry="${ry}" transform="rotate(-14 360 150)" fill="none" stroke="var(--cont)" stroke-width="${i ? 1 : 1.3}"/>`; });
+  s += `<circle cx="362" cy="149" r="2" fill="var(--lbl)"/><text class="mlbl" x="370" y="145">204</text>`;
+  // marsh
+  s += `<path d="${dOf(MARSH)}Z" fill="url(#marshP)" stroke="var(--marsh)" stroke-width=".8" stroke-dasharray="2 3"/><text class="mlbl" x="118" y="156">Marsh</text>`;
+  // trees
+  const tr = rng(5);
+  for (const [cx, cy, n] of [[760, 420, 26], [200, 470, 30], [1150, 300, 22], [700, 60, 12]]) for (let k = 0; k < n; k++) s += `<circle cx="${f(cx + (tr() - 0.5) * 120)}" cy="${f(cy + (tr() - 0.5) * 60)}" r="${f(4 + tr() * 4)}" fill="var(--tree)" stroke="var(--treeS)" stroke-width=".8"/>`;
+  // water
+  s += `<path d="${dOf(NULLAH)}" fill="none" stroke="var(--bank)" stroke-width="7"/><path d="${dOf(NULLAH)}" fill="none" stroke="var(--water)" stroke-width="3.5"/>`;
+  s += `<path d="${dOf(CANAL)}" fill="none" stroke="var(--bank)" stroke-width="14"/><path d="${dOf(CANAL)}" fill="none" stroke="var(--water)" stroke-width="9"/>`;
+  s += `<text class="mlbl" x="120" y="236" transform="rotate(-5 120 236)">Nullah</text><text class="mlbl" x="1070" y="330" transform="rotate(84 1070 330)">Canal</text>`;
+  // roads
+  const road = (pts, w, a, b) => `<path d="${dOf(pts)}" fill="none" stroke="var(${b})" stroke-width="${w + 2.4}" stroke-linecap="round"/><path d="${dOf(pts)}" fill="none" stroke="var(${a})" stroke-width="${w}" stroke-linecap="round"/>`;
+  s += `<path d="${dOf(TRACK)}" fill="none" stroke="var(--track)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  s += road(RD_N, 3.2, '--road2', '--road2C') + road(LAT, 4.4, '--road', '--roadC') + road(MSR, 5, '--road', '--roadC') + road(EN_MSR, 4.4, '--road', '--roadC');
+  // villages
+  const vr = rng(3);
+  for (const [cx, cy, n, name, lx, ly] of [[456, 588, 18, 'Dhok Sial', 400, 580], [250, 452, 16, 'Chak 42', 196, 438], [760, 30, 10, 'Bhai Kot', 720, 54]]) {
+    for (let k = 0; k < n; k++) { const x = cx + (vr() - 0.5) * 80, y = cy + (vr() - 0.5) * 44; s += `<rect x="${f(x)}" y="${f(y)}" width="${f(7 + vr() * 8)}" height="${f(6 + vr() * 7)}" fill="var(--bua)" stroke="var(--buaS)" stroke-width=".8"/>`; }
+    s += `<text class="mlbl" x="${lx}" y="${ly}">${name}</text>`;
+  }
+  s += `<g transform="translate(1090 586)"><rect x="0" y="0" width="120" height="5" fill="var(--lbl)"/><rect x="60" y="0" width="60" height="5" fill="var(--halo)" stroke="var(--lbl)"/><text class="mgt" x="0" y="-5">0</text><text class="mgt" x="100" y="-5">1 km</text></g>`;
+  s += `<g transform="translate(1212 52)"><path d="M0 -22 L7 0 L0 -5 L-7 0z" fill="var(--lbl)"/><text class="mgt" x="-4" y="16">N</text></g>`;
+  s += '</g>';
+  // symbols already on the map (always drawn; not part of the plan or of any group)
+  let m = '<g id="mapSyms">';
+  m += `<g class="bp solid"><ellipse cx="${LT_BN.x}" cy="${LT_BN.y}" rx="${LT_BN.rx}" ry="${LT_BN.ry}"/><text x="${LT_BN.x}" y="${LT_BN.y + 5}">1 Bn</text><text class="ech" x="${LT_BN.x}" y="${LT_BN.y + LT_BN.ry + 13}">II</text></g>`;
+  m += `<path d="${dOf(BDY)}" fill="none" stroke="var(--lbl)" stroke-width="1.6" stroke-dasharray="14 4 2 4"/><text class="mlbl" x="300" y="700" style="font-style:normal">II</text>`;
+  m += `<rect x="${MF.x0}" y="${MF.y0}" width="${MF.x1 - MF.x0}" height="${MF.y1 - MF.y0}" fill="none" stroke="var(--own)" stroke-width="1.6"/>`;
+  for (let x = MF.x0 + 8; x < MF.x1; x += 12) m += `<circle cx="${x}" cy="${(MF.y0 + MF.y1) / 2}" r="2.6" fill="none" stroke="var(--own)" stroke-width="1.2"/>`;
+  m += `<text class="own-t" x="${(MF.x0 + MF.x1) / 2}" y="${MF.y1 + 14}" style="font-size:11px">AT</text>`;
+  m += `<ellipse cx="932" cy="121" rx="100" ry="62" fill="none" stroke="var(--own)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="own-t" x="932" y="72" style="font-size:12px">VG</text>`;
+  m += '</g>';
+  document.getElementById('mapDefs').innerHTML = s + m;
+}
+
+// ── the plan (ghost) ─────────────────────────────────────────────────────────────────────────────────────────────
+function geom(task, c) {
+  const P = (dx, dy) => [c.x + dx, c.y + dy];
+  if (task === 'def') {
+    const posns = [
+      { n: 'A', full: 'A Coy', at: P(-100, -82), fwd: true }, { n: 'B', full: 'B Coy', at: P(100, -82), fwd: true },
+      { n: 'C', full: 'C Coy', at: P(-100, 38) }, { n: 'D', full: 'D Coy', at: P(100, 38) },
+    ].map((p) => ({ ...p, rx: 72, ry: 28 }));
+    return { task, c, P, posns, hq: P(0, 8), mor: P(-30, 92), fdl: catmull([P(-196, -124), P(0, -131), P(196, -124)], 10),
+      fronts: { A: P(-100, -112), B: P(100, -112) }, centre: P(0, -10),
+      box: { x0: c.x - 196, x1: c.x + 196, y0: c.y - 131, y1: c.y + 100 } };
+  }
+  const obj = { n: 'OBJ', at: [c.x, c.y], rx: 92, ry: 40 };
+  const fup = P(130, 185), assy = P(170, 360), bof = P(-170, 120);
+  return { task, c, P, obj, fup, assy, bof, posns: [{ ...obj, full: 'the Obj' }], centre: [c.x, c.y],
+    box: { x0: c.x - 200, x1: c.x + 230, y0: c.y - 40, y1: c.y + 382 } };
+}
+function route(pts) {
+  const out = [pts[0]], used = [];
+  for (let i = 1; i < pts.length; i++) {
+    const a = out[out.length - 1], b = pts[i];
+    if (north(a) !== north(b)) { const X = CROSS.reduce((best, x) => { const cst = dist(a, x.at) + dist(x.at, b); return !best || cst < best.c ? { x, c: cst } : best; }, null).x; out.push(X.at); used.push(X); }
+    out.push(b);
+  }
+  return { pts: catmull(out, 14), used };
+}
+// the approaches shown for a side: { id, label, pts, used, main, style, side }
+function apchSet(g, side) {
+  const P = g.P, L = [];
+  const add = (id, label, r, main, style, extra = {}) => L.push({ id, label, pts: r.pts, used: r.used, main, style, side, ...extra });
+  if (g.task === 'def') {
+    if (side === 'en') {
+      add('A1', 'A1 main', route([[650, 114], g.fronts.B]), true, 'solid', { to: 'B Coy' });
+      add('A2', 'A2', route([[250, 74], g.fronts.A]), false, 'dash', { to: 'A Coy' });
+    } else {
+      add('O1', 'Own apch → En salient', route([P(80, -118), [650, 114]]), true, 'solid', { short: 'apch onto the En salient' });
+      add('C1', 'C Attk D Coy → A', route([P(100, 38), P(10, -20), P(-80, -70)]), false, 'dash', { short: 'C Attk way to A' });
+      add('C2', 'C Attk D Coy → B', route([P(100, 38), P(176, -30), P(122, -74)]), false, 'dash', { short: 'C Attk way to B' });
+    }
+  } else if (side === 'own') {
+    add('R', 'Rt flank · built', route([g.assy, g.fup, P(92, 14)]), true, 'solid', { short: 'Rt flank apch' });
+    add('T', 'Turning → En MSR choke', route([g.assy, P(330, 200), CHOKE]), false, 'dash', { choke: true, short: 'turning apch' });
+    add('L', 'Lt flank', route([g.assy, P(-150, 250), P(-92, 14)]), false, 'dash', { short: 'Lt flank apch' });
+    add('F', 'Frontal (last)', route([g.assy, P(0, 190), P(0, 40)]), false, 'dot', { short: 'frontal apch' });
+  } else {
+    add('E1', 'En C Attk', route([[470, 22], P(-60, -38)]), true, 'solid');
+    add('E2', 'En C Attk', route([[840, 24], P(60, -38)]), false, 'solid');
+    add('E3', 'En reinforcement · En MSR', { pts: EN_MSR.filter((p) => p[0] >= g.c.x).reverse(), used: [] }, false, 'solid');
+    add('E4', 'En onto FUP', route([[1000, 120], g.fup]), false, 'dash');
+  }
+  return L.filter((a) => a.pts.length >= 2);
+}
+
+// ── state ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const START = { def: { x: 600, y: 420 }, attk: { x: 600, y: 120 } };
+const S = { task: 'def', map: 'topo', c: { ...START.def }, rest: { ...START.def }, moving: false, rev: false, all: false, tags: true, groups: new Set(['apch']), hl: null, rows: [] };
+const PICK_DEF = { keys: 'gg', move: 'dim', obs: 'green', x: 'swap', start: 'today', rows: 'dock' };
+let PICK = { ...PICK_DEF };
+try { PICK = { ...PICK_DEF, ...JSON.parse(localStorage.getItem('pb-map-options-picks') || '{}') }; } catch { /* default */ }
+Object.defineProperty(window, 'PICKS', { get: () => ({ ...PICK }) });
+const GROUPS = {
+  fire: { name: 'Fire and sight', short: 'Fire' }, keygr: { name: 'Key Gr', short: 'Key Gr' }, apch: { name: 'Approaches', short: 'Apchs' },
+  obs: { name: 'Obstacles and crossings', short: 'Obs' }, rds: { name: 'Roads / MSR', short: 'Rds' }, flanks: { name: 'Flanks', short: 'Flanks' },
+};
+const KEYMAP = { gg: { 1: 'fire', 2: 'keygr', 3: 'apch', 6: 'obs', 7: 'rds', 8: 'flanks' }, own: { 1: 'apch', 2: 'obs', 3: 'rds', 4: 'keygr', 5: 'fire', 6: 'flanks' } };
+const digitOf = (id) => Object.entries(KEYMAP[PICK.keys]).find(([, v]) => v === id)[0];
+const DRAW_ORDER = ['fire', 'obs', 'rds', 'keygr', 'flanks', 'apch'];
+const RANK = { apch: 2, obs: 3, keygr: 4, rds: 5, flanks: 6, fire: 7 };
+const whose = () => (S.task === 'def' ? (S.rev ? 'own' : 'en') : (S.rev ? 'en' : 'own'));
+const otherSide = (s) => (s === 'en' ? 'own' : 'en');
+const isOn = (id) => S.all || S.groups.has(id);
+function startGroups() {
+  if (PICK.start === 'task') return new Set(S.task === 'def' ? ['apch', 'obs'] : ['apch', 'obs', 'rds']);
+  return new Set(['apch']);
+}
+
+// colours
+const PAL = { topo: { en: '#d93c42', own: '#1e64c8', rd: '#2f343b', amber: '#c96a0c' }, dark: { en: '#ff6b6f', own: '#5d9cf2', rd: '#e9edf2', amber: '#ee8a1f' } };
+const OBSC = { green: { topo: '#13804a', dark: '#3ccf7a', t: '#74dca3' }, brown: { topo: '#8a4b14', dark: '#d9904d', t: '#e6a86a' }, mono: { topo: '#1b1f25', dark: '#f4f6f8', t: '#f1f3f6' } };
+const TXT = { en: '#ff8a8d', own: '#8ec1ea', rd: '#d5dbe3', warn: '#ffb46b', pass: '#74dca3', neutral: '#e6e9ee' };
+const BORDER = { en: '#e5484d', own: '#5d9cf2', rd: '#9aa4af', warn: '#ee8a1f', pass: '#2fa862', neutral: '#7f8893' };
+
+// drawing primitives
+const ln = (pts, col, w, o = {}) => `<path d="${dOf(pts)}" fill="none" stroke="#14181d" stroke-opacity="${o.casing ?? 0.5}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/><path d="${dOf(pts)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
+const glow = (pts, col, w = 14) => `<path d="${dOf(pts)}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function head(pts, col, s = 10) {
+  const b = pts[pts.length - 1], a = pts[Math.max(0, pts.length - 3)], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const p1 = [b[0] - s * Math.cos(ang - 0.45), b[1] - s * Math.sin(ang - 0.45)], p2 = [b[0] - s * Math.cos(ang + 0.45), b[1] - s * Math.sin(ang + 0.45)];
+  return `<path d="M${f(p1[0])} ${f(p1[1])} L${f(b[0])} ${f(b[1])} L${f(p2[0])} ${f(p2[1])}Z" fill="${col}" stroke="#14181d" stroke-opacity=".6" stroke-width="1"/>`;
+}
+function teeth(pts, col, side = 'n', every = 15, len = 6) {
+  let s = '', acc = 0, next = every / 2;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], seg = dist(a, b) || 1;
+    while (acc + seg >= next) {
+      const t = (next - acc) / seg, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      let nx = -(b[1] - a[1]) / seg, nyv = (b[0] - a[0]) / seg;
+      if ((side === 'n' && nyv > 0) || (side === 'e' && nx < 0)) { nx = -nx; nyv = -nyv; }
+      s += `M${f(p[0])} ${f(p[1])} l${f(nx * len)} ${f(nyv * len)}`;
+      next += every;
+    }
+    acc += seg;
+  }
+  return `<path d="${s}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+}
+function wedge(o, dir, half, r) {
+  const a0 = ((dir - half) * Math.PI) / 180, a1 = ((dir + half) * Math.PI) / 180;
+  return `M${f(o[0])} ${f(o[1])} L${f(o[0] + r * Math.cos(a0))} ${f(o[1] + r * Math.sin(a0))} A${r} ${r} 0 0 1 ${f(o[0] + r * Math.cos(a1))} ${f(o[1] + r * Math.sin(a1))}Z`;
+}
+function inWedge(o, dir, half, r, p) {
+  if (dist(o, p) > r) return false;
+  let d = (Math.atan2(p[1] - o[1], p[0] - o[0]) * 180) / Math.PI - dir;
+  d = ((d + 540) % 360) - 180;
+  return Math.abs(d) <= half;
+}
+function arrowPoly(pts, half = 9, headHalf = 18, headLen = 28) {
+  const cum = [0]; for (let i = 0; i < pts.length - 1; i++) cum.push(cum[i] + dist(pts[i], pts[i + 1]));
+  const L = cum[cum.length - 1], end = L - headLen, sh = pts.filter((_, i) => cum[i] < end);
+  const base = along(pts, end / L); sh.push(base);
+  const nrm = (i) => { const a = sh[Math.max(0, i - 1)], b = sh[Math.min(sh.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+  const Lf = sh.map((p, i) => [p[0] + nrm(i)[0] * half, p[1] + nrm(i)[1] * half]);
+  const Rt = sh.map((p, i) => [p[0] - nrm(i)[0] * half, p[1] - nrm(i)[1] * half]).reverse();
+  const nb = nrm(sh.length - 1), tip = pts[pts.length - 1];
+  return dOf([...Lf, [base[0] + nb[0] * headHalf, base[1] + nb[1] * headHalf], tip, [base[0] - nb[0] * headHalf, base[1] - nb[1] * headHalf], ...Rt]) + 'Z';
+}
+
+// ── the groups: each gives ground lines (drawn while moving), plan lines (at rest), tags and rows ───────────────────
+// ctx: { g, pal, oc, shown, faint, inReach }
+function gFire(ctx) {
+  const { g, pal } = ctx, out = { gnd: '', rel: '', tags: [], rows: [] };
+  if (g.task === 'def') {
+    const fans = ['A', 'B'].map((k) => ({ k, o: g.fronts[k] }));
+    let dead = [];
+    for (const fn of fans) out.rel += `<path d="${wedge(fn.o, -90, 35, 132)}" fill="${pal.own}" fill-opacity=".08" stroke="${pal.own}" stroke-opacity=".55" stroke-width="1.2"/>`;
+    for (const r of runs(NULLAH, (p) => fans.some((fn) => inWedge(fn.o, -90, 35, 132, p)))) { dead = dead.concat(r); out.rel += `<path d="${dOf(r)}" fill="none" stroke="${pal.en}" stroke-opacity="${S.hl === 'dead' ? 0.75 : 0.45}" stroke-width="13" stroke-dasharray="2 3"/>`; }
+    if (dead.length) {
+      const a = g.fronts.A, near = dead.reduce((b, p) => (dist(p, a) < dist(b, a) ? p : b), dead[0]);
+      out.tags.push({ t: 'Dead Gr · nullah bed', at: [near[0], near[1] - 8], k: 'en', id: 'dead', rank: RANK.fire });
+      out.rows.push({ st: 'warn', n: 'Dead Gr', x: `in the nullah ${fmtM(toM(dist(near, a)))} in front of A Coy: a DF tgt there`, ref: 'dead' });
+    }
+    out.tags.push({ t: 'MG 1.1 km', at: along([g.fronts.B, [g.fronts.B[0], g.fronts.B[1] - 132]], 0.9), k: 'own', rank: RANK.fire + 0.5 });
+  } else {
+    const o = g.bof, dir = (Math.atan2(g.c.y - o[1], g.c.x - o[0]) * 180) / Math.PI, d = dist(o, [g.c.x, g.c.y]);
+    out.rel += `<path d="${wedge(o, dir, 11, d + 50)}" fill="${pal.own}" fill-opacity=".08" stroke="${pal.own}" stroke-opacity=".55" stroke-width="1.2"/>`;
+    out.tags.push({ t: `BOF → Obj ${fmtM(toM(d))}`, at: along([o, [g.c.x, g.c.y]], 0.45), k: 'own', id: 'bof', rank: RANK.fire });
+    out.rows.push({ st: 'pass', n: 'BOF', x: `sees the Obj from ${fmtM(toM(d))}`, ref: 'bof' });
+  }
+  return out;
+}
+function gKeyGr(ctx) {
+  const { g, pal } = ctx, out = { gnd: '', rel: '', tags: [], rows: [] };
+  const cand = ITGS.map((t) => ({ ...t, d: dist(t.at, g.centre) })).filter((t) => t.d <= 480).sort((a, b) => a.d - b.d).slice(0, 3);
+  for (const t of cand) {
+    const [x, y] = t.at;
+    out.gnd += t.glyph === 'hill'
+      ? `<path d="M${x} ${y - 10} L${x + 9} ${y + 6} L${x - 9} ${y + 6}Z" fill="#14181d" fill-opacity=".85" stroke="#ffd27a" stroke-width="1.6"/>`
+      : `<path d="M${x} ${y - 9} L${x + 9} ${y} L${x} ${y + 9} L${x - 9} ${y}Z" fill="#14181d" fill-opacity=".85" stroke="#ffd27a" stroke-width="1.6"/>`;
+    const nearest = g.posns.reduce((b, p) => (dist(p.at, t.at) < dist(b.at, t.at) ? p : b), g.posns[0]);
+    const dd = dist(nearest.at, t.at), held = dd <= 70, up = t.h - (g.task === 'def' ? GR_H : 200);
+    const ahead = g.task === 'def' ? t.at[1] < g.box.y0 : true;
+    if (S.hl === t.id) out.rel += glow([nearest.at, t.at], held ? pal.own : pal.amber, 10);
+    out.rel += held ? ln([nearest.at, t.at], pal.own, 1.6) : ln([nearest.at, t.at], pal.amber, 1.6, { dash: '2 5', casing: 0.35 });
+    const hw = up > 0 ? ` · +${up} m` : '', hr = up > 0 ? ` (+${up} m)` : '';
+    if (t.glyph === 'jn') {
+      out.tags.push({ t: `${t.n} · ${fmtM(toM(dd))}`, at: [x + 4, y], k: 'neutral', id: t.id, rank: RANK.keygr + 0.4 });
+      out.rows.push({ st: 'pass', n: 'Key Gr', x: `${t.n} ${fmtM(toM(dd))} from ${nearest.full}: the MSR jn, behind the plan`, ref: t.id });
+    } else if (held) {
+      out.tags.push({ t: `${t.n}${hw} · held`, at: [x + 4, y], k: 'pass', id: t.id, rank: RANK.keygr });
+      out.rows.push({ st: 'pass', n: 'Key Gr', x: `${t.n}${hr} held by ${nearest.full}`, ref: t.id });
+    } else if (up > 0 && ahead) {
+      const verb = g.task === 'def' ? `dominates ${nearest.full}` : 'overlooks the Obj';
+      out.tags.push({ t: `${t.n}${hw} · ${verb} · ${g.task === 'def' ? 'not held' : 'not in the plan'}`, at: [x + 4, y], k: 'warn', id: t.id, rank: RANK.keygr });
+      out.rows.push({ st: 'warn', n: 'Key Gr', x: `${t.n}${hr} ${verb} from ${fmtM(toM(dd))}: not ${g.task === 'def' ? 'held' : 'in the plan'}`, ref: t.id });
+    } else {
+      out.tags.push({ t: `${t.n}${hw} · ${fmtM(toM(dd))}`, at: [x + 4, y], k: 'neutral', id: t.id, rank: RANK.keygr + 0.4 });
+    }
+  }
+  return out;
+}
+function gApch(ctx) {
+  const out = { gnd: '', rel: '', tags: [], rows: [] }, { pal } = ctx;
+  const draw = (a, faint) => {
+    const col = a.side === 'en' ? pal.en : pal.own;
+    const w = faint ? 1.5 : a.main ? 3 : 2, dash = a.style === 'dash' ? '8 6' : a.style === 'dot' ? '2 5' : null;
+    let s = '';
+    if (!faint && S.hl === a.id) s += glow(a.pts, col, 16);
+    s += faint ? `<path d="${dOf(a.pts)}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>` : ln(a.pts, col, w, { dash });
+    if (!faint) {
+      s += head(a.pts, col, a.main ? 12 : 10);
+      for (const x of a.used.slice(0, 3)) s += `<circle cx="${f(x.at[0])}" cy="${f(x.at[1])}" r="8" fill="none" stroke="#14181d" stroke-opacity=".5" stroke-width="4"/><circle cx="${f(x.at[0])}" cy="${f(x.at[1])}" r="8" fill="none" stroke="${col}" stroke-width="2"/>`;
+      if (a.choke) s += `<circle cx="${f(CHOKE[0])}" cy="${f(CHOKE[1])}" r="9" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+      ctx.tags.push({ t: a.label, at: along(a.pts, a.side === 'en' && ctx.g.task === 'def' ? 0.3 : 0.55), k: a.side, id: a.id, rank: RANK.apch + (a.main ? 0 : 0.3) });
+    }
+    return s;
+  };
+  for (const a of ctx.faint) out.rel += draw(a, true);
+  for (const a of ctx.shown) out.rel += draw(a, false);
+  return out;
+}
+function gObs(ctx) {
+  const { g, pal, oc, inReach } = ctx, out = { gnd: '', rel: '', tags: [], rows: [] };
+  const nr = runs(NULLAH, inReach);
+  for (const r of nr) out.gnd += ln(r, oc, 2.6, { casing: 0.45 }) + teeth(r, oc, 'n');
+  if (nr.length) { const all = nr.flat(), p = all.reduce((b, q) => (dist(q, g.centre) < dist(b, g.centre) ? q : b), all[0]); ctx.tags.push({ t: 'Nullah 25 m · steep banks · stops tks', at: [p[0] - 60, p[1] + 16], k: 'obs', id: 'nullah', rank: RANK.obs + 0.6 }); }
+  const cr = runs(CANAL, inReach);
+  for (const r of cr) out.gnd += ln(r, oc, 3, { casing: 0.45 }) + teeth(r, oc, 'e');
+  if (cr.length) { const all = cr.flat(), p = all.reduce((b, q) => (dist(q, g.centre) < dist(b, g.centre) ? q : b), all[0]); ctx.tags.push({ t: 'Canal 40 m · AVLB no', at: [p[0] + 10, p[1] + 30], k: 'obs', id: 'canal', rank: RANK.obs + 0.6 }); }
+  if (MARSH.some(inReach)) { out.gnd += `<path d="${dOf(MARSH)}Z" fill="none" stroke="${oc}" stroke-width="2" stroke-dasharray="5 4"/>`; ctx.tags.push({ t: 'Marsh · NO-GO', at: [150, 196], k: 'obs', id: 'marsh', rank: RANK.obs + 0.8 }); }
+  const mfC = [(MF.x0 + MF.x1) / 2, (MF.y0 + MF.y1) / 2];
+  const mfOn = ctx.shown.find((a) => a.pts.some((p) => p[0] >= MF.x0 - 8 && p[0] <= MF.x1 + 8 && p[1] >= MF.y0 - 8 && p[1] <= MF.y1 + 8));
+  if (inReach(mfC)) {
+    out.gnd += `<rect x="${MF.x0 - 4}" y="${MF.y0 - 4}" width="${MF.x1 - MF.x0 + 8}" height="${MF.y1 - MF.y0 + 8}" fill="none" stroke="${oc}" stroke-width="${S.hl === 'mf' ? 4 : 2.2}" rx="3"/>`;
+    if (mfOn) {
+      if (g.task === 'def' && mfOn.side === 'en') {
+        const cov = g.posns.filter((p) => p.fwd).map((p) => ({ p, d: dist(g.fronts[p.n], mfC) })).sort((a, b) => a.d - b.d)[0];
+        const ok = cov && cov.d <= 132;
+        ctx.tags.push({ t: `AT Mf on ${mfOn.id} · ${ok ? `covered by ${cov.p.full}` : 'not covered'}`, at: [MF.x1 + 4, mfC[1]], k: ok ? 'obs' : 'warn', id: 'mf', rank: RANK.obs });
+        out.rows.push({ st: ok ? 'pass' : 'warn', n: 'Obstacle', x: `AT Mf (drawn) on ${mfOn.id}: ${ok ? `covered by ${cov.p.full} (${fmtM(toM(cov.d))})` : 'not covered by Own fire'}`, ref: 'mf' });
+      } else if (mfOn.side === 'own') {
+        ctx.tags.push({ t: `Own AT Mf on the ${mfOn.short} · lane needed`, at: [MF.x1 + 4, mfC[1]], k: 'warn', id: 'mf', rank: RANK.obs });
+        out.rows.push({ st: 'warn', n: 'Obstacle', x: `Own AT Mf (drawn) on the ${mfOn.short}: a lane is needed`, ref: 'mf' });
+      }
+    } else ctx.tags.push({ t: 'AT Mf (drawn)', at: [MF.x1 + 4, mfC[1]], k: 'obs', id: 'mf', rank: RANK.obs + 0.9 });
+  }
+  // the crossings the approaches shown use
+  const seen = new Set();
+  for (const a of ctx.shown) for (const x of a.used) {
+    if (seen.has(x.id)) continue; seen.add(x.id);
+    out.rel += `<circle cx="${f(x.at[0])}" cy="${f(x.at[1])}" r="13" fill="none" stroke="${oc}" stroke-width="${S.hl === `x-${x.id}` ? 4 : 2}"/>`;
+    if (g.task === 'def' && a.side === 'en') {
+      const cov = g.posns.filter((p) => p.fwd).map((p) => ({ p, d: dist(g.fronts[p.n], x.at) })).sort((m, n) => m.d - n.d)[0];
+      const ok = cov.d <= 132;
+      ctx.tags.push({ t: `${x.name} · ${ok ? `covered by ${cov.p.full}` : 'not covered'}`, at: [x.at[0] + 10, x.at[1] + 18], k: ok ? 'obs' : 'warn', id: `x-${x.id}`, rank: RANK.obs + (ok ? 0.2 : 0) });
+      out.rows.push({ st: ok ? 'pass' : 'warn', n: 'Crossing', x: `${x.name} on ${a.id}: ${ok ? `covered by ${cov.p.full} (${fmtM(toM(cov.d))})` : `not covered by Own fire (${cov.p.full} ${fmtM(toM(cov.d))} away)`}`, ref: `x-${x.id}` });
+    } else if (a.side === 'own') {
+      const tk = x.cls >= 50;
+      ctx.tags.push({ t: `${x.name}${tk ? '' : ' · too light for tks'}`, at: [x.at[0] + 10, x.at[1] + 18], k: tk ? 'obs' : 'warn', id: `x-${x.id}`, rank: RANK.obs + 0.1 });
+      out.rows.push({ st: tk ? 'pass' : 'warn', n: 'Crossing', x: `${x.name} on the ${a.short}${tk ? '' : ': too light for tks (Cl 50+), the AVLB or another crossing'}`, ref: `x-${x.id}` });
+    } else {
+      ctx.tags.push({ t: x.name, at: [x.at[0] + 10, x.at[1] + 18], k: 'obs', id: `x-${x.id}`, rank: RANK.obs + 0.3 });
+    }
+  }
+  // the right flank against the canal (defence)
+  if (g.task === 'def') {
+    const fl = [g.c.x + 172, g.c.y - 82], cx = interp(CANAL, fl[1], 1, 0), gap = cx - fl[0];
+    if (gap < 300) {
+      const tied = gap <= 60;
+      out.rel += tied ? ln([fl, [cx - 7, fl[1]]], oc, 2.2) : ln([fl, [cx - 7, fl[1]]], pal.amber, 1.8, { dash: '6 5', casing: 0.35 });
+      ctx.tags.push({ t: tied ? `Rt flank tied to the canal · ${fmtM(toM(gap))}` : `Rt flank open ${fmtM(toM(gap))} to the canal`, at: [(fl[0] + cx) / 2 - 40, fl[1] - 18], k: tied ? 'obs' : 'warn', id: 'rtflank', rank: RANK.obs + 0.1 });
+      out.rows.push({ st: tied ? 'pass' : 'warn', n: 'Rt flank', x: tied ? `tied to the canal (${fmtM(toM(gap))})` : `open ${fmtM(toM(gap))} to the canal: extend B, D Coys or cover the gap`, ref: 'rtflank' });
+    }
+  }
+  return out;
+}
+function gRds(ctx) {
+  const { g, pal, inReach } = ctx, out = { gnd: '', rel: '', tags: [], rows: [] };
+  const rd = pal.rd;
+  const tagAt = (pts, t, k, id, rank) => { const p = pts.reduce((b, q) => (dist(q, g.centre) < dist(b, g.centre) ? q : b), pts[0]); ctx.tags.push({ t, at: [p[0] + 8, p[1] - 12], k, id, rank }); };
+  out.gnd += ln(MSR, rd, 5, { casing: 0.35 }); tagAt(MSR, 'MSR · Cl 50', 'rd', 'msr', RANK.rds);
+  out.gnd += `<circle cx="${JN[0]}" cy="${JN[1]}" r="7" fill="none" stroke="${rd}" stroke-width="2"/>`;
+  const lat = runs(LAT, inReach); for (const r of lat) out.gnd += ln(r, rd, 3, { casing: 0.35 });
+  if (lat.length) tagAt(lat.flat(), 'Lat · Cl 50', 'rd', 'lat', RANK.rds + 0.3);
+  const rn = runs(RD_N, inReach); for (const r of rn) out.gnd += ln(r, rd, 2.4, { casing: 0.35, dash: '10 4' });
+  if (rn.length) tagAt(rn.flat(), 'Rd · Br Cl 40', 'rd', 'rdn', RANK.rds + 0.5);
+  const em = runs(EN_MSR, inReach); for (const r of em) out.gnd += ln(r, rd, 3.4, { casing: 0.35 });
+  if (em.length) tagAt(em.flat(), 'En MSR', 'en', 'enmsr', RANK.rds + 0.2);
+  const tk = runs(TRACK, inReach); for (const r of tk) out.gnd += ln(r, rd, 1.6, { casing: 0.25, dash: '5 4' });
+  const from = g.task === 'def' ? g.hq : g.assy, who = g.task === 'def' ? 'Bn HQ' : 'the Assy';
+  const roads = [{ n: 'MSR', pts: MSR }, { n: 'Lat', pts: LAT }];
+  const best = roads.map((r) => ({ ...r, ...nearestOn(r.pts, from) })).sort((a, b) => a.d - b.d)[0];
+  const msr = nearestOn(MSR, from);
+  if (S.hl === 'rdtie') out.rel += glow([from, best.pt], rd, 10);
+  out.rel += ln([from, best.pt], rd, 1.6, { dash: '2 4', casing: 0.3 });
+  ctx.tags.push({ t: `${best.n} ${fmtM(toM(best.d))}`, at: along([from, best.pt], 0.5), k: 'rd', id: 'rdtie', rank: RANK.rds - 0.2 });
+  const ok = toM(msr.d) <= 2000 || toM(best.d) <= 1000;
+  out.rows.push({ st: ok ? 'pass' : 'warn', n: 'MSR', x: `${fmtM(toM(msr.d))} from ${who}${best.n === 'Lat' ? `, the Lat ${fmtM(toM(best.d))}` : ''}: Cl 50${ok ? '' : ': a track to be made'}`, ref: 'rdtie' });
+  if (g.task === 'attk') {
+    out.gnd += `<circle cx="${f(CHOKE[0])}" cy="${f(CHOKE[1])}" r="7" fill="none" stroke="${pal.en}" stroke-width="2"/>`;
+    out.rows.push({ st: 'pass', n: 'En MSR', x: `its choke (Br over the canal) ${fmtM(toM(dist(CHOKE, g.centre)))} behind the Obj`, ref: 'enmsr' });
+  }
+  return out;
+}
+function gFlanks(ctx) {
+  const { g, pal, inReach } = ctx, out = { gnd: '', rel: '', tags: [], rows: [] };
+  const br = runs(BDY, inReach);
+  for (const r of br) out.gnd += ln(r, pal.rd, 2.4, { casing: 0.35, dash: '14 4 2 4' });
+  if (g.task === 'def') {
+    const a = [g.c.x - 172, g.c.y - 82], b = [LT_BN.x + LT_BN.rx, LT_BN.y], gap = toM(dist(a, b)), ok = gap <= 1100;
+    if (S.hl === 'gap') out.rel += glow([a, b], ok ? pal.own : pal.amber, 10);
+    out.rel += ln([a, b], ok ? pal.own : pal.amber, 1.8, { dash: '6 5', casing: 0.35 });
+    ctx.tags.push({ t: `Gap ${fmtM(gap)} to 1 Bn · ${ok ? 'covered' : 'not covered'}`, at: along([a, b], 0.5), k: ok ? 'own' : 'warn', id: 'gap', rank: RANK.flanks });
+    out.rows.push({ st: ok ? 'pass' : 'warn', n: 'Lt flank', x: `gap ${fmtM(gap)} to 1 Bn: ${ok ? 'covered by fire' : 'not covered by fire, a patrol or an OP in it'}`, ref: 'gap' });
+    const bx = interp(BDY, a[1], 1, 0);
+    if (bx < a[0]) ctx.tags.push({ t: `Bdy ${fmtM(toM(a[0] - bx))}`, at: [bx + 6, a[1] + 40], k: 'rd', id: 'bdy', rank: RANK.flanks + 0.4 });
+  } else {
+    const a = [g.c.x - 92, g.c.y], bx = interp(BDY, a[1], 1, 0), gap = toM(a[0] - bx);
+    out.rel += ln([a, [bx, a[1]]], pal.rd, 1.6, { dash: '6 5', casing: 0.3 });
+    ctx.tags.push({ t: `Bdy ${fmtM(gap)} Lt of the Obj`, at: along([a, [bx, a[1]]], 0.5), k: 'rd', id: 'bdy', rank: RANK.flanks });
+    out.rows.push({ st: gap >= 300 ? 'pass' : 'warn', n: 'Lt flank', x: `the Bdy ${fmtM(gap)} Lt of the Obj: the Lt flank apch stays in Own sector`, ref: 'bdy' });
+  }
+  return out;
+}
+const BUILD = { fire: gFire, keygr: gKeyGr, apch: gApch, obs: gObs, rds: gRds, flanks: gFlanks };
+
+// ── the ghost and today's products ─────────────────────────────────────────────────────────────────────────────────
+function ghostSvg(g) {
+  let s = '';
+  if (g.task === 'def') {
+    s += `<path d="${dOf(g.fdl)}" fill="none" stroke="var(--own)" stroke-width="2.2"/>`;
+    for (const p of [g.fdl[1], g.fdl[g.fdl.length - 2]]) s += `<path d="M${f(p[0] - 4)} ${f(p[1])}h8M${f(p[0])} ${f(p[1] - 4)}v8" stroke="var(--own)" stroke-width="1.8"/>`;
+    for (const p of g.posns) s += `<g class="bp"><ellipse cx="${f(p.at[0])}" cy="${f(p.at[1])}" rx="${p.rx}" ry="${p.ry}"/><text x="${f(p.at[0])}" y="${f(p.at[1] + 5)}">${p.n}</text><text class="ech" x="${f(p.at[0])}" y="${f(p.at[1] + p.ry + 13)}">I</text></g>`;
+    s += `<g class="bp"><rect x="${f(g.hq[0] - 16)}" y="${f(g.hq[1] - 10)}" width="32" height="18"/><text x="${f(g.hq[0])}" y="${f(g.hq[1] - 14)}" style="font-size:12px">II</text></g>`;
+    s += `<circle cx="${f(g.mor[0])}" cy="${f(g.mor[1])}" r="7" fill="var(--ownF)" stroke="var(--own)" stroke-width="2" stroke-dasharray="3 2"/><text class="own-t" x="${f(g.mor[0])}" y="${f(g.mor[1] + 22)}" style="font-size:12px">Mor</text>`;
+  } else {
+    const axis = route([g.fup, g.P(92, 14)]).pts;
+    s += `<path d="${arrowPoly(axis)}" fill="var(--ownF)" stroke="var(--own)" stroke-width="2" stroke-dasharray="7 4"/>`;
+    s += `<g class="bp"><ellipse cx="${g.c.x}" cy="${g.c.y}" rx="${g.obj.rx}" ry="${g.obj.ry}" style="stroke-dasharray:none"/><text x="${g.c.x}" y="${g.c.y + 5}">OBJ</text></g>`;
+    s += `<g class="bp"><ellipse cx="${f(g.fup[0])}" cy="${f(g.fup[1])}" rx="34" ry="17"/><text x="${f(g.fup[0])}" y="${f(g.fup[1] + 5)}" style="font-size:12px">FUP</text></g>`;
+    const sl = along(axis, 0.2), sl2 = along(axis, 0.24), nx = -(sl2[1] - sl[1]), nyv = sl2[0] - sl[0], nl = Math.hypot(nx, nyv) || 1;
+    s += `<path d="M${f(sl[0] - (nx / nl) * 44)} ${f(sl[1] - (nyv / nl) * 44)} L${f(sl[0] + (nx / nl) * 44)} ${f(sl[1] + (nyv / nl) * 44)}" stroke="var(--own)" stroke-width="2.2"/><text class="own-t" x="${f(sl[0] + (nx / nl) * 58)}" y="${f(sl[1] + (nyv / nl) * 58 + 4)}" style="font-size:12px">SL</text>`;
+    s += `<g class="bp"><rect x="${f(g.assy[0] - 48)}" y="${f(g.assy[1] - 22)}" width="96" height="44" rx="14"/><text x="${f(g.assy[0])}" y="${f(g.assy[1] + 5)}" style="font-size:12px">Assy</text></g>`;
+    s += `<circle cx="${f(g.bof[0])}" cy="${f(g.bof[1])}" r="9" fill="var(--ownF)" stroke="var(--own)" stroke-width="2" stroke-dasharray="3 2"/><text class="own-t" x="${f(g.bof[0])}" y="${f(g.bof[1] + 24)}" style="font-size:12px">BOF</text>`;
+  }
+  return s;
+}
+// today's products at rest: the stand-off to the En front and one verdict tag (M2)
+function todaySvg(g, pal, tags) {
+  let s = '';
+  if (g.task === 'def') {
+    for (const k of ['A', 'B']) {
+      const a = g.fronts[k], fy = interp(FRONT, a[0], 0, 1), b = [a[0], fy + 3];
+      s += `<path d="M${f(a[0])} ${f(a[1] - 18)} L${f(b[0])} ${f(b[1])}" stroke="${pal.en}" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="1.5 4" stroke-linecap="round"/>`;
+      s += `<text class="so-t" x="${f(a[0] + 6)}" y="${f((a[1] + b[1]) / 2 + 40)}" fill="${pal.en}">${fmtM(toM(a[1] - fy))}</text>`;
+    }
+    const p = g.posns[2].at;
+    s += verdict(p, 'warn');
+    tags.push({ t: 'C Coy · Fd of fire 240 m', at: [p[0] - 84, p[1]], k: 'warn', id: 'v', rank: 0, left: true });
+  } else {
+    const axis = route([g.fup, g.P(92, 14)]).pts, p = along(axis, 0.2);
+    s += verdict(p, 'warn');
+    tags.push({ t: 'SL · clear run 180 m', at: [p[0] + 18, p[1]], k: 'warn', id: 'v', rank: 0 });
+  }
+  return s;
+}
+const verdict = (p, st) => `<g transform="translate(${f(p[0])} ${f(p[1])})"><circle r="12.5" fill="#14181d" fill-opacity=".92" stroke="${BORDER[st]}" stroke-width="2"/><use href="#i-${st}" x="-8" y="-8.6" width="16" height="16"/></g>`;
+function stdRows(g) {
+  if (g.task === 'def') {
+    const so = Math.min(...['A', 'B'].map((k) => g.fronts[k][1] - interp(FRONT, g.fronts[k][0], 0, 1)));
+    return [
+      { st: 'warn', n: 'Fd of fire', x: 'C Coy 240 m: under the 300 m minimum', ref: 'v', std: true },
+      { st: 'pass', n: 'Approaches covered', x: 'A1 main under fire from B Coy, A2 from A Coy', std: true },
+      { st: 'pass', n: 'Stand-off', x: `FDL ${fmtM(toM(so))} from the En front`, std: true },
+    ];
+  }
+  return [
+    { st: 'warn', n: 'SL', x: 'clear run 180 m: short of 300 m', ref: 'v', std: true },
+    { st: 'pass', n: 'H-hour', x: 'leave the Assy H-1:40, SL at H', std: true },
+    { st: 'pass', n: 'Frontal', x: 'ranked last: a flank is feasible', std: true },
+  ];
+}
+
+// ── tags: ranked, one per item, none over a higher one or under the dock ─────────────────────────────────────────────
+function tagsSvg(tags, g, oc) {
+  const placed = [{ x0: 0, y0: DOCK_TOP - 4, x1: W, y1: H }];
+  for (const p of g.posns) placed.push({ x0: p.at[0] - 14, y0: p.at[1] - 12, x1: p.at[0] + 14, y1: p.at[1] + 8 });
+  // the labels of symbols already on the map stay readable
+  for (const [x, y, w, h] of [[LT_BN.x - 20, LT_BN.y - 12, 40, 34], [916, 60, 34, 18], [36, 52, 66, 18], [MF.x0, MF.y0 - 4, MF.x1 - MF.x0, 30]]) placed.push({ x0: x, y0: y, x1: x + w, y1: y + h });
+  let s = '';
+  tags.sort((a, b) => (a.id === S.hl ? -1 : b.id === S.hl ? 1 : a.rank - b.rank));
+  for (const t of tags) {
+    const w = Math.round(t.t.length * 6.6 + 18), h = 22, [ax, ay] = t.at;
+    const cand = t.left ? [[ax - w, ay - h / 2]] : [[ax + 8, ay - h / 2], [ax - w - 8, ay - h / 2], [ax - w / 2, ay - h - 8], [ax - w / 2, ay + 8]];
+    let ok = null;
+    for (const [x, y] of cand) {
+      const r = { x0: x - 3, y0: y - 3, x1: x + w + 3, y1: y + h + 3 };
+      if (r.x0 < 2 || r.x1 > W - 2 || r.y0 < 2) continue;
+      if (placed.some((q) => !(r.x1 < q.x0 || r.x0 > q.x1 || r.y1 < q.y0 || r.y0 > q.y1))) continue;
+      ok = { x, y, r }; break;
+    }
+    if (!ok) { if (t.id !== S.hl && t.rank > 0) continue; const [x, y] = cand[0]; ok = { x, y, r: { x0: x, y0: y, x1: x + w, y1: y + h } }; }
+    placed.push(ok.r);
+    const bc = t.k === 'obs' ? oc : BORDER[t.k], tc = t.k === 'obs' ? OBSC[PICK.obs].t : TXT[t.k];
+    const lit = t.id && t.id === S.hl;
+    s += `<g transform="translate(${f(ok.x)} ${f(ok.y)})"><rect width="${w}" height="${h}" rx="5" fill="#14181d" fill-opacity="${lit ? 1 : 0.85}" stroke="${bc}" stroke-opacity="${lit ? 1 : 0.75}" stroke-width="${lit ? 2 : 1}"/><text class="tag-t" x="9" y="15.5" fill="${tc}">${esc(t.t)}</text></g>`;
+  }
+  return s;
+}
+
+// ── render ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+function renderMap() {
+  const svg = document.getElementById('stageSvg');
+  svg.setAttribute('class', `m-${S.map}`);
+  const pal = PAL[S.map], oc = OBSC[PICK.obs][S.map];
+  const g = geom(S.task, S.c);
+  const side = whose();
+  const shown = apchSet(g, side), faint = PICK.x === 'both' ? apchSet(g, otherSide(side)) : [];
+  const allPaths = [...shown, ...faint].map((a) => a.pts);
+  const pad = 300, b = g.box;
+  const inReach = (p) => (p[0] >= b.x0 - pad && p[0] <= b.x1 + pad && p[1] >= b.y0 - pad && p[1] <= b.y1 + pad) || allPaths.some((ps) => nearestOn(ps, p).d < 40);
+  const tags = [], rows = [];
+  const ctx = { g, pal, oc, shown, faint, inReach, tags };
+  let under = '', over = '';
+  const rest = !S.moving;
+  // the En as marked (the tab's own layer, always drawn)
+  if (S.task === 'def') under += `<path d="${dOf(FRONT)}" fill="none" stroke="${pal.en}" stroke-width="2.6"/><text class="en-t" x="40" y="66">En front</text>`;
+  else under += `<path d="${dOf(EN_AREA)}Z" fill="url(#enHatch)" stroke="${pal.en}" stroke-width="2"/><text class="en-t" x="396" y="34">En area</text>`;
+  for (const id of DRAW_ORDER) {
+    if (!isOn(id)) continue;
+    const gctx = { ...ctx, tags: rest && S.tags ? tags : [] };
+    const r = BUILD[id](gctx);
+    if (rest && S.tags) tags.push(...r.tags);
+    if (r.gnd) {
+      if (rest || PICK.move === 'full') under += `<g>${r.gnd}</g>`;
+      else if (PICK.move === 'dim') under += `<g opacity=".35">${r.gnd}</g>`;
+    }
+    if (rest) { under += r.rel; if (PICK.rows === 'dock') rows.push(...r.rows.map((x) => ({ ...x, g: id }))); }
+  }
+  over += `<g opacity="${rest ? 1 : 0.85}">${ghostSvg(g)}</g>`;
+  if (rest) {
+    over += todaySvg(g, pal, tags);
+    over += tagsSvg(tags, g, oc);
+    S.rows = [...stdRows(g), ...rows];
+  }
+  document.getElementById('layers').innerHTML = under + over;
+}
+const ORDER_ST = { fail: 0, warn: 1, pass: 2 };
+const icon = (st) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-${st}"/></svg>`;
+function renderDock() {
+  const rows = [...S.rows].sort((a, b) => ORDER_ST[a.st] - ORDER_ST[b.st] || (a.std ? 0 : 1) - (b.std ? 0 : 1));
+  const cap = 10, shown = rows.slice(0, rows.length > cap ? cap - 1 : cap), more = rows.length - shown.length;
+  const tal = rows.reduce((t, r) => ((t[r.st] = (t[r.st] || 0) + 1), t), {});
+  const led = shown.map((r) => `<div class="row ${r.st}${r.ref && r.ref === S.hl ? ' hl' : ''}"${r.ref ? ` data-ref="${r.ref}"` : ''}>${icon(r.st)}<span class="n">${esc(r.n)}</span><span class="x">${esc(r.x)}</span>${r.std ? '' : '<span class="new">new</span>'}</div>`).join('')
+    + (more > 0 ? `<div class="row more">${more} more in the Check step</div>` : '');
+  const ids = Object.entries(KEYMAP[PICK.keys]).map(([d, id]) => ({ d, id }));
+  const chips = ids.map(({ d, id }) => `<button class="gk${S.all && !S.groups.has(id) ? ' tmp' : ''}" data-g="${id}" aria-pressed="${S.groups.has(id)}" title="${GROUPS[id].name}"><b>⇧${d}</b>${GROUPS[id].short}</button>`).join('');
+  const wWord = whose() === 'en' ? 'En onto Own' : 'Own onto En';
+  const title = S.task === 'def' ? 'Bn Def, two up' : 'Bn Attk, Rt flank';
+  const ctx = S.task === 'def' ? 'Auto · Plains · En Armd Bn · faces the En front' : 'Auto · Plains · onto the En area · Rt flank';
+  document.getElementById('dock').innerHTML = `
+    <div class="dk-h"><span class="t">${title}</span><span class="ctx">${ctx}</span><span class="tal"><span><b>${tal.warn || 0}</b> warn</span><span><b>${(tal.pass || 0) + 9}</b> pass</span><span><b>1</b> not checked</span></span>
+      <span class="st${S.moving ? ' mv' : ''}"><i></i>${S.moving ? 'Moving · quick ghost' : 'At rest · fitted'}</span></div>
+    <div class="dk-b">
+      <div class="dk-led${S.moving ? ' dim' : ''}" id="led">${led}</div>
+      <div class="dk-map"><span class="lb">MAP · ⇧ + number</span><div class="gks">${chips}</div>
+        <div class="gk2"><button class="gk" data-k="x" aria-pressed="${S.rev}"><b>X</b>${wWord}</button><button class="gk" data-k="q" aria-pressed="${S.tags}"><b>Q</b>Tags</button><button class="gk${S.all ? ' tmp' : ''}" data-k="all" aria-pressed="${S.all}"><b>\`</b>All</button></div></div>
+      <div class="dk-keys"><span class="lb">KEYS</span><div><span class="k">Click</span> place</div><div><span class="k">E</span> Ground · <span class="k">N</span> Layout</div><div><span class="k">J</span> Better posn</div><div><span class="k">Esc</span> cancel</div></div>
+    </div>`;
+}
+function render() { renderMap(); renderDock(); }
+
+// ── input ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+let restT = 0, knT = 0;
+function notice(mode, sub) {
+  const kn = document.getElementById('kn');
+  kn.innerHTML = `<div class="m">${esc(mode)}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
+  kn.classList.add('on'); clearTimeout(knT); knT = setTimeout(() => kn.classList.remove('on'), 5000);
+}
+const keysLine = () => Object.entries(KEYMAP[PICK.keys]).map(([d, id]) => `⇧${d} ${GROUPS[id].short}${isOn(id) ? ' ●' : ''}`).join(' · ') + ' · X whose apchs · Q tags · ` all';
+function toggleGroup(id) {
+  if (S.groups.has(id)) S.groups.delete(id); else S.groups.add(id);
+  notice(`${GROUPS[id].name} ${S.groups.has(id) ? 'on' : 'off'}`, keysLine());
+  render();
+}
+function toggleX() {
+  S.rev = !S.rev;
+  const w = whose();
+  notice(w === 'en' ? 'Approaches: En onto Own' : 'Approaches: Own onto En', S.task === 'def'
+    ? (w === 'en' ? 'En apchs onto the Own posns, from the En front' : 'Own C Attk ways from the reserve, and the Own apch onto the En salient')
+    : (w === 'own' ? 'Own apchs onto the Obj: flanks, turning onto the En MSR choke, frontal last' : 'En C Attk ways into the Obj, En reinforcement on the En MSR, the En apch onto the Own FUP'));
+  if (!S.groups.has('apch') && !S.all) S.groups.add('apch');
+  render();
+}
+function toggleAll() { S.all = !S.all; notice(S.all ? 'Everything shown for now' : 'Back to your groups', S.all ? 'Press ` again to go back; not kept' : keysLine()); render(); }
+function toggleTags() { S.tags = !S.tags; notice(S.tags ? 'Tags on' : 'Tags off', 'Rows in the dock still say each one'); render(); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.shiftKey && /^Digit[0-9]$/.test(e.code)) {
+    e.preventDefault();
+    const n = Number(e.code.slice(5)), id = KEYMAP[PICK.keys][n];
+    if (!id) { notice(`⇧${n}: no map group`, keysLine()); return; }
+    toggleGroup(id); return;
+  }
+  if (e.code === 'Backquote') { e.preventDefault(); toggleAll(); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'x') { toggleX(); return; }
+  if (k === 'q') { toggleTags(); return; }
+  if (['e', 'n', 'j', 'escape'].includes(k)) notice(`${e.key === 'Escape' ? 'Esc' : e.key.toUpperCase()} works in the app`, 'Not part of this mockup');
+});
+const svgEl = document.getElementById('stageSvg');
+const CLAMP = { def: { x: [210, 1030], y: [250, 470] }, attk: { x: [210, 1010], y: [60, 150] } };
+svgEl.addEventListener('pointermove', (e) => {
+  const r = svgEl.getBoundingClientRect(), x = ((e.clientX - r.left) * W) / r.width, y = ((e.clientY - r.top) * H) / r.height;
+  if (y > DOCK_TOP) return;
+  const c = CLAMP[S.task];
+  const nx = Math.max(c.x[0], Math.min(c.x[1], x)), nyy = Math.max(c.y[0], Math.min(c.y[1], y));
+  if (Math.abs(nx - S.c.x) < 0.5 && Math.abs(nyy - S.c.y) < 0.5) return;
+  S.c = { x: nx, y: nyy };
+  const was = S.moving; S.moving = true;
+  clearTimeout(restT);
+  restT = setTimeout(() => { S.moving = false; S.rest = { ...S.c }; render(); }, 350);
+  renderMap(); if (!was) renderDock();
+});
+const dockEl = document.getElementById('dock');
+dockEl.addEventListener('pointerenter', () => { clearTimeout(restT); if (S.moving || S.c.x !== S.rest.x || S.c.y !== S.rest.y) { S.c = { ...S.rest }; S.moving = false; render(); } });
+dockEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) toggleGroup(b.dataset.g);
+  else if (b.dataset.k === 'x') toggleX();
+  else if (b.dataset.k === 'q') toggleTags();
+  else if (b.dataset.k === 'all') toggleAll();
+});
+dockEl.addEventListener('mouseover', (e) => {
+  const r = e.target.closest('.row[data-ref]'); const ref = r ? r.dataset.ref : null;
+  if (ref === S.hl) return; S.hl = ref;
+  document.querySelectorAll('#led .row').forEach((x) => x.classList.toggle('hl', !!ref && x.dataset.ref === ref));
+  renderMap();
+});
+dockEl.addEventListener('mouseleave', () => { if (S.hl) { S.hl = null; document.querySelectorAll('#led .row.hl').forEach((x) => x.classList.remove('hl')); renderMap(); } });
+
+// stage controls
+document.querySelectorAll('[data-ctl]').forEach((grp) => grp.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = grp.dataset.ctl, v = b.dataset.v;
+  grp.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  if (k === 'task') { S.task = v; S.c = { ...START[v] }; S.rest = { ...START[v] }; S.rev = false; S.all = false; S.hl = null; S.groups = startGroups(); }
+  if (k === 'map') S.map = v;
+  render();
+}));
+
+// picks
+function renderPick() {
+  document.querySelectorAll('[data-pick]').forEach((grp) => grp.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === PICK[grp.dataset.pick]))));
+  const W_ = { keys: { gg: 'keys as the Ground Guide', own: 'keys in own order' }, move: { dim: 'moving: ground dimmed', hide: 'moving: nothing until rest', full: 'moving: ground in full' },
+    obs: { green: 'obstacles green', brown: 'obstacles brown', mono: 'obstacles black / white' }, x: { swap: 'X one side at a time', both: 'X both, other faint' },
+    start: { today: 'first: as today', task: 'first: by task' }, rows: { dock: 'verdicts on map + dock', map: 'verdicts on map only' } };
+  document.getElementById('pickOut').textContent = Object.keys(W_).map((k) => W_[k][PICK[k]]).join(' · ');
+}
+document.querySelectorAll('[data-pick]').forEach((grp) => grp.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = grp.dataset.pick; PICK[k] = b.dataset.v;
+  try { localStorage.setItem('pb-map-options-picks', JSON.stringify(PICK)); } catch { /* private mode */ }
+  if (k === 'start') S.groups = startGroups();
+  renderPick(); renderGroupTable(); render();
+}));
+document.getElementById('copyPick').addEventListener('click', async () => {
+  const t = `Map while placing, picks: ${document.getElementById('pickOut').textContent}`, msg = document.getElementById('copyMsg');
+  try { await navigator.clipboard.writeText(t); msg.textContent = 'Copied'; } catch { msg.textContent = t; }
+});
+
+// the group table
+function renderGroupTable() {
+  const T = [
+    ['fire', 'Arcs of fire of the forward posns (MG 1.1 km), dead Gr inside them; in an attack the BOF onto the Obj', 'at rest', '<code>PlanGroundProbe.sight</code>, the Ground Guide fan (<code>GroundGuideOcokaMap</code>)'],
+    ['keygr', 'The 3 nearest ITGs within 4 km: height over the posn, held or not, dominates a posn / overlooks the Obj', 'glyphs while moving, ties and words at rest', 'VG / IG symbols on the map (<code>_itgAt</code>), <code>guide.groundCandidates()</code>, the Dominating Gr row'],
+    ['apch', 'Today\'s bands and chokes, now with arrowheads; <span class="k">X</span> switches whose: En onto Own or Own onto En', 'at rest', '<code>PlanFit</code> approaches (<code>PlanGroundProbe.avenues</code>); attack: <code>PlanAttack</code>, IPB <code>readFor</code>'],
+    ['obs', 'Obstacles an approach crosses or within 2.5 km, teeth on the En side; the crossings used, covered by Own fire or not, light for tks; the flank tied or open; drawn Mf / DCB / wire', 'lines while moving, judgements at rest', '<code>MovementGuideWater</code>, the class grid, IpbDoctrine <code>coding.manMade.symbols</code>, ATP 4-14 fire cover'],
+    ['rds', 'MSR and laterals in reach, the road each approach uses, the En MSR and its choke, distance from Bn HQ / the Assy', 'lines while moving, distances at rest', '<code>GroundGuideRoads.edgesIn</code> (MSR flag), <code>RouteScanner</code>'],
+    ['flanks', 'The Bdy, the gap to the next Own unit, covered by fire or not', 'Bdy while moving, the gap at rest', 'Bdy symbols, Own symbols not in the plan'],
+  ];
+  const order = Object.entries(KEYMAP[PICK.keys]).map(([d, id]) => ({ d, id }));
+  document.getElementById('groupTable').innerHTML = `<thead><tr><th>Key</th><th>Group</th><th>Draws</th><th>When</th><th>Reads (already in the code)</th></tr></thead><tbody>${
+    order.map(({ d, id }) => { const r = T.find((x) => x[0] === id); return `<tr><td><span class="k">⇧</span> <span class="k">${d}</span></td><td><b>${GROUPS[id].name}</b>${id === 'apch' ? ' <span class="mut">(on, as today)</span>' : ''}</td><td>${r[1]}</td><td>${r[2]}</td><td class="src">${r[3]}</td></tr>`; }).join('')}</tbody>`;
+}
+
+buildBase();
+S.groups = startGroups();
+renderPick();
+renderGroupTable();
+render();
+</script>
+</body>
+</html>
