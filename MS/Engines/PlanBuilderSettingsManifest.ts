@@ -79,10 +79,24 @@ export const planBuilderSettingsManifest: SettingDescriptor[] = [
   },
   {
     path: ['planBuilder', 'card'],
-    label: 'Card at the cursor',
+    label: 'Dock at the map\'s foot',
     group: 'Display',
     type: 'boolean',
-    help: 'While placing, a small card beside the cursor: the layouts ranked on the spot and the worst check.',
+    help: 'While placing a plan, the dock across the map\'s foot: the plan\'s fails and warns worst first (pages turned with L, the wheel or ‹ ›), the Ground, the layouts ranked on the spot and the map groups.',
+    keywords: ['card', 'dock', 'ledger'],
+  },
+  {
+    path: ['planBuilder', 'dock', 'height'],
+    label: 'Dock height',
+    group: 'Display',
+    type: 'enum',
+    options: [
+      { value: '0.4', label: '40 % of the map + 40 px' },
+      { value: '0.5', label: '50 % of the map + 40 px' },
+      { value: '0.6', label: '60 % of the map + 40 px' },
+    ],
+    help: 'The dock keeps one height whatever it holds (the Ground Guide Detail\'s stops, never under 320 px): what does not fit goes to a next page (L / Shift+L, the wheel, ‹ › at its foot). The grip on its top edge sets it too.',
+    keywords: ['dock', 'height', 'size', 'card', 'ledger', 'pages'],
   },
   {
     path: ['planBuilder', 'coyArrows'],
@@ -137,7 +151,7 @@ export const planBuilderSettingsManifest: SettingDescriptor[] = [
     label: 'Map groups while placing',
     group: 'Display',
     type: 'boolean',
-    help: 'While a defence or an attack is placed with the terrain: the ground round the plan in six groups switched with Shift + a number, as the Ground Guide\'s Extended View (1 Fire, 2 Key Gr, 3 Apchs, 6 Obs, 7 Rds, 8 Flanks); X shows the En or the Own apchs, Q the tags, ` all for now. Off: the En approaches as bands, as before.',
+    help: 'While a defence or an attack is placed with the terrain: the ground round the plan in six groups switched with Shift + a number, as the Ground Guide\'s Extended View (1 Fire, 2 Key Gr, 3 Apchs, 6 Obs, 7 Rds, 8 Flanks); X shows the En or the Own apchs, Q the words (labels), ` all for now. Off: the En approaches as bands, as before.',
     keywords: ['map groups', 'approaches', 'obstacles', 'msr', 'roads', 'itg', 'key ground', 'flanks', 'shift'],
   },
   {
@@ -225,6 +239,51 @@ export const planBuilderSettingsManifest: SettingDescriptor[] = [
     ],
     help: 'The groups\' fails, warns and checks not done as rows in the dock after the plan\'s own (hovering a row lights its item on the map), or on the map and the chips\' tips only.',
   },
+  {
+    path: ['planBuilder', 'map', 'labels', 'merge'],
+    label: 'Plan labels: a posn\'s verdicts',
+    group: 'Display',
+    type: 'enum',
+    options: [
+      { value: 'posn', label: 'One tag a posn (its late moves merged in)' },
+      { value: 'each', label: 'Each apart (the moves\' words on their chips)' },
+    ],
+    help: 'While the plan rests and in Check my plan each posn that fails or warns gets a disc on its outline\'s outer corner and a tag placed clear of the symbols, outward first. One tag a posn: its worst issue and "+N" for the others, its late moves among them. Each apart: its worst check, each late move\'s words on the chip at its route\'s end. Q or Labels shows / hides the words.',
+    keywords: ['labels', 'tags', 'verdict', 'clutter', 'declutter', 'q'],
+  },
+  {
+    path: ['planBuilder', 'map', 'labels', 'passMin'],
+    label: 'Plan labels: moves in time',
+    group: 'Display',
+    type: 'enum',
+    options: [
+      { value: 'none', label: 'The dashed route alone' },
+      { value: 'small', label: 'Small minutes on the route' },
+    ],
+    help: 'A move the what-if finds in time: its route without a number, or small minutes placed where they fit. A late move always gets a chip with its minutes at its route\'s end. The Check step\'s Show the routes still writes every route\'s minutes.',
+  },
+  {
+    path: ['planBuilder', 'map', 'labels', 'zoomOut'],
+    label: 'Plan labels zoomed out',
+    group: 'Display',
+    type: 'enum',
+    options: [
+      { value: 'marks', label: 'Marks only (discs and chips)' },
+      { value: 'same', label: 'The words as well' },
+    ],
+    help: 'Zoomed out (the posns closer on the screen than the gap below): the discs and chips stay and the words go until you zoom in; the dock lists every verdict.',
+  },
+  {
+    path: ['planBuilder', 'map', 'labels', 'wordsMinGapPx'],
+    label: 'Plan labels: words from (px apart)',
+    group: 'Display',
+    type: 'number',
+    min: 0,
+    max: 200,
+    step: 2,
+    help: 'The words show when the posns\' middles lie at least this far apart on the screen (the median of each one\'s nearest); closer is "zoomed out". 44 px is about one unit symbol\'s width.',
+  },
+
   {
     path: ['planBuilder', 'threat', 'fromEnemySymbols'],
     label: 'Read enemy symbols as the threat',

@@ -5347,7 +5347,8 @@ body.ms-popup-dark .esri-popup__pointer-direction {
    the Ground (what the terrain reads) and every layout's score, as chips that work while the plan is armed. Sizes and
    colours are GroundGuideTokens' (12 / 13.5 / 15.5 / 22 px; the verdict ladder), so a Warn is the SLOW-GO orange of the
    Ground Guide. It sits in the map's container over the host's panels at the foot, takes the mouse (its chips), and its
-   height is capped at 40 % of the map (_dockCard). */
+   height is fixed at the Ground Guide Detail's stops (40 % of the map + 40 px by default, planBuilder.dock.height;
+   _dockCard), whatever it holds. */
 .pb-card {
   position: absolute; z-index: 2147482700; left: 10px; right: 10px; bottom: 10px;
   display: flex; flex-direction: column;
@@ -5369,6 +5370,8 @@ body.pb-docked .db-placement-instructions { display: none !important; }
   background: transparent; color: #c3cbd3; font: 600 13px/1 system-ui, 'Segoe UI', Arial, sans-serif; cursor: pointer;
 }
 .pb-card .pb-c-fold:hover { background: #2c343e; color: #f7f8fa; }
+/* Labels (Q): the words on the map on / off, beside the fold; a chip like the On the map ones, lit while the words show */
+.pb-card .pb-c-lbl { flex: none; align-self: center; height: 26px; }
 .pb-card .pb-c-fold:focus-visible, .pb-card .pb-c-gc:focus-visible, .pb-card .pb-c-lay:focus-visible { outline: 2px solid #8ec1ea; outline-offset: 1px; }
 /* the head's tally: fails, warns, passes, not checked; the word carries the verdict beside the icon and the colour */
 .pb-card .pb-c-fv { flex: 0 1 auto; align-self: center; min-width: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12px; color: #c3cbd3; }
@@ -5377,26 +5380,40 @@ body.pb-docked .db-placement-instructions { display: none !important; }
 .pb-card .pb-c-tl > b { font-size: 15.5px; font-weight: 750; color: #f7f8fa; }
 .pb-card .pb-c-tl.pb-fail > b { color: #ff8a8d; }
 .pb-card .pb-c-tl.pb-warn > b { color: #ffb46b; }
-/* The body is one band of columns across the map's whole width that never scrolls (the user, 28 Nov 2026: the mouse is
-   busy placing the plan, so a scrollbar hides what is below it; read like the Ground Guide's Detail, which never scrolls).
-   Left to right, the answer first: the worst row open (the widest), the other rows with the passes counted, then the
-   Ground and the Layouts (controls, on the panel tint). The card is a size container: under 1180 px the Ground and the
-   Layouts share one column, under 860 px the worst row sits over the others beside them. When a column is taller than the cap, _fitDock
-   tightens them in steps (is-tight, is-tighter) rather than scroll. */
+/* The body is one band at a fixed height across the map's whole width that never scrolls (the user, 28 Nov 2026: the
+   mouse is busy placing the plan, so a scrollbar hides what is below it) and never changes size (6 Dec 2026: "it jumps
+   back and forth in size as content grows and shrinks"). Laid out as the Ground Guide Detail's band: the ledger's rows
+   run down columns (262-560 px, a hairline between) in their order, the answer first, and what does not fit goes to the
+   next page (L / Shift+L, the wheel, ‹ › at the key row's end; _pageDock). The Ground, the Layouts and the map groups'
+   chips (controls, on the panel tint) stay put at the right on every page; a section taller than the band tightens in
+   steps (is-tight, is-tighter). The card is a size container: the controls' widths follow it. */
 .pb-card { container: pbdock / inline-size; }
 .pb-card > .pb-c-h, .pb-card > .pb-c-keys { flex: none; }
 .pb-card .pb-c-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; overflow: hidden; }
+.pb-card .pb-c-band { flex: 1 1 auto; min-width: 0; position: relative; overflow: hidden; }
+.pb-card .pb-c-flow { position: absolute; inset: 0; transition: transform 0.22s ease-out; }
+.pb-card .pb-c-flow > * { position: absolute; box-sizing: border-box; }
+.pb-card .pb-c-flow > .is-top { border-top: 0; }
+.pb-card .pb-c-flow > .is-clip { overflow: hidden; }
+.pb-card .pb-c-flow > .pb-c-rule { top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.1); }
+.pb-card .pb-c-flow > .pb-c-line { padding: 9px 16px 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.pb-card .pb-c-flow > .pb-c-sum { margin-top: 0; }
+/* more pages follow: the band's right edge fades (as the Ground Guide Detail's) */
+.pb-card .pb-c-band.is-more::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 42px; pointer-events: none; background: linear-gradient(90deg, rgba(27, 31, 37, 0), #1b1f25 85%); }
 .pb-card .pb-c-col { min-width: 0; display: flex; flex-direction: column; }
-.pb-card .pb-c-col + .pb-c-col, .pb-card .pb-c-col + .pb-c-pick, .pb-card .pb-c-pick > .pb-c-col { border-left: 1px solid rgba(255, 255, 255, 0.1); }
-.pb-card .pb-c-lead { flex: 2.1 1 0; min-width: 340px; }
-.pb-card .pb-c-rest { flex: 1.1 1 0; min-width: 240px; }
-.pb-card .pb-c-pick { display: contents; }
-.pb-card .pb-c-sec { gap: 7px; padding: 10px 16px 12px; background: #20262e; }
-.pb-card .pb-c-sec.is-ground { flex: 0.6 1 0; min-width: 200px; }
-.pb-card .pb-c-sec.is-layouts { flex: 1.35 1 0; min-width: 300px; }
+.pb-card .pb-c-pick { flex: none; display: flex; align-items: stretch; background: #20262e; border-left: 1px solid rgba(255, 255, 255, 0.1); }
+.pb-card .pb-c-pick > .pb-c-col + .pb-c-col { border-left: 1px solid rgba(255, 255, 255, 0.1); }
+.pb-card .pb-c-sec { gap: 7px; padding: 10px 16px 12px; background: #20262e; overflow: hidden; box-sizing: border-box; }
+/* the controls' widths follow the dock (cqi: a share of its width), so the ledger keeps two columns or more from about
+   1100 px; the chips' grids are sized to keep two to a row at the narrowest */
+.pb-card .pb-c-sec.is-ground { width: clamp(150px, 13cqi, 240px); }
+.pb-card .pb-c-sec.is-layouts { width: clamp(270px, 24cqi, 380px); }
 /* the map groups (PlanMapGroups): a chip a group with its Shift digit, X / Q / ` under them */
-.pb-card .pb-c-sec.is-map { flex: 0.95 1 0; min-width: 230px; }
-.pb-card .pb-c-chips.is-mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; }
+.pb-card .pb-c-sec.is-map { width: clamp(175px, 15cqi, 280px); }
+.pb-card .pb-c-chips.is-mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; }
+@container pbdock (max-width: 1250px) {
+  .pb-card .pb-c-sec { padding: 8px 12px 10px; }
+}
 .pb-card .pb-c-chips.is-mg .pb-c-gc { min-width: 0; padding: 0 7px; gap: 4px; }
 .pb-card .pb-c-chips.is-mg .pb-c-gc > b { font-size: 10.5px; font-weight: 700; color: #8a949f; }
 .pb-card .pb-c-chips.is-mg .pb-c-gc.is-on > b { color: #c3d9ec; }
@@ -5408,29 +5425,34 @@ body.pb-docked .db-placement-instructions { display: none !important; }
 .pb-card .pb-c-lr.pb-c-mg[data-mg] { cursor: default; }
 .pb-card .pb-c-lr.pb-c-mg[data-mg]:hover { background: rgba(255, 236, 140, 0.07); }
 .pb-card .pb-c-sec > .pb-c-det { margin-top: auto; padding-top: 2px; }
-@container pbdock (max-width: 1180px) {
-  .pb-card .pb-c-pick { display: flex; flex-direction: column; flex: 1.15 1 0; min-width: 290px; background: #20262e; border-left: 1px solid rgba(255, 255, 255, 0.1); }
-  .pb-card .pb-c-pick > .pb-c-col { flex: none; border-left: 0; min-width: 0; }
-  .pb-card .pb-c-pick > .pb-c-col + .pb-c-col { border-top: 1px solid rgba(255, 255, 255, 0.08); }
-}
-@container pbdock (max-width: 860px) {
-  /* two columns: the worst row over the other rows on the left, the Ground and the Layouts down the right */
-  .pb-card .pb-c-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .pb-card .pb-c-body:not(:has(> .pb-c-pick)) { grid-template-columns: minmax(0, 1fr); }
-  .pb-card .pb-c-lead { grid-column: 1; grid-row: 1; min-width: 0; }
-  .pb-card .pb-c-rest { grid-column: 1; grid-row: 2; min-width: 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-  .pb-card .pb-c-pick { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
-}
-/* folded: the ledger away, the ground and the layouts side by side (and the keys) stay, the verdict in the head */
-.pb-card.is-folded .pb-c-lead, .pb-card.is-folded .pb-c-rest, .pb-card.is-folded .pb-c-det { display: none; }
-.pb-card.is-folded .pb-c-pick { display: flex; flex-direction: row; flex: 1 1 auto; border-left: 0; grid-column: 1 / -1; grid-row: 1 / -1; }
-.pb-card.is-folded .pb-c-pick > .pb-c-col { flex: 1.5 1 0; border-top: 0; }
+/* folded: the ledger away, the ground, the layouts and the map groups side by side (and the keys) stay, the verdict in
+   the head; the dock is then as tall as they are */
+.pb-card.is-folded .pb-c-band, .pb-card.is-folded .pb-c-det { display: none; }
+.pb-card.is-folded .pb-c-pick { flex: 1 1 auto; border-left: 0; }
+.pb-card.is-folded .pb-c-pick > .pb-c-col { width: auto; flex: 1.5 1 0; }
 .pb-card.is-folded .pb-c-pick > .is-ground { flex: 0.6 1 0; }
-.pb-card.is-folded .pb-c-pick > .pb-c-col + .pb-c-col { border-left: 1px solid rgba(255, 255, 255, 0.1); }
+/* the grip on the top edge (the Ground Guide Detail's): drag to 40, 50 or 60 % of the map */
+.pb-card .pb-c-grip { position: absolute; left: 50%; top: -1px; transform: translateX(-50%); width: 120px; height: 14px; padding: 0; border: 0; background: none; cursor: ns-resize; touch-action: none; z-index: 1; }
+.pb-card .pb-c-grip::before { content: ""; position: absolute; left: 38px; right: 38px; top: 5px; height: 4px; border-radius: 2px; background: #8a96a3; }
+.pb-card .pb-c-grip:hover::before, .pb-card .pb-c-grip.is-drag::before { background: #c9d1d9; }
+.pb-card .pb-c-grip:focus-visible { outline: 2px solid #8ec1ea; outline-offset: 1px; border-radius: 4px; }
+.pb-card.is-folded .pb-c-grip { display: none; }
+.pb-card .pb-c-stop { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 2px 8px; border-radius: 999px; background: #2b313a; border: 1px solid #545e6b; font-size: 12px; color: #e8ebee; pointer-events: none; white-space: nowrap; }
+/* the ledger's pages at the key row's end: dots, Page 1 of 2, L, ‹ › (the Platoon Guide's buttons) */
+.pb-card .pb-c-keys > .pb-c-pgw { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.pb-card .pb-c-keys > .pb-c-pgw[hidden] { display: none; }
+.pb-card .pb-c-pg { display: inline-flex; align-items: center; gap: 6px; color: #ffd27a; }
+.pb-card .pb-c-pg > b { font-weight: 650; color: #ffd27a; }
+.pb-card .pb-c-dots { display: inline-flex; gap: 4px; }
+.pb-card .pb-c-dots > i { width: 7px; height: 7px; border-radius: 50%; background: #4a535e; }
+.pb-card .pb-c-dots > i.is-on { background: #ffd27a; }
+.pb-card .pb-c-pgb { font: 700 14px/1 system-ui, 'Segoe UI', Arial, sans-serif; color: #e1e6eb; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; cursor: pointer; width: 26px; height: 22px; padding: 0; }
+.pb-card .pb-c-pgb:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.pb-card .pb-c-pgb:focus-visible { outline: 2px solid #8ec1ea; outline-offset: 1px; }
 /* tightening (never a scrollbar): reasons and notes to two lines, then one; the second fix and the layouts' legend out */
 .pb-card .is-tight :is(.pb-c-x, .pb-c-det, .pb-c-wf .v:where(:not(:has(ol))), .pb-c-wf ol li > span, .pb-c-line .pb-card-dim, .pb-c-sum > span > span, .pb-c-sum > .pb-c-mv) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .pb-card .is-tight .pb-c-items li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pb-card .is-tight .pb-c-lr, .pb-card .is-tight.pb-c-sec, .pb-card .is-tight .pb-c-sec { padding-top: 7px; padding-bottom: 8px; }
+.pb-card .is-tight .pb-c-lr, .pb-card .is-tight.pb-c-sec, .pb-card .is-tight .pb-c-sec, .pb-card .pb-c-flow > .is-tight { padding-top: 7px; padding-bottom: 8px; }
 .pb-card .is-tighter :is(.pb-c-x, .pb-c-det, .pb-c-wf .v:where(:not(:has(ol))), .pb-c-wf ol li > span, .pb-c-line .pb-card-dim, .pb-c-sum > span > span, .pb-c-sum > .pb-c-mv) { -webkit-line-clamp: 1; }
 .pb-card .is-tighter .pb-c-wf ol li + li, .pb-card .is-tighter.is-layouts > .pb-c-det, .pb-card .is-tighter .is-layouts > .pb-c-det { display: none; }
 .pb-card .is-tighter .pb-c-gc, .pb-card .is-tighter .pb-c-lay { height: 24px; }
@@ -5438,7 +5460,7 @@ body.pb-docked .db-placement-instructions { display: none !important; }
 .pb-card .pb-c-sl > span { margin-left: auto; text-transform: none; font-weight: 400; }
 .pb-card .pb-c-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 /* the layouts as a ranked grid: every chip the same width in its column, the name left, the score right-aligned */
-.pb-card .pb-c-chips.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px; }
+.pb-card .pb-c-chips.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
 .pb-card .pb-c-chips.is-grid .pb-c-lay { padding: 0 8px 0 7px; gap: 5px; }
 .pb-card .pb-c-chips.is-grid .pb-c-gc, .pb-card .pb-c-chips.is-grid .pb-c-lay { min-width: 0; }
 .pb-card .pb-c-lay .pb-c-ln { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
@@ -5491,12 +5513,11 @@ body.pb-docked .db-placement-instructions { display: none !important; }
 /* the ledger: every fail and warn as a row, worst first; the first open */
 .pb-card .pb-c-lr { padding: 10px 16px 11px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .pb-card .pb-c-lr:first-child { border-top: 0; }
-.pb-card .pb-c-lr.pb-c-more { padding: 7px 16px; font-size: 12px; color: #c3cbd3; }
 /* a row: the verdict and the check on one line, its head or reason under it the column's whole width */
 .pb-card .pb-c-lh { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; align-items: center; }
 .pb-card .pb-c-lh > .pb-c-x { grid-column: 1 / -1; }
-.pb-card .pb-c-lead .pb-c-lh > .pb-c-n { font-size: 15px; }
-.pb-card .pb-c-lead .pb-c-lh > .pb-c-x { color: #dfe4ea; }
+.pb-card .pb-c-lr.is-lead .pb-c-lh > .pb-c-n { font-size: 15px; }
+.pb-card .pb-c-lr.is-lead .pb-c-lh > .pb-c-x { color: #dfe4ea; }
 .pb-card .pb-c-vb { justify-self: start; display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 8px 0 5px; border-radius: 5px; font-size: 12px; font-weight: 750; white-space: nowrap; }
 .pb-card .pb-c-vb.pb-fail { background: rgba(229, 72, 77, 0.15); color: #ff8a8d; box-shadow: inset 0 0 0 1px rgba(229, 72, 77, 0.55); }
 .pb-card .pb-c-vb.pb-warn { background: rgba(238, 138, 31, 0.14); color: #ffb46b; box-shadow: inset 0 0 0 1px rgba(238, 138, 31, 0.5); }
@@ -5541,8 +5562,6 @@ body.pb-docked .db-placement-instructions { display: none !important; }
 /* the rest counted, the Gr moves, the layouts here, the task's own line, the keys */
 /* the passes and the checks not done, counted, at the foot of the rest column (the J line under them) */
 .pb-card .pb-c-sum { margin-top: auto; padding: 9px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: grid; gap: 5px; font-size: 12px; color: #c3cbd3; }
-/* nothing else to list: the counts lead the column instead of sinking to its foot */
-.pb-card .pb-c-rest > .pb-c-sum:first-child { border-top: 0; margin-top: 0; }
 .pb-card .pb-c-sum > span { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; align-items: start; }
 .pb-card .pb-c-sum > span > .pb-ic { margin-top: 1px; }
 .pb-card .pb-c-sum b { color: #f7f8fa; }

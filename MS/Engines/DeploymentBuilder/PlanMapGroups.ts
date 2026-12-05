@@ -192,7 +192,7 @@ function lineGap(p: XY[], q: XY[]): number {
   for (const b of q) d = Math.min(d, nearestOn(p, b).d);
   return d;
 }
-interface Box { x0: number; y0: number; x1: number; y1: number }
+export interface Box { x0: number; y0: number; x1: number; y1: number }
 const inBox = (p: XY, b: Box) => p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
 /** Liang-Barsky: the part of a segment inside the box, or null. */
 function clipSeg(a: XY, b: XY, bx: Box): [XY, XY] | null {
@@ -524,4 +524,87 @@ export function declutterTags<T extends { rank: number }>(tags: T[], place: (t: 
     if (k !== undefined) keys.add(k);
   }
   return kept;
+}
+
+// ── the plan's own labels (the user's pick A of plan-builder-label-options.html, 5 Dec 2026) ─────────────────────────
+
+/** A label's box on the screen (px) and the ring it was found on (0: on its anchor). */
+export interface LabelBox extends Box { r: number }
+
+const LABEL_DIRS: [number, number][] = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]];
+
+/**
+ * One placer for the plan's labels: a box w × h px near the anchor (screen px), the first free of `blocked` (`pad` px
+ * apart) going out ring by ring (`radii`, 0 = centred on the anchor); in each ring the sides facing `out` (a direction
+ * away from the plan's middle) are tried first, so the labels gather round the plan, not across it. Kept `margin` px
+ * inside `screen` when given. Null: no room (the dock lists it).
+ */
+export function placeLabel(ax: number, ay: number, w: number, h: number, blocked: Box[], radii: number[], out: XY | null, screen: { w: number; h: number } | null = null, pad = 2, margin = 4): LabelBox | null {
+  const along = (d: [number, number]) => (out ? (d[0] * out.x + d[1] * out.y) / Math.hypot(d[0], d[1]) : 0);
+  const dirs = out ? LABEL_DIRS.slice().sort((u, v) => along(v) - along(u)) : LABEL_DIRS;
+  for (const r of radii) for (const [dx, dy] of r === 0 ? [[0, 0] as [number, number]] : dirs) {
+    const k = dx && dy ? 0.72 : 1;
+    const x0 = r === 0 || !dx ? ax - w / 2 : dx > 0 ? ax + r * k : ax - r * k - w;
+    const y0 = r === 0 || !dy ? ay - h / 2 : dy > 0 ? ay + r * k : ay - r * k - h;
+    const b: LabelBox = { x0, y0, x1: x0 + w, y1: y0 + h, r };
+    if (screen && (b.x0 < margin || b.y0 < margin || b.x1 > screen.w - margin || b.y1 > screen.h - margin)) continue;
+    if (!blocked.some((o) => b.x0 < o.x1 + pad && b.x1 > o.x0 - pad && b.y0 < o.y1 + pad && b.y1 > o.y0 - pad)) return b;
+  }
+  return null;
+}
+
+/** Where a leader from the anchor meets the label's box (the box's nearest point). */
+export const edgePoint = (ax: number, ay: number, b: Box): XY => ({ x: Math.max(b.x0, Math.min(b.x1, ax)), y: Math.max(b.y0, Math.min(b.y1, ay)) });
+
+/** A unit direction from `from` to `to` (screen or map), null when they meet. */
+export function outward(from: XY, to: XY): XY | null {
+  const dx = to.x - from.x, dy = to.y - from.y, L = Math.hypot(dx, dy);
+  return L > 1e-9 ? { x: dx / L, y: dy / L } : null;
+}
+
+/**
+ * The outline's outer corner: the point of the posn's outline farthest out along the line from the plan's middle through
+ * the posn's middle (the verdict disc sits there, clear of the unit symbol in the middle). No outline: the middle.
+ */
+export function outerCorner(outline: XY[], centre: XY, planMid: XY): XY {
+  if (outline.length < 3) return centre;
+  const d = outward(planMid, centre) ?? { x: 1, y: 0 };
+  let best = outline[0], bv = -Infinity;
+  for (const q of outline) { const v = (q.x - centre.x) * d.x + (q.y - centre.y) * d.y; if (v > bv) { bv = v; best = q; } }
+  return best;
+}
+
+/** Words or marks only: true when the posns' middles on the screen (px) lie at least `minGapPx` apart (the median of each one's nearest); fewer than two: words. */
+export function wordsFit(pts: XY[], minGapPx: number): boolean {
+  if (pts.length < 2) return true;
+  const nn = pts.map((p, i) => Math.min(...pts.map((q, j) => (i === j ? Infinity : Math.hypot(q.x - p.x, q.y - p.y))))).sort((a, b) => a - b);
+  const m = nn.length % 2 ? nn[(nn.length - 1) / 2] : (nn[nn.length / 2 - 1] + nn[nn.length / 2]) / 2;
+  return m >= minGapPx;
+}
+
+/** A check of a posn as its tag reads it. */
+export interface TagCheck { name: string; st: string }
+/** A late move from a posn: its id, where to, its verdict and its minutes in words (PlanWhatIf.moveSpare). */
+export interface TagMove { id: string; to: string; st: string; spare: string }
+/** A posn's tag: the words, its worst verdict, how many issues it stands for, the moves it names. */
+export interface PosnTag { text: string; st: 'fail' | 'warn'; n: number; moves: string[] }
+
+/**
+ * A posn's tag. `merge` (planBuilder.map.labels.merge 'posn', the user's pick): one tag a posn, its worst issue in words
+ * and " +N" for the others; the issues are its failing and warning checks and each of its late moves ("Res → C Pen posn ·
+ * 6 min late"); its Moves in time check stands for itself only when none of its moves is drawn late (the moves say it).
+ * Fails first, then warns; at one verdict the checks before the moves. Without `merge`: its worst check alone (the moves
+ * carry their own words on their chips). Null: nothing fails or warns.
+ */
+export function posnTag(label: string, checks: TagCheck[], late: TagMove[], merge: boolean): PosnTag | null {
+  const bad = (st: string): st is 'fail' | 'warn' => st === 'fail' || st === 'warn';
+  const moves = merge ? late.filter((m) => bad(m.st)) : [];
+  const issues: { st: 'fail' | 'warn'; text: string; move: string | null }[] = [
+    ...checks.filter((c) => bad(c.st) && !(moves.length && c.name === 'Moves in time')).map((c) => ({ st: c.st as 'fail' | 'warn', text: `${label} · ${c.name}`, move: null })),
+    ...moves.map((m) => ({ st: m.st as 'fail' | 'warn', text: `${label} → ${m.to} · ${m.spare}`, move: m.id })),
+  ];
+  if (!issues.length) return null;
+  const order = issues.map((x, i) => ({ x, i })).sort((a, b) => (a.x.st === b.x.st ? a.i - b.i : a.x.st === 'fail' ? -1 : 1)).map((o) => o.x);
+  if (!merge) return { text: order[0].text, st: order[0].st, n: 1, moves: [] };
+  return { text: `${order[0].text}${order.length > 1 ? ` +${order.length - 1}` : ''}`, st: order[0].st, n: order.length, moves: moves.map((m) => m.id) };
 }

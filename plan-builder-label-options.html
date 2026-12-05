@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligent Deployment: labels on the map while placing</title>
+<!--
+  PAMS8 Deployment Mgr, Intelligent Deployment tab: the verdict tags, discs and move times the plan draws on the map
+  while it rests (PlanBuildTab._drawProducts: verdictMarks, _routeGraphics). Mockup for approval, 5 Dec 2026.
+  Today (as built) beside three ways to tidy them: A one placer (recommended), B numbered pins, C text on the line.
+  Content: a Bn Def, two up, in the desert, as in the user's screenshot. Figures are SAMPLE, not a real reading.
+  Colours and sizes from GroundGuideTokens.ts. One self-contained file: no network, no build.
+  The user's picks are kept in localStorage ('pb-label-options-picks') and on window.PICKS.
+-->
+<style>
+:root{
+  --font:system-ui,'Segoe UI',Arial,sans-serif;
+  /* GroundGuideTokens.ts */
+  --s-ring:#14181d;--s-card:#1b1f25;--s-head:#262d36;
+  --t-strong:#f7f8fa;--t-main:#f1f3f6;--t-label:#c3cbd3;--t-soft:#b8c1ca;--t-warn:#ffd27a;
+  --l-hair:rgba(255,255,255,.14);--l-soft:rgba(255,255,255,.1);--accent:#8ec1ea;
+  --go:#2fa862;--go-t:#74dca3;--wn:#ee8a1f;--wn-t:#ffb46b;--no:#e5484d;--no-t:#ff8a8d;
+  --pg:#121519;--pg-2:#171b20;--pg-t:#d5dbe3;--pg-m:#9aa4af;
+}
+*{box-sizing:border-box}
+html{background:var(--pg)}
+body{margin:0;background:var(--pg);color:var(--pg-t);font:400 14.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+.pg{max-width:1320px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:26px;line-height:1.2;font-weight:700;margin:0 0 8px;color:#f1f3f6;letter-spacing:-.01em}
+h2{font-size:19px;font-weight:650;margin:44px 0 6px;color:#f1f3f6}
+p{margin:0 0 10px;max-width:84ch}
+.lede{color:var(--pg-m);font-size:15px}
+.mut{color:var(--pg-m)}
+code{font:12.5px/1.4 Consolas,'SF Mono',monospace;color:#c9d6e3;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px}
+
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0 14px}
+.ctl .grp{display:flex;align-items:center;gap:8px}
+.ctl .lb{font-size:13px;color:var(--pg-m)}
+.seg-b{display:inline-flex;border:1px solid var(--l-hair);border-radius:7px;overflow:hidden;background:#1b1f25;flex-wrap:wrap}
+.seg-b button{appearance:none;border:0;background:none;color:#c3cbd3;font:600 13px/1 var(--font);padding:8px 12px;cursor:pointer;border-left:1px solid var(--l-soft)}
+.seg-b button:first-child{border-left:0}
+.seg-b button:hover{background:#232a33;color:#f1f3f6}
+.seg-b button[aria-pressed="true"]{background:#2a3644;color:#f7f8fa;box-shadow:inset 0 -2px 0 var(--accent)}
+.seg-b button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seg-b button:disabled{opacity:.4;cursor:default}
+.seg-b .rec{font-size:11px;font-weight:700;color:var(--accent);margin-left:6px}
+
+/* panels */
+.stages{display:grid;gap:18px}
+.stages.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pnl{margin:0;border:1px solid var(--l-soft);border-radius:12px;background:#0d0f12;overflow:hidden}
+.pnl.picked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pnl figcaption{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 14px;background:var(--s-head);border-bottom:1px solid var(--l-soft)}
+.pnl figcaption b{font-size:14.5px;color:var(--t-strong);font-weight:650}
+.pnl figcaption .rec{font-size:11px;font-weight:700;color:#121519;background:var(--accent);border-radius:3px;padding:1px 6px}
+.pnl figcaption .sub{font-size:12.5px;color:var(--t-label)}
+.pnl svg.map{display:block;width:100%;height:auto;background:#7d7a6c}
+.rows{display:grid;gap:1px;padding:7px 12px 9px;background:var(--s-card);border-top:1px solid var(--l-soft);font:400 12.5px/20px var(--font);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:7px;min-width:0;border-radius:4px;padding:0 4px;margin:0 -4px;cursor:default}
+.row .n{font-weight:650;color:var(--t-strong);white-space:nowrap}
+.row .x{color:var(--t-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row.warn .n{color:var(--wn-t)}.row.fail .n{color:var(--no-t)}.row.pass .n{color:var(--go-t)}
+.row.lit{background:rgba(255,229,138,.16)}
+.ic{width:15px;height:15px;flex:none}
+.pin{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 3px;border-radius:9px;background:#14181d;border:1.5px solid;font:700 11.5px/1 var(--font);color:#f1f3f6;flex:none}
+.pin.fail{border-color:var(--no)}.pin.warn{border-color:var(--wn)}
+.pin .ic{width:12px;height:12px}
+
+/* map marks */
+.ol{fill:rgba(120,190,255,.06);stroke:#7fb8f0;stroke-opacity:.75;stroke-width:1.4}
+.ol.pl{stroke-dasharray:6 4}
+.rt{fill:none;stroke:#8ec1ea;stroke-width:2;stroke-dasharray:6 4}
+.tg{font:600 12px var(--font)}
+.mn{font:700 12px var(--font);paint-order:stroke;stroke:#14181d;stroke-width:3px;stroke-linejoin:round}
+.lt{font:700 12px var(--font);paint-order:stroke;stroke:#14181d;stroke-width:4.5px;stroke-linejoin:round}
+.lt.sm{font:600 10.5px var(--font)}
+.th{font:700 12px var(--font);fill:#ffd0d1;paint-order:stroke;stroke:#14181d;stroke-width:3px}
+.hint{font:600 12px var(--font);fill:#f1f3f6;paint-order:stroke;stroke:#14181d;stroke-width:3px}
+.lit{filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 5px #ffe58a)}
+[data-k]{cursor:default}
+
+/* tables */
+table.gt{border-collapse:collapse;margin-top:14px;font-size:13.5px;width:100%}
+.gt th,.gt td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--l-soft)}
+.gt th{font-size:12.5px;color:var(--pg-m);font-weight:650}
+.gt td:first-child{white-space:nowrap;font-weight:650;color:#f1f3f6}
+
+/* picks */
+.picks{display:grid;gap:12px;margin-top:16px;padding:18px 20px;border-radius:12px;background:var(--pg-2);border:1px solid var(--l-soft);max-width:1100px}
+.picks .grp{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.picks .lb{width:190px;font-size:13.5px;color:var(--pg-m)}
+.sum{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--l-soft);padding-top:14px}
+.sum output{font:600 14px var(--font);color:#f1f3f6}
+.btn{appearance:none;border:1px solid var(--l-hair);background:#232a33;color:#f1f3f6;font:600 13px/1 var(--font);padding:8px 12px;border-radius:7px;cursor:pointer}
+.btn:hover{background:#2b3440}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.stages.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#2fa862"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#0f1d15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.6l7 12.5H1z" fill="#ee8a1f" stroke="#ee8a1f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6.1v3.5" stroke="#21170a" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.9" r="1" fill="#21170a"/></symbol>
+    <symbol id="i-fail" viewBox="0 0 16 16"><path d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1z" fill="#e5484d"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff5f5" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="4"/><feColorMatrix type="saturate" values="0"/></filter>
+    <filter id="grain2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+</svg>
+
+<main class="pg">
+  <h1>Intelligent Deployment: the labels on the map while a plan is placed</h1>
+  <p class="lede">The verdict tags, discs and move times drawn while the plan rests. <b>Today</b> is what the tab draws now. Beside it are three ways to tidy it up: <b>A</b> one placer that keeps labels apart (recommended), <b>B</b> numbered pins read with the dock, <b>C</b> words written along the line they belong to. A Bn defence in the desert as in your screenshot; the map and figures are a SAMPLE.</p>
+
+  <div class="ctl" role="group" aria-label="View controls">
+    <div class="grp"><span class="lb">View</span>
+      <div class="seg-b" data-ctl="view"><button data-v="cmp" aria-pressed="true">Compare all four</button><button data-v="one">One at a time</button></div></div>
+    <div class="grp"><span class="lb">Show</span>
+      <div class="seg-b" data-ctl="one"><button data-v="today">Today</button><button data-v="A" aria-pressed="true">A · Placer</button><button data-v="B">B · Pins</button><button data-v="C">C · On the line</button></div></div>
+    <div class="grp"><span class="lb">Zoom</span>
+      <div class="seg-b" data-ctl="zoom"><button data-v="in" aria-pressed="true">In</button><button data-v="out">Out</button></div></div>
+  </div>
+  <div class="stages cmp" id="stages"></div>
+  <p class="mut" style="margin-top:10px">Hover a row under a map to light its item, or an item on the map to light its row. Zoom Out packs the same plan into half the room, as when you zoom the map out while placing. Your picks below change the maps at once.</p>
+
+  <h2>What each one does</h2>
+  <table class="gt">
+    <tr><th></th><th>A posn's verdict</th><th>A late move</th><th>Moves in time</th><th>When it is crowded</th><th>Zoomed out</th><th>Good</th><th>Costs</th></tr>
+    <tr><td>Today</td><td>Disc on the unit symbol; tag a fixed 60 m right of the outline</td><td>Disc mid-route; only the latest gets a tag, 260 m right</td><td>Minutes at the middle of every route</td><td>Nothing checks: tags and minutes land on symbols and on each other</td><td>Same, packed tighter</td><td>Everything is on the map</td><td>Hard to read; covers the plan</td></tr>
+    <tr><td>A · Placer</td><td>Disc on the outline's outer corner; one tag a posn, placed where it is free, with a leader when it has to move away</td><td>A chip at the route's end: <code>⚠ 44 min</code>; its words in the posn's tag</td><td>No number: the dashed line only (pick below)</td><td>Fail first, then warn; a tag with no room is left out (its row says it)</td><td>Discs and chips only (pick below)</td><td>Words stay on the map, next to what they judge</td><td>Leaders when the plan is dense</td></tr>
+    <tr><td>B · Pins</td><td>A pin with the verdict icon and a number on the outer corner</td><td>A pin at the route's end</td><td>Nothing</td><td>Pins are small: they almost always fit</td><td>The same pins</td><td>The cleanest map; numbers tie map and dock</td><td>You read the dock to know what a pin means</td></tr>
+    <tr><td>C · On the line</td><td>The outline's outer edge drawn in the verdict colour, the words written along it</td><td>The route drawn in the verdict colour, its time and words written along it</td><td>Small minutes along the line, or nothing (pick below)</td><td>Each text sits on its own line; it slides along the line to clear a symbol and is shortened (or left out) when the line is too short</td><td>The coloured lines only (pick below)</td><td>No boxes and no leaders; the word sits on the thing it is about</td><td>Short lines take only a short word; text along a curve is a little harder to read</td></tr>
+  </table>
+
+  <h2>Your picks</h2>
+  <p class="mut">They change the maps above at once, are kept in this page after a reload, and I can read them from the open tab.</p>
+  <div class="picks" id="picks">
+    <div class="grp"><span class="lb">Labels</span><div class="seg-b" data-pick="opt"><button data-v="A">A · One placer<span class="rec">Rec</span></button><button data-v="B">B · Numbered pins</button><button data-v="C">C · On the line</button></div></div>
+    <div class="grp"><span class="lb">Tags for a posn</span><div class="seg-b" data-pick="merge"><button data-v="posn">One a posn, its moves with it<span class="rec">Rec</span></button><button data-v="check">One per check (as today)</button></div></div>
+    <div class="grp"><span class="lb">Moves in time</span><div class="seg-b" data-pick="passMin"><button data-v="none">Dashed line, no number<span class="rec">Rec</span></button><button data-v="small">Small minutes</button></div></div>
+    <div class="grp"><span class="lb">Zoomed out</span><div class="seg-b" data-pick="zoomOut"><button data-v="marks">Marks only, words when zoomed in<span class="rec">Rec</span></button><button data-v="same">Words as zoomed in</button></div></div>
+    <div class="sum"><output id="pickOut"></output><button class="btn" id="copyPick" type="button">Copy picks</button><span class="mut" id="copyMsg" role="status"></span></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+const VW = 900, VH = 560;
+const RGB = { pass: '#2fa862', warn: '#ee8a1f', fail: '#e5484d' };
+const TXT = { pass: '#74dca3', warn: '#ffb46b', fail: '#ff8a8d' };
+const f = (n) => n.toFixed(1);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cv = document.createElement('canvas').getContext('2d');
+const tw = (t, px = 12, wt = 600) => { cv.font = `${wt} ${px}px system-ui, 'Segoe UI', Arial, sans-serif`; return cv.measureText(t).width; };
+const icon = (st) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-${st}"/></svg>`;
+
+// ── the plan (metres; x east, y north; the En to the east) ──────────────────────────────────────────────────────
+const POSNS = [
+  { k: 'a', label: 'A Coy', kind: 'inf', ech: 'coy', at: [620, 720], half: [330, 420], st: 'fail', check: 'Fd of fire' },
+  { k: 'b', label: 'B Coy', kind: 'inf', ech: 'coy', at: [660, -640], half: [330, 420], st: 'pass' },
+  { k: 'c', label: 'C Coy', kind: 'inf', ech: 'coy', at: [-520, 640], half: [330, 400], st: 'warn', check: 'Dominated' },
+  { k: 'd', label: 'D Coy', kind: 'inf', ech: 'coy', at: [-470, -520], half: [330, 400], st: 'warn', check: 'Moves in time' },
+  { k: 's1', label: 'Sup 1', kind: 'inf', ech: 'pl', at: [470, 20], half: [170, 200], planned: true, st: 'pass' },
+  { k: 's2', label: 'Sup 2', kind: 'inf', ech: 'pl', at: [-120, 1120], half: [170, 200], planned: true, st: 'pass' },
+  { k: 'cp', label: 'C Pen', kind: 'inf', ech: 'pl', at: [120, -150], half: [170, 200], planned: true, st: 'pass' },
+  { k: 'hq', label: 'Bn HQ', kind: 'hq', ech: 'bn', at: [-280, 40], half: [150, 150], st: 'pass' },
+  { k: 'mor', label: 'Mor Pl', kind: 'mor', ech: 'pl', at: [-900, 140], half: [150, 150], st: 'pass' },
+  { k: 'tk', label: 'Tk Sqn', kind: 'arm', ech: 'coy', at: [-1120, -330], half: [220, 220], st: 'pass' },
+];
+const ATGM = [[730, 260], [760, -180], [560, 1060]];
+const MOVES = [
+  { k: 'm1', who: 'D Coy', to: 'Sup 1', from: 'd', dest: 's1', min: 44, st: 'warn', spare: 'in time by 22 min only', bend: 0.12 },
+  { k: 'm2', who: 'C Coy', to: 'Sup 2', from: 'c', dest: 's2', min: 37, st: 'warn', spare: 'in time by 26 min only', bend: -0.16 },
+  { k: 'm3', who: 'Tk Sqn', to: 'C Pen', from: 'tk', dest: 'cp', min: 28, st: 'pass', bend: 0.1 },
+  { k: 'm4', who: 'A Coy', to: 'Alt', from: 'a', destAt: [360, 1080], min: 35, st: 'pass', bend: 0.18 },
+  { k: 'm5', who: 'B Coy', to: 'Alt', from: 'b', destAt: [420, -1020], min: 28, st: 'pass', bend: -0.18 },
+  { k: 'm6', who: 'Mor Pl', to: 'Alt', from: 'mor', destAt: [-980, -140], min: 8, st: 'pass', bend: 0.2 },
+  { k: 'm7', who: 'Bn HQ', to: 'Alt', from: 'hq', destAt: [-240, -260], min: 9, st: 'pass', bend: -0.2 },
+];
+const THREAT = [1450, 60];
+const posnBy = Object.fromEntries(POSNS.map((p) => [p.k, p]));
+
+// ── picks and view ──────────────────────────────────────────────────────────────────────────────────────────────
+const PICK_DEF = { opt: 'A', merge: 'posn', passMin: 'none', zoomOut: 'marks' };
+let PICK = { ...PICK_DEF };
+try { PICK = { ...PICK_DEF, ...JSON.parse(localStorage.getItem('pb-label-options-picks') || '{}') }; } catch { /* default */ }
+window.PICKS = PICK;
+const V = { view: 'cmp', one: 'A', zoom: 'in' };
+
+// ── geometry ────────────────────────────────────────────────────────────────────────────────────────────────────
+function ctrl(a, b, bend) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1]; return [mx - dy * bend, my + dx * bend]; }
+function qAt(a, c, b, t) { const u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }
+function qTan(a, c, b, t) { const u = 1 - t; return [2 * u * (c[0] - a[0]) + 2 * t * (b[0] - c[0]), 2 * u * (c[1] - a[1]) + 2 * t * (b[1] - c[1])]; }
+function qLen(a, c, b) { let L = 0, p = a; for (let i = 1; i <= 24; i++) { const q = qAt(a, c, b, i / 24); L += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; } return L; }
+const qD = (a, c, b) => `M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}`;
+const poly = (pts, close) => 'M' + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join('L') + (close ? 'Z' : '');
+function outline(p, P, s) {
+  const [X, Y] = P(p.at), a = p.half[0] * s, b = p.half[1] * s, n = 44, e = 0.42, ph = p.k.charCodeAt(0) + p.k.length;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * 2 * Math.PI, c = Math.cos(t), si = Math.sin(t), w = 1 + 0.035 * Math.sin(3 * t + ph) + 0.02 * Math.sin(5 * t + 2 * ph);
+    pts.push([X + Math.sign(c) * Math.abs(c) ** e * a * w, Y + Math.sign(si) * Math.abs(si) ** e * b * w]);
+  }
+  return pts;
+}
+const hit = (b, list, pad = 2) => list.some((o) => b.x0 < o.x1 + pad && b.x1 > o.x0 - pad && b.y0 < o.y1 + pad && b.y1 > o.y0 - pad);
+const DIRS = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]];
+/** A box w × h near (ax, ay), the first free of `blocked` going out ring by ring (0 = centred on the anchor); in each ring
+ *  the sides facing `out` (away from the plan's middle) are tried first, so tags gather round the plan, not across it. */
+function placeBox(ax, ay, w, h, blocked, radii, out = null) {
+  const dirs = out ? DIRS.slice().sort((u, v) => (v[0] * out[0] + v[1] * out[1]) / Math.hypot(...v) - (u[0] * out[0] + u[1] * out[1]) / Math.hypot(...u)) : DIRS;
+  for (const r of radii) for (const [dx, dy] of r === 0 ? [[0, 0]] : dirs) {
+    const k = dx && dy ? 0.72 : 1;
+    const x0 = r === 0 || !dx ? ax - w / 2 : dx > 0 ? ax + r * k : ax - r * k - w;
+    const y0 = r === 0 || !dy ? ay - h / 2 : dy > 0 ? ay + r * k : ay - r * k - h;
+    const b = { x0, y0, x1: x0 + w, y1: y0 + h, r };
+    if (b.x0 < 4 || b.y0 < 4 || b.x1 > VW - 4 || b.y1 > VH - 4) continue;
+    if (!hit(b, blocked)) return b;
+  }
+  return null;
+}
+const nearOnBox = (ax, ay, b) => [Math.max(b.x0, Math.min(b.x1, ax)), Math.max(b.y0, Math.min(b.y1, ay))];
+
+// ── the ground ──────────────────────────────────────────────────────────────────────────────────────────────────
+function ground() {
+  return `<rect width="${VW}" height="${VH}" fill="#87836f"/>
+    <rect width="${VW}" height="${VH}" filter="url(#grain)" opacity=".5" style="mix-blend-mode:multiply"/>
+    <rect width="${VW}" height="${VH}" filter="url(#grain2)" opacity=".22" style="mix-blend-mode:overlay"/>
+    <path d="M-10 120C150 140 250 60 420 70S700 150 910 110" fill="none" stroke="#c8c0a8" stroke-width="7" opacity=".35"/>
+    <path d="M60 570C120 470 170 430 260 420S420 470 520 452S760 380 910 400" fill="none" stroke="#c8c0a8" stroke-width="5" opacity=".3"/>
+    <path d="M700 -10C690 120 720 260 690 380S710 520 700 570" fill="none" stroke="#e8e2cf" stroke-width="1.4" stroke-dasharray="9 5" opacity=".7"/>`;
+}
+
+// ── the plan's own symbols (2525D, simplified) ──────────────────────────────────────────────────────────────────
+function unit(p, X, Y, ss) {
+  const w = 46 * ss, h = 31 * ss, x0 = X - w / 2, y0 = Y - h / 2;
+  const st = `fill="#3fb0e6" stroke="#0b1620" stroke-width="1.5"${p.planned ? ' stroke-dasharray="5 3"' : ''}`;
+  let g = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" ${st}/>`;
+  const ln = 'stroke="#0b1620" stroke-width="1.4"';
+  if (p.kind === 'inf' || p.kind === 'hq') g += `<path d="M${f(x0)} ${f(y0)}L${f(x0 + w)} ${f(y0 + h)}M${f(x0 + w)} ${f(y0)}L${f(x0)} ${f(y0 + h)}" ${ln}/>`;
+  if (p.kind === 'arm') g += `<ellipse cx="${f(X)}" cy="${f(Y)}" rx="${f(w * 0.3)}" ry="${f(h * 0.24)}" fill="none" ${ln}/>`;
+  if (p.kind === 'mor') g += `<circle cx="${f(X)}" cy="${f(Y + h * 0.18)}" r="${f(3 * ss)}" fill="none" ${ln}/><path d="M${f(X)} ${f(Y + h * 0.08)}V${f(Y - h * 0.3)}M${f(X - 4 * ss)} ${f(Y - h * 0.16)}L${f(X)} ${f(Y - h * 0.32)}L${f(X + 4 * ss)} ${f(Y - h * 0.16)}" fill="none" ${ln}/>`;
+  if (p.kind === 'hq') g += `<path d="M${f(x0)} ${f(y0 + h)}V${f(y0 + h + 16 * ss)}" stroke="#0b1620" stroke-width="2"/>`;
+  const em = 'stroke="#0b1620" stroke-width="2"';
+  if (p.ech === 'coy') g += `<path d="M${f(X)} ${f(y0 - 3)}V${f(y0 - 11 * ss)}" ${em}/>`;
+  if (p.ech === 'bn') g += `<path d="M${f(X - 3)} ${f(y0 - 3)}V${f(y0 - 11 * ss)}M${f(X + 3)} ${f(y0 - 3)}V${f(y0 - 11 * ss)}" ${em}/>`;
+  if (p.ech === 'pl') g += [-6, 0, 6].map((d) => `<circle cx="${f(X + d * ss)}" cy="${f(y0 - 6 * ss)}" r="${f(2.1 * ss)}" fill="#0b1620"/>`).join('');
+  return { svg: `<g data-k="${p.k}">${g}</g>`, box: { x0, y0: y0 - 12 * ss, x1: x0 + w, y1: y0 + h + (p.kind === 'hq' ? 16 * ss : 0) } };
+}
+function atgm(X, Y, ss) {
+  const r = 14 * ss;
+  return { svg: `<g><circle cx="${f(X)}" cy="${f(Y)}" r="${f(r)}" fill="#3fb0e6" stroke="#0b1620" stroke-width="1.5"/><path d="M${f(X)} ${f(Y + r * 0.6)}V${f(Y - r * 0.6)}M${f(X - r * 0.35)} ${f(Y - r * 0.2)}L${f(X)} ${f(Y - r * 0.62)}L${f(X + r * 0.35)} ${f(Y - r * 0.2)}" fill="none" stroke="#0b1620" stroke-width="1.6"/></g>`, box: { x0: X - r, y0: Y - r, x1: X + r, y1: Y + r } };
+}
+
+// ── verdict pieces ──────────────────────────────────────────────────────────────────────────────────────────────
+const disc = (x, y, st, k, r = 9.5) => `<g data-k="${k}"><circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#14181d" fill-opacity=".92" stroke="${RGB[st]}" stroke-width="2.2"/><use href="#i-${st}" x="${f(x - r * 0.66)}" y="${f(y - r * 0.68)}" width="${f(r * 1.32)}" height="${f(r * 1.32)}"/></g>`;
+function tagBox(b, text, st, k, border = true) {
+  return `<g data-k="${k}"><rect x="${f(b.x0)}" y="${f(b.y0)}" width="${f(b.x1 - b.x0)}" height="${f(b.y1 - b.y0)}" rx="3" fill="#14181d" fill-opacity=".92"${border ? ` stroke="${RGB[st]}" stroke-opacity=".7"` : ''}/><text class="tg" x="${f(b.x0 + 6)}" y="${f((b.y0 + b.y1) / 2 + 4.2)}" fill="${TXT[st]}">${esc(text)}</text></g>`;
+}
+const leader = (a, b, st, k) => `<g data-k="${k}"><path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" stroke="#0b0d10" stroke-opacity=".85" stroke-width="3"/><path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" stroke="${RGB[st]}" stroke-width="1.2"/></g>`;
+function chip(b, st, text, k) {
+  return `<g data-k="${k}"><rect x="${f(b.x0)}" y="${f(b.y0)}" width="${f(b.x1 - b.x0)}" height="${f(b.y1 - b.y0)}" rx="${f((b.y1 - b.y0) / 2)}" fill="#14181d" fill-opacity=".94" stroke="${RGB[st]}" stroke-width="1.8"/><use href="#i-${st}" x="${f(b.x0 + 4)}" y="${f(b.y0 + 3)}" width="13" height="13"/>${text ? `<text class="tg" x="${f(b.x0 + 21)}" y="${f(b.y0 + 13.4)}" fill="#f1f3f6" style="font-weight:700;font-size:11.5px">${esc(text)}</text>` : ''}</g>`;
+}
+
+// ── the rows under each map (the dock's, simplified) ────────────────────────────────────────────────────────────
+function rowsFor(merged) {
+  const R = [{ k: 'a', st: 'fail', name: 'A Coy · Fd of fire', text: '3 of 9 points 300 m to 1.2 km out seen in the ±30° arc', at: 'a' }];
+  if (merged) {
+    R.push({ k: 'd m1', st: 'warn', name: 'D Coy → Sup 1 · in time by 22 min only', text: 'move 44 min; the En lead on Own FDL in 66 min', at: 'm1' });
+    R.push({ k: 'c', st: 'warn', name: 'C Coy · Dominated', text: 'higher Gr 600 m N, 14 m above the posn', at: 'c' });
+    R.push({ k: 'c m2', st: 'warn', name: 'C Coy → Sup 2 · in time by 26 min only', text: 'move 37 min; the En lead in 63 min', at: 'm2' });
+  } else {
+    R.push({ k: 'd', st: 'warn', name: 'D Coy · Moves in time', text: 'its Pl to Sup 1 is tight', at: 'd' });
+    R.push({ k: 'm1', st: 'warn', name: 'D Coy → Sup 1 · in time by 22 min only', text: 'move 44 min; the En lead on Own FDL in 66 min', at: 'm1' });
+    R.push({ k: 'c', st: 'warn', name: 'C Coy · Dominated', text: 'higher Gr 600 m N, 14 m above the posn', at: 'c' });
+    R.push({ k: 'm2', st: 'warn', name: 'C Coy → Sup 2 · in time by 26 min only', text: 'move 37 min; the En lead in 63 min', at: 'm2' });
+  }
+  const pass = MOVES.filter((m) => m.st === 'pass');
+  R.push({ k: pass.map((m) => m.k).join(' '), st: 'pass', name: `${pass.length} moves in time`, text: pass.map((m) => `${m.who} → ${m.to} ${m.min} min`).join(' · '), at: null });
+  return R;
+}
+
+// ── one map ─────────────────────────────────────────────────────────────────────────────────────────────────────
+function panel(opt, zoom, pid) {
+  const zin = zoom === 'in', s = zin ? 0.22 : 0.12, ss = zin ? 1 : 0.84;
+  const cx = 400, cy = 284;
+  const P = ([x, y]) => [cx + x * s, cy - y * s];
+  const merged = opt === 'today' ? false : PICK.merge === 'posn';
+  const words = zin || PICK.zoomOut === 'same';
+  const under = [], mid = [], top = [], defs = [];
+  const blocked = [];
+  const O = {};
+  // outlines, routes, symbols
+  for (const p of POSNS) { O[p.k] = outline(p, P, s); under.push(`<path data-k="${p.k}" class="ol${p.planned ? ' pl' : ''}" d="${poly(O[p.k], true)}"/>`); }
+  const RT = {};
+  for (const m of MOVES) {
+    const a = P(posnBy[m.from].at), b = P(m.dest ? posnBy[m.dest].at : m.destAt), c = ctrl(a, b, m.bend);
+    RT[m.k] = { a, b, c };
+    const col = opt === 'C' && m.st !== 'pass' ? ` style="stroke:${RGB[m.st]};stroke-width:2.6"` : '';
+    mid.push(`<path data-k="${m.k}" class="rt" d="${qD(a, c, b)}"${col}/>`);
+  }
+  const units = {};
+  for (const p of POSNS) { const [X, Y] = P(p.at), u = unit(p, X, Y, ss); units[p.k] = u.box; blocked.push(u.box); mid.push(u.svg); }
+  for (const q of ATGM) { const [X, Y] = P(q), u = atgm(X, Y, ss); blocked.push(u.box); mid.push(u.svg); }
+  const [TX, TY] = P(THREAT);
+  mid.push(`<g><circle cx="${f(TX)}" cy="${f(TY)}" r="13" fill="none" stroke="#e5484d" stroke-width="2.6"/><circle cx="${f(TX)}" cy="${f(TY)}" r="6" fill="none" stroke="#e5484d" stroke-width="2"/><path d="M${f(TX - 19)} ${f(TY)}H${f(TX + 19)}M${f(TX)} ${f(TY - 19)}V${f(TY + 19)}" stroke="#e5484d" stroke-width="2"/><text class="th" x="${f(TX)}" y="${f(TY + 34)}" text-anchor="middle">Threat</text></g>`);
+  blocked.push({ x0: TX - 22, y0: TY - 22, x1: TX + 30, y1: TY + 38 });
+
+  const posnMarks = POSNS.filter((p) => p.st === 'fail' || p.st === 'warn');
+  const late = MOVES.filter((m) => m.st !== 'pass');
+  const pass = MOVES.filter((m) => m.st === 'pass');
+  const planC = P([0, 0]);
+  const outer = (p) => { const [X, Y] = P(p.at); let ox = X - planC[0] + 0.001, oy = Y - planC[1]; const L = Math.hypot(ox, oy); ox /= L; oy /= L; let best = O[p.k][0], bv = -Infinity; for (const q of O[p.k]) { const v = (q[0] - X) * ox + (q[1] - Y) * oy; if (v > bv) { bv = v; best = q; } } return best; };
+  const movesOf = (p) => late.filter((m) => m.from === p.k);
+  const outOf = (q) => { const dx = q[0] - planC[0], dy = q[1] - planC[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
+  const posnText = (p) => {
+    if (!merged) return `${p.label} · ${p.check}`;
+    const mv = movesOf(p);
+    if (p.check === 'Moves in time' && mv.length) return `${p.label} → ${mv[0].to} · ${mv[0].spare}`;
+    return `${p.label} · ${p.check}${mv.length ? ` +${mv.length}` : ''}`;
+  };
+  const rows = rowsFor(merged);
+  let hint = '';
+
+  if (opt === 'today') {
+    // as built: a disc on the unit, a tag 60 m right of the outline; minutes mid-route; late moves' discs mid-route,
+    // the latest tagged 260 m right; nothing checks what is already there
+    for (const m of MOVES) { const r = RT[m.k], q = qAt(r.a, r.c, r.b, 0.5); top.push(`<text data-k="${m.k}" class="mn" x="${f(q[0])}" y="${f(q[1] + 4)}" text-anchor="middle" fill="${RGB[m.st]}">${m.min} min</text>`); }
+    for (const p of posnMarks) {
+      const [X, Y] = P(p.at), edge = Math.max(...O[p.k].map((q) => q[0])), tx = Math.max(edge, X) + 60 * s, t = `${p.label} · ${p.check}`;
+      const b = { x0: tx + 2, y0: Y - 10, x1: tx + 2 + tw(t) + 12, y1: Y + 10 };
+      top.push(leader([X, Y], [tx, Y], p.st, p.k), disc(X, Y, p.st, p.k), tagBox(b, t, p.st, p.k));
+    }
+    const latest = late.reduce((a, m) => (!a || parseInt(m.spare.replace(/\D+/g, ' ').trim(), 10) < parseInt(a.spare.replace(/\D+/g, ' ').trim(), 10) ? m : a), null);
+    for (const m of late) {
+      const r = RT[m.k], mx = (r.a[0] + r.b[0]) / 2, my = (r.a[1] + r.b[1]) / 2;
+      if (m === latest) { const t = `${m.who} → ${m.to} · ${m.spare}`, tx = mx + 260 * s, b = { x0: tx + 2, y0: my - 10, x1: tx + 2 + tw(t) + 12, y1: my + 10 }; top.push(leader([mx, my], [tx, my], m.st, m.k), disc(mx, my, m.st, m.k), tagBox(b, t, m.st, m.k)); }
+      else top.push(disc(mx, my, m.st, m.k));
+    }
+  } else if (opt === 'A') {
+    // one placer: discs on the outline's outer corner and chips at each late route's end first, then the tags worst
+    // first where they are free (a leader when moved away), anything with no room left to its row
+    const anchors = {};
+    for (const p of posnMarks) { const q = outer(p); anchors[p.k] = q; top.push(disc(q[0], q[1], p.st, p.k)); blocked.push({ x0: q[0] - 11, y0: q[1] - 11, x1: q[0] + 11, y1: q[1] + 11 }); }
+    for (const m of late) {
+      const r = RT[m.k], t = words ? (merged ? `${m.min} min` : `${m.min} min · ${m.spare}`) : '', w = t ? 27 + tw(t, 11.5, 700) : 22;
+      const b = placeBox(r.b[0], r.b[1], w, 20, blocked, [0, 14, 28, 44], outOf(r.b));
+      if (!b) continue;
+      blocked.push(b);
+      if (b.r > 14) top.push(leader(r.b, nearOnBox(r.b[0], r.b[1], b), m.st, m.k));
+      top.push(chip(b, m.st, t, m.k));
+    }
+    if (words) {
+      const order = posnMarks.slice().sort((u, v) => (u.st === 'fail' ? 0 : 1) - (v.st === 'fail' ? 0 : 1));
+      for (const p of order) {
+        const t = posnText(p), q = anchors[p.k], w = tw(t) + 12;
+        const b = placeBox(q[0], q[1], w, 20, blocked, [12, 30, 52, 78, 104], outOf(q));
+        if (!b) continue;
+        blocked.push(b);
+        if (b.r > 12) top.push(leader(q, nearOnBox(q[0], q[1], b), p.st, p.k));
+        top.push(tagBox(b, t, p.st, merged && p.check === 'Moves in time' ? `${p.k} ${movesOf(p)[0].k}` : p.k));
+      }
+      if (PICK.passMin === 'small') for (const m of pass) {
+        const r = RT[m.k], q = qAt(r.a, r.c, r.b, 0.5), t = `${m.min} min`, w = tw(t, 10.5, 600) + 6;
+        const b = placeBox(q[0], q[1], w, 14, blocked, [0, 8, 16]);
+        if (!b) continue;
+        blocked.push(b);
+        top.push(`<text data-k="${m.k}" class="mn" x="${f((b.x0 + b.x1) / 2)}" y="${f(b.y1 - 3)}" text-anchor="middle" fill="#cfe3f5" style="font-size:10.5px;font-weight:600">${t}</text>`);
+      }
+    } else hint = 'Zoomed out: marks only. Zoom in for the words, or hover a row.';
+  } else if (opt === 'B') {
+    // numbered pins: the row's number and icon on the item, nothing else on the map
+    let n = 0;
+    for (const row of rows) {
+      if (!row.at) continue;
+      n++;
+      row.pin = n;
+      const m = MOVES.find((x) => x.k === row.at), q = m ? RT[m.k].b : outer(posnBy[row.at]);
+      const w = 24 + tw(String(n), 11.5, 700);
+      const b = placeBox(q[0], q[1], w, 20, blocked, [0, 12, 24, 38], outOf(q));
+      if (!b) continue;
+      blocked.push(b);
+      if (b.r > 12) top.push(leader(q, nearOnBox(q[0], q[1], b), row.st, row.k));
+      top.push(`<g data-k="${row.k}"><rect x="${f(b.x0)}" y="${f(b.y0)}" width="${f(w)}" height="20" rx="10" fill="#14181d" fill-opacity=".95" stroke="${RGB[row.st]}" stroke-width="2"/><use href="#i-${row.st}" x="${f(b.x0 + 4)}" y="${f(b.y0 + 3.5)}" width="13" height="13"/><text x="${f(b.x0 + 19)}" y="${f(b.y0 + 14.2)}" fill="#f1f3f6" style="font:700 11.5px var(--font)">${n}</text></g>`);
+    }
+  } else if (opt === 'C') {
+    // on the line: a posn's verdict along its outline's outer edge, a move's along its route; the line is drawn in the
+    // verdict colour; the text slides along its line to clear a symbol, shortened or left out when the line is short
+    const placed = [];
+    for (const p of posnMarks) {
+      const [X, Y] = P(p.at), hb = p.half[1] * s, onlyMove = merged && p.check === 'Moves in time' && movesOf(p).length;
+      const t = `${p.label}: ${p.check}`, w = tw(t, 12, 700);
+      const north = Y < planC[1];
+      let side = null, sel = null;
+      for (const sd of north ? ['top', 'bot'] : ['bot', 'top']) {
+        const pts = O[p.k].filter((q) => (sd === 'top' ? q[1] < Y - 0.62 * hb : q[1] > Y + 0.62 * hb)).sort((u, v) => u[0] - v[0]);
+        if (pts.length < 2) continue;
+        const ey = pts.reduce((a2, q) => a2 + q[1], 0) / pts.length, mx = (pts[0][0] + pts[pts.length - 1][0]) / 2;
+        const box = { x0: mx - w / 2, x1: mx + w / 2, y0: sd === 'top' ? ey - 19 : ey + 1, y1: sd === 'top' ? ey - 1 : ey + 19 };
+        if (!sel) { side = sd; sel = pts; }
+        if (!hit(box, blocked.filter((o) => o !== units[p.k]).concat(placed), 1)) { side = sd; sel = pts; placed.push(box); break; }
+      }
+      if (!sel) continue;
+      under.push(`<path data-k="${p.k}" d="${poly(sel)}" fill="none" stroke="${RGB[p.st]}" stroke-width="3.4" stroke-linecap="round"/>`);
+      if (!words || onlyMove) continue;
+      // run the edge on along its ends so the words fit
+      const L = sel.slice(1).reduce((a2, q, i) => a2 + Math.hypot(q[0] - sel[i][0], q[1] - sel[i][1]), 0), ext = Math.max(0, (w - L) / 2 + 10);
+      const p0 = sel[0], p1 = sel[1], pn = sel[sel.length - 1], pm = sel[sel.length - 2];
+      const u0 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]) || 1, un = Math.hypot(pn[0] - pm[0], pn[1] - pm[1]) || 1;
+      const ePts = [[p0[0] + ((p0[0] - p1[0]) / u0) * ext, p0[1] + ((p0[1] - p1[1]) / u0) * ext], ...sel, [pn[0] + ((pn[0] - pm[0]) / un) * ext, pn[1] + ((pn[1] - pm[1]) / un) * ext]];
+      const id = `${pid}-e-${p.k}`;
+      defs.push(`<path id="${id}" d="${poly(ePts)}"/>`);
+      top.push(`<text data-k="${p.k}" class="lt" fill="${TXT[p.st]}" dy="${side === 'top' ? -6 : 15}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(t)}</textPath></text>`);
+    }
+    const onRoute = (m, texts, cls, color) => {
+      let { a, c, b } = RT[m.k];
+      if (a[0] > b[0]) [a, b] = [b, a];
+      const len = qLen(a, c, b);
+      for (const t of texts) {
+        const w = tw(t, cls === 'sm' ? 10.5 : 12, cls === 'sm' ? 600 : 700);
+        if (w + 12 > len) continue;
+        for (const fr of [0.5, 0.4, 0.6, 0.32, 0.68]) {
+          const lo = Math.max(fr, (w / 2 + 4) / len), hi = Math.min(lo, 1 - (w / 2 + 4) / len), t0 = Math.min(Math.max(fr, lo), hi);
+          const q = qAt(a, c, b, t0), d = qTan(a, c, b, t0), th = Math.atan2(d[1], d[0]);
+          const hx = Math.abs(Math.cos(th)) * w / 2 + Math.abs(Math.sin(th)) * 8, hy = Math.abs(Math.sin(th)) * w / 2 + Math.abs(Math.cos(th)) * 8;
+          const box = { x0: q[0] - hx, y0: q[1] - hy, x1: q[0] + hx, y1: q[1] + hy };
+          if (hit(box, blocked.concat(placed), 0)) continue;
+          placed.push(box);
+          const id = `${pid}-r-${m.k}`;
+          defs.push(`<path id="${id}" d="${qD(a, c, b)}"/>`);
+          top.push(`<text data-k="${m.k}" class="lt${cls === 'sm' ? ' sm' : ''}" fill="${color}" dominant-baseline="central"><textPath href="#${id}" startOffset="${(t0 * 100).toFixed(1)}%" text-anchor="middle">${esc(t)}</textPath></text>`);
+          return;
+        }
+      }
+    };
+    if (words) {
+      for (const m of late) onRoute(m, [`${m.who} → ${m.to} · ${m.min} min · ${m.spare}`, `${m.min} min · ${m.spare.replace(' only', '')}`, `${m.min} min, ${m.spare.replace(/\D+/g, '')} spare`, `${m.min} min`], '', TXT[m.st]);
+      if (PICK.passMin === 'small') for (const m of pass) onRoute(m, [`${m.min} min`], 'sm', '#cfe3f5');
+    } else hint = 'Zoomed out: the coloured lines only. Zoom in for the words, or hover a row.';
+  }
+
+  const svg = `<svg class="map" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${esc(TITLE[opt])}: sample plan">
+    <defs>${defs.join('')}</defs>${ground()}<g>${under.join('')}</g><g>${mid.join('')}</g><g>${top.join('')}</g>
+    ${hint ? `<text class="hint" x="16" y="${VH - 16}">${esc(hint)}</text>` : ''}</svg>`;
+  const rowsHtml = rows.map((r) => `<div class="row ${r.st}" data-k="${r.k}">${opt === 'B' && r.pin ? `<span class="pin ${r.st}">${icon(r.st)}${r.pin}</span>` : icon(r.st)}<span class="n">${esc(r.name)}</span><span class="x">${esc(r.text)}</span></div>`).join('');
+  const isPick = opt === PICK.opt;
+  return `<figure class="pnl${isPick ? ' picked' : ''}"><figcaption><b>${esc(TITLE[opt])}</b>${opt === 'A' ? '<span class="rec">Recommended</span>' : ''}${isPick ? '<span class="rec" style="background:#f1f3f6">Your pick</span>' : ''}<span class="sub">${esc(SUB[opt])}</span></figcaption>${svg}<div class="rows">${rowsHtml}</div></figure>`;
+}
+const TITLE = { today: 'Today', A: 'A · One placer', B: 'B · Numbered pins', C: 'C · On the line' };
+const SUB = {
+  today: 'as the tab draws it now',
+  A: 'tags kept apart, discs off the symbols, a chip at a late move\'s end',
+  B: 'a number on the map, the words in the dock',
+  C: 'words written along the edge or route they judge',
+};
+
+// ── page ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const stages = document.getElementById('stages');
+function render() {
+  stages.className = `stages${V.view === 'cmp' ? ' cmp' : ''}`;
+  stages.innerHTML = V.view === 'cmp' ? ['today', 'A', 'B', 'C'].map((o) => panel(o, V.zoom, `p${o}`)).join('') : panel(V.one, V.zoom, `p1${V.one}`);
+  for (const box of document.querySelectorAll('[data-ctl]')) for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(V[box.dataset.ctl] === b.dataset.v));
+  document.querySelector('[data-ctl="one"]').querySelectorAll('button').forEach((b) => { b.disabled = V.view === 'cmp'; });
+  for (const box of document.querySelectorAll('[data-pick]')) for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(PICK[box.dataset.pick] === b.dataset.v));
+  document.getElementById('pickOut').textContent = `Picks: ${JSON.stringify(PICK)}`;
+}
+function light(fig, keys) {
+  fig.querySelectorAll('.lit').forEach((x) => x.classList.remove('lit'));
+  if (!keys) return;
+  fig.querySelectorAll('[data-k]').forEach((x) => { if (x.dataset.k.split(' ').some((k) => keys.includes(k))) x.classList.add('lit'); });
+}
+stages.addEventListener('pointerover', (e) => {
+  const fig = e.target.closest('.pnl');
+  if (!fig) return;
+  const el = e.target.closest('[data-k]');
+  light(fig, el ? el.dataset.k.split(' ') : null);
+});
+stages.addEventListener('pointerleave', () => stages.querySelectorAll('.lit').forEach((x) => x.classList.remove('lit')));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  const ctl = b.parentElement.dataset.ctl, pick = b.parentElement.dataset.pick;
+  if (ctl) V[ctl] = b.dataset.v;
+  if (pick) {
+    PICK[pick] = b.dataset.v;
+    window.PICKS = PICK;
+    try { localStorage.setItem('pb-label-options-picks', JSON.stringify(PICK)); } catch { /* private mode */ }
+  }
+  if (ctl || pick) render();
+});
+document.getElementById('copyPick').addEventListener('click', async () => {
+  const msg = document.getElementById('copyMsg');
+  try { await navigator.clipboard.writeText(JSON.stringify(PICK)); msg.textContent = 'Copied'; } catch { msg.textContent = 'Copy refused: select the line to the left'; }
+});
+render();
+</script>
+</body>
+</html>

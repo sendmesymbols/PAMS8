@@ -167,5 +167,45 @@ check('declutter keeps the lower rank, drops overlaps and blocked', JSON.stringi
   check('declutter names a feature once (key)', kept.map((t) => t.x).join() === '0,900', kept.map((t) => t.n).join());
 }
 
+// ── the plan's own labels (the user's pick A, 5 Dec 2026) ─────────────────────────────────────────────────────────
+{
+  // the placer: free on the anchor ring first; then outward first; null when nothing is free; kept on the screen
+  const b0 = M.placeLabel(100, 100, 40, 20, [], [0, 14], null);
+  check('placeLabel: centred on the anchor when free', b0 && b0.r === 0 && b0.x0 === 80 && b0.y0 === 90, JSON.stringify(b0));
+  const blockAll = [{ x0: 90, y0: 92, x1: 110, y1: 108 }];
+  const right = M.placeLabel(100, 100, 40, 20, blockAll, [0, 14, 30], { x: 1, y: 0 });
+  check('placeLabel: blocked on the anchor, the outer side first (right)', right && right.r > 0 && right.x0 >= 100, JSON.stringify(right));
+  const left = M.placeLabel(100, 100, 40, 20, blockAll, [0, 14, 30], { x: -1, y: 0 });
+  check('placeLabel: away from the plan the other way (left)', left && left.x1 <= 100, JSON.stringify(left));
+  const up = M.placeLabel(100, 100, 40, 20, blockAll, [0, 14, 30], { x: 0, y: -1 });
+  check('placeLabel: outward up the screen (y down)', up && up.y1 <= 100, JSON.stringify(up));
+  check('placeLabel: no room is null (the dock lists it)', M.placeLabel(100, 100, 40, 20, [{ x0: -1000, y0: -1000, x1: 1000, y1: 1000 }], [0, 14, 30], null) === null);
+  const edge = M.placeLabel(8, 100, 40, 20, [], [0, 14], { x: -1, y: 0 }, { w: 400, h: 300 });
+  check('placeLabel: kept inside the screen', edge && edge.x0 >= 4, JSON.stringify(edge));
+  check('edgePoint: a leader meets the box at its nearest point', JSON.stringify(M.edgePoint(0, 0, { x0: 10, y0: -5, x1: 50, y1: 5 })) === '{"x":10,"y":0}');
+  // the disc on the outline's outer corner, away from the plan's middle
+  const sq = [P(-100, -100), P(100, -100), P(100, 100), P(-100, 100)];
+  const oc = M.outerCorner(sq, P(0, 0), P(-1000, -1000));
+  check('outerCorner: the corner farthest from the plan\'s middle', oc.x === 100 && oc.y === 100, JSON.stringify(oc));
+  check('outerCorner: no outline, the middle', JSON.stringify(M.outerCorner([], P(5, 6), P(0, 0))) === '{"x":5,"y":6}');
+  // words or marks only
+  check('wordsFit: posns 60 px apart show words at 44', M.wordsFit([P(0, 0), P(60, 0), P(0, 60)], 44));
+  check('wordsFit: posns 30 px apart are zoomed out', !M.wordsFit([P(0, 0), P(30, 0), P(0, 30), P(30, 30)], 44));
+  check('wordsFit: one posn shows words', M.wordsFit([P(0, 0)], 44));
+  // one tag a posn
+  const ck = [{ name: 'Dominating Gr', st: 'warn' }, { name: 'Moves in time', st: 'fail' }, { name: 'Frontage', st: 'pass' }];
+  const mv = [{ id: 'cpen-main', to: 'C Pen posn', st: 'fail', spare: '6 min late' }];
+  const t1 = M.posnTag('Res Coy', ck, mv, true);
+  check('posnTag: the late move leads (fail before warn), +1 for the warn', t1?.text === 'Res Coy → C Pen posn · 6 min late +1' && t1.st === 'fail' && t1.n === 2 && t1.moves.join() === 'cpen-main', JSON.stringify(t1));
+  const t2 = M.posnTag('Res Coy', ck, [], true);
+  check('posnTag: no move drawn, Moves in time stands for itself', t2?.text === 'Res Coy · Moves in time +1' && t2.st === 'fail', JSON.stringify(t2));
+  const t3 = M.posnTag('A Coy', [{ name: 'Dominating Gr', st: 'warn' }, { name: 'Gr', st: 'warn' }], [], true);
+  check('posnTag: same verdict, the first check leads', t3?.text === 'A Coy · Dominating Gr +1', JSON.stringify(t3));
+  check('posnTag: nothing fails or warns, no tag', M.posnTag('B Coy', [{ name: 'Gr', st: 'pass' }], [], true) === null);
+  const t4 = M.posnTag('Res Coy', ck, mv, false);
+  check('posnTag each apart: the worst check alone, the move on its chip', t4?.text === 'Res Coy · Moves in time' && t4.n === 1 && !t4.moves.length, JSON.stringify(t4));
+}
+
+
 console.log(`\n${n - fails}/${n} pass${fails ? `, ${fails} FAIL` : ''}`);
 process.exit(fails ? 1 : 0);

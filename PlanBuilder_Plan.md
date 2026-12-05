@@ -1531,7 +1531,7 @@ user's picks `{ keys: 'gg', move: 'dim', obs: 'green', rows: 'dock', start: 'tas
 
 - **Keys as the Ground Guide's Extended View**: Shift+1 Fire, Shift+2 Key Gr, Shift+3 Apchs, Shift+6 Obs, Shift+7 Rds,
   Shift+8 Flanks; **X** one side's approaches at a time (a defence: the En onto Own / Own moves and ways onto the En;
-  an attack: Own onto the Obj / the En C Attk ways); **Q** the tags; **`** every group for now. Only while a defence or
+  an attack: Own onto the Obj / the En C Attk ways); **Q** the words (below); **`** every group for now. Only while a defence or
   an attack is placed with the terrain (else the key notice says why). With the groups on, the old approach bands and
   the En C Attk lines are the Apchs group's (not drawn twice).
 - **Two speeds**: while the mouse moves the ground lines dim to 35 % (own layer `ms-plan-builder-map`, under the plan's);
@@ -1540,10 +1540,10 @@ user's picks `{ keys: 'gg', move: 'dim', obs: 'green', rows: 'dock', start: 'tas
 - **Shown at first by task**: a defence Apchs + Obs, an attack Apchs + Obs + Rds; kept while the task stays the same.
 - **Verdicts on the map and as dock rows**: the dock's **On the map** column (a chip a group with its worst verdict and
   its rows in the tip; X, Q, ` chips); the groups' fails, warns and checks not done as ledger rows after the plan's own
-  (at most six; past the room they are counted "map rows on the chips' tips"); hovering a row lights its item.
+  (at most six); hovering a row lights its item.
   Crossings of one kind and one verdict on one way are one row ("3 × Br Cl not recorded on A1 main", each distance
-  given, all lit together). The map rows give way before the dock grows past 40 % (the worst stays): a taller dock
-  hides the plan the groups are drawn round.
+  given, all lit together). Rows past the dock's room go to its next page (6 Dec 2026; they gave way, counted, before
+  the dock grew past 40 % until then).
 - **Tags kept few**: a crossing the sheet does not name gets no tag (its square says it); a feature in two pieces is
   named once; tags never sit on the dock or the plan's own labels.
 - **Rules, no new figures** (`PlanMapGroups.ts`, pure, plan metres): reach = Approaches covered's (a Bn plan
@@ -1557,4 +1557,61 @@ user's picks `{ keys: 'gg', move: 'dim', obs: 'green', rows: 'dock', start: 'tas
 - Data: the probe's features / lines (heights, water, crossings), the road network (`MovementGuideProbe.roadEdges`), the
   class grid along each way, the symbols on the map (VG / IG, Bdys, obstacles by `IpbDoctrine manMade.symbols`, Own units).
 - Not proposed (deferred with the wider En picture): the En weapon reach and strong / weak sectors from his symbols.
-- Checks: `node tools/planbuilder-test/mapgroups.mjs` (56).
+- Checks: `node tools/planbuilder-test/mapgroups.mjs` (73).
+
+### The plan's own labels (5 Dec 2026)
+
+The user found the plan's own map labels messy (a verdict disc on each unit symbol, tags a fixed 60 m / 260 m right of
+the posn with no collision check, every move's minutes mid-route). Mockup `plan-builder-label-options.html` (Today, A
+one placer, B numbered pins, C text along the line); the user's picks `{ opt: 'A', merge: 'posn', passMin: 'none',
+zoomOut: 'marks' }` and "one button with shortcut key to show / hide these labels":
+
+- **Discs on the outline's outer corner** (`PlanMapGroups.outerCorner`: the outline's point farthest out along the line
+  from the plan's middle through the posn's), never on the unit symbol; just beside it when a symbol sits there.
+- **One tag a posn** (`posnTag`, `planBuilder.map.labels.merge` 'posn'): its worst issue in words and " +N" for the
+  others; its late moves are among the issues ("D Coy → C Pen posn · in time by 36 min only"), its Moves in time check
+  stands for itself only when no move of its is drawn late. 'each': its worst check alone, the moves' words on their chips.
+- **One placer** (`placeLabel`, screen px): the discs, then each late move's chip at its route's end (icon + "47 min";
+  the icon alone when the minutes find no room, never lost), then the tags worst first, each tried ring by ring on the
+  plan's outer side first, clear of the dock, the ghost's unit symbols, the posns' own labels, the threat marker and each
+  other; a leader when moved away; a tag with no room is left out (the dock lists every verdict). The map groups' tags
+  keep off the boxes it took. Placed again when the view comes to rest after a zoom or pan, and when the dock folds.
+- **Moves in time**: the dashed route alone (`passMin` 'none'; 'small': small minutes where they fit). The Check step's
+  Show the routes still writes every route's minutes.
+- **Zoomed out, marks only** (`zoomOut` 'marks'): the posns' middles closer on the screen than `wordsMinGapPx` (44 px,
+  about one unit symbol, the median of each one's nearest) keep the discs and chips and drop the words.
+- **Labels on / off**: **Q** while placing any plan (not only where the map groups are), the **Labels Q** button in the
+  dock's head and the On the map chip (was Tags), and Hide / Show the labels in Check my plan and the Check step. Off:
+  the marks stay; the tags, the chips' minutes and the map groups' tags go. Not kept between sessions.
+- Labels are pictures (one look in 2D and 3D: the dock's dark box edged in the verdict colour), measured in the same font.
+- Check my plan lays its verdicts out with the same placer (a disc on each posn's outer corner, one tag a posn; an
+  attack group's on its Obj's outer corner).
+- Checks: `mapgroups.mjs` adds the placer (on the anchor, outward first either side, no room, inside the screen), the
+  outer corner, words or marks, and the posn tag (move leads, Moves in time alone, +N, each apart).
+
+### The dock at a fixed height, paged (6 Dec 2026)
+
+The user: "reduce the height of the bottom div which shows results ... Fix its size, it jumps back and forth in size as
+content grows and shrinks ... make use of next page content technique used in GroundGuide ... height can also be
+copied from Ground Guide". Built (`PlanBuildTab._dockCard`, `_fitDock`, `_pageDock`; Widgets.css `.pb-card`):
+
+- **One height whatever it holds**: the Ground Guide Detail's stops and formula (`HEIGHT_STOPS`, `_px`) on the map's
+  height: a share plus 40 px, never under 320 px (the dock's head and keys are about 100 px; the Detail's 480 px floor
+  would leave it as tall as before), never past the map. `planBuilder.dock.height` picks the stop, the lowest (0.4) by
+  default: 391 px in an 876 px map, where it grew to 55 % (about 480 px) before. The **grip** on its top edge (the
+  Detail's) snaps to 40 / 50 / 60 %; Up / Down on it step; kept in the setting. Folded (▾) it is as tall as its head,
+  chips and keys. It no longer tightens, hides rows or grows.
+- **Pages, as the Detail's band**: every fail and warn (was the worst three and "N more in the Check step") and the
+  map groups' rows, what was not checked and the task's line run down columns 262-560 px wide (`DOCK_COL_MIN` /
+  `DOCK_COL_MAX`, the Detail's) in their order, a hairline between; shared out over the width when they fit one page
+  (`_spreadDock`, the Detail's `balanceColumns`), else first fit with the columns past the width making the next page,
+  a last page with room shared out again. A row taller than the band tightens (two lines, then one) and is cut past
+  that, its lines' whole text on hover. Turned by **L** / **Shift+L** while placing (taken then, so it never starts a
+  lasso), the **wheel** over the dock, or **‹ ›** with the dots and "Page 1 of 2" at the key row's end; pages wrap; a
+  fade on the band's edge while more follow. A reading where the plan rests anew opens on page 1 (the worst row leads);
+  the same reading drawn again (a group switched, tiles come in) keeps the page shown.
+- **The chips stay put**: the Ground, the Layouts and the On the map columns sit at the right on every page, their
+  widths a share of the dock (`cqi`, so the ledger keeps two columns from about 1100 px), the layout grid two to a row
+  at the narrowest; a section taller than the band tightens its notes as before.
+- Checked in the app (1152 × 876, 2D, Lahore, Bn Def): 391 px through new readings of 5 to 9 rows, L / Shift+L, ‹ ›
+  and the wheel, the fold (269 px) and back, the grip 391 / 479 / 567 px. Not looked at in 3D or on a wide screen.

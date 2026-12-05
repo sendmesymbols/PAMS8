@@ -37,7 +37,7 @@ import nightMarchDoctrine from '../../Data/NightMarchDoctrine.json';
 import { nmRulesFrom } from '../NightMarch/NightMarchRead';
 import ocokaDoctrine from '../../Data/OcokaDoctrine.json';
 import { doctrineAt, resolveRange, validateRecipe, validateFamilies, type Recipe, type DoctrineSet } from './PlanRecipes';
-import { clipLine, readMapGroups, startGroups, startWhose, groupState, declutterTags, MAP_GROUPS, GROUP_OF_DIGIT, GROUP_SHORT, type MapGroupId, type Whose, type MapGroupsRead, type MapInput, type MgFigs, type MgHigh, type MgItem, type MgApch, type MgCrossing, type MgPosn, type GroupSt } from './PlanMapGroups';
+import { clipLine, readMapGroups, startGroups, startWhose, groupState, declutterTags, placeLabel, edgePoint, outerCorner, outward, posnTag, wordsFit, type Box, MAP_GROUPS, GROUP_OF_DIGIT, GROUP_SHORT, type MapGroupId, type Whose, type MapGroupsRead, type MapInput, type MgFigs, type MgHigh, type MgItem, type MgApch, type MgCrossing, type MgPosn, type GroupSt } from './PlanMapGroups';
 import ipbDoctrine from '../../Data/IpbDoctrine.json';
 import { solveRecipe, toPlanDocument, planText, detailLines, type SolveResult, type CheckState, type SlotResult, type Check, type XY, type EvAt } from './PlanSolve';
 import { aheadWhy, BASIS_WORD, belowWhy, coverText, differs, evidenceLines, evidenceOf, fittedAgainst, rankWhy } from './PlanEvidence';
@@ -83,6 +83,7 @@ import { szRows } from './PlanSz';
 import { ctpsOverride, isCtpsLayout } from './PlanCtps';
 import type { PlanEntry, PlacementHooks, PlacementEnd, DrawnRead } from './DeploymentBuilderEngine';
 import * as webMercatorUtils from '@arcgis/core/geometry/support/webMercatorUtils';
+import * as reactiveUtils from '@arcgis/core/core/reactiveUtils';
 import { GeoTools } from '../../Support/GeoTools';
 import { getSetting, setSetting } from '../../Support/SettingsBus';
 
@@ -303,8 +304,46 @@ const ledgerRow = (c: Check & { name: string }, open: boolean): string => {
   const fix = d.fix?.length ? `<span class="k">Fix</span><div class="v"><ol>${d.fix.slice(0, 2).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span></li>`).join('')}</ol>${d.fix.length > 2 ? `<span class="more">${d.fix.length - 2} more in the Check step</span>` : ''}</div>` : '';
   return `<div class="pb-c-lr">${head}<div class="pb-c-open">${body}${why || fix ? `<div class="pb-c-wf">${why}${fix}</div>` : ''}</div></div>`;
 };
-/** The dock's count of the rows it does not show: "2 more fails and warns in the Check step". */
-const moreWord = (n: number) => `${n} more fail${n > 1 ? 's and warns' : ' or warn'} in the Check step`;
+/**
+ * The dock's height (the user, 6 Dec 2026: "fix its size, it jumps back and forth in size as content grows and shrinks
+ * ... height can also be copied from Ground Guide"): the Ground Guide Detail's stops and formula (GroundGuideDetail
+ * HEIGHT_STOPS, _px): a share of the map's height plus DOCK_EXTRA_PX, never under DOCK_MIN_PX (the dock's head and key
+ * row are about 100 px, the Detail's chrome 220: its 480 would leave the dock as tall as before), never past the map.
+ * planBuilder.dock.height picks the stop (the lowest, 0.4, by default: the user asked for it shorter); the grip on the
+ * dock's top edge snaps to the others.
+ */
+const DOCK_STOPS = [0.4, 0.5, 0.6] as const;
+const DOCK_EXTRA_PX = 40;
+const DOCK_MIN_PX = 320;
+/** The ledger's columns, as the Ground Guide Detail's band lays its tiles (COL_MIN / COL_MAX): a hairline between two. */
+const DOCK_COL_MIN = 262;
+const DOCK_COL_MAX = 560;
+const DOCK_COL_GAP = 1;
+/**
+ * Split heights `h` (in order) into `n` columns so the tallest is as short as it can be (GroundGuideDetail's
+ * balanceColumns, `gap` between two tiles of a column). The index each column starts at, and that tallest height.
+ */
+function balanceDock(h: number[], n: number, gap: number): { starts: number[]; max: number } {
+  const k = h.length;
+  const pre = [0];
+  for (const x of h) pre.push(pre[pre.length - 1] + x);
+  const colH = (a: number, b: number) => pre[b] - pre[a] + gap * (b - a - 1);
+  const best: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(k + 1).fill(Infinity));
+  const cut: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(k + 1).fill(0));
+  for (let i = 1; i <= k; i++) best[1][i] = colH(0, i);
+  for (let j = 2; j <= n; j++) {
+    for (let i = j; i <= k; i++) {
+      for (let s = j - 1; s < i; s++) {
+        const m = Math.max(best[j - 1][s], colH(s, i));
+        if (m < best[j][i]) { best[j][i] = m; cut[j][i] = s; }
+      }
+    }
+  }
+  const starts: number[] = [];
+  let i = k;
+  for (let j = n; j >= 1; j--) { const s = j === 1 ? 0 : cut[j][i]; starts.unshift(s); i = s; }
+  return { starts, max: best[n][k] };
+}
 const fmtM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`);
 /** A fit move in words: out of NO-GO, or up to higher ground. */
 const slideWord = (s: { label: string; distM: number; why?: string; riseM?: number }) => (s.why === 'high' ? `${esc(s.label)} up ${fmtM(s.distM)} to ground ${s.riseM} m higher` : `${esc(s.label)} slid ${fmtM(s.distM)} out of NO-GO`);
@@ -424,23 +463,46 @@ function lightGraphics(it: MgItem, W: (p: XY) => XY): Graphic[] {
 const TEXT_RGB: Record<CheckState, [number, number, number]> = { pass: [116, 220, 163], warn: [255, 180, 107], fail: [255, 138, 141], unchecked: [195, 203, 211] };
 const markerUrl: Partial<Record<CheckState, string>> = {};
 /**
- * A verdict on the map (the user's pick M2 of plan-builder-card-options.html): the card's icon on a dark disc ringed in
- * the verdict's colour at `at`, so the shape says Fail or Warn without the colour; with a `tag`, a short label at `tagAt`
- * (outside the posn's outline) joined to it by a leader. World points (Web Mercator).
+ * A verdict's disc (the user's pick M2 of plan-builder-card-options.html): the card's icon on a dark disc ringed in the
+ * verdict's colour, so the shape says Fail or Warn without the colour. Laid out with the tags by _drawLabels.
  */
-function verdictMarks(at: XY, st: CheckState, tag: string | null, tagAt: XY, kind: string): Graphic[] {
-  const url = (markerUrl[st] ??= Utils.svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#14181d" fill-opacity="0.92" stroke="rgb(${RGB[st].join(',')})" stroke-width="2.5"/><g transform="translate(8 7.6)">${ICON_BODY[st]}</g></svg>`));
-  const p = new Point({ x: at.x, y: at.y, spatialReference: MERC });
-  const out: Graphic[] = [];
-  if (tag) {
-    const line = new Polyline({ paths: [[[at.x, at.y], [tagAt.x, tagAt.y]]], spatialReference: MERC });
-    out.push(new Graphic({ geometry: line, symbol: new SimpleLineSymbol({ color: [11, 13, 16, 0.85], width: 3 }), attributes: { kind } }));
-    out.push(new Graphic({ geometry: line, symbol: new SimpleLineSymbol({ color: [...RGB[st], 0.95] as any, width: 1.2 }), attributes: { kind } }));
-  }
-  out.push(new Graphic({ geometry: p, symbol: new PictureMarkerSymbol({ url, width: 18, height: 18 }), attributes: { kind } }));
-  if (tag) out.push(new Graphic({ geometry: new Point({ x: tagAt.x, y: tagAt.y, spatialReference: MERC }), symbol: new TextSymbol({ text: ` ${tag} `, color: TEXT_RGB[st] as any, haloColor: [20, 24, 29], haloSize: 1, backgroundColor: [20, 24, 29, 0.92], borderLineColor: [...RGB[st], 0.7] as any, borderLineSize: 1, horizontalAlignment: 'left', verticalAlignment: 'middle', xoffset: 2, font: { size: 9, weight: 'bold' } }), attributes: { kind } }));
-  return out;
+const discUrl = (st: CheckState): string => (markerUrl[st] ??= Utils.svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#14181d" fill-opacity="0.92" stroke="rgb(${RGB[st].join(',')})" stroke-width="2.5"/><g transform="translate(8 7.6)">${ICON_BODY[st]}</g></svg>`));
+/** The plan's labels as pictures (one look in 2D and 3D), measured in the same font (planBuilder.map.labels; the user's pick A, 5 Dec 2026). */
+const LABEL_FONT_PX = 12;
+const LABEL_FAMILY = `'Segoe UI', system-ui, Arial, sans-serif`;
+let labelCtx: CanvasRenderingContext2D | null | undefined;
+const textPx = (t: string): number => {
+  if (labelCtx === undefined) labelCtx = document.createElement('canvas').getContext('2d');
+  if (!labelCtx) return Math.ceil(t.length * 6.8);
+  labelCtx.font = `700 ${LABEL_FONT_PX}px ${LABEL_FAMILY}`;
+  return Math.ceil(labelCtx.measureText(t).width);
+};
+const xmlEsc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const labelUrls = new Map<string, string>();
+const rgba = (c: number[], a = 1) => `rgba(${c.join(',')},${a})`;
+const svgText = (x: number, h: number, fill: string, text: string) => `<text x="${x}" y="${(h / 2 + LABEL_FONT_PX * 0.36).toFixed(1)}" fill="${fill}" font-family="${LABEL_FAMILY}" font-size="${LABEL_FONT_PX}" font-weight="700">${xmlEsc(text)}</text>`;
+/** A posn's tag: its words on a dark box edged in the verdict's colour (the dock's look); w × h px. */
+function tagUrl(text: string, st: CheckState, w: number, h: number): string {
+  const key = `t|${st}|${w}|${h}|${text}`;
+  let u = labelUrls.get(key);
+  if (!u) labelUrls.set(key, (u = Utils.svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="#14181d" fill-opacity="0.94" stroke="${rgba(RGB[st], 0.8)}"/>${svgText(7, h, rgba(TEXT_RGB[st]), text)}</svg>`)));
+  return u;
 }
+/** A late move's chip at its route's end: the verdict's icon and its minutes ("44 min"), or the icon alone; w × h px. */
+function chipUrl(text: string, st: CheckState, w: number, h: number): string {
+  const key = `c|${st}|${w}|${h}|${text}`;
+  let u = labelUrls.get(key);
+  if (!u) labelUrls.set(key, (u = Utils.svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${(h - 2) / 2}" fill="#14181d" fill-opacity="0.95" stroke="${rgba(RGB[st])}" stroke-width="2"/><g transform="translate(${text ? 4 : (w - 14) / 2} ${(h - 14) / 2}) scale(0.875)">${ICON_BODY[st]}</g>${text ? svgText(21, h, '#f1f3f6', text) : ''}</svg>`)));
+  return u;
+}
+/**
+ * A verdict for the placer (world points): a posn's disc on its outline's outer corner with the posn's one tag, or a late
+ * move's chip at its route's end (a tag of its own only when no posn names it). `rank` orders them, fails first.
+ */
+interface LabelMark { key: string; kind: 'disc' | 'chip'; st: CheckState; at: XY; tag: string | null; chip: string; rank: number }
+/** What the placer lays out: the marks, the plan's middle (the labels go away from it), the posns' middles, the unit symbols, small minutes for moves in time. */
+interface LabelSpec { kind: 'status' | 'check'; marks: LabelMark[]; mid: XY; posns: XY[]; icons: XY[]; small: { at: XY; text: string }[] }
+const TAG_H = 19, CHIP_H = 20, DISC_PX = 24;
 /** Copy as Text for a crossing: the timeline from H, the bridge sites, his observers outside the bridgehead. */
 const crossLines = (c: NonNullable<FittedLayout['fit']['crossing']>): string[] => [
   ...c.times.map((t) => `  ${hClock(t.atMin).padEnd(10)} ${t.label}`),
@@ -589,8 +651,17 @@ export class PlanBuildTab {
   private _groupsTask = '';
   /** X: whose approaches show, the En's onto Own or Own onto the En (one side at a time, the user's pick). */
   private _whose: Whose = 'en';
-  /** Q: the tags on the map (the dock's rows still say each one). */
-  private _tags = true;
+  /**
+   * Q or the dock's Labels: the plan's words on the map (each posn's tag, the chips' minutes, the map groups' tags); off
+   * leaves the marks (discs, chips) and the dock still lists every verdict. Not kept.
+   */
+  private _labels = true;
+  /** What the placer laid out last (placed again when the view comes to rest after a zoom or pan) and the boxes it took (the map groups' tags keep off them). */
+  private _labelSpec: LabelSpec | null = null;
+  private _labelBoxes: Box[] = [];
+  private _labelSeq = 0;
+  private _statWatch: { view: any; h: { remove(): void } } | null = null;
+
   /** `: every group shown for now (not kept; ` again goes back). */
   private _allNow = false;
   private _mapLayer: GraphicsLayer | null = null;
@@ -777,6 +848,9 @@ export class PlanBuildTab {
     this._enemyThreat = null;
     if (this._box.isConnected && !this._box.hidden) this.shown();
     else this._redrawMap();
+    // planBuilder.dock.height changed (Ctrl+K): the dock up now takes it
+    const dockBox = this._card ? this._host.container() : null;
+    if (this._card && dockBox) this._dockCard(this._card, dockBox);
   }
 
   /** Auto may rank the layouts (planBuilder.auto.enabled). */
@@ -846,6 +920,8 @@ export class PlanBuildTab {
     this._mapLayer?.destroy();
     this._mapLayer = null;
     this._removeCard();
+    this._statWatch?.h.remove();
+    this._statWatch = null;
   }
 
   // ── recipes ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2050,6 +2126,8 @@ export class PlanBuildTab {
       case 'copyEvidence': void this._copyEvidence(); return;
       case 'compareRun': this._startCompare(); return;
       case 'routes': this._toggleRoutes(); break;
+      case 'labels': this._toggleLabels(false); break;
+
       case 'useLayout':
         this._recipeId = baseId(val); this._auto = false; this._solve();
         this._msg = 'That layout is chosen: Place on Map lays it.';
@@ -2184,7 +2262,8 @@ export class PlanBuildTab {
     if (this._hasGround) { const g = this._nextGround(false); k.push(['E', `ground ${g === 'auto' ? 'Auto' : terrainLabel(this._doc, g).toLowerCase()}`]); }
     if (this._hasLayouts) { const l = this._nextLayout(false); if (l) k.push(['N', `layout ${l === 'auto' ? 'Auto' : this._layoutWord(l).toLowerCase()}`]); }
     // the map groups (Shift + 1 2 3 6 7 8), whose approaches, the tags, everything for now
-    if (this._groupsFor(r?.task)) k.push(['Shift 1-8', 'map groups'], ['X', this._whose === 'en' ? 'Own apchs' : 'En apchs'], ['Q', this._tags ? 'tags off' : 'tags on'], ['`', this._allNow ? 'your groups' : 'all for now']);
+    if (this._groupsFor(r?.task)) k.push(['Shift 1-8', 'map groups'], ['X', this._whose === 'en' ? 'Own apchs' : 'En apchs'], ['`', this._allNow ? 'your groups' : 'all for now']);
+    k.push(['Q', this._labels ? 'labels off' : 'labels on']);
     if (!this._placing?.entry.faceAt) k.push(['Right-click', 'reset the first click']);
     k.push(['Esc', 'cancel']);
     return k;
@@ -2199,7 +2278,7 @@ export class PlanBuildTab {
   private _placingKey(e: KeyboardEvent): void {
     if (this._groupKey(e)) return;
     const low = e.key.length === 1 ? e.key.toLowerCase() : '';
-    if (!['j', 'r', 'p', 't', 'm', 'g', 'e', 'n', 'b'].includes(low)) return;
+    if (!['j', 'r', 'p', 't', 'm', 'g', 'e', 'n', 'b', 'l'].includes(low)) return;
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2207,6 +2286,13 @@ export class PlanBuildTab {
     const K = e.shiftKey ? `Shift+${low.toUpperCase()}` : low.toUpperCase();
     const r = this._result?.recipe;
     switch (low) {
+      // L: the dock's ledger a page on, Shift+L back (as a Ground Guide Detail tab's letter turns its pages); taken while
+      // placing, so it never starts a lasso under the plan
+      case 'l':
+        take();
+        if (!this._card || this._dockFolded) { this._keyWhy(K, this._dockFolded ? 'the ledger is folded away (▴ opens it)' : 'no ledger yet: rest the plan first'); return; }
+        if (!this._turnDock(e.shiftKey ? -1 : 1)) this._keyWhy(K, 'the ledger fits one page');
+        return;
       // E: the kind of ground (Auto, Plains, Obstacle, Desert, Mountains), Shift+E back; fitted again where it rests
       case 'e':
         take();
@@ -3203,7 +3289,7 @@ export class PlanBuildTab {
     const its = read.items.filter((it) => shown.has(it.group));
     const gs: Graphic[] = [];
     for (const it of its) gs.push(...mgGraphics(it, W, this._whose));
-    if (this._tags) for (const it of this._mgTags(its, f)) gs.push(tagGraphic(it, W, this._whose));
+    if (this._labels) for (const it of this._mgTags(its, f)) gs.push(tagGraphic(it, W, this._whose));
     layer.addMany(gs);
     if (this._lit) this._lightItem(this._lit);
   }
@@ -3236,6 +3322,8 @@ export class PlanBuildTab {
     if (vr && dr && dr.width) blocked.push({ x0: dr.left - vr.left, y0: dr.top - vr.top, x1: dr.right - vr.left, y1: dr.bottom - vr.top });
     // the plan's own labels sit at its posns' middles
     for (const s of f.res.slots) { const c = scr(s.centre); if (c) blocked.push({ x0: c.x - 32, y0: c.y - 9, x1: c.x + 32, y1: c.y + 9 }); }
+    // the plan's own verdicts as the placer laid them (discs, chips, tags) and the unit symbols it kept clear of
+    blocked.push(...this._labelBoxes);
     const w = vr?.width ?? Infinity, h = vr?.height ?? Infinity;
     return declutterTags(tagged, (t) => {
       const s = scr(tagAnchor(t.it));
@@ -3281,7 +3369,7 @@ export class PlanBuildTab {
     }).join('');
     const whoseTip = this._whose === 'en' ? 'The En apchs are shown (X: Own apchs instead)' : 'The Own apchs are shown (X: the En apchs instead)';
     const ctl = `<button type="button" class="pb-c-gc" data-dock="whose" title="${esc(whoseTip)}">${this._whose === 'en' ? 'En apchs' : 'Own apchs'}${kbd('X')}</button>`
-      + `<button type="button" class="pb-c-gc${this._tags ? ' is-on' : ''}" data-dock="tags" title="Tags on the map on / off (the rows and the chips' tips keep them)">Tags${kbd('Q')}</button>`
+      + `<button type="button" class="pb-c-gc${this._labels ? ' is-on' : ''}" data-dock="labels" aria-pressed="${this._labels}" title="The words on the map on / off: the plan's tags and the groups' (the marks stay; the rows and the chips' tips keep the words)">Labels${kbd('Q')}</button>`
       + `<button type="button" class="pb-c-gc${this._allNow ? ' is-on' : ''}" data-dock="all" title="Every group for now (not kept; again goes back to yours)">All${kbd('`')}</button>`;
     const nOn = MAP_GROUPS.filter((g) => shown.has(g.id)).length;
     const det = !read ? (this._mapPending ? 'Reading the Gr round the plan…' : 'Not read here') : `${nOn} of ${MAP_GROUPS.length} shown${this._mapPending ? ' · Gr still loading' : ''} · within ${fmtM(this._mgSet.reachM)} of the plan`;
@@ -3322,9 +3410,20 @@ export class PlanBuildTab {
     this._afterGroups(say ? word : null);
   }
 
-  private _toggleTags(say: boolean): void {
-    this._tags = !this._tags;
-    this._afterGroups(say ? `Tags ${this._tags ? 'on' : 'off'}` : null);
+  /**
+   * Q or Labels (the dock's head, the On the map chips, Check my plan): the words on the map on / off, the plan's tags,
+   * the chips' minutes and the map groups' tags; the marks stay and the dock still lists every verdict.
+   */
+  private _toggleLabels(say: boolean): void {
+    this._labels = !this._labels;
+    if (say) this._showNote({ mode: `Labels ${this._labels ? 'on' : 'off'}`, text: this._labels ? 'The words beside the marks' : 'Marks only: the dock lists every verdict', keys: this._keysFor() });
+    const atRest = this._placing && this._rest && !this._restTimer;
+    if (this._labelSpec && (!this._placing || atRest)) this._drawLabels(this._labelSpec);
+    const f = this._lastFit;
+    if (atRest && f && this._held?.rest === this._rest) {
+      if (this._groupsFor(f.recipe.task)) this._drawGroups(f);
+      this._showCard(null, this._cardHtml(this._ranked));
+    }
   }
 
   /** `: every group for now; again back to the user's own. */
@@ -3361,6 +3460,8 @@ export class PlanBuildTab {
     const low = e.key.length === 1 ? e.key.toLowerCase() : '';
     const act = digit !== null ? 'grp' : e.shiftKey ? null : e.code === 'Backquote' || e.key === '`' ? 'all' : low === 'x' ? 'whose' : low === 'q' ? 'tags' : null;
     if (!act) return false;
+    // Q: the labels, for every plan while placing (not only where the map groups are)
+    if (act === 'tags') { e.preventDefault(); e.stopPropagation(); this._toggleLabels(true); return true; }
     const gid = digit !== null ? GROUP_OF_DIGIT[digit] : null;
     if (act === 'grp' && !gid) return false;
     e.preventDefault();
@@ -3372,7 +3473,6 @@ export class PlanBuildTab {
     if (!this._terrain) { this._keyWhy(K, 'the map groups need the terrain data'); return true; }
     if (act === 'grp') this._toggleGroup(gid!, true);
     else if (act === 'whose') this._swapWhose(true);
-    else if (act === 'tags') this._toggleTags(true);
     else this._toggleAll(true);
     return true;
   }
@@ -3384,6 +3484,10 @@ export class PlanBuildTab {
     const l = this._layer;
     if (!l) return;
     l.graphics.removeMany(l.graphics.filter((g) => g.attributes?.kind !== 'threat').toArray());
+    // the labels went with the products: nothing to place again until they are drawn
+    this._labelSpec = null;
+    this._labelBoxes = [];
+    this._labelSeq++;
   }
 
   /** planBuilder.map.approachBands: his approaches (bands with their chokes) on the map. */
@@ -3433,35 +3537,210 @@ export class PlanBuildTab {
       gs.push(new Graphic({ geometry: new Polyline({ paths: [[[a.x, a.y], [b.x, b.y]]], spatialReference: MERC }), symbol: new SimpleLineSymbol({ color: [255, 179, 181, 0.85], width: 1.5, style: 'short-dot' }), attributes: { kind: 'standoff' } }));
       gs.push(new Graphic({ geometry: new Point({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spatialReference: MERC }), symbol: new TextSymbol({ text: fmtM(l.dM), color: [255, 208, 209], haloColor: [20, 24, 29], haloSize: 1.5, font: { size: 9, weight: 'bold' } }), attributes: { kind: 'standoff' } }));
     }
-    gs.push(...this._routeGraphics(f));
+    // the routes dashed; their minutes only with the Check step's Show the routes (a late move's chip carries its own)
+    gs.push(...this._routeGraphics(f, !this._placing && this._routesShown));
     gs.push(...this._attackGraphics(f));
     gs.push(...this._smallGraphics(f));
     gs.push(...this._crossGraphics(f));
     gs.push(...this._wdrGraphics(f));
-    // each posn's ground verdict as a marker at its centre (the rule lines setting says which): the card's icon on a dark
-    // disc, and on a fail or warn a tag outside the posn's outline naming the posn and its worst check (the user's pick M2)
-    for (const s of f.res.slots) {
-      if (!this._ruleOn(s.st)) continue;
-      const c = toWorld(f.frame, s.centre);
-      const worst = s.checks.find((x) => x.st === 'fail') ?? s.checks.find((x) => x.st === 'warn');
-      const outline = (f.raw.items.find((i) => i.role === s.role && i.pts.length >= 3)?.pts ?? []).map((p) => toWorld(f.frame, p));
-      const edge = outline.length ? Math.max(...outline.map((p) => p.x)) : c.x;
-      const tag = worst && (s.st === 'fail' || s.st === 'warn') ? `${s.label} · ${worst.name}${worst.word ? ` · ${worst.word}` : ''}` : null;
-      gs.push(...verdictMarks(c, s.st, tag, { x: Math.max(edge, c.x) + 60 * f.frame.k, y: c.y }, 'status'));
-    }
-    // a move the what-if finds late, marked on its route (whether or not the routes are shown); only the latest carries a
-    // tag, the others their marker alone, so the tags do not pile up round the posns (the card lists them all)
-    const lateMoves = (f.whatIf?.triggers ?? []).filter((t) => (t.st === 'fail' || t.st === 'warn') && this._ruleOn(t.st) && t.route && t.route.pts.length >= 2);
-    const by = (t: (typeof lateMoves)[number]) => { const has = moveHas(t); return t.route!.blocked ? 1e6 : t.min !== null && has !== null ? t.min - has : -1e6; };
-    const latest = lateMoves.reduce<(typeof lateMoves)[number] | null>((p, t) => (!p || by(t) > by(p) ? t : p), null);
-    for (const t of lateMoves) {
-      const a = toWorld(f.frame, t.route!.pts[0]), b = toWorld(f.frame, t.route!.pts[t.route!.pts.length - 1]);
-      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      const late = moveSpare(t);
-      gs.push(...verdictMarks(m, t.st, t === latest ? `${t.who} → ${t.to} · ${late}` : null, { x: m.x + 260 * f.frame.k, y: m.y }, 'status'));
-    }
     layer.addMany(gs);
-    if (groups) this._drawGroups(f);
+    // the verdicts (discs, chips, tags) laid out by one placer once the dock and the ghost are in place, then the map
+    // groups' tags clear of them
+    const spec = this._planLabels(f), tok = ++this._labelSeq;
+    afterPaint(() => {
+      if (tok !== this._labelSeq || this._destroyed) return;
+      this._drawLabels(spec);
+      if (groups) this._drawGroups(f);
+    });
+  }
+
+  /**
+   * The plan's verdicts for the placer (the user's pick A of plan-builder-label-options.html, 5 Dec 2026): each posn that
+   * fails or warns a disc on its outline's outer corner and one tag (PlanMapGroups.posnTag: its worst issue, its late
+   * moves merged, " +N"); each late move a chip at its route's end with its minutes; a move in time its dashed line alone
+   * (planBuilder.map.labels.passMin 'small': small minutes too). The rule lines setting says which verdicts.
+   */
+  private _planLabels(f: Fitted): LabelSpec {
+    const W = (p: XY) => toWorld(f.frame, p);
+    const set = this._lblSet, merge = set.merge === 'posn';
+    const slots = f.res.slots;
+    const midL = slots.length ? { x: slots.reduce((a, s) => a + s.centre.x, 0) / slots.length, y: slots.reduce((a, s) => a + s.centre.y, 0) / slots.length } : { x: 0, y: 0 };
+    const trig = (f.whatIf?.triggers ?? []).filter((t) => t.route && t.route.pts.length >= 2);
+    const late = trig.filter((t) => (t.st === 'fail' || t.st === 'warn') && this._ruleOn(t.st));
+    const rk = (st: CheckState) => (st === 'fail' ? 0 : st === 'warn' ? 1 : 2);
+    const marks: LabelMark[] = [];
+    const named = new Set<string>();
+    slots.forEach((s, i) => {
+      const own = late.filter((t) => t.from === s.label).map((t) => ({ id: t.id, to: t.to, st: t.st, spare: moveSpare(t) }));
+      const tag = posnTag(s.label, s.checks, own, merge);
+      const st: CheckState = tag ? (tag.st === 'fail' || s.st === 'fail' ? 'fail' : 'warn') : s.st;
+      if (!this._ruleOn(st)) return;
+      for (const id of tag?.moves ?? []) named.add(id);
+      const outline = f.raw.items.find((it) => it.role === s.role && it.pts.length >= 3)?.pts ?? [];
+      marks.push({ key: `p:${s.role}`, kind: 'disc', st, at: W(outerCorner(outline, s.centre, midL)), tag: tag?.text ?? null, chip: '', rank: rk(st) * 1000 + i });
+    });
+    late.forEach((t, i) => {
+      const r = t.route!;
+      const chip = r.blocked ? 'no route' : t.min === null ? '' : merge ? `${t.min} min` : `${t.min} min · ${moveSpare(t)}`;
+      // a move no posn's tag names (its posn not on the plan) keeps a tag of its own at its chip
+      const tag = merge && !named.has(t.id) ? `${t.who} → ${t.to} · ${moveSpare(t)}` : null;
+      marks.push({ key: `m:${t.id}`, kind: 'chip', st: t.st, at: W(r.pts[r.pts.length - 1]), tag, chip, rank: rk(t.st) * 1000 + 500 + i });
+    });
+    const small = set.passMin === 'small' ? trig.filter((t) => t.st === 'pass' && t.min !== null).map((t) => ({ at: W(t.route!.pts[Math.floor(t.route!.pts.length / 2)]), text: `${t.min} min` })) : [];
+    const icons = f.raw.items.filter((it) => (it.geo === 'Point' || it.geo === 'FPoint') && !it.hidden && !it.noDraw && it.pts.length).map((it) => W(it.pts[0]));
+    return { kind: 'status', marks, mid: W(midL), posns: slots.map((s) => W(s.centre)), icons, small };
+  }
+
+  /**
+   * planBuilder.map.labels: one tag a posn with its late moves merged ('posn') or each check and move with its own words
+   * ('each'); moves in time no number ('none') or small minutes ('small'); zoomed out (the posns' middles closer on the
+   * screen than wordsMinGapPx) the marks only ('marks') or the words still ('same').
+   */
+  private get _lblSet(): { merge: 'posn' | 'each'; passMin: 'none' | 'small'; zoomOut: 'marks' | 'same'; wordsMinGapPx: number } {
+    const l = (this._settings.map?.labels ?? {}) as Record<string, any>;
+    const gap = Number(l.wordsMinGapPx);
+    return {
+      merge: l.merge === 'each' ? 'each' : 'posn',
+      passMin: l.passMin === 'small' ? 'small' : 'none',
+      zoomOut: l.zoomOut === 'same' ? 'same' : 'marks',
+      wordsMinGapPx: l.wordsMinGapPx !== null && l.wordsMinGapPx !== '' && l.wordsMinGapPx !== undefined && Number.isFinite(gap) ? Math.max(0, gap) : 44,
+    };
+  }
+
+  /**
+   * Lay the verdicts out on the screen (PlanMapGroups.placeLabel), clear of the dock, the unit symbols, the posns' own
+   * labels and the threat marker: the discs first (on their corner, else just beside it), the chips at their routes'
+   * ends (never lost: the icon alone when the minutes find no room), then the tags worst first, each tried on the plan's
+   * outer side first and joined to its mark by a leader when moved away; a tag with no room is left out (the dock lists
+   * it). Labels off (Q) or zoomed out (planBuilder.map.labels.zoomOut): the marks only. Placed again when the view comes
+   * to rest (_relabel).
+   */
+  private _drawLabels(spec: LabelSpec | null): void {
+    const layer = this._layer;
+    this._labelBoxes = [];
+    this._labelSpec = spec;
+    if (!layer) return;
+    layer.graphics.removeMany(layer.graphics.filter((g) => !!g.attributes?.lbl).toArray());
+    if (!spec || (!spec.marks.length && !spec.small.length)) return;
+    const view = this._host.view() as any;
+    this._armRelabel(view);
+    const attrs = { kind: spec.kind, lbl: true };
+    const gs: Graphic[] = [];
+    const pt = (w: XY) => new Point({ x: w.x, y: w.y, spatialReference: MERC });
+    const leader = (a: XY, b: XY, st: CheckState) => {
+      const line = new Polyline({ paths: [[[a.x, a.y], [b.x, b.y]]], spatialReference: MERC });
+      gs.push(new Graphic({ geometry: line, symbol: new SimpleLineSymbol({ color: [11, 13, 16, 0.85], width: 3 }), attributes: attrs }));
+      gs.push(new Graphic({ geometry: line, symbol: new SimpleLineSymbol({ color: [...RGB[st], 0.95] as any, width: 1.2 }), attributes: attrs }));
+    };
+    const disc = (w: XY, st: CheckState) => gs.push(new Graphic({ geometry: pt(w), symbol: new PictureMarkerSymbol({ url: discUrl(st), width: 18, height: 18 }), attributes: attrs }));
+    // a picture w x h px (symbol sizes are points: 3 / 4 of a px)
+    const pic = (w: XY, url: string, wPx: number, hPx: number) => gs.push(new Graphic({ geometry: pt(w), symbol: new PictureMarkerSymbol({ url, width: wPx * 0.75, height: hPx * 0.75 }), attributes: attrs }));
+    const scr = (w: XY): XY | null => { try { const s = view?.toScreen?.(pt(w)); return s && Number.isFinite(s.x) && Number.isFinite(s.y) ? { x: s.x, y: s.y } : null; } catch { return null; } };
+    const toW = (x: number, y: number): XY | null => {
+      try {
+        const m = view?.toMap?.({ x, y });
+        if (!m || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return null;
+        if (m.spatialReference?.isWGS84) { const [mx, my] = webMercatorUtils.lngLatToXY(m.x, m.y); return { x: mx, y: my }; }
+        return { x: m.x, y: m.y };
+      } catch { return null; }
+    };
+    const midS = scr(spec.mid);
+    const set = this._lblSet;
+    const words = this._labels && (set.zoomOut === 'same' || wordsFit(spec.posns.map(scr).filter((p): p is XY => !!p), set.wordsMinGapPx));
+    if (!midS || !view?.toMap) {
+      // the view not ready: the marks where they belong, no words
+      for (const m of spec.marks) { if (m.kind === 'disc') disc(m.at, m.st); else pic(m.at, chipUrl('', m.st, 22, CHIP_H), 22, CHIP_H); }
+      layer.addMany(gs);
+      return;
+    }
+    const screen = { w: Number(view.width) || 1e6, h: Number(view.height) || 1e6 };
+    const blocked: Box[] = [];
+    const vr = (view.container as HTMLElement | undefined)?.getBoundingClientRect?.();
+    const dr = this._card?.getBoundingClientRect();
+    if (vr && dr && dr.width) blocked.push({ x0: dr.left - vr.left, y0: dr.top - vr.top, x1: dr.right - vr.left, y1: dr.bottom - vr.top });
+    // the unit symbols (the ghost's icons, 28 px with the echelon mark above), the posns' own labels, the threat marker
+    for (const w of spec.icons) { const s = scr(w); if (s) blocked.push({ x0: s.x - 22, y0: s.y - 24, x1: s.x + 22, y1: s.y + 17 }); }
+    for (const w of spec.posns) { const s = scr(w); if (s) blocked.push({ x0: s.x - 32, y0: s.y - 9, x1: s.x + 32, y1: s.y + 9 }); }
+    for (const g of layer.graphics.toArray()) {
+      if (g.attributes?.kind !== 'threat' || g.geometry?.type !== 'point' || (g.symbol as any)?.type !== 'simple-marker') continue;
+      const s = scr(g.geometry as unknown as XY);
+      if (s) blocked.push({ x0: s.x - 24, y0: s.y - 38, x1: s.x + 24, y1: s.y + 14 });
+    }
+    const order = spec.marks.slice().sort((a, b) => a.rank - b.rank);
+    const anchor = new Map<string, XY>();
+    const centre = (b: Box): XY => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+    // 1. the discs on their corners (just beside, when a symbol sits there)
+    for (const m of order) {
+      if (m.kind !== 'disc') continue;
+      const s = scr(m.at);
+      if (!s) continue;
+      const b = placeLabel(s.x, s.y, DISC_PX, DISC_PX, blocked, [0, 14, 24], outward(midS, s), null, 1) ?? { x0: s.x - DISC_PX / 2, y0: s.y - DISC_PX / 2, x1: s.x + DISC_PX / 2, y1: s.y + DISC_PX / 2, r: 0 };
+      blocked.push(b);
+      const w = b.r ? toW(centre(b).x, centre(b).y) ?? m.at : m.at;
+      if (w !== m.at) leader(m.at, w, m.st);
+      disc(w, m.st);
+      anchor.set(m.key, centre(b));
+    }
+    // 2. each late move's chip at its route's end: the minutes when the words show, else the icon alone; never lost
+    for (const m of order) {
+      if (m.kind !== 'chip') continue;
+      const s = scr(m.at);
+      if (!s) continue;
+      const out = outward(midS, s), radii = [0, 14, 28, 44, 66];
+      const wpx = (t: string) => (t ? 27 + textPx(t) : 22);
+      let t = words ? m.chip : '';
+      let b = placeLabel(s.x, s.y, wpx(t), CHIP_H, blocked, radii, out, screen);
+      if (!b && t) { t = ''; b = placeLabel(s.x, s.y, 22, CHIP_H, blocked, radii, out, screen); }
+      b ??= { x0: s.x - 11, y0: s.y - CHIP_H / 2, x1: s.x + 11, y1: s.y + CHIP_H / 2, r: 0 };
+      blocked.push(b);
+      const w = b.r ? toW(centre(b).x, centre(b).y) ?? m.at : m.at;
+      if (b.r > 14) { const e = edgePoint(s.x, s.y, b), q = toW(e.x, e.y); if (q) leader(m.at, q, m.st); }
+      pic(w, chipUrl(t, m.st, wpx(t), CHIP_H), wpx(t), CHIP_H);
+      anchor.set(m.key, centre(b));
+    }
+    // 3. the tags, worst first, on the plan's outer side first; no room: left out (the dock lists it)
+    if (words) for (const m of order) {
+      const a = anchor.get(m.key);
+      if (!m.tag || !a) continue;
+      const w = textPx(m.tag) + 14;
+      const b = placeLabel(a.x, a.y, w, TAG_H, blocked, [14, 30, 52, 78, 104], outward(midS, a), screen);
+      if (!b) continue;
+      const at = toW(b.x0 + w / 2, b.y0 + TAG_H / 2);
+      if (!at) continue;
+      blocked.push(b);
+      if (b.r > 14) { const p = toW(a.x, a.y), e = edgePoint(a.x, a.y, b), q = toW(e.x, e.y); if (p && q) leader(p, q, m.st); }
+      pic(at, tagUrl(m.tag, m.st, w, TAG_H), w, TAG_H);
+    }
+    // 4. small minutes on the moves in time (planBuilder.map.labels.passMin 'small')
+    if (words) for (const sm of spec.small) {
+      const s = scr(sm.at);
+      if (!s) continue;
+      const b = placeLabel(s.x, s.y, Math.round(textPx(sm.text) * 0.75) + 6, 13, blocked, [0, 8, 16], null, screen);
+      const at = b ? toW(centre(b).x, centre(b).y) : null;
+      if (!b || !at) continue;
+      blocked.push(b);
+      gs.push(new Graphic({ geometry: pt(at), symbol: new TextSymbol({ text: sm.text, color: [207, 227, 245], haloColor: [20, 24, 29], haloSize: 1.5, font: { size: 7, weight: 'bold' } }), attributes: attrs }));
+    }
+    this._labelBoxes = blocked;
+    layer.addMany(gs);
+  }
+
+  /** Place the labels again when the view comes to rest (a zoom or pan changes what fits where on the screen). */
+  private _armRelabel(view: any): void {
+    if (!view || this._statWatch?.view === view) return;
+    this._statWatch?.h.remove();
+    this._statWatch = null;
+    try { this._statWatch = { view, h: reactiveUtils.watch(() => view.stationary, (st: boolean) => { if (st) this._relabel(); }) }; }
+    catch { /* no watch: placed once */ }
+  }
+
+  private _relabel(): void {
+    if (this._destroyed || !this._labelSpec) return;
+    // while placing only where the plan rests (moving takes the products off)
+    if (this._placing && (!this._rest || this._restTimer)) return;
+    this._drawLabels(this._labelSpec);
+    const f = this._lastFit;
+    if (this._placing && f && this._held?.rest === this._rest && this._groupsFor(f.recipe.task)) this._drawGroups(f);
   }
 
   /**
@@ -3627,8 +3906,26 @@ export class PlanBuildTab {
       el.addEventListener('pointerover', this._dockHover);
       el.addEventListener('pointerleave', () => { this._lit = null; this._lightItem(null); });
       for (const t of ['pointerdown', 'pointerup', 'dblclick', 'wheel', 'contextmenu'] as const) el.addEventListener(t, (e) => e.stopPropagation());
+      // the wheel over the dock turns the ledger's pages (it never scrolls, and never zooms the map under it)
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (this._dockPages < 2) return;
+        const now = Date.now();
+        if (now - this._dockWheelAt < 280 || Math.abs(e.deltaY) < 4) return;
+        this._dockWheelAt = now;
+        this._turnDock(e.deltaY > 0 ? 1 : -1);
+      }, { passive: false });
       box.appendChild(el);
       this._card = el;
+      // the map resized (the window, a host panel): the dock's height and its pages again
+      if (typeof ResizeObserver !== 'undefined') {
+        this._dockRo?.disconnect();
+        this._dockRo = new ResizeObserver(() => {
+          const c = this._card, b = this._host.container();
+          if (c && b && (b.clientWidth !== this._dockBox.w || b.clientHeight !== this._dockBox.h)) this._dockCard(c, b);
+        });
+        this._dockRo.observe(box);
+      }
     }
     const el = this._card;
     const full = html.includes('pb-c-h');
@@ -3642,10 +3939,15 @@ export class PlanBuildTab {
     }
     // the step to do now (the Mgr's placing bar is hidden while the dock is up), then every key that works for the plan
     // in hand and what it does now, as key caps
-    el.innerHTML = `${html}<div class="pb-c-keys"><span class="pb-c-step"></span>${this._keysFor().map(([k, what]) => `<span>${kbd(k)}${esc(what)}</span>`).join('')}</div>`;
+    // and at its right end the ledger's pages (shown when there is more than one)
+    el.innerHTML = `${html}<div class="pb-c-keys"><span class="pb-c-step"></span>${this._keysFor().map(([k, what]) => `<span>${kbd(k)}${esc(what)}</span>`).join('')}<span class="pb-c-pgw" hidden><span class="pb-c-pg"></span><button type="button" class="pb-c-pgb" data-dock="page:-1" aria-label="Previous page of the ledger">‹</button><button type="button" class="pb-c-pgb" data-dock="page:1" aria-label="Next page of the ledger">›</button></span></div>`;
+    el.prepend(this._dockGrip());
     this._dockStep(el);
     el.classList.toggle('is-full', full);
     el.classList.toggle('is-folded', full && this._dockFolded);
+    // a reading where the plan rests anew opens on the first page (the answer, its worst row, leads); the same reading
+    // drawn again (a group switched, J's note, tiles come in, the plan put back where it rested) stays on the page shown
+    if (full && this._rest !== this._dockRestOf) { this._dockRestOf = this._rest; this._dockPage = 0; }
     el.classList.remove('is-stale');
     this._dockCard(el, box);
   }
@@ -3665,6 +3967,12 @@ export class PlanBuildTab {
   private _removeCard(): void {
     this._card?.remove();
     this._card = null;
+    this._dockRo?.disconnect();
+    this._dockRo = null;
+    this._dockBox = { w: 0, h: 0 };
+    // the next plan opens on its first page
+    this._dockPage = 0;
+    this._dockPages = 1;
     if (typeof document !== 'undefined') document.body.classList.remove('pb-docked');
   }
 
@@ -3693,89 +4001,289 @@ export class PlanBuildTab {
 
   /**
    * The dock spans the map's full width at its foot (the user, 24 Nov 2026: "full width, docked at bottom"), as the
-   * Platoon Guide's bar does, above the host's panels there; the CSS places it, this caps its height.
+   * Platoon Guide's bar does, above the host's panels there; the CSS places it. Its height is fixed (the user, 6 Dec
+   * 2026: it jumped as its content grew and shrank): the Ground Guide Detail's stops and formula (`_dockPx`), the same
+   * whatever it holds; folded (▾) it is its head, the chips and the keys.
    */
   private _dockCard(el: HTMLElement, box: HTMLElement): void {
-    // at most about 40 % of the map: the plan stays in view above it
-    el.style.maxHeight = `${Math.max(150, Math.round(box.clientHeight * 0.4))}px`;
+    el.style.maxHeight = '';
+    this._dockBox = { w: box.clientWidth, h: box.clientHeight };
+    el.style.height = this._dockFolded ? '' : `${this._dockPx(box)}px`;
+    this._dockGrip().setAttribute('aria-valuenow', String(Math.round(this._dockStop * 100)));
+    this._dockGrip().setAttribute('aria-valuetext', `${Math.round(this._dockStop * 100)}% of the map`);
     // the Mgr's floating "Click where ..." bar would sit on the dock: hidden while the dock is up, its words are in the dock
     document.body.classList.add('pb-docked');
     this._fitDock(el);
   }
 
+  /** The stop the dock stands at (planBuilder.dock.height, snapped to the nearest of DOCK_STOPS). */
+  private get _dockStop(): number {
+    const want = Number(this._settings.dock?.height);
+    if (!Number.isFinite(want)) return DOCK_STOPS[0];
+    return DOCK_STOPS.reduce<number>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), DOCK_STOPS[0]);
+  }
+
+  /** The dock's height in px at a stop: GroundGuideDetail._px on the map's height (the dock sits in the map). */
+  private _dockPx(box: HTMLElement, stop = this._dockStop): number {
+    const H = box.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 800);
+    return Math.round(Math.min(H - 20, Math.max(DOCK_MIN_PX, H * stop + DOCK_EXTRA_PX)));
+  }
+
+  /** The ledger's page shown, the pages it has, when the wheel last turned one, the map's size the dock was laid for. */
+  private _dockPage = 0;
+  private _dockPages = 1;
+  /** The rest spot the page shown belongs to (a new one opens the ledger on page 1). */
+  private _dockRestOf: unknown = null;
+  private _dockWheelAt = 0;
+  private _dockBox = { w: 0, h: 0 };
+  private _dockRo: ResizeObserver | null = null;
+  private _grip: HTMLButtonElement | null = null;
+
+  /**
+   * The grip on the dock's top edge (as the Ground Guide Detail's): drag it and the dock snaps to 40, 50 or 60 % of the
+   * map, the one nearest the pointer; Up / Down on the focused grip step through them. Kept in planBuilder.dock.height.
+   * One element for the dock's life: put back at its top each time the dock's content is written.
+   */
+  private _dockGrip(): HTMLButtonElement {
+    if (this._grip) return this._grip;
+    const g = document.createElement('button');
+    g.type = 'button';
+    g.className = 'pb-c-grip';
+    g.title = 'Drag to size the dock (40, 50 or 60% of the map)';
+    g.setAttribute('role', 'slider');
+    g.setAttribute('aria-label', 'Dock height');
+    g.setAttribute('aria-valuemin', '40');
+    g.setAttribute('aria-valuemax', '60');
+    const tip = document.createElement('span');
+    tip.className = 'pb-c-stop';
+    tip.hidden = true;
+    g.append(tip);
+    let stop = this._dockStop;
+    const apply = (s: number) => {
+      stop = s;
+      const el = this._card, box = this._host.container();
+      if (!el || !box || this._dockFolded) return;
+      el.style.height = `${this._dockPx(box, s)}px`;
+      tip.textContent = `${Math.round(s * 100)}%`;
+      this._fitDock(el);
+    };
+    const nearest = (clientY: number): number => {
+      const box = this._host.container();
+      if (!box) return stop;
+      const r = box.getBoundingClientRect();
+      const want = (r.bottom - 10 - clientY - DOCK_EXTRA_PX) / Math.max(1, r.height);
+      return DOCK_STOPS.reduce<number>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), DOCK_STOPS[0]);
+    };
+    const keep = (s: number) => {
+      if (s === this._dockStop) return;
+      try { setSetting(['planBuilder', 'dock', 'height'], s); }
+      catch { /* no settings bus (a host without window.symbolEngine): kept for this page */ }
+      this._settings = { ...this._settings, dock: { ...(this._settings.dock ?? {}), height: s } };
+      this._relabel();
+    };
+    g.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (this._dockFolded) return;
+      stop = this._dockStop;
+      g.setPointerCapture(e.pointerId);
+      g.classList.add('is-drag');
+      tip.textContent = `${Math.round(stop * 100)}%`;
+      tip.hidden = false;
+    });
+    g.addEventListener('pointermove', (e) => {
+      if (!g.hasPointerCapture(e.pointerId)) return;
+      const s = nearest(e.clientY);
+      if (s !== stop) apply(s);
+    });
+    const end = () => {
+      if (!g.classList.contains('is-drag')) return;
+      g.classList.remove('is-drag');
+      tip.hidden = true;
+      keep(stop);
+    };
+    g.addEventListener('pointerup', (e) => { if (g.hasPointerCapture(e.pointerId)) g.releasePointerCapture(e.pointerId); end(); });
+    g.addEventListener('pointercancel', end);
+    g.addEventListener('lostpointercapture', end);
+    g.addEventListener('keydown', (e) => {
+      const i = DOCK_STOPS.indexOf(this._dockStop as (typeof DOCK_STOPS)[number]);
+      const j = e.key === 'ArrowUp' ? i + 1 : e.key === 'ArrowDown' ? i - 1 : i;
+      if (j === i || this._dockFolded) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const s = DOCK_STOPS[Math.min(DOCK_STOPS.length - 1, Math.max(0, j))];
+      apply(s);
+      keep(s);
+    });
+    this._grip = g;
+    return g;
+  }
+
   /**
    * The dock never scrolls (the user, 28 Nov 2026: the mouse is busy placing the plan, so there is no hand free to scroll
-   * and a scrollbar only hides what is below it). When its columns are taller than the room the cap leaves, it tightens
-   * in steps (reasons and notes to two lines, then one, the second fix and the layouts' legend left out), and past that
-   * takes up to 55 % of the map; a line cut short carries its whole text as a tooltip, and the Check step has every row.
+   * and a scrollbar only hides what is below it) and keeps its height (6 Dec 2026). The chips at its right (Ground,
+   * Layouts, map groups) stay on every page: a section taller than the band tightens in steps (its notes to two lines,
+   * then one, the layouts' legend left out). The ledger runs down the band's columns and pages what does not fit
+   * (`_pageDock`). A line cut short carries its whole text as a tooltip; the Check step has every row in full.
    */
-  private _fitDock(el: HTMLElement): void {
+  private _fitDock(el: HTMLElement, keep = true): void {
     const body = el.querySelector<HTMLElement>('.pb-c-body');
-    if (!body) return;
-    const clear = () => { for (const t of body.querySelectorAll('.is-tight, .is-tighter')) t.classList.remove('is-tight', 'is-tighter'); };
-    clear();
-    // fitted again without a new reading (the fold): from the rows as read, the "more" line as rendered
-    const rest = body.querySelector<HTMLElement>('.pb-c-rest');
-    if (rest) {
-      for (const r of rest.querySelectorAll<HTMLElement>(':scope > .pb-c-lr[hidden]')) r.hidden = false;
-      const m = rest.querySelector<HTMLElement>(':scope > .pb-c-more');
-      if (m) { if (m.dataset.more) m.textContent = moreWord(Number(m.dataset.more)); else m.remove(); }
+    if (!body) { this._dockPages = 1; this._dockPage = 0; this._showDockPage(el, false); return; }
+    const secs = Array.from(body.querySelectorAll<HTMLElement>(':scope > .pb-c-pick > .pb-c-sec'));
+    for (const s of secs) s.classList.remove('is-tight', 'is-tighter');
+    if (!el.classList.contains('is-folded')) {
+      const over = (s: HTMLElement) => s.scrollHeight > s.clientHeight + 1;
+      for (const s of secs) if (over(s)) s.classList.add('is-tight');
+      for (const s of secs) if (over(s)) s.classList.add('is-tighter');
     }
-    if (el.classList.contains('is-folded')) return;
-    // column by column: only the one that runs past the room tightens (the Ground and the Layouts are one column when
-    // the dock is narrow and they share it)
-    const units = Array.from(body.children as HTMLCollectionOf<HTMLElement>).flatMap((c) => (c.classList.contains('pb-c-pick') && getComputedStyle(c).display === 'contents' ? Array.from(c.children as HTMLCollectionOf<HTMLElement>) : [c]));
-    // a column past its own height; with the columns wrapped (a narrow dock) the band itself runs over: all of them
-    const overs = () => {
-      const o = units.filter((u) => u.scrollHeight > u.clientHeight + 1);
-      return o.length || body.scrollHeight <= body.clientHeight + 1 ? o : units;
-    };
-    const tighten = () => {
-      for (const u of overs()) u.classList.add('is-tight');
-      for (const u of overs()) u.classList.add('is-tighter');
-      return overs().length > 0;
-    };
-    // still taller at one line a reason: the dock takes more of the map (to 55 %) rather than cut a row off, and the
-    // columns are fitted again in that room (a column tightened for the smaller dock may not need it now)
-    const box = this._host.container();
-    let hid = 0, hidMg = 0;
-    if (tighten() && box) {
-      // the map groups' rows give way before the dock grows (the worst stays): they are on the chips' tips and on the
-      // map, and a taller dock hides the plan the groups are drawn round
-      const mg = rest ? Array.from(rest.querySelectorAll<HTMLElement>(':scope > .pb-c-mg')) : [];
-      while (mg.length > 1 && rest && overs().includes(rest)) { mg.pop()!.hidden = true; hidMg++; clear(); tighten(); }
-      clear();
-      if (tighten()) {
-        el.style.maxHeight = `${Math.max(150, Math.round(box.clientHeight * 0.55))}px`;
-        clear();
-        tighten();
-      }
-    }
-    // last of all (a small map): the other rows that still do not fit are counted into "more in the Check step" rather
-    // than cut off unseen; the worst row stays
-    if (rest) {
-      const grid = getComputedStyle(body).display === 'grid';
-      const restOver = () => (grid ? body.scrollHeight > body.clientHeight + 1 : rest.scrollHeight > rest.clientHeight + 1);
-      const rows = Array.from(rest.querySelectorAll<HTMLElement>(':scope > .pb-c-lr:not(.pb-c-more)')).filter((r) => !r.hidden);
-      // the map groups' rows (after the plan's own) go first; they are counted apart: they are on the chips' tips, not
-      // in the Check step
-      while (rows.length && restOver()) { const r = rows.pop()!; r.hidden = true; if (r.classList.contains('pb-c-mg')) hidMg++; else hid++; }
-      if (hid || hidMg) {
-        let more = rest.querySelector<HTMLElement>(':scope > .pb-c-more');
-        if (!more) {
-          more = document.createElement('div');
-          more.className = 'pb-c-lr pb-c-more';
-          rest.insertBefore(more, rest.querySelector(':scope > .pb-c-sum, :scope > .pb-c-line'));
-        }
-        const n = Number(more.dataset.more || 0) + hid;
-        more.textContent = [n ? moreWord(n) : '', hidMg ? `${hidMg} map row${hidMg > 1 ? 's' : ''} on the chips' tips` : ''].filter(Boolean).join(' · ');
-      }
-    }
+    this._pageDock(el, keep);
     // the whole text on the lines cut short (the browser clamps them; nothing else says they were cut)
     for (const t of body.querySelectorAll<HTMLElement>('.pb-c-x, .pb-c-det, .pb-c-items li, .pb-c-wf .v, .pb-c-wf ol li > span, .pb-c-sum > span > span, .pb-c-sum > .pb-c-mv, .pb-c-line .pb-card-dim')) {
       if (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) t.title = t.textContent?.replace(/\s+/g, ' ').trim() ?? '';
       else t.removeAttribute('title');
     }
+  }
+
+  /**
+   * The ledger laid out as the Ground Guide Detail lays its band (GroundGuideDetail._paginate): when the rows fit one
+   * page kept in order they are shared out side by side over the band's width (`_spreadDock`); otherwise every row is
+   * set to the narrowest column and goes into the first column (on any page) with room for it, and the columns past the
+   * band's width make the next page; a last page with columns to spare is shared out over its whole width again. A row
+   * taller than the band tightens (two lines, then one), and is cut past that (its lines' whole text on hover). `keep`:
+   * stay on the page shown (a new reading as the plan moves), else the first.
+   */
+  private _pageDock(el: HTMLElement, keep: boolean): void {
+    const band = el.querySelector<HTMLElement>('.pb-c-band');
+    const flow = band?.querySelector<HTMLElement>(':scope > .pb-c-flow');
+    if (!band || !flow || el.classList.contains('is-folded')) { this._dockPages = 1; this._dockPage = 0; this._showDockPage(el, false); return; }
+    flow.style.transition = 'none';
+    flow.style.transform = '';
+    for (const r of Array.from(flow.querySelectorAll(':scope > .pb-c-rule'))) r.remove();
+    const tiles = Array.from(flow.children) as HTMLElement[];
+    for (const t of tiles) { t.classList.remove('is-tight', 'is-tighter', 'is-clip', 'is-top'); t.style.maxHeight = ''; }
+    const W = band.clientWidth, H = band.clientHeight, G = DOCK_COL_GAP;
+    if (!tiles.length || W <= 0 || H <= 0) { this._dockPages = 1; this._dockPage = 0; this._showDockPage(el, false); return; }
+    const per = Math.max(1, Math.floor((W + G) / (DOCK_COL_MIN + G)));
+    let cols = this._spreadDock(tiles, W, H, per);
+    let pages = 1;
+    if (!cols) {
+      const colW = (W - (per - 1) * G) / per;
+      for (const t of tiles) { t.style.width = `${colW}px`; t.style.left = t.style.top = '0px'; }
+      this._shrinkDock(tiles, H);
+      const fit = this._firstFitDock(tiles, per, colW, W, H);
+      cols = fit.cols;
+      pages = Math.max(1, Math.ceil(cols.length / per));
+      const first = (pages - 1) * per; // the last page's first column
+      if (cols.length - first < per) {
+        // the last (or only) page has columns to spare: its rows shared out over the whole width; else as they were
+        const last = tiles.filter((t) => (fit.colOf.get(t) ?? 0) >= first);
+        const placed = this._spreadDock(last, W, H, per, (pages - 1) * (W + G));
+        if (placed) cols = [...cols.slice(0, first), ...placed];
+        else {
+          for (const t of tiles) t.style.width = `${colW}px`;
+          cols = this._firstFitDock(tiles, per, colW, W, H).cols;
+        }
+      }
+    }
+    // a hairline between two columns of a page (not before a page's first)
+    for (const c of cols) {
+      if (c.used === 0 || c.x % (W + G) < 1) continue;
+      const r = document.createElement('div');
+      r.className = 'pb-c-rule';
+      r.style.left = `${Math.round(c.x - G)}px`;
+      flow.append(r);
+    }
+    for (const t of tiles) if (parseFloat(t.style.top) < 1) t.classList.add('is-top');
+    this._dockPages = pages;
+    this._dockPage = keep ? Math.min(this._dockPage, pages - 1) : 0;
+    this._showDockPage(el, false);
+    void flow.offsetWidth; // the jump to the kept page is not animated; a page turn is
+    flow.style.transition = '';
+  }
+
+  /** A row taller than the band: its lines to two, then one; past that cut at the band's height. */
+  private _shrinkDock(tiles: HTMLElement[], H: number): void {
+    for (const t of tiles) {
+      if (t.offsetHeight <= H) continue;
+      t.classList.add('is-tight');
+      if (t.offsetHeight > H) t.classList.add('is-tighter');
+      if (t.offsetHeight > H) { t.classList.add('is-clip'); t.style.maxHeight = `${H}px`; }
+    }
+  }
+
+  /**
+   * The rows side by side over the band (GroundGuideDetail._spread): as many columns as there is room for (or one a
+   * row), at most DOCK_COL_MAX wide, kept in order and shared out so the tallest column is as short as it can be. Null
+   * when a row or a column would be taller than the band: the caller pages.
+   */
+  private _spreadDock(tiles: HTMLElement[], W: number, H: number, per: number, x0 = 0): Array<{ x: number; used: number }> | null {
+    const n = Math.min(per, tiles.length);
+    if (n < 1) return null;
+    const G = DOCK_COL_GAP;
+    const colW = Math.min(DOCK_COL_MAX, (W - (n - 1) * G) / n);
+    for (const t of tiles) { t.style.width = `${colW}px`; t.style.left = t.style.top = '0px'; }
+    const h = tiles.map((t) => t.offsetHeight);
+    if (h.some((x) => x > H)) return null;
+    const { starts, max } = balanceDock(h, n, 0);
+    if (max > H) return null;
+    const cols: Array<{ x: number; used: number }> = [];
+    starts.forEach((s, j) => {
+      const end = j + 1 < starts.length ? starts[j + 1] : tiles.length;
+      const x = x0 + j * (colW + G);
+      let y = 0;
+      for (let i = s; i < end; i++) { tiles[i].style.left = `${Math.round(x)}px`; tiles[i].style.top = `${Math.round(y)}px`; y += h[i]; }
+      cols.push({ x, used: y });
+    });
+    return cols;
+  }
+
+  /** First fit down the columns, `per` to a page of width `W` (GroundGuideDetail._firstFit): each row into the first column with room. */
+  private _firstFitDock(tiles: HTMLElement[], per: number, colW: number, W: number, H: number): { cols: Array<{ x: number; used: number }>; colOf: Map<HTMLElement, number> } {
+    const G = DOCK_COL_GAP;
+    const cols: Array<{ x: number; used: number }> = [];
+    const colOf = new Map<HTMLElement, number>();
+    const open = (): number => { const i = cols.length; cols.push({ x: Math.floor(i / per) * (W + G) + (i % per) * (colW + G), used: 0 }); return i; };
+    for (const t of tiles) {
+      const h = t.offsetHeight;
+      let ci = cols.findIndex((c) => c.used === 0 || c.used + h <= H);
+      if (ci < 0) ci = open();
+      const c = cols[ci];
+      t.style.left = `${Math.round(c.x)}px`;
+      t.style.top = `${Math.round(c.used)}px`;
+      c.used += h;
+      colOf.set(t, ci);
+    }
+    return { cols, colOf };
+  }
+
+  /** The page shown: the ledger slid to it, the dots and ‹ › at the key row's end, a fade at the band's edge when more follow. */
+  private _showDockPage(el: HTMLElement, animate = true): void {
+    const band = el.querySelector<HTMLElement>('.pb-c-band');
+    const flow = band?.querySelector<HTMLElement>(':scope > .pb-c-flow');
+    if (flow && band) {
+      if (!animate) flow.style.transition = 'none';
+      flow.style.transform = this._dockPage ? `translateX(${-this._dockPage * (band.clientWidth + DOCK_COL_GAP)}px)` : '';
+      band.classList.toggle('is-more', this._dockPage + 1 < this._dockPages);
+    }
+    const w = el.querySelector<HTMLElement>('.pb-c-pgw');
+    if (!w) return;
+    w.hidden = this._dockPages < 2;
+    if (this._dockPages < 2) return;
+    const more = this._dockPage + 1 < this._dockPages;
+    const pg = w.querySelector<HTMLElement>('.pb-c-pg');
+    if (pg) {
+      pg.innerHTML = `<span class="pb-c-dots">${Array.from({ length: this._dockPages }, (_, i) => `<i${i === this._dockPage ? ' class="is-on"' : ''}></i>`).join('')}</span><b>Page ${this._dockPage + 1} of ${this._dockPages}</b>${kbd('L')}${more ? 'next' : 'page 1'}`;
+      pg.title = `L or the wheel: ${more ? 'next page' : 'back to page 1'} · Shift+L: back`;
+    }
+  }
+
+  /** Turn the ledger a page (+1 on, -1 back), wrapping as the Ground Guide Detail's pages do. False when it has one. */
+  private _turnDock(d: 1 | -1): boolean {
+    const el = this._card;
+    if (!el || this._dockPages < 2) return false;
+    this._dockPage = (this._dockPage + d + this._dockPages) % this._dockPages;
+    this._showDockPage(el);
+    return true;
   }
 
 
@@ -3792,13 +4300,16 @@ export class PlanBuildTab {
       const el = this._card, box = this._host.container();
       el?.classList.toggle('is-folded', this._dockFolded);
       if (el && box) this._dockCard(el, box);
+      // the dock's top moved: the labels and the groups' tags placed again round it
+      this._relabel();
       return;
     }
+    if (act === 'page') { this._turnDock(val === '-1' ? -1 : 1); return; }
     if (act === 'ground') this._setGround((val as 'auto' | TerrainKind) || 'auto');
     else if (act === 'layout') this._setLayout(val || 'auto');
     else if (act === 'grp') { if (MAP_GROUPS.some((g) => g.id === val)) this._toggleGroup(val as MapGroupId, false); }
     else if (act === 'whose') this._swapWhose(false);
-    else if (act === 'tags') this._toggleTags(false);
+    else if (act === 'labels') this._toggleLabels(false);
     else if (act === 'all') this._toggleAll(false);
   };
 
@@ -3909,20 +4420,22 @@ export class PlanBuildTab {
     const nf = best.fit.fails, nw = best.fit.warns;
     const tally = (st: CheckState, n: number, word: string) => `<span class="pb-c-tl pb-${st}">${cardIcon(st)}<b>${n}</b><span>${word}</span></span>`;
     const verdict = `<span class="pb-c-fv">${nf ? tally('fail', nf, nf > 1 ? 'fails' : 'fail') : ''}${nw ? tally('warn', nw, nw > 1 ? 'warns' : 'warn') : ''}${tally('pass', nPass, 'pass')}${nScreen ? tally('unchecked', nScreen, 'straight line only') : ''}${grey.length ? tally('unchecked', grey.length, 'not checked') : ''}</span>`;
-    const head = `<div class="pb-c-h"><div class="pb-c-tt"><div class="pb-c-t">${esc(best.recipe.name)}${autoNow ? '<span class="pb-c-chip">Auto</span>' : ''}</div>${ctx.length ? `<div class="pb-c-ctx">${esc(ctx.join(' · '))}</div>` : ''}</div><span class="pb-c-status" role="status"></span>${verdict}<div class="pb-c-fit" title="${esc(fitIndexTip(best.recipe.task))}"><div><span>Fit index</span><b>${score}</b><small>/100</small></div><i class="pb-c-bar"><b style="width:${score}%"></b></i></div><button type="button" class="pb-c-fold" data-dock="fold" title="Fold the ledger away (the ground and the layouts stay) / open it again" aria-label="Fold or open the ledger">${this._dockFolded ? '▴' : '▾'}</button></div>`;
-    // the ledger: the worst open and two more (as the mockup), the rest counted
-    const shown = bad.slice(0, 3);
+    const head = `<div class="pb-c-h"><div class="pb-c-tt"><div class="pb-c-t">${esc(best.recipe.name)}${autoNow ? '<span class="pb-c-chip">Auto</span>' : ''}</div>${ctx.length ? `<div class="pb-c-ctx">${esc(ctx.join(' · '))}</div>` : ''}</div><span class="pb-c-status" role="status"></span>${verdict}<div class="pb-c-fit" title="${esc(fitIndexTip(best.recipe.task))}"><div><span>Fit index</span><b>${score}</b><small>/100</small></div><i class="pb-c-bar"><b style="width:${score}%"></b></i></div><button type="button" class="pb-c-gc pb-c-lbl${this._labels ? ' is-on' : ''}" data-dock="labels" aria-pressed="${this._labels}" title="The words on the map on / off (Q): each posn's tag, the late moves' minutes, the map groups' tags. The marks stay; this dock lists every verdict.">Labels${kbd('Q')}</button><button type="button" class="pb-c-fold" data-dock="fold" title="Fold the ledger away (the ground and the layouts stay) / open it again" aria-label="Fold or open the ledger">${this._dockFolded ? '▴' : '▾'}</button></div>`;
+    // the ledger: every fail and warn, worst first (the dock pages what does not fit: the user, 6 Dec 2026, "make use of
+    // next page content technique used in GroundGuide"; it showed three and counted the rest before)
+    const shown = bad;
     // the row that opens: the worst with something to lay out (its detail), else none
     const openAt = shown.findIndex((c) => !!c.detail);
-    const rows = shown.map((c, i) => ledgerRow(c, i === openAt));
-    // the dock reads left to right as one band that never scrolls (the user, 28 Nov 2026: the mouse is busy placing the
-    // plan, so a scrollbar hides what is below it): the answer first, in the widest column (the rows down to the one
-    // that opens, in their order), then the other rows with the passes counted, then the Ground and the Layouts
+    // the rows down to the one that opens lead (the answer: their names a size up)
     const lead = Math.max(0, openAt) + 1;
+    const rows = shown.map((c, i) => { const r = ledgerRow(c, i === openAt); return i < lead ? r.replace('<div class="pb-c-lr">', '<div class="pb-c-lr is-lead">') : r; });
+    // the dock is one band at a fixed height that never scrolls (the user, 28 Nov 2026: the mouse is busy placing the
+    // plan, so a scrollbar hides what is below it): the rows run down its columns in their order, the answer first, then
+    // the map groups' rows, what was not checked and the task's line; what does not fit goes to the next page (L, the
+    // wheel, ‹ ›). The Ground, the Layouts and the map groups' chips stay put at its right on every page.
     const leadCol = shown.length
-      ? rows.slice(0, lead).join('')
-      : `<div class="pb-c-lr"><div class="pb-c-lh"><span class="pb-c-vb pb-pass">${cardIcon('pass')}Pass</span><span class="pb-c-n">Nothing to fix here</span><span class="pb-c-x">${nPass} checks pass on this Gr${nScreen ? `; ${nScreen} on the straight line only (screen)` : ''}${grey.length ? `; ${grey.length} not checked: confirm on the Gr` : ''}</span></div></div>`;
-    const more = bad.length > shown.length ? `<div class="pb-c-lr pb-c-more" data-more="${bad.length - shown.length}">${moreWord(bad.length - shown.length)}</div>` : '';
+      ? rows.join('')
+      : `<div class="pb-c-lr is-lead"><div class="pb-c-lh"><span class="pb-c-vb pb-pass">${cardIcon('pass')}Pass</span><span class="pb-c-n">Nothing to fix here</span><span class="pb-c-x">${nPass} checks pass on this Gr${nScreen ? `; ${nScreen} on the straight line only (screen)` : ''}${grey.length ? `; ${grey.length} not checked: confirm on the Gr` : ''}</span></div></div>`;
     // the rest counted, the Gr moves the fit made
     const greyNames = [...new Set(grey.map((c) => c.name.replace(/^.*: /, '')))].slice(0, 3);
     // (the counts are in the head's tally; here what was not checked and what the fit moved)
@@ -3933,8 +4446,8 @@ export class PlanBuildTab {
     const mg = this._groupsFor(best.recipe.task);
     const pick = `${this._hasGround ? this._dockGround(best) : ''}${this._hasLayouts ? this._dockLayouts(ranked) : ''}${mg ? this._dockMap() : ''}`;
     // the map groups' verdicts as ledger rows after the plan's own (the user's pick: on the map and in the dock)
-    const rest = `${rows.slice(lead).join('')}${mg ? this._mgDockRows() : ''}${more}${sum}${line ? `<div class="pb-c-line">${line}</div>` : ''}`;
-    return `${head}<div class="pb-c-body"><div class="pb-c-col pb-c-lead">${leadCol}</div>${rest ? `<div class="pb-c-col pb-c-rest">${rest}</div>` : ''}${pick ? `<div class="pb-c-pick">${pick}</div>` : ''}</div>`;
+    const flow = `${leadCol}${mg ? this._mgDockRows() : ''}${sum}${line ? `<div class="pb-c-line">${line}</div>` : ''}`;
+    return `${head}<div class="pb-c-body"><div class="pb-c-band"><div class="pb-c-flow">${flow}</div></div>${pick ? `<div class="pb-c-pick">${pick}</div>` : ''}</div>`;
   }
 
   /**
@@ -4202,18 +4715,21 @@ export class PlanBuildTab {
       return;
     }
     const gs: Graphic[] = [];
-    // the same markers as a built plan's (verdictMarks: the card's icon on a dark disc, a tag outside the outline)
-    const k = 1 / Math.cos(2 * Math.atan(Math.exp((r.posns[0]?.poly[0]?.y ?? 0) / 6378137)) - Math.PI / 2);
-    const ring = (x: number, y: number, st: CheckState, text: string, edgeX: number = x) => gs.push(...verdictMarks({ x, y }, st, text || null, { x: Math.max(edgeX, x) + 60 * k, y }, 'check'));
+    // the same verdicts as a built plan's, laid out by the same placer (_drawLabels): a disc on each posn's outer corner,
+    // one tag a posn (its worst check, " +N")
     const mid = (pts: XY[]) => ({ x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length });
+    const rk = (st: CheckState) => (st === 'fail' ? 0 : st === 'warn' ? 1 : 2);
+    const marks: LabelMark[] = [];
+    let centres: XY[] = [];
     if (r.task === 'defence') {
-      for (const s of r.slots) {
-        if (!this._ruleOn(s.st)) continue;
-        const p = r.posns.find((x) => x.id === s.role);
-        if (!p) continue;
-        const c = mid(p.poly), worst = s.checks.find((x) => x.st === 'fail') ?? s.checks.find((x) => x.st === 'warn');
-        ring(c.x, c.y, s.st, worst && (s.st === 'fail' || s.st === 'warn') ? `${s.label} · ${worst.name}${worst.word ? ` · ${worst.word}` : ''}` : '', Math.max(...p.poly.map((q) => q.x)));
-      }
+      const ps = r.slots.flatMap((s) => { const p = r.posns.find((x) => x.id === s.role); return p && p.poly.length ? [{ s, poly: p.poly, c: mid(p.poly) }] : []; });
+      centres = ps.map((x) => x.c);
+      const planMid = centres.length ? mid(centres) : { x: 0, y: 0 };
+      ps.forEach(({ s, poly, c }, i) => {
+        if (!this._ruleOn(s.st)) return;
+        const tag = posnTag(s.label, s.checks, [], this._lblSet.merge === 'posn');
+        marks.push({ key: `p:${s.role}`, kind: 'disc', st: s.st, at: outerCorner(poly, c, planMid), tag: tag?.text ?? null, chip: '', rank: rk(s.st) * 1000 + i });
+      });
       for (const a of this._bandsOn ? r.fit?.approaches ?? [] : []) {
         const path = a.path.map((p) => [p.x, p.y]);
         if (path.length < 2) continue;
@@ -4226,13 +4742,16 @@ export class PlanBuildTab {
         gs.push(new Graphic({ geometry: at, symbol: new TextSymbol({ text: 'En FUP', color: [255, 179, 181], haloColor: [20, 24, 29], haloSize: 1.5, yoffset: 12, font: { size: 9, weight: 'bold' } }), attributes: { kind: 'check' } }));
       }
     } else {
-      for (const g of r.groups) {
-        if (!this._ruleOn(g.st)) continue;
-        const c = g.obj ? mid(g.obj.pts) : g.axis.pts[g.axis.pts.length - 1];
-        ring(c.x, c.y, g.st, g.label);
-      }
+      const gc = r.groups.map((g) => (g.obj ? mid(g.obj.pts) : g.axis.pts[g.axis.pts.length - 1]));
+      centres = gc;
+      const planMid = gc.length ? mid(gc) : { x: 0, y: 0 };
+      r.groups.forEach((g, i) => {
+        if (!this._ruleOn(g.st)) return;
+        marks.push({ key: `g:${i}`, kind: 'disc', st: g.st, at: g.obj ? outerCorner(g.obj.pts, gc[i], planMid) : gc[i], tag: g.label, chip: '', rank: rk(g.st) * 1000 + i });
+      });
     }
     layer.addMany(gs);
+    this._drawLabels({ kind: 'check', marks, mid: centres.length ? mid(centres) : { x: 0, y: 0 }, posns: centres, icons: centres, small: [] });
   }
 
   private async _copyCheck(): Promise<void> {
@@ -4464,7 +4983,7 @@ export class PlanBuildTab {
     if (!r) return `${head}<div class="pb-empty">${icon('scan', 'pb-ic-lg')}<p>Select the plan's symbols (or place one from Templates), then <b>Read and check</b>.</p><p>Own and enemy symbols are both read: the enemy symbols give the En force, axes and FUP.</p></div>`;
     const pill = pillHtml;
     const top = `${this._tally(r.rows, `${esc(r.title)} <span class="pb-dim">${esc(this._checkNote)}</span>`, null)}
-      <div class="pb-actions">${btn('Copy as Text', 'checkCopy', { sm: true, icon: 'copy' })}${btn('Clear', 'checkClear', { sm: true, kind: 'ghost' })}</div>`;
+      <div class="pb-actions">${btn('Copy as Text', 'checkCopy', { sm: true, icon: 'copy' })}${btn(this._labels ? 'Hide the labels' : 'Show the labels', 'labels', { sm: true })}${btn('Clear', 'checkClear', { sm: true, kind: 'ghost' })}</div>`;
     const rows = ckList(r.rows);
     const posns = r.task === 'defence' && r.posns.length ? `<div class="pb-sum">Posns <span class="pb-dim">(click a role to change it)</span></div><table class="pb-t">${r.posns.map((p) => {
       const s = r.slots.find((x) => x.role === p.id);
@@ -5152,17 +5671,21 @@ export class PlanBuildTab {
       <ul class="pb-checks">${w.triggers.map((t) => ckRow(t.st, t.trigger,
         `<div class="pb-det-head">${esc(t.who)} → ${esc(t.to)} · ${t.orderedAt && t.dueBy ? `move ${t.min ?? '—'} min; it has ${moveHas(t) ?? '—'} min, ${t.orderedAt.ev} → ${t.dueBy.ev}` : `own ${t.min ?? '—'} min, the En's ${t.enemyMin ?? '—'} min`}</div>`
         + whyHtml(`${route(t)}. ${t.reason}${t.coveredBy ? `. Covered by ${t.coveredBy}` : ''}`))).join('')}</ul>
-      <div class="pb-actions">${btn(this._routesShown ? 'Hide the routes' : 'Show the routes on the map', 'routes', { sm: true })}</div>`;
+      <div class="pb-actions">${btn(this._routesShown ? 'Hide the routes' : 'Show the routes on the map', 'routes', { sm: true })}${btn(this._labels ? 'Hide the labels' : 'Show the labels', 'labels', { sm: true })}</div>`;
   }
 
-  /** Each trigger's route as a dashed line with its time, and the move's verdict. */
-  private _routeGraphics(f: Fitted): Graphic[] {
+  /**
+   * Each trigger's route as a dashed line (red when no route on foot), with its time when `minutes` (the Check step's
+   * Show the routes); while placing a late move's chip at its route's end carries its minutes, a move in time none.
+   */
+  private _routeGraphics(f: Fitted, minutes = true): Graphic[] {
     const gs: Graphic[] = [];
     for (const t of f.whatIf?.triggers ?? []) {
       const r = t.route;
       if (!r || r.pts.length < 2) continue;
       const path = r.pts.map((p) => { const w = toWorld(f.frame, p); return [w.x, w.y]; });
       gs.push(new Graphic({ geometry: new Polyline({ paths: [path], spatialReference: MERC }), symbol: new SimpleLineSymbol({ color: r.blocked ? [229, 72, 77, 0.9] : [142, 193, 234, 0.95], width: 2, style: 'short-dash' }), attributes: { kind: 'route' } }));
+      if (!minutes) continue;
       const m = path[Math.floor(path.length / 2)] ?? path[0];
       const mid = path.length === 2 ? [(path[0][0] + path[1][0]) / 2, (path[0][1] + path[1][1]) / 2] : m;
       gs.push(new Graphic({ geometry: new Point({ x: mid[0], y: mid[1], spatialReference: MERC }), symbol: new TextSymbol({ text: r.blocked ? 'no route' : `${t.min} min`, color: RGB[t.st], haloColor: [20, 24, 29], haloSize: 1.5, font: { size: 9, weight: 'bold' } }), attributes: { kind: 'route' } }));
