@@ -1522,3 +1522,39 @@ the mountains; confirm the rules from the books and change them if required.
   (Mtn) lateral and ridge level at 4, lateral first on 2 known fails against 4 (Moves in time); Chakothi (Mtn) penetrant
   first, lateral last; the Poonch (Bn Def) canal level with one up, first on fewer known fails. Checks:
   `allround.mjs` (47), `whatif.mjs` (63).
+
+## The map groups while placing (5 Dec 2026)
+
+The user asked what else the placement could draw against the En point / line / area (approaches, **X** to reverse
+them, nearest MSRs, ITGs, roads, obstacles) "without cluttering" the map; mockup `plan-builder-map-options.html`, the
+user's picks `{ keys: 'gg', move: 'dim', obs: 'green', rows: 'dock', start: 'task', x: 'swap' }`:
+
+- **Keys as the Ground Guide's Extended View**: Shift+1 Fire, Shift+2 Key Gr, Shift+3 Apchs, Shift+6 Obs, Shift+7 Rds,
+  Shift+8 Flanks; **X** one side's approaches at a time (a defence: the En onto Own / Own moves and ways onto the En;
+  an attack: Own onto the Obj / the En C Attk ways); **Q** the tags; **`** every group for now. Only while a defence or
+  an attack is placed with the terrain (else the key notice says why). With the groups on, the old approach bands and
+  the En C Attk lines are the Apchs group's (not drawn twice).
+- **Two speeds**: while the mouse moves the ground lines dim to 35 % (own layer `ms-plan-builder-map`, under the plan's);
+  what is drawn relative to the plan (arcs, ties, gaps, crossings judged), the tags and the verdicts come only at rest.
+- **Obstacles green with a dark casing** (water, obstacles drawn, crossings).
+- **Shown at first by task**: a defence Apchs + Obs, an attack Apchs + Obs + Rds; kept while the task stays the same.
+- **Verdicts on the map and as dock rows**: the dock's **On the map** column (a chip a group with its worst verdict and
+  its rows in the tip; X, Q, ` chips); the groups' fails, warns and checks not done as ledger rows after the plan's own
+  (at most six; past the room they are counted "map rows on the chips' tips"); hovering a row lights its item.
+  Crossings of one kind and one verdict on one way are one row ("3 × Br Cl not recorded on A1 main", each distance
+  given, all lit together). The map rows give way before the dock grows past 40 % (the worst stays): a taller dock
+  hides the plan the groups are drawn round.
+- **Tags kept few**: a crossing the sheet does not name gets no tag (its square says it); a feature in two pieces is
+  named once; tags never sit on the dock or the plan's own labels.
+- **Rules, no new figures** (`PlanMapGroups.ts`, pure, plan metres): reach = Approaches covered's (a Bn plan
+  `attack.bofRangeMaxM`, a Coy `fit.mgReachM`); an En crossing or Own obstacle on his way passes only under Own fire
+  within that reach (ATP 2-01.3 para 4-47 p 4-15, IpbDoctrine `coding.manMade.coveredByFire`); an Own way's crossing by
+  the class grid's crossing classes (rules.json, PlanAdvance `CROSSING`; for tanks only, on foot any serves); Key Gr held
+  within `fit.itg.reachM`, dominating at `fit.overlookedM` within 1.5 km (the Dominated check's band); flanks: the Own
+  unit beside within reach (gap under fire) or resting on water / an obstacle, else "confirm who covers it"; arcs ±30°
+  (the Fd of fire rays), dead Gr at sight below 0.5 (eye and target 1.7 m). Display figures in Settings
+  (`planBuilder.map.groups.*`: reach 2.5 km, near an apch 300 m, 3 heights within 4 km), not doctrine.
+- Data: the probe's features / lines (heights, water, crossings), the road network (`MovementGuideProbe.roadEdges`), the
+  class grid along each way, the symbols on the map (VG / IG, Bdys, obstacles by `IpbDoctrine manMade.symbols`, Own units).
+- Not proposed (deferred with the wider En picture): the En weapon reach and strong / weak sectors from his symbols.
+- Checks: `node tools/planbuilder-test/mapgroups.mjs` (56).

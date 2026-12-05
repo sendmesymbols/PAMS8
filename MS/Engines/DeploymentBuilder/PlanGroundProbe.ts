@@ -12,6 +12,7 @@
 import { MovementGuideProbe } from '../MovementGuide/MovementGuideProbe';
 import { findAvenue, avenueMask, avenueOverlap, parseVisibility, pxToMerc, visibilityAt, type OcokaGrid, type VisibilityGrid, type VisibilityReading } from '../GroundGuide/GroundGuideOcoka';
 import { mercToLngLat } from '../MovementGuide/MovementGuideScan';
+import type { RoadEdge } from '../GroundGuide/GroundGuideRoads';
 import type { GroundAvenue, PlanGround } from './PlanFit';
 import type { SmallProbe } from './PlanSmallOps';
 import type { XY } from './PlanSolve';
@@ -70,6 +71,9 @@ export class PlanGroundProbe implements PlanGround {
     const p = P[profile] ?? (profile === 'gun' ? P.tracked : undefined) ?? (profile !== 'dismounted' ? P.dismounted : undefined) ?? {};
     return { nogo: new Set<number>(p.nogo ?? []), caution: new Set<number>(p.caution ?? []) };
   }
+
+  /** The road network's edges in a box (Web Mercator), for the map's Rds group; [] without the network. */
+  roadEdges(box: [number, number, number, number]): RoadEdge[] { return this._ready ? this._probe.roadEdges(box) : []; }
 
   /** The Movement Guide reader itself, for the ambush, patrol and recce (PlanSmallOps): its roads, features, raster reads. */
   mov(): SmallProbe | null { return this._ready ? (this._probe as unknown as SmallProbe) : null; }

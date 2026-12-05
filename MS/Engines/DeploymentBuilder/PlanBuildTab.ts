@@ -36,15 +36,17 @@ import planDoctrine from '../../Data/PlanDoctrine.json';
 import nightMarchDoctrine from '../../Data/NightMarchDoctrine.json';
 import { nmRulesFrom } from '../NightMarch/NightMarchRead';
 import ocokaDoctrine from '../../Data/OcokaDoctrine.json';
-import { doctrineAt, validateRecipe, validateFamilies, type Recipe, type DoctrineSet } from './PlanRecipes';
+import { doctrineAt, resolveRange, validateRecipe, validateFamilies, type Recipe, type DoctrineSet } from './PlanRecipes';
+import { clipLine, readMapGroups, startGroups, startWhose, groupState, declutterTags, MAP_GROUPS, GROUP_OF_DIGIT, GROUP_SHORT, type MapGroupId, type Whose, type MapGroupsRead, type MapInput, type MgFigs, type MgHigh, type MgItem, type MgApch, type MgCrossing, type MgPosn, type GroupSt } from './PlanMapGroups';
+import ipbDoctrine from '../../Data/IpbDoctrine.json';
 import { solveRecipe, toPlanDocument, planText, detailLines, type SolveResult, type CheckState, type SlotResult, type Check, type XY, type EvAt } from './PlanSolve';
 import { aheadWhy, BASIS_WORD, belowWhy, coverText, differs, evidenceLines, evidenceOf, fittedAgainst, rankWhy } from './PlanEvidence';
 import { withMoves, triggerLines, enemyStartWords, moveSpare, moveHas, timelineWords, type WhatIfResult } from './PlanWhatIf';
 import { STRAIGHT_WORD } from './PlanCoverage';
-import { fitLayout, frontNudges, isScreen, nextBestSpot, openOf, rankFits, scoreRowState, SCORE_ROWS, toLocal, toWorld, type FitFrame, type FittedLayout, type FitLayoutInput } from './PlanFit';
+import { fitLayout, frontNudges, isScreen, nextBestSpot, openOf, rankFits, scoreRowState, SCORE_ROWS, toLocal, toWorld, type FitFrame, type FittedLayout, type FitLayoutInput, type GroundAvenue } from './PlanFit';
 import { facePoint, frontPoint, frontValid, simplifyFront, type EnFront, type EnFrontKind } from './PlanEnFront';
 import { PlanGroundProbe } from './PlanGroundProbe';
-import { applyContext, groundNotes, defaultEnemy, echelonLabel, enemyFupM, firstLayout, terrainLabel, ENEMY_TYPES, TERRAIN_KINDS, type EnemySpec, type EnemyType, type TerrainKind, type TerrainSpec } from './PlanContext';
+import { applyContext, groundNotes, defaultEnemy, echelonLabel, enemyFupM, enemyProfile, firstLayout, levelOf, terrainLabel, ENEMY_TYPES, TERRAIN_KINDS, type EnemySpec, type EnemyType, type TerrainKind, type TerrainSpec } from './PlanContext';
 import { checkPlan, checkText, readSymbols, reportWorld, type CheckReport, type PosnKind } from './PlanCheck';
 import { twoPhaseRecipe, threePhaseRecipe } from './PlanPhase';
 import { withPhaseTimes } from './PlanPhaseLine';
@@ -54,7 +56,7 @@ import { addTankTimes, defTankRows, withDefTanks, withTanks, type TankMode } fro
 import { artyOnPlan, artyRows, gunRole, mountainGunRows, ownArtyTypes, ownDivArties, withArty, withGunSections, type ArtyDoctrine, type ArtyType, type GunSections } from './PlanArty';
 import { adOnPlan, adRows, ownAdTypes, vpsOf, withAd, type AdType } from './PlanAD';
 import { airLiftOf, airLiftRow } from './PlanAvn';
-import { advanceRows, checkAdvance, marchFromOrbat } from './PlanAdvance';
+import { advanceRows, checkAdvance, marchFromOrbat, CROSSING } from './PlanAdvance';
 import moveDoctrine from '../../Data/MoveDoctrine.json';
 import { bridgeKinds, engrShare, engrText, inundation, INUND_SOILS, ownEngrTypes, soilWord, withInundation, type EngrType, type InundSoil } from './PlanEngr';
 import { findGunSites, gunRulesFrom, gunTaskFor, gunWeapons, type Front, type GunTask, type GunWeapon } from '../GunDeployment/GunDeploymentFind';
@@ -307,6 +309,117 @@ const fmtM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math
 /** A fit move in words: out of NO-GO, or up to higher ground. */
 const slideWord = (s: { label: string; distM: number; why?: string; riseM?: number }) => (s.why === 'high' ? `${esc(s.label)} up ${fmtM(s.distM)} to ground ${s.riseM} m higher` : `${esc(s.label)} slid ${fmtM(s.distM)} out of NO-GO`);
 const MERC = { wkid: 102100 };
+// ── the map groups while placing (PlanMapGroups) as graphics ─────────────────────────────────────────────────────
+/** The bundle's feature kinds read as heights for Key Gr and as crossings for Obs (GroundGuideSections `high`, `crossing`). */
+const HIGH_KINDS = new Set(['trig_station', 'spot_height', 'bench_mark', 'mountain', 'peak', 'hill', 'knoll', 'plateau']);
+const CROSS_KINDS = new Set(['bridge', 'bridge_iron', 'boat_bridge', 'viaduct', 'ford', 'ferry', 'foot_bridge']);
+const WATER_KINDS = new Set(['canal', 'river']);
+/** The road classes drawn across the reach (with the MSRs), and the class drawn within half of it (OSM classes of the network). */
+const MAIN_RD = /^(motorway|trunk|primary|secondary)/;
+const MINOR_RD = /^tertiary/;
+/** A point feature's name on the map: a spot height or trig point by its height alone ("Pt"). */
+const PT_KINDS = new Set(['trig_station', 'spot_height', 'bench_mark']);
+/** The class grid's crossing classes (rules.json 39-45, PlanAdvance CROSSING) as a short word for the map. */
+const CROSS_SHORT: Record<number, string> = { 39: 'Br Cl 60+', 40: 'Br Cl 50-59', 41: 'Br below Cl 50', 42: 'Br Cl not recorded', 43: 'Rly br', 44: 'Foot br', 45: 'Ford / ferry' };
+/** The slots the map groups read as posns (their outlines); HQ, Obj, FUP, BOF and Assy come from the items. */
+const POSN_KINDS = new Set(['fwd', 'depth', 'res', 'round', 'cpen']);
+/** A plan item's role as the place the map groups read: HQ, Obj (Obj 2), FUP, BOF, Assy; null: not one. */
+const placeKind = (role: string): string | null => (role === 'hq' || /Hq$/.test(role) ? 'hq'
+  : role === 'obj2' ? 'obj2' : /^obj(\d|[A-Z])?$/.test(role) ? 'obj' : /^fup/.test(role) ? 'fup' : /^bof/.test(role) ? 'bof' : /^assy/.test(role) ? 'assy' : null);
+const centreOf = (pts: XY[]): XY => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
+/**
+ * Which side of the straight line a -> b a way runs (plan metres): 250 m or more off it to the left or right names it a
+ * Lt or Rt approach, else frontal. A name for the map, not a rule.
+ */
+const apchSide = (path: XY[], a: XY, b: XY): string => {
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+  let off = 0;
+  for (const p of path) { const o = (dx * (p.y - a.y) - dy * (p.x - a.x)) / L; if (Math.abs(o) > Math.abs(off)) off = o; }
+  return off >= 250 ? 'Lt apch' : off <= -250 ? 'Rt apch' : 'Frontal apch';
+};
+/** The symbols on the map the groups read (Web Mercator), once per placement. */
+type MapSyms = { itg: { at: XY; name: string; mark: 'VG' | 'IG' }[]; units: { at: XY; label: string }[]; bdys: { pts: XY[]; name: string | null }[]; obstacles: { pts: XY[]; name: string; stops: string[]; side: 'own' | 'enemy' | 'other' }[] };
+type C3 = [number, number, number];
+/** The map groups' colours (the user's picks: obstacles green with a dark casing; GroundGuideTokens hues). */
+const MGC: Record<string, C3> = { en: [255, 107, 111], own: [142, 193, 234], green: [47, 168, 98], casing: [14, 18, 22], gold: [240, 196, 90], msr: [255, 170, 80], grey: [176, 184, 192], white: [225, 230, 235], light: [255, 236, 140], amber: [238, 138, 31] };
+const ST_RGB: Record<GroupSt, C3> = { pass: [47, 168, 98], warn: [238, 138, 31], fail: [229, 72, 77], unchecked: [127, 136, 147], info: [176, 184, 192] };
+type MgAttrs = { kind: string; group: MapGroupId; item: string; rel: boolean };
+const mgPath = (pts: XY[], W: (p: XY) => XY) => new Polyline({ paths: [pts.map((p) => { const w = W(p); return [w.x, w.y]; })], spatialReference: MERC });
+const mgLine = (pts: XY[], W: (p: XY) => XY, c: C3, a: number, width: number, style: string, at: MgAttrs) =>
+  new Graphic({ geometry: mgPath(pts, W), symbol: new SimpleLineSymbol({ color: [...c, a] as any, width, style: style as any, cap: 'round', join: 'round' }), attributes: at });
+const mgMark = (p: XY, W: (p: XY) => XY, style: string, size: number, fill: number[], line: number[], lw: number, at: MgAttrs) => {
+  const w = W(p);
+  return new Graphic({ geometry: new Point({ x: w.x, y: w.y, spatialReference: MERC }), symbol: new SimpleMarkerSymbol({ style: style as any, size, color: fill as any, outline: { color: line as any, width: lw } }), attributes: at });
+};
+/** An item of PlanMapGroups as graphics, by its style (plan metres to world through W). */
+function mgGraphics(it: MgItem, W: (p: XY) => XY, whose: Whose): Graphic[] {
+  const at: MgAttrs = { kind: 'mg', group: it.group, item: it.id, rel: it.rel };
+  const cas = MGC.casing, st = it.st ?? 'info';
+  const p = it.pts;
+  if (!p.length) return [];
+  switch (it.style) {
+    case 'apch-en': case 'apch-en-main': case 'apch-own': case 'apch-own-main': {
+      const c = it.style.startsWith('apch-en') ? MGC.en : MGC.own, main = it.style.endsWith('-main');
+      return [mgLine(p, W, cas, 0.55, main ? 5.5 : 4, 'solid', at), mgLine(p, W, c, main ? 0.92 : 0.75, main ? 3 : 2, main ? 'solid' : 'dash', at)];
+    }
+    case 'choke': return [mgMark(p[0], W, 'circle', 11, [0, 0, 0, 0], [...(whose === 'en' ? MGC.en : MGC.own), 1], 2, at)];
+    case 'water': return [mgLine(p, W, cas, 0.85, 5.5, 'solid', at), mgLine(p, W, MGC.green, 1, 2.5, 'solid', at)];
+    case 'obs-own': case 'obs-en': {
+      const dash = it.style === 'obs-en' ? 'dash' : 'solid';
+      if (p.length < 2) return [mgMark(p[0], W, 'x', 11, [...MGC.green, 1], [...MGC.green, 1], 2.5, at)];
+      return [mgLine(p, W, MGC.green, 0.35, 8, 'solid', at), mgLine(p, W, cas, 0.85, 4.5, 'solid', at), mgLine(p, W, MGC.green, 1, 2.5, dash, at)];
+    }
+    case 'crossing': return [mgMark(p[0], W, 'square', 8, [...MGC.green, 0.95], [...cas, 0.9], 1.2, at)];
+    case 'crossing-en': case 'crossing-own': return [mgMark(p[0], W, 'diamond', 13, [...ST_RGB[st], 0.9], [...cas, 0.95], 1.5, at)];
+    case 'keygr': return [mgMark(p[0], W, 'triangle', 12, [...MGC.gold, 0.9], [...cas, 0.95], 1.2, at)];
+    case 'keygr-map': return [mgMark(p[0], W, 'triangle', 15, [...MGC.gold, 1], [...MGC.white, 0.95], 1.5, at)];
+    case 'rd-msr': return [mgLine(p, W, cas, 0.8, 5, 'solid', at), mgLine(p, W, MGC.msr, 0.95, 3, 'solid', at)];
+    case 'rd-en-msr': return [mgLine(p, W, cas, 0.6, 4.5, 'solid', at), mgLine(p, W, MGC.en, 0.9, 2.5, 'dash', at)];
+    case 'rd-lat': return [mgLine(p, W, cas, 0.6, 4, 'solid', at), mgLine(p, W, MGC.gold, 0.9, 2, 'solid', at)];
+    case 'rd': return [mgLine(p, W, MGC.grey, 0.75, 1.6, 'solid', at)];
+    case 'rd-tr': return [mgLine(p, W, MGC.grey, 0.7, 1.2, 'dash', at)];
+    case 'tie': return [mgLine(p, W, MGC.light, 0.9, 1.5, 'short-dot', at)];
+    case 'bdy': return [mgLine(p, W, cas, 0.5, 3.5, 'solid', at), mgLine(p, W, MGC.white, 0.85, 1.8, 'long-dash-dot', at)];
+    case 'gap-ok': return [mgLine(p, W, MGC.green, 0.9, 2, 'short-dash', at)];
+    case 'gap-open': return [mgLine(p, W, MGC.amber, 0.95, 2, 'short-dash', at)];
+    case 'flank-open': return [mgMark(p[0], W, 'x', 13, [...MGC.amber, 1], [...MGC.amber, 1], 2.5, at)];
+    case 'fire-arc': {
+      const ring = p.map((q) => { const w = W(q); return [w.x, w.y]; });
+      return [new Graphic({ geometry: new Polygon({ rings: [ring], spatialReference: MERC }), symbol: new SimpleFillSymbol({ color: [...MGC.gold, 0.08] as any, outline: { color: [...MGC.gold, 0.5] as any, width: 1 } }), attributes: at })];
+    }
+    case 'dead': return [mgMark(p[0], W, 'x', 7, [255, 138, 141, 0.9], [255, 138, 141, 0.9], 1.5, at)];
+    case 'kg': return [mgMark(p[0], W, 'diamond', 12, [...MGC.gold, 0.35], [...MGC.gold, 1], 2, at)];
+    default: return p.length > 1 ? [mgLine(p, W, MGC.grey, 0.8, 1.5, 'solid', at)] : [mgMark(p[0], W, 'circle', 8, [...MGC.grey, 0.8], [...cas, 0.9], 1, at)];
+  }
+}
+/** Where an item's tag sits (plan metres): a third of the way along a line (an approach from the En end), at a point, an area's middle. */
+const tagAnchor = (it: MgItem): XY => (it.shape === 'line' ? it.pts[Math.floor((it.pts.length - 1) * 0.35)] : it.shape === 'area' ? centreOf(it.pts) : it.pts[0]);
+/** A tag's text colour: its verdict when it has one, else its group's hue. */
+const tagRgb = (it: MgItem, whose: Whose): C3 => {
+  if (it.st === 'fail') return [255, 138, 141];
+  if (it.st === 'warn') return [255, 180, 107];
+  if (it.group === 'apch') return whose === 'en' ? [255, 179, 181] : [200, 225, 250];
+  if (it.group === 'obs') return [150, 220, 170];
+  if (it.group === 'keygr' || it.group === 'fire') return [255, 214, 120];
+  if (it.group === 'rds') return [255, 196, 120];
+  return [220, 224, 228];
+};
+/** The approximate box of a tag on the screen (px), for the declutter: 8.5 px bold text from 6 px right of the anchor. */
+const tagBox = (s: { x: number; y: number }, text: string) => ({ x0: s.x + 3, y0: s.y - 8, x1: s.x + 9 + text.length * 5.6, y1: s.y + 8 });
+function tagGraphic(it: MgItem, W: (p: XY) => XY, whose: Whose): Graphic {
+  const w = W(tagAnchor(it));
+  return new Graphic({ geometry: new Point({ x: w.x, y: w.y, spatialReference: MERC }), symbol: new TextSymbol({ text: ` ${it.tag} `, color: tagRgb(it, whose) as any, haloColor: [20, 24, 29], haloSize: 1, backgroundColor: [20, 24, 29, 0.85], horizontalAlignment: 'left', verticalAlignment: 'middle', xoffset: 6, font: { size: 8.5, weight: 'bold' } }), attributes: { kind: 'mg-tag', group: it.group, item: it.id, rel: true } });
+}
+/** The item a dock row points at, lit on the map while the pointer is on the row. */
+function lightGraphics(it: MgItem, W: (p: XY) => XY): Graphic[] {
+  const at = { kind: 'mg-light', group: it.group, item: it.id, rel: true };
+  const L = MGC.light;
+  if (it.shape === 'point') return it.pts.map((p) => { const w = W(p); return new Graphic({ geometry: new Point({ x: w.x, y: w.y, spatialReference: MERC }), symbol: new SimpleMarkerSymbol({ style: 'circle', size: 24, color: [0, 0, 0, 0], outline: { color: [...L, 0.95] as any, width: 3 } }), attributes: at }); });
+  const pts = it.shape === 'area' ? [...it.pts, it.pts[0]] : it.pts;
+  return [new Graphic({ geometry: mgPath(pts, W), symbol: new SimpleLineSymbol({ color: [...L, 0.45] as any, width: 9, cap: 'round', join: 'round' }), attributes: at }),
+    new Graphic({ geometry: mgPath(pts, W), symbol: new SimpleLineSymbol({ color: [...L, 0.95] as any, width: 2, cap: 'round', join: 'round' }), attributes: at })];
+}
+
 /** A verdict's text colour on the dark marker and tag (GroundGuideTokens TONE text). */
 const TEXT_RGB: Record<CheckState, [number, number, number]> = { pass: [116, 220, 163], warn: [255, 180, 107], fail: [255, 138, 141], unchecked: [195, 203, 211] };
 const markerUrl: Partial<Record<CheckState, string>> = {};
@@ -470,6 +583,26 @@ export class PlanBuildTab {
   private _enemyAt: XY[] | null = null;
   /** ITG designated on the map (Vital Gr / Imp Gr symbols, Web Mercator), read once per placement: posns beside them wrap them. */
   private _itgAt: { at: XY; label: string }[] | null = null;
+  // ── the map groups while placing (PlanMapGroups; the user's picks, 5 Dec 2026) ──
+  /** The groups shown (Shift + 1 2 3 6 7 8), set for the task they were first shown for (planBuilder.map.groups.start). */
+  private _groups = new Set<MapGroupId>();
+  private _groupsTask = '';
+  /** X: whose approaches show, the En's onto Own or Own onto the En (one side at a time, the user's pick). */
+  private _whose: Whose = 'en';
+  /** Q: the tags on the map (the dock's rows still say each one). */
+  private _tags = true;
+  /** `: every group shown for now (not kept; ` again goes back). */
+  private _allNow = false;
+  private _mapLayer: GraphicsLayer | null = null;
+  private _mapRead: MapGroupsRead | null = null;
+  private _mapReadFit: Fitted | null = null;
+  private _mapReadWhose: Whose | null = null;
+  /** A read ran while tiles were on their way: read again when they arrive. */
+  private _mapPending = false;
+  private _mapTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The dock row whose item is lit. */
+  private _lit: string | null = null;
+  private _mapSyms: MapSyms | null = null;
   private _nmRules = nmRulesFrom(nightMarchDoctrine);
   // ambush, patrol, recce (PlanSmallOps over the Movement / Platoon Guides)
   private _movRules = movRulesFrom(movementDoctrine);
@@ -628,6 +761,8 @@ export class PlanBuildTab {
     const prevOrbat = this._orbatUrl();
     const prevArrows = this._coyArrows;
     this._settings = settings ?? {};
+    // the map groups read the ground again with the new reach / heights (planBuilder.map.groups)
+    this._mapReadFit = null;
     // planBuilder.coyArrows switched (and no chip chosen): the plan drawn again with or without the Coy arrows
     if (this._loadState === 'ready' && this._coyArrows !== prevArrows) this._solve();
     const create = this._settings.alternates?.create;
@@ -665,12 +800,17 @@ export class PlanBuildTab {
     const gs = old ? old.graphics.toArray() : [];
     if (old) { old.graphics.removeAll(); old.destroy(); }
     this._layer = null;
+    const oldMap = this._mapLayer;
+    const gm = oldMap ? oldMap.graphics.toArray() : [];
+    if (oldMap) { oldMap.graphics.removeAll(); oldMap.destroy(); }
+    this._mapLayer = null;
     this._disarm();
     try { this._sketch?.destroy(); } catch { /* gone */ }
     this._sketch = null;
     this._frontTool = null;
     const layer = this._layerOn();
     if (layer && gs.length) layer.addMany(gs);
+    if (gm.length) this._mapLayerOn()?.addMany(gm);
     this._drawThreat();
   }
 
@@ -679,6 +819,7 @@ export class PlanBuildTab {
     this._visible = on;
     if (!on) { this._disarm(); this._hideNote(); }
     if (this._layer) this._layer.visible = on;
+    if (this._mapLayer) this._mapLayer.visible = on;
   }
 
   public destroy(): void {
@@ -701,6 +842,9 @@ export class PlanBuildTab {
     this._sketch = null;
     this._layer?.destroy();
     this._layer = null;
+    if (this._mapTimer) clearTimeout(this._mapTimer);
+    this._mapLayer?.destroy();
+    this._mapLayer = null;
     this._removeCard();
   }
 
@@ -1273,6 +1417,18 @@ export class PlanBuildTab {
   /** Tiles arrived: a fit that met loading ground runs again where the mouse rests. */
   private _onGroundChanged(): void {
     if (this._rest && this._placing && this._ranked.some((f) => f.fit.pending)) this._fitAtRest();
+    // the map groups read roads, features or heights still on their way: read them again once tiles stop coming
+    else if (this._placing && this._rest && !this._restTimer && this._mapPending && this._lastFit) {
+      if (this._mapTimer) clearTimeout(this._mapTimer);
+      this._mapTimer = setTimeout(() => {
+        this._mapTimer = null;
+        const f = this._lastFit;
+        if (!f || !this._placing || this._restTimer || !this._rest) return;
+        this._mapReadFit = null;
+        this._drawGroups(f);
+        this._showCard(null, this._cardHtml(this._ranked));
+      }, 300);
+    }
     // Check my plan: tiles that arrived after the check are read again (once they stop coming)
     if (this._mode === 'check' && this._checkRecs && this._check) {
       if (this._checkTimer) clearTimeout(this._checkTimer);
@@ -1943,6 +2099,18 @@ export class PlanBuildTab {
       ghostShowsHidden: this._settings.alternates?.show === true,
     };
     this._placing = { entry, baseDoc: out.doc, swapped: false };
+    // the map groups: shown first by task (a defence Apchs + Obs, an attack + Rds), whose apchs by task; kept while
+    // the task stays the same
+    if (this._groupsTask !== res.recipe.task) {
+      const st = this._mgSet.start;
+      this._groups = new Set(st === 'all' ? MAP_GROUPS.map((g) => g.id) : st === 'none' ? [] : startGroups(res.recipe.task));
+      this._whose = startWhose(res.recipe.task);
+      this._groupsTask = res.recipe.task;
+    }
+    this._allNow = false;
+    this._mapSyms = null;
+    this._mapRead = null;
+    this._mapReadFit = null;
     this._preFit = { fit: this._lastFit, result: this._result };
     this._placedFit = null;
     this._ranked = [];
@@ -2015,6 +2183,8 @@ export class PlanBuildTab {
     // E / N: the ground and the layout while armed (the dock's chips do the same)
     if (this._hasGround) { const g = this._nextGround(false); k.push(['E', `ground ${g === 'auto' ? 'Auto' : terrainLabel(this._doc, g).toLowerCase()}`]); }
     if (this._hasLayouts) { const l = this._nextLayout(false); if (l) k.push(['N', `layout ${l === 'auto' ? 'Auto' : this._layoutWord(l).toLowerCase()}`]); }
+    // the map groups (Shift + 1 2 3 6 7 8), whose approaches, the tags, everything for now
+    if (this._groupsFor(r?.task)) k.push(['Shift 1-8', 'map groups'], ['X', this._whose === 'en' ? 'Own apchs' : 'En apchs'], ['Q', this._tags ? 'tags off' : 'tags on'], ['`', this._allNow ? 'your groups' : 'all for now']);
     if (!this._placing?.entry.faceAt) k.push(['Right-click', 'reset the first click']);
     k.push(['Esc', 'cancel']);
     return k;
@@ -2027,6 +2197,7 @@ export class PlanBuildTab {
 
   /** The keys while placing. */
   private _placingKey(e: KeyboardEvent): void {
+    if (this._groupKey(e)) return;
     const low = e.key.length === 1 ? e.key.toLowerCase() : '';
     if (!['j', 'r', 'p', 't', 'm', 'g', 'e', 'n', 'b'].includes(low)) return;
     const tgt = e.target as HTMLElement | null;
@@ -2164,7 +2335,9 @@ export class PlanBuildTab {
     this._jNote = this._noteNext;
     this._noteNext = '';
     if (_phase === 'anchor') this._ambushFrom = [];
-    this._clearProducts();
+    // the plan's products off; the map groups' ground stays, dimmed (planBuilder.map.groups.moving), its ties and tags off
+    this._clearProducts(true);
+    this._dimGroups();
     if (this._restTimer) clearTimeout(this._restTimer);
     this._restTimer = null;
     this._rest = null;
@@ -2731,6 +2904,13 @@ export class PlanBuildTab {
     this._placing = null;
     this._enemyAt = null;
     this._itgAt = null;
+    this._mapSyms = null;
+    this._mapRead = null;
+    this._mapReadFit = null;
+    this._allNow = false;
+    this._lit = null;
+    if (this._mapTimer) clearTimeout(this._mapTimer);
+    this._mapTimer = null;
     this._manual = {};
     this._jMoved.clear();
     this._jNote = '';
@@ -2752,8 +2932,455 @@ export class PlanBuildTab {
     this._render();
   }
 
+  // ── the map groups while placing (PlanMapGroups; the user's picks of plan-builder-map-options.html, 5 Dec 2026) ──
+  /**
+   * planBuilder.map.groups: on or off; which groups show at first (by task, none, all); while the mouse moves the ground
+   * lines dim (or hide, or stay) and what is drawn relative to the plan goes; how far round the plan the ground is read;
+   * the group verdicts in the dock as rows too, or on the map only.
+   */
+  private get _mgSet() {
+    const m = (this._settings.map?.groups ?? {}) as Record<string, any>;
+    const n = (v: unknown, fb: number, lo: number, hi: number) => { const x = Number(v); return v !== null && v !== '' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fb; };
+    return {
+      enabled: m.enabled !== false,
+      start: (['task', 'none', 'all'].includes(m.start) ? m.start : 'task') as 'task' | 'none' | 'all',
+      moving: (['dim', 'hide', 'keep'].includes(m.moving) ? m.moving : 'dim') as 'dim' | 'hide' | 'keep',
+      movingOpacity: n(m.movingOpacity, 0.35, 0.1, 1),
+      reachM: n(m.reachKm, 2.5, 0.5, 10) * 1000,
+      nearApchM: n(m.nearApchM, 300, 50, 2000),
+      keyGrN: Math.round(n(m.keyGrN, 3, 0, 10)),
+      keyGrM: n(m.keyGrKm, 4, 1, 15) * 1000,
+      rows: (m.rows === 'map' ? 'map' : 'dock') as 'dock' | 'map',
+    };
+  }
+
+  /** The map groups apply: a defence or an attack being placed, with the terrain data, and the setting on. */
+  private _groupsFor(task?: string): boolean {
+    return !!this._placing && (task === 'defence' || task === 'attack') && this._mgSet.enabled && this._terrain;
+  }
+
+  /** The groups shown now: the user's, or every one while ` holds them all. */
+  private _shownGroups(): Set<MapGroupId> {
+    return this._allNow ? new Set(MAP_GROUPS.map((g) => g.id)) : this._groups;
+  }
+
+  /** The map groups' own layer, under the plan's (the ghost and its verdicts stay on top); dimmed as a whole while moving. */
+  private _mapLayerOn(): GraphicsLayer | null {
+    const view = this._host.view();
+    if (!view?.map) return null;
+    if (!this._mapLayer || !view.map.layers.includes(this._mapLayer)) {
+      this._mapLayer?.destroy();
+      this._mapLayer = new GraphicsLayer({ id: 'ms-plan-builder-map', listMode: 'hide', title: 'Plan Builder map groups', visible: this._visible });
+      const main = this._layerOn();
+      const i = main ? view.map.layers.indexOf(main) : -1;
+      if (i >= 0) view.map.add(this._mapLayer, i);
+      else view.map.add(this._mapLayer);
+    }
+    return this._mapLayer;
+  }
+
+  /** The symbols on the map the groups read (once per placement): VG / IG, Bdys, obstacles, Own units. Web Mercator. */
+  private _mapSymbols(): MapSyms {
+    if (this._mapSyms) return this._mapSyms;
+    const out: MapSyms = { itg: [], units: [], bdys: [], obstacles: [] };
+    try {
+      const rd = this._host.readDrawn?.('all');
+      const syms = rd ? readSymbols(rd.records) : [];
+      const stops = ((ipbDoctrine as any).coding?.manMade?.symbols?.stops ?? {}) as Record<string, { name: string; stops?: string[]; decoy?: boolean }>;
+      for (const x of syms) {
+        if (!x.pts.length) continue;
+        if (x.key === '25242301' || x.key === '00000160') { out.itg.push({ at: centreOf(x.pts), name: x.label || (x.key === '25242301' ? 'Vital Gr' : 'Imp Gr'), mark: x.key === '25242301' ? 'VG' : 'IG' }); continue; }
+        if (x.key === '25110100') { if (x.pts.length >= 2) out.bdys.push({ pts: x.pts, name: x.label || null }); continue; }
+        const o = stops[x.key];
+        if (o) { if (!o.decoy) out.obstacles.push({ pts: x.pts, name: x.label ? `${o.name} ${x.label}` : o.name, stops: o.stops ?? [], side: x.side }); continue; }
+        if (x.side === 'own' && (x.key.startsWith('10') || /^251512/.test(x.key))) out.units.push({ at: centreOf(x.pts), label: x.label || x.name });
+      }
+    } catch { /* nothing read: the groups go without the symbols */ }
+    return (this._mapSyms = out);
+  }
+
+  /** A doctrine figure (the middle of a range), as PlanFit reads it. */
+  private _figure(path: string, fb: number): number {
+    const r = resolveRange(this._doc, doctrineAt(this._doc, path));
+    return r ? (r[0] + r[1]) / 2 : fb;
+  }
+
+  /**
+   * The ground round the plan where it rests, read for the map groups and handed to PlanMapGroups in plan metres: the
+   * posns and places, the approaches of the side X shows, water, crossings, heights, roads, the symbols on the map, the
+   * dead Gr in the forward posns' arcs. Kept for this fit and side; null without the terrain.
+   */
+  private _readGroups(f: Fitted): MapGroupsRead | null {
+    if (this._mapRead && this._mapReadFit === f && this._mapReadWhose === this._whose) return this._mapRead;
+    const g = this._probe;
+    if (!g || !this._terrain) return null;
+    const task: MapInput['task'] = f.recipe.task === 'attack' ? 'attack' : f.recipe.task === 'defence' ? 'defence' : 'other';
+    const S = this._mgSet;
+    const W = (p: XY) => toWorld(f.frame, p), L = (w: XY) => toLocal(f.frame, w);
+    const k = f.frame.k;
+    // a Bn plan or bigger: the Bn weapons' reach, as Approaches covered (PlanFit); a Coy or Pl plan the MG's
+    const bn = (levelOf(f.recipe.echelon) ?? 2) >= 2;
+    const figs: MgFigs = {
+      reachM: S.reachM, nearApchM: S.nearApchM,
+      fireM: bn ? this._figure('attack.bofRangeMaxM', 1189) : this._figure('fit.mgReachM', 457),
+      arcDeg: 30, keyGrN: S.keyGrN, keyGrM: S.keyGrM,
+      heldM: this._figure(bn ? 'fit.itg.reachM.bn' : 'fit.itg.reachM.coy', bn ? 400 : 200),
+      higherM: this._figure('fit.overlookedM', 10), domM: 1500,
+    };
+    g.begin();
+    const elev = (p: XY) => { const w = W(p); const e = g.elev(w.x, w.y); return Number.isFinite(e) ? e : null; };
+    // the plan's posns (their outlines) and places (HQ, Obj, FUP, BOF, Assy)
+    const posns: MgPosn[] = [];
+    for (const s of f.res.slots) {
+      if (!POSN_KINDS.has(s.kind)) continue;
+      const it = f.raw.items.find((i) => i.role === s.role && i.geo === 'Area' && i.pts.length >= 3);
+      posns.push({ role: s.role, label: s.label, kind: s.kind, ring: it?.pts ?? [], centre: s.centre, faceDeg: (s.turnDeg ?? 0) + (s.faceDeg ?? 0), elevM: elev(s.centre) });
+    }
+    for (const it of f.raw.items) {
+      const kind = placeKind(it.role);
+      if (!kind || !it.pts.length || posns.some((p) => p.role === it.role)) continue;
+      const c = centreOf(it.pts);
+      posns.push({ role: it.role, label: it.label || it.name, kind, ring: it.geo === 'Area' && it.pts.length >= 3 ? it.pts : [], centre: c, elevM: elev(c) });
+    }
+    if (!posns.length) return null;
+    const all = posns.flatMap((p) => (p.ring.length ? p.ring : [p.centre]));
+    const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x)), y0 = Math.min(...all.map((p) => p.y)), y1 = Math.max(...all.map((p) => p.y));
+    const mid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, midW = W(mid);
+    const R = S.reachM + Math.hypot(x1 - x0, y1 - y0) / 2;
+    const mov = g.mov();
+    const flat = (xy: ArrayLike<number>) => { const o: XY[] = []; for (let i = 0; i + 1 < xy.length; i += 2) o.push(L({ x: xy[i], y: xy[i + 1] })); return o; };
+    const water = (mov?.lines(midW.x, midW.y, R, WATER_KINDS) ?? []).map((l) => ({ pts: flat(l.xy), name: String(l.attrs?.n ?? l.attrs?.name ?? '') || (l.kind === 'canal' ? 'Canal' : 'River') })).filter((l) => l.pts.length >= 2);
+    const bridges = (mov?.features(midW.x, midW.y, R, CROSS_KINDS) ?? []).map((x) => ({ at: L({ x: x.x, y: x.y }), name: x.name || null }));
+    const sheet = (mov?.features(midW.x, midW.y, S.keyGrM, HIGH_KINDS) ?? []).map((x) => { const e = g.elev(x.x, x.y); return { at: L({ x: x.x, y: x.y }), name: x.name || (PT_KINDS.has(x.kind) ? 'Pt' : x.label), elevM: Number.isFinite(e) ? e : null }; });
+    const syms = this._mapSymbols();
+    const high: MgHigh[] = [...syms.itg.map((h) => { const e = g.elev(h.at.x, h.at.y); return { at: L(h.at), name: h.name, elevM: Number.isFinite(e) ? e : null, mark: h.mark }; }), ...sheet];
+    // the roads that matter to a plan: the MSRs and the trunk / primary / secondary roads across the reach, tertiary roads
+    // within half of it (as the tracks), never the streets (unclassified, residential, service: a town's hundreds of
+    // them would bury the map) unless the network flags them MSR
+    const half = { x0: x0 - S.reachM / 2, y0: y0 - S.reachM / 2, x1: x1 + S.reachM / 2, y1: y1 + S.reachM / 2 };
+    const roads = g.roadEdges([midW.x - R * k, midW.y - R * k, midW.x + R * k, midW.y + R * k]).flatMap((e) => {
+      const pts = e.pts.map(([x, y]) => L({ x, y }));
+      const base = { msr: e.msr, metalled: e.metalled, tankable: e.tankable, cls: e.t, name: e.name || e.rno || '' };
+      if (e.msr || MAIN_RD.test(e.t)) return [{ ...base, pts }];
+      if (!e.metalled) return [{ ...base, pts }];
+      return MINOR_RD.test(e.t) ? clipLine(pts, half).map((p) => ({ ...base, pts: p })) : [];
+    });
+    // the approaches: the En's where his corridors come in (the fit's) or his C Attk ways onto the Obj; Own only when X shows them
+    const enProf = enemyProfile(this._doc, f.enemy?.type ?? 'inf');
+    const label = (role: string) => f.res.slots.find((s) => s.role === role)?.label ?? role;
+    const apchs: MgApch[] = [];
+    if (task === 'defence') {
+      for (const a of f.fit.approaches) {
+        if (a.path.length < 2) continue;
+        const covered = a.coveredBy.length > 0;
+        const st: GroupSt = covered ? 'pass' : a.main || a.full ? 'fail' : 'warn';
+        const what = `${fmtM(a.lengthM)}, ${Math.round(a.goPct)} % GO${Number.isFinite(a.minWidthM) ? `, narrowest ${fmtM(a.minWidthM)}` : ''}`;
+        apchs.push({ id: a.id, name: a.main ? `${a.id} main` : a.id, whose: 'en', main: a.main, path: a.path.map(L), chokes: a.chokes.map((c) => ({ at: L(c.at), widthM: c.widthM, label: c.label })), st,
+          text: covered ? `under Own fire from ${a.coveredBy.map(label).join(', ')}; ${what}` : `not under Own fire${a.main || a.full ? ': the En main effort can come this way' : ''}; ${what}`,
+          crossings: this._whose === 'en' ? this._crossingsOn(a.path, f.frame, enProf) : [] });
+      }
+    } else if (task === 'attack') {
+      (f.fit.attack?.counter?.apchs ?? []).forEach((c, i) => {
+        if (c.path.length < 2) return;
+        apchs.push({ id: `ca${i + 1}`, name: `C Attk from ${c.from}`, whose: 'en', main: i === 0, path: c.path, chokes: [], st: 'info',
+          text: `onto the Obj in the reorganisation${c.deadAtM !== null ? `; dead Gr ${fmtM(c.deadAtM)} out (DF tgt on it)` : ''}`,
+          crossings: this._whose === 'en' ? this._crossingsOn(c.path.map(W), f.frame, f.fit.attack?.counter?.mover ?? 'tracked') : [] });
+      });
+    }
+    if (this._whose === 'own') apchs.push(...this._ownApchs(f, posns));
+    // the forward posns' arcs: the dead Gr in them (sight below 0.5 = not seen, eye and target 1.7 m, as PlanFit's Fd of fire)
+    const dead: XY[] = [];
+    const seen: Record<string, { seen: number; n: number }> = {};
+    if (task === 'defence' && g.sight) {
+      const dists = [300, 700, figs.fireM].filter((d) => d <= figs.fireM);
+      for (const p of posns) {
+        if (p.kind !== 'fwd' || p.ring.length < 3) continue;
+        const fa = ((p.faceDeg ?? 0) * Math.PI) / 180, ux = Math.sin(fa), uy = Math.cos(fa);
+        const out = Math.max(...p.ring.map((q) => (q.x - p.centre.x) * ux + (q.y - p.centre.y) * uy));
+        const apex = { x: p.centre.x + ux * out, y: p.centre.y + uy * out }, aw = W(apex);
+        const s = { seen: 0, n: 0 };
+        for (const da of [-figs.arcDeg, 0, figs.arcDeg]) for (const d of dists) {
+          const a = fa + (da * Math.PI) / 180, q = { x: apex.x + d * Math.sin(a), y: apex.y + d * Math.cos(a) }, qw = W(q);
+          const v = g.sight(aw.x, aw.y, 1.7, qw.x, qw.y, 1.7);
+          if (v === null) continue;
+          s.n++;
+          if (v >= 0.5) s.seen++;
+          else dead.push(q);
+        }
+        seen[p.role] = s;
+      }
+    }
+    const inp: MapInput = {
+      task, whose: this._whose, posns, apchs, high, water, bridges,
+      obstacles: syms.obstacles.map((o) => ({ ...o, pts: o.pts.map(L) })),
+      roads, units: syms.units.map((u) => ({ at: L(u.at), label: u.label })), bdys: syms.bdys.map((b) => ({ pts: b.pts.map(L), name: b.name })),
+      dead, seen, killingGr: f.fit.killingGr ?? null, figs,
+    };
+    const read = readMapGroups(inp);
+    this._mapPending = g.pending();
+    this._mapRead = read;
+    this._mapReadFit = f;
+    this._mapReadWhose = this._whose;
+    return read;
+  }
+
+  /**
+   * Own approaches (X): an attack's ways on foot from the Assy Area (else the FUP) onto the Obj, named by the side they
+   * run; a defence's Own moves the what-if times (C Pen, alternates, Sup posns; their verdicts) and the ways from Own FDL
+   * onto the En. Corridors a Coy wide (PlanDoctrine enemy.corridorM.15, IPB p 7).
+   */
+  private _ownApchs(f: Fitted, posns: MgPosn[]): MgApch[] {
+    const g = this._probe;
+    if (!g) return [];
+    const W = (p: XY) => toWorld(f.frame, p), L = (w: XY) => toLocal(f.frame, w);
+    const corridor = this._figure('enemy.corridorM.15', 500);
+    const what = (a: GroundAvenue) => `${fmtM(a.lengthM)}, ${Math.round(a.goPct)} % GO${Number.isFinite(a.minWidthM) ? `, narrowest ${fmtM(a.minWidthM)}` : ''}`;
+    const out: MgApch[] = [];
+    if (f.recipe.task === 'attack') {
+      const from = posns.find((p) => p.kind === 'assy') ?? posns.find((p) => p.kind === 'fup');
+      const obj = posns.find((p) => p.kind === 'obj');
+      if (!from || !obj) return out;
+      (g.avenues(W(from.centre), W(obj.centre), corridor, 'dismounted') ?? []).forEach((a, i) => {
+        const path = a.path.map(L);
+        out.push({ id: `own${i + 1}`, name: `${apchSide(path, from.centre, obj.centre)} ${i + 1}`, whose: 'own', main: i === 0, path, chokes: a.chokes.map((c) => ({ at: L(c.at), widthM: c.widthM, label: c.label })), st: 'info',
+          text: `on foot from ${from.label} onto ${obj.label}: ${what(a)}`, crossings: this._crossingsOn(a.path, f.frame, 'dismounted') });
+      });
+      return out;
+    }
+    (f.whatIf?.triggers ?? []).forEach((t, i) => {
+      if (!t.route || t.route.pts.length < 2) return;
+      const mover = /^tk-/.test(t.id) ? 'tracked' : 'dismounted';
+      out.push({ id: `mv${i + 1}`, name: `${t.who} → ${t.to}`, whose: 'own', main: false, path: t.route.pts, chokes: [], st: t.st, text: moveSpare(t), crossings: this._crossingsOn(t.route.pts.map(W), f.frame, mover) });
+    });
+    const front = posns.filter((p) => p.kind === 'fwd' && p.ring.length >= 3);
+    if (f.fit.from && front.length) {
+      const fdl = { x: front.reduce((s, p) => s + p.centre.x, 0) / front.length, y: Math.max(...front.flatMap((p) => p.ring.map((q) => q.y))) };
+      (g.avenues(W(fdl), f.fit.from, corridor, 'dismounted') ?? []).slice(0, 2).forEach((a, i) => {
+        out.push({ id: `fwd${i + 1}`, name: `onto the En ${i + 1}`, whose: 'own', main: false, path: a.path.map(L), chokes: a.chokes.map((c) => ({ at: L(c.at), widthM: c.widthM, label: c.label })), st: 'info',
+          text: `on foot from Own FDL: ${what(a)}`, crossings: this._crossingsOn(a.path, f.frame, 'dismounted') });
+      });
+    }
+    return out;
+  }
+
+  /**
+   * The crossings a way takes (world points): the class grid read every 30 m along it, a run of one class one crossing,
+   * at most six. For tanks the class's verdict (rules.json crossing classes, as the Advance reads them); on foot any serves.
+   */
+  private _crossingsOn(path: XY[], frame: FitFrame, mover: 'dismounted' | 'tracked'): MgCrossing[] {
+    const g = this._probe;
+    if (!g || path.length < 2) return [];
+    const step = 30 * frame.k;
+    const out: MgCrossing[] = [];
+    let lastC = -1, lastW: XY | null = null;
+    for (let i = 0; i + 1 < path.length && out.length < 6; i++) {
+      const a = path[i], b = path[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+      for (let j = 0; j < n && out.length < 6; j++) {
+        const w = { x: a.x + ((b.x - a.x) * j) / n, y: a.y + ((b.y - a.y) * j) / n };
+        const c = g.cls(w.x, w.y);
+        if (c === null || !CROSSING[c]) continue;
+        if (c === lastC && lastW && Math.hypot(w.x - lastW.x, w.y - lastW.y) <= 3 * step) { lastW = w; continue; }
+        lastC = c;
+        lastW = w;
+        const x = CROSSING[c];
+        out.push({ at: toLocal(frame, w), label: CROSS_SHORT[c] ?? 'Crossing', st: mover === 'tracked' ? x.st : 'info', word: mover === 'tracked' ? `${x.word}; for tanks (rules.json crossing classes)` : `${x.word}; on foot it serves` });
+      }
+    }
+    return out;
+  }
+
+  /** Draw the groups shown where the plan rests (full strength), their tags decluttered, the lit row's item. */
+  private _drawGroups(f: Fitted): void {
+    const layer = this._mapLayerOn();
+    if (!layer) return;
+    layer.graphics.removeAll();
+    layer.opacity = 1;
+    const read = this._readGroups(f);
+    if (!read) return;
+    const shown = this._shownGroups();
+    const W = (p: XY) => toWorld(f.frame, p);
+    const its = read.items.filter((it) => shown.has(it.group));
+    const gs: Graphic[] = [];
+    for (const it of its) gs.push(...mgGraphics(it, W, this._whose));
+    if (this._tags) for (const it of this._mgTags(its, f)) gs.push(tagGraphic(it, W, this._whose));
+    layer.addMany(gs);
+    if (this._lit) this._lightItem(this._lit);
+  }
+
+  /** The mouse moved: the ground lines dim (planBuilder.map.groups.moving), what is drawn relative to the plan and the tags go. */
+  private _dimGroups(): void {
+    const layer = this._mapLayer;
+    this._lit = null;
+    if (!layer || !layer.graphics.length) return;
+    const m = this._mgSet.moving;
+    if (m === 'hide') { layer.graphics.removeAll(); return; }
+    layer.graphics.removeMany(layer.graphics.filter((g) => !!g.attributes?.rel || g.attributes?.kind === 'mg-tag' || g.attributes?.kind === 'mg-light').toArray());
+    if (m === 'dim') layer.opacity = this._mgSet.movingOpacity;
+  }
+
+  /**
+   * The tags kept (PlanMapGroups.declutterTags): verdicts first, then by the group's rank; a tag that would sit on another,
+   * on the dock or on a posn's own label is dropped (the dock's rows and the chips' tips still say it). Without screen
+   * positions (the view not ready) the first 24 by rank.
+   */
+  private _mgTags(its: MgItem[], f: Fitted): MgItem[] {
+    const tagged = its.filter((it) => it.tag).map((it) => ({ it, rank: it.rank - (it.st === 'fail' ? 2 : it.st === 'warn' ? 1 : 0) }));
+    const view = this._host.view() as any;
+    if (!view?.toScreen) return tagged.sort((a, b) => a.rank - b.rank).slice(0, 24).map((t) => t.it);
+    const W = (p: XY) => toWorld(f.frame, p);
+    const scr = (p: XY) => { const w = W(p); try { return view.toScreen(new Point({ x: w.x, y: w.y, spatialReference: MERC })) as { x: number; y: number } | null; } catch { return null; } };
+    const blocked: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const vr = (view.container as HTMLElement | undefined)?.getBoundingClientRect?.();
+    const dr = this._card?.getBoundingClientRect();
+    if (vr && dr && dr.width) blocked.push({ x0: dr.left - vr.left, y0: dr.top - vr.top, x1: dr.right - vr.left, y1: dr.bottom - vr.top });
+    // the plan's own labels sit at its posns' middles
+    for (const s of f.res.slots) { const c = scr(s.centre); if (c) blocked.push({ x0: c.x - 32, y0: c.y - 9, x1: c.x + 32, y1: c.y + 9 }); }
+    const w = vr?.width ?? Infinity, h = vr?.height ?? Infinity;
+    return declutterTags(tagged, (t) => {
+      const s = scr(tagAnchor(t.it));
+      if (!s || s.x < 0 || s.y < 0 || s.x > w || s.y > h) return null;
+      return tagBox(s, t.it.tag!);
+    }, blocked, (t) => t.it.tag!.trim().toLowerCase()).map((t) => t.it);
+  }
+
+  /** Light one item on the map (a dock row under the pointer); null takes the light off. */
+  private _lightItem(id: string | null): void {
+    const layer = this._mapLayer;
+    if (!layer) return;
+    layer.graphics.removeMany(layer.graphics.filter((g) => g.attributes?.kind === 'mg-light').toArray());
+    // a row lights its item, or each of its items (ids separated by spaces)
+    const f = this._mapReadFit, ids = id ? id.split(' ') : [];
+    const its = this._mapRead?.items.filter((x) => ids.includes(x.id)) ?? [];
+    if (!its.length || !f || !this._rest || this._restTimer) return;
+    for (const it of its) layer.addMany(lightGraphics(it, (p) => toWorld(f.frame, p)));
+  }
+
+  /** The pointer over the dock: a map group's row lights its item. */
+  private _dockHover = (e: Event): void => {
+    const r = (e.target as HTMLElement | null)?.closest?.('[data-mg]') as HTMLElement | null;
+    const id = r?.dataset.mg ?? null;
+    if (id === this._lit) return;
+    this._lit = id;
+    this._lightItem(id);
+  };
+
+  /**
+   * The dock's On the map: a chip a group (Shift + its number; lit = shown, dashed = shown by ` for now), its worst verdict,
+   * its rows in the tip; X whose apchs, Q the tags, ` all for now.
+   */
+  private _dockMap(): string {
+    const read = this._mapRead, shown = this._shownGroups();
+    const chips = MAP_GROUPS.map((g) => {
+      const on = shown.has(g.id), tmp = this._allNow && !this._groups.has(g.id);
+      const rows = read?.rows.filter((r) => r.group === g.id) ?? [];
+      const st = read ? groupState(read.rows, g.id) : 'info';
+      const n = read?.count[g.id] ?? 0;
+      const tip = `${g.what}${rows.length ? `\n${rows.slice(0, 5).map((r) => `${r.st === 'info' ? '·' : r.st === 'pass' ? '✓' : r.st === 'unchecked' ? '…' : '!'} ${r.name}: ${r.text}`).join('\n')}${rows.length > 5 ? `\n${rows.length - 5} more` : ''}` : ''}\nShift+${g.digit}`;
+      return `<button type="button" class="pb-c-gc${on ? ' is-on' : ''}${tmp ? ' is-tmp' : ''}${!n && !rows.length ? ' is-empty' : ''}" data-dock="grp:${g.id}" title="${esc(tip)}"><b>⇧${g.digit}</b>${esc(g.short)}${st === 'fail' || st === 'warn' ? cardIcon(st) : ''}</button>`;
+    }).join('');
+    const whoseTip = this._whose === 'en' ? 'The En apchs are shown (X: Own apchs instead)' : 'The Own apchs are shown (X: the En apchs instead)';
+    const ctl = `<button type="button" class="pb-c-gc" data-dock="whose" title="${esc(whoseTip)}">${this._whose === 'en' ? 'En apchs' : 'Own apchs'}${kbd('X')}</button>`
+      + `<button type="button" class="pb-c-gc${this._tags ? ' is-on' : ''}" data-dock="tags" title="Tags on the map on / off (the rows and the chips' tips keep them)">Tags${kbd('Q')}</button>`
+      + `<button type="button" class="pb-c-gc${this._allNow ? ' is-on' : ''}" data-dock="all" title="Every group for now (not kept; again goes back to yours)">All${kbd('`')}</button>`;
+    const nOn = MAP_GROUPS.filter((g) => shown.has(g.id)).length;
+    const det = !read ? (this._mapPending ? 'Reading the Gr round the plan…' : 'Not read here') : `${nOn} of ${MAP_GROUPS.length} shown${this._mapPending ? ' · Gr still loading' : ''} · within ${fmtM(this._mgSet.reachM)} of the plan`;
+    return `<div class="pb-c-col pb-c-sec is-map"><div class="pb-c-sl">On the map<span>${kbd('Shift')}1-8</span></div><div class="pb-c-chips is-mg">${chips}</div><div class="pb-c-chips is-mgc">${ctl}</div><div class="pb-c-det">${esc(det)}</div></div>`;
+  }
+
+  /** The shown groups' fails, warns and checks not done as ledger rows after the plan's own (planBuilder.map.groups.rows). */
+  private _mgDockRows(): string {
+    const read = this._mapRead;
+    if (!read || this._mgSet.rows === 'map') return '';
+    const shown = this._shownGroups();
+    const order: GroupSt[] = ['fail', 'warn', 'unchecked'];
+    const rows = read.rows.filter((r) => shown.has(r.group) && order.includes(r.st)).sort((a, b) => order.indexOf(a.st) - order.indexOf(b.st));
+    return rows.slice(0, 6).map((r) => `<div class="pb-c-lr pb-c-mg"${r.item ? ` data-mg="${esc(r.item)}"` : ''}><div class="pb-c-lh"><span class="pb-c-vb pb-${r.st}">${cardIcon(r.st as CheckState)}${esc(GROUP_SHORT[r.group])}</span><span class="pb-c-n">${esc(r.name)} <span>· map</span></span><span class="pb-c-x">${esc(r.text)}</span></div></div>`).join('');
+  }
+
+  /** The groups shown, in words (the key notice). */
+  private _groupsLine(): string {
+    const shown = this._shownGroups();
+    const on = MAP_GROUPS.filter((g) => shown.has(g.id)).map((g) => g.short);
+    return `${on.length ? `Shown: ${on.join(', ')}` : 'No group shown'}${this._allNow ? ' (all for now)' : ''}${shown.has('apch') ? ` · ${this._whose === 'en' ? 'En' : 'Own'} apchs` : ''}`;
+  }
+
+  private _toggleGroup(id: MapGroupId, say: boolean): void {
+    this._allNow = false;
+    const on = !this._groups.has(id);
+    if (on) this._groups.add(id);
+    else this._groups.delete(id);
+    this._afterGroups(say ? `${GROUP_SHORT[id]} ${on ? 'on' : 'off'}` : null);
+  }
+
+  /** X: the other side's approaches (one side at a time); the Apchs group comes on with it. */
+  private _swapWhose(say: boolean): void {
+    this._whose = this._whose === 'en' ? 'own' : 'en';
+    if (!this._allNow) this._groups.add('apch');
+    const atk = this._lastFit?.recipe.task === 'attack';
+    const word = this._whose === 'en' ? (atk ? 'En apchs: his C Attk ways onto the Obj' : 'En apchs onto Own') : (atk ? 'Own apchs onto the Obj' : 'Own moves and apchs onto the En');
+    this._afterGroups(say ? word : null);
+  }
+
+  private _toggleTags(say: boolean): void {
+    this._tags = !this._tags;
+    this._afterGroups(say ? `Tags ${this._tags ? 'on' : 'off'}` : null);
+  }
+
+  /** `: every group for now; again back to the user's own. */
+  private _toggleAll(say: boolean): void {
+    this._allNow = !this._allNow;
+    this._afterGroups(say ? (this._allNow ? 'All groups for now' : 'Your groups') : null);
+  }
+
+  /** After a group key or chip: drawn again where the plan rests (and the dock), or the groups turned off taken off while moving. */
+  private _afterGroups(note: string | null): void {
+    if (note) this._showNote({ mode: note, text: this._groupsLine(), keys: this._keysFor() });
+    const f = this._lastFit;
+    if (this._placing && this._rest && !this._restTimer && f && this._held?.rest === this._rest) {
+      this._drawGroups(f);
+      this._showCard(null, this._cardHtml(this._ranked));
+      return;
+    }
+    const layer = this._mapLayer;
+    if (!layer) return;
+    const shown = this._shownGroups();
+    layer.graphics.removeMany(layer.graphics.filter((g) => !!g.attributes?.group && !shown.has(g.attributes.group)).toArray());
+  }
+
+  /**
+   * The map groups' keys while placing (the Ground Guide's Extended View pattern): Shift + 1 2 3 6 7 8 a group, X whose
+   * approaches, Q the tags, ` all for now. True when the key was ours.
+   */
+  private _groupKey(e: KeyboardEvent): boolean {
+    if (!this._placing || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const tgt = e.target as HTMLElement | null;
+    if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return false;
+    const dm = /^Digit([0-9])$/.exec(e.code);
+    const digit = dm && e.shiftKey ? Number(dm[1]) : null;
+    const low = e.key.length === 1 ? e.key.toLowerCase() : '';
+    const act = digit !== null ? 'grp' : e.shiftKey ? null : e.code === 'Backquote' || e.key === '`' ? 'all' : low === 'x' ? 'whose' : low === 'q' ? 'tags' : null;
+    if (!act) return false;
+    const gid = digit !== null ? GROUP_OF_DIGIT[digit] : null;
+    if (act === 'grp' && !gid) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    const K = digit !== null ? `Shift+${digit}` : act === 'all' ? '`' : low.toUpperCase();
+    const task = this._result?.recipe.task;
+    if (!this._mgSet.enabled) { this._keyWhy(K, 'the map groups are off (Settings: planBuilder.map.groups.enabled)'); return true; }
+    if (task !== 'defence' && task !== 'attack') { this._keyWhy(K, 'the map groups are for a defence or an attack'); return true; }
+    if (!this._terrain) { this._keyWhy(K, 'the map groups need the terrain data'); return true; }
+    if (act === 'grp') this._toggleGroup(gid!, true);
+    else if (act === 'whose') this._swapWhose(true);
+    else if (act === 'tags') this._toggleTags(true);
+    else this._toggleAll(true);
+    return true;
+  }
+
+
   // ── what the fit draws ───────────────────────────────────────────────────────────────────────────────────────
-  private _clearProducts(): void {
+  private _clearProducts(keepGroups = false): void {
+    if (!keepGroups) this._mapLayer?.graphics.removeAll();
     const l = this._layer;
     if (!l) return;
     l.graphics.removeMany(l.graphics.filter((g) => g.attributes?.kind !== 'threat').toArray());
@@ -2790,7 +3417,9 @@ export class PlanBuildTab {
     if (!layer) return;
     this._clearProducts();
     const gs: Graphic[] = [];
-    for (const a of this._bandsOn ? f.fit.approaches : []) {
+    // with the map groups on, the approaches are the Apchs group's (Shift+3, X whose): not drawn twice
+    const groups = this._groupsFor(f.recipe.task);
+    for (const a of this._bandsOn && !groups ? f.fit.approaches : []) {
       const path = a.path.map((p) => [p.x, p.y]);
       if (path.length < 2) continue;
       gs.push(new Graphic({ geometry: new Polyline({ paths: [path], spatialReference: MERC }), symbol: new SimpleLineSymbol({ color: [255, 107, 111, a.main ? 0.9 : 0.6], width: a.main ? 3 : 2, style: a.main ? 'solid' : 'dash' }), attributes: { kind: 'apch' } }));
@@ -2832,6 +3461,7 @@ export class PlanBuildTab {
       gs.push(...verdictMarks(m, t.st, t === latest ? `${t.who} → ${t.to} · ${late}` : null, { x: m.x + 260 * f.frame.k, y: m.y }, 'status'));
     }
     layer.addMany(gs);
+    if (groups) this._drawGroups(f);
   }
 
   /**
@@ -2893,7 +3523,8 @@ export class PlanBuildTab {
       if (tkAx && ht.onObjAt !== null) tkText(W(tkAx.pts[tkAx.pts.length - 1]), `Tks at aslt line ${hRelText(ht.atAt)}, on Obj ${hRelText(ht.onObjAt)}`, 14);
     }
     // his counter-attack ways in onto the last objective (reorganisation): red dashes, a DF target on each
-    for (const c of a.counter?.apchs ?? []) {
+    // (with the map groups on, the En C Attk ways are the Apchs group's under X)
+    for (const c of this._groupsFor(f.recipe.task) ? [] : a.counter?.apchs ?? []) {
       const path = c.path.filter((_, i) => i % 4 === 0 || i === c.path.length - 1).map((p) => { const w = W(p); return [w.x, w.y]; });
       gs.push(new Graphic({ geometry: new Polyline({ paths: [path], spatialReference: MERC }), symbol: new SimpleLineSymbol({ color: [229, 72, 77, c.deadAtM !== null ? 0.95 : 0.6], width: 2, style: 'dash' }), attributes: { kind: 'counter' } }));
       const lab = W(c.path[Math.floor(c.path.length * 0.3)]);
@@ -2992,6 +3623,9 @@ export class PlanBuildTab {
       // the dock takes the mouse: its chips switch the ground and the layout while the plan is armed; nothing reaches the map
       el.addEventListener('click', this._dockClick);
       el.addEventListener('pointerenter', this._holdAtRest);
+      // a map group's row lights its item on the map
+      el.addEventListener('pointerover', this._dockHover);
+      el.addEventListener('pointerleave', () => { this._lit = null; this._lightItem(null); });
       for (const t of ['pointerdown', 'pointerup', 'dblclick', 'wheel', 'contextmenu'] as const) el.addEventListener(t, (e) => e.stopPropagation());
       box.appendChild(el);
       this._card = el;
@@ -3080,6 +3714,13 @@ export class PlanBuildTab {
     if (!body) return;
     const clear = () => { for (const t of body.querySelectorAll('.is-tight, .is-tighter')) t.classList.remove('is-tight', 'is-tighter'); };
     clear();
+    // fitted again without a new reading (the fold): from the rows as read, the "more" line as rendered
+    const rest = body.querySelector<HTMLElement>('.pb-c-rest');
+    if (rest) {
+      for (const r of rest.querySelectorAll<HTMLElement>(':scope > .pb-c-lr[hidden]')) r.hidden = false;
+      const m = rest.querySelector<HTMLElement>(':scope > .pb-c-more');
+      if (m) { if (m.dataset.more) m.textContent = moreWord(Number(m.dataset.more)); else m.remove(); }
+    }
     if (el.classList.contains('is-folded')) return;
     // column by column: only the one that runs past the room tightens (the Ground and the Layouts are one column when
     // the dock is narrow and they share it)
@@ -3097,28 +3738,37 @@ export class PlanBuildTab {
     // still taller at one line a reason: the dock takes more of the map (to 55 %) rather than cut a row off, and the
     // columns are fitted again in that room (a column tightened for the smaller dock may not need it now)
     const box = this._host.container();
+    let hid = 0, hidMg = 0;
     if (tighten() && box) {
-      el.style.maxHeight = `${Math.max(150, Math.round(box.clientHeight * 0.55))}px`;
+      // the map groups' rows give way before the dock grows (the worst stays): they are on the chips' tips and on the
+      // map, and a taller dock hides the plan the groups are drawn round
+      const mg = rest ? Array.from(rest.querySelectorAll<HTMLElement>(':scope > .pb-c-mg')) : [];
+      while (mg.length > 1 && rest && overs().includes(rest)) { mg.pop()!.hidden = true; hidMg++; clear(); tighten(); }
       clear();
-      tighten();
+      if (tighten()) {
+        el.style.maxHeight = `${Math.max(150, Math.round(box.clientHeight * 0.55))}px`;
+        clear();
+        tighten();
+      }
     }
     // last of all (a small map): the other rows that still do not fit are counted into "more in the Check step" rather
     // than cut off unseen; the worst row stays
-    const rest = body.querySelector<HTMLElement>('.pb-c-rest');
     if (rest) {
       const grid = getComputedStyle(body).display === 'grid';
       const restOver = () => (grid ? body.scrollHeight > body.clientHeight + 1 : rest.scrollHeight > rest.clientHeight + 1);
-      const rows = Array.from(rest.querySelectorAll<HTMLElement>(':scope > .pb-c-lr:not(.pb-c-more)'));
-      let hid = 0;
-      while (rows.length && restOver()) { rows.pop()!.hidden = true; hid++; }
-      if (hid) {
+      const rows = Array.from(rest.querySelectorAll<HTMLElement>(':scope > .pb-c-lr:not(.pb-c-more)')).filter((r) => !r.hidden);
+      // the map groups' rows (after the plan's own) go first; they are counted apart: they are on the chips' tips, not
+      // in the Check step
+      while (rows.length && restOver()) { const r = rows.pop()!; r.hidden = true; if (r.classList.contains('pb-c-mg')) hidMg++; else hid++; }
+      if (hid || hidMg) {
         let more = rest.querySelector<HTMLElement>(':scope > .pb-c-more');
         if (!more) {
           more = document.createElement('div');
           more.className = 'pb-c-lr pb-c-more';
           rest.insertBefore(more, rest.querySelector(':scope > .pb-c-sum, :scope > .pb-c-line'));
         }
-        more.textContent = moreWord(Number(more.dataset.more || 0) + hid);
+        const n = Number(more.dataset.more || 0) + hid;
+        more.textContent = [n ? moreWord(n) : '', hidMg ? `${hidMg} map row${hidMg > 1 ? 's' : ''} on the chips' tips` : ''].filter(Boolean).join(' · ');
       }
     }
     // the whole text on the lines cut short (the browser clamps them; nothing else says they were cut)
@@ -3146,6 +3796,10 @@ export class PlanBuildTab {
     }
     if (act === 'ground') this._setGround((val as 'auto' | TerrainKind) || 'auto');
     else if (act === 'layout') this._setLayout(val || 'auto');
+    else if (act === 'grp') { if (MAP_GROUPS.some((g) => g.id === val)) this._toggleGroup(val as MapGroupId, false); }
+    else if (act === 'whose') this._swapWhose(false);
+    else if (act === 'tags') this._toggleTags(false);
+    else if (act === 'all') this._toggleAll(false);
   };
 
   /** The ground's word for the dock and the key notice: Auto, or the kind set. */
@@ -3276,8 +3930,10 @@ export class PlanBuildTab {
     const sum = sumIn ? `<div class="pb-c-sum">${sumIn}</div>` : '';
     const line = this._jNote ? `<div class="pb-card-dim">${esc(this._jNote)}</div>` : best.fit.small ? this._smallCardLine(best) : best.fit.withdrawal ? this._wdrCardLine(best) : best.fit.crossing ? this._crossCardLine(best) : '';
     // (J's own hint, "worst posn to better Gr", is in the key row)
-    const pick = `${this._hasGround ? this._dockGround(best) : ''}${this._hasLayouts ? this._dockLayouts(ranked) : ''}`;
-    const rest = `${rows.slice(lead).join('')}${more}${sum}${line ? `<div class="pb-c-line">${line}</div>` : ''}`;
+    const mg = this._groupsFor(best.recipe.task);
+    const pick = `${this._hasGround ? this._dockGround(best) : ''}${this._hasLayouts ? this._dockLayouts(ranked) : ''}${mg ? this._dockMap() : ''}`;
+    // the map groups' verdicts as ledger rows after the plan's own (the user's pick: on the map and in the dock)
+    const rest = `${rows.slice(lead).join('')}${mg ? this._mgDockRows() : ''}${more}${sum}${line ? `<div class="pb-c-line">${line}</div>` : ''}`;
     return `${head}<div class="pb-c-body"><div class="pb-c-col pb-c-lead">${leadCol}</div>${rest ? `<div class="pb-c-col pb-c-rest">${rest}</div>` : ''}${pick ? `<div class="pb-c-pick">${pick}</div>` : ''}</div>`;
   }
 

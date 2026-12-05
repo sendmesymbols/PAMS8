@@ -14,7 +14,7 @@
 import { HttpPngTileSource, TerrainTileCache, mercatorToTilePixel, type TileSource } from '../GroundGuide/TerrainTileCache';
 import { WorkerTileSource } from '../GroundGuide/WorkerTileSource';
 import { GroundGuideFeatures, tidyName } from '../GroundGuide/GroundGuideFeatures';
-import { GroundGuideRoads } from '../GroundGuide/GroundGuideRoads';
+import { GroundGuideRoads, type RoadEdge } from '../GroundGuide/GroundGuideRoads';
 import { GroundGuidePopulation } from '../GroundGuide/GroundGuidePopulation';
 import { buildGrid, mPerPx, sightTables, sightTo, type OcokaGrid, type SightTables } from '../GroundGuide/GroundGuideOcoka';
 import { OCOKA_DOCTRINE } from '../GroundGuide/GroundGuideOcokaRead';
@@ -433,6 +433,22 @@ export class MovementGuideProbe implements MovProbe {
       }
     });
     return out;
+  }
+
+  /**
+   * The routing network's edges in a box (Web Mercator [xmin, ymin, xmax, ymax]; GroundGuideRoads.edgesIn): MSR,
+   * tankable, metalled, class, name, load class. Empty without the network (a bundle built before it); pending while a
+   * tile is on its way. For the Intelligent Deployment's Rds map group.
+   */
+  roadEdges(box: [number, number, number, number]): RoadEdge[] {
+    const r = this._roads;
+    if (!r) {
+      if (this._roadsOpening) this._pending = true;
+      return [];
+    }
+    const { list, pending } = r.edgesIn(box);
+    if (pending) this._pending = true;
+    return list;
   }
 
   roads(x: number, y: number, radiusM: number): NearRoad[] {

@@ -5394,6 +5394,19 @@ body.pb-docked .db-placement-instructions { display: none !important; }
 .pb-card .pb-c-sec { gap: 7px; padding: 10px 16px 12px; background: #20262e; }
 .pb-card .pb-c-sec.is-ground { flex: 0.6 1 0; min-width: 200px; }
 .pb-card .pb-c-sec.is-layouts { flex: 1.35 1 0; min-width: 300px; }
+/* the map groups (PlanMapGroups): a chip a group with its Shift digit, X / Q / ` under them */
+.pb-card .pb-c-sec.is-map { flex: 0.95 1 0; min-width: 230px; }
+.pb-card .pb-c-chips.is-mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; }
+.pb-card .pb-c-chips.is-mg .pb-c-gc { min-width: 0; padding: 0 7px; gap: 4px; }
+.pb-card .pb-c-chips.is-mg .pb-c-gc > b { font-size: 10.5px; font-weight: 700; color: #8a949f; }
+.pb-card .pb-c-chips.is-mg .pb-c-gc.is-on > b { color: #c3d9ec; }
+.pb-card .pb-c-chips.is-mg .pb-c-gc .pb-ic { width: 13px; height: 13px; margin-left: auto; }
+.pb-card .pb-c-chips.is-mg .pb-c-gc.is-tmp { border-style: dashed; }
+.pb-card .pb-c-chips.is-mg .pb-c-gc.is-empty:not(.is-on) { opacity: 0.55; }
+.pb-card .pb-c-chips.is-mgc .pb-c-gc { height: 24px; padding: 0 7px; gap: 5px; font-weight: 600; }
+.pb-card .pb-c-chips.is-mgc kbd { font-size: 10px; }
+.pb-card .pb-c-lr.pb-c-mg[data-mg] { cursor: default; }
+.pb-card .pb-c-lr.pb-c-mg[data-mg]:hover { background: rgba(255, 236, 140, 0.07); }
 .pb-card .pb-c-sec > .pb-c-det { margin-top: auto; padding-top: 2px; }
 @container pbdock (max-width: 1180px) {
   .pb-card .pb-c-pick { display: flex; flex-direction: column; flex: 1.15 1 0; min-width: 290px; background: #20262e; border-left: 1px solid rgba(255, 255, 255, 0.1); }

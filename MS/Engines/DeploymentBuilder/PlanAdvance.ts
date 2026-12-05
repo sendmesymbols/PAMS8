@@ -322,8 +322,8 @@ export function infDivAdvanceRows(items: { role: string; pts: XY[] }[], doc: Doc
 const WET = new Set([4, 5, 20, 21, 22, 46]);
 /** The water a bound is set on: permanent water, canal, distributary, perennial stream (not drains). */
 const RL_WATER = new Set([4, 20, 21, 46]);
-/** How the axis crosses (rules.json crossing classes), for tracks: its word and verdict. */
-const CROSSING: Record<number, { word: string; st: CheckState }> = {
+/** How the axis crosses (rules.json crossing classes), for tracks: its word and verdict (also the map's Obs group, PlanBuildTab). */
+export const CROSSING: Record<number, { word: string; st: CheckState }> = {
   39: { word: 'a Cl 60+ bridge', st: 'pass' },
   40: { word: 'a Cl 50-59 bridge (the Al-Zarrar crosses; the Al-Khalid and T-80UD need Cl 60)', st: 'warn' },
   41: { word: 'a bridge below Cl 50 (no tank crosses)', st: 'fail' },

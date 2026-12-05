@@ -1038,7 +1038,7 @@
     "auto": { "enabled": true, "maxLayouts": 6 },
     "threat": { "fromEnemySymbols": false, "startKm": 10 },
     "alternates": { "show": false, "create": "hidden" },
-    "map": { "ruleLines": "selected", "approachBands": true },
+    "map": { "ruleLines": "selected", "approachBands": true, "groups": { "enabled": true, "start": "task", "moving": "dim", "movingOpacity": 0.35, "reachKm": 2.5, "nearApchM": 300, "keyGrN": 3, "keyGrKm": 4, "rows": "dock" } },
     "card": true,
     "coyArrows": true,
     "labelSize": 7,
