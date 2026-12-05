@@ -71,6 +71,8 @@ const FILL: Record<string, string> = {
   night: '#2b3a55', day: '#d9c77a', move: TONE.chk.fill, deadline: TONE.nogo.fill, arrive: TONE.slow.fill, weather: '#7d8c9c',
   'supply-half': TONE.slow.fill, 'supply-out': TONE.nogo.fill,
   fire: '#e07a3f', air: '#8ec1ea', 'air-hold': '#5b6573', ratio: TONE.slow.fill,
+  // 5 Dec 2026: an event of the En attack (E1 contact ... E4), a moment on the En lane
+  event: '#f0c24b',
 };
 const FG: Record<string, string> = { night: '#c9d6ee', day: '#14181d', deadline: '#fff', 'supply-out': '#fff', 'air-hold': '#f1f3f6' };
 

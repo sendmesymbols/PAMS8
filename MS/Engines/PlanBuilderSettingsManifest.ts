@@ -140,6 +140,16 @@ export const planBuilderSettingsManifest: SettingDescriptor[] = [
     help: 'With no threat marker (marked in the tab, or the Ground Guide\'s), the plan faces the hostile symbols nearest the centre of the view (those within 5 km of the nearest, averaged). Off: the threat is a marker only.',
   },
   {
+    path: ['planBuilder', 'threat', 'startKm'],
+    label: 'En start with nothing marked (km)',
+    group: 'Fit',
+    type: 'number',
+    min: 1,
+    max: 12,
+    step: 1,
+    help: 'With no En marked (no point, En front line or area in the tab, no Ground Guide marker, no enemy symbols read), the En is taken to start this far in front of Own FDL, on the main approach: Moves in time races the Own moves against the En from there. 10 km by default; 12 km at most (the ground read reaches about 12 km from the plan). Mark where the En is for real times.',
+  },
+  {
     path: ['planBuilder', 'recipesUrl'],
     label: 'Recipes URL',
     group: 'Data',

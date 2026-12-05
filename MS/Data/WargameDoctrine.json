@@ -1,7 +1,7 @@
 {
   "format": "pams-wargame-doctrine",
   "version": "1",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "status": "Phases 2 to 6 of Wargame_Plan.md: the figures the wargame service's models add. Movement rates, frontages, corridor widths and the like are NOT here: the service reads them from the existing doctrine files (IpbDoctrine, OcokaDoctrine, PlanDoctrine, MovementSpeeds).",
   "basisKey": {
     "R": "Written in a Pakistani book (IBB, IC, OoW, MW, DW, IPB, SO's Handbook, C&SC handouts), page cited",
@@ -210,6 +210,15 @@
       "src": "Minutes from the order to moving off, added to every Own move before the march. 0, as the Intelligent Deployment tab's what-if takes it (PlanWhatIf: march + settle only); the time to settle in is PlanDoctrine cpen.settleMin. A commander's own notice-to-move figure goes in the scenario's inputs as move.reactionMin.",
       "decided": "2026-11-30, for the wargame's phase 2, to agree with the what-if already in use",
       "searched": "IBB, IC, OoW Vol I-III, MW, DW, GSP 1947 Inf Div in Battle, SZB, IPB, AMP (30 Nov 2026: 'notice to move', 'NTM', 'minutes notice', 'hours notice', 'reaction time'): the books speak of reaction time only as the En's or the higher commander's, with no figure for an Own unit from order to moving off"
+    }
+  },
+  "events": {
+    "note": "5 Dec 2026: an Own move ordered at one event of the En attack and done by another, the plan check's timeline (PlanDoctrine moves.timeline: E1 contact, E2 the En H, E3 the break-in on Own FDL, E4 Own forward Pls about to be overrun). The service times the events on its own clock per approach, run by run, from the figures PlanDoctrine gives the plan check (attack.fupFromObjM and tankFupFromObjM, enemy.quickAttackMin, moves.enemyAssaultMinPer100m, cpen.decisionH); only how it finds the approach is its own.",
+    "fdlMatchM": {
+      "value": 1000,
+      "basis": "M",
+      "src": "An En option is the approach a move's events are on when its way passes within 1,000 m of where the plan check's approach meets Own FDL (the move's needBy.fdl). The plan check's approaches (findAvenue in the plan's own frame) and the scenario's En options (the En's attack arrows, or the Ground Guide's avenues) are found apart and lie some hundreds of metres from each other where they are the same approach; farther than 1,000 m the option is taken as another approach. When no option passes that near, every timed option is taken and the one leaving the move the least time governs each run (safety first).",
+      "note": "A method setting chosen with the event clock, 5 Dec 2026; the planner may change it in the scenario's inputs as events.fdlMatchM."
     }
   },
   "reaction": {

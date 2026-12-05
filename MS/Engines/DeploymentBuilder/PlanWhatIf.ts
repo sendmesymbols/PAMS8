@@ -11,8 +11,8 @@
  */
 import type { DoctrineSet, Recipe } from './PlanRecipes';
 import { doctrineAt, resolveRange } from './PlanRecipes';
-import type { Check, CheckDetail, CheckState, XY } from './PlanSolve';
-import { addNudges, mergeChecks, toLocal, toWorld, type FitFrame, type FitLayoutInput, type FittedLayout, type PlanGround } from './PlanFit';
+import type { Check, CheckDetail, CheckEvidence, CheckState, EvRule, XY } from './PlanSolve';
+import { addNudges, mergeChecks, tallyChecks, toLocal, toWorld, type FitFrame, type FitLayoutInput, type FittedLayout, type PlanGround } from './PlanFit';
 import { solveRecipe } from './PlanSolve';
 import { enemyFupM, enemyKmh, enemyMover, enemyProfile, footKmh, type EnemySpec, type EnemyType, type TerrainKind } from './PlanContext';
 
@@ -42,13 +42,49 @@ export interface Trigger {
   route: Route | null;
   /** Own move, minutes. */
   min: number | null;
-  /** The enemy's lead tanks to the place, minutes from his start (null: no approach known). */
+  /**
+   * The En lead element to the place, minutes from the En start (null: no approach known). Told beside: with an En
+   * timeline the verdict races the move against `windowMin`; without one, against this.
+   */
   enemyMin: number | null;
   st: CheckState;
   reason: string;
   /** Who keeps the ground under fire while the move is made. */
   coveredBy: string;
+  /** A C Pen move in time but longer than a counter-attack wants (IBB S53 para 12 b p 279: within half an hour): those minutes. */
+  overMin?: number;
+  /**
+   * The En attack timeline (PlanDoctrine moves.timeline; the user, 5 Dec 2026): the En event the move is ordered at and
+   * the one it must be done by (readjustment E1 contact to E2 the En H, IBB p 316 para 24, p 307 para 6; C Pen E3 the
+   * break-in to E4 Own forward Pls about to be overrun, IBB p 307 para 6, p 310 para 11 a).
+   */
+  orderedAt?: EnEventAt | null;
+  dueBy?: EnEventAt | null;
+  /** The minutes the move has, `dueBy` - `orderedAt`; null: no timeline on its approach (then `enemyMin` races it). */
+  windowMin?: number | null;
 }
+
+/** An event of the En attack: E0 the En start, E1 contact, E2 the En H, E3 the break-in on Own FDL, E4 Own forward Pls about to be overrun. */
+export type EnEvent = 'E0' | 'E1' | 'E2' | 'E3' | 'E4';
+/** An event on one approach, minutes from the En start. */
+export interface EnEventAt { ev: EnEvent; apch: string; min: number }
+/**
+ * The En attack on one approach, minutes from the En start (PlanDoctrine moves.timeline): `e1` contact, the En lead at
+ * the En FUP distance (IBB p 201 inf, p 214 tanks) at the En approach rates, 0 when the En is marked inside it; `e2` the
+ * En H, the quickest quick attack from contact (enemy.quickAttackMin, MIB p 89); `e3` the break-in on Own FDL, the
+ * assault from the En FUP at the En pace (IC s114 para 35 k p 684; vehicles at the IPB rate, p 18); `e4` Own forward Pls
+ * about to be overrun, the En H + the low end of `cpen.decisionH` (IBB S57 para 11 a p 310: the C Pen posn decided not later
+ * than 1.5-2 h after the En H; taken as the time it is manned by, `moves.timeline.cpenDue`, E): the main approach only.
+ */
+export interface EnTimeline {
+  apch: string; main: boolean; e1: number; e2: number; e3: number; e4: number | null;
+  /** Where the approach meets Own FDL, plan metres: the Wargame times the same events there (needBy.fdl). */
+  at?: XY;
+}
+/** The events in words. */
+export const EVENT_NAME: Record<EnEvent, string> = { E0: 'the En start', E1: 'contact', E2: 'the En H', E3: 'the break-in on Own FDL', E4: 'Own forward Pls about to be overrun' };
+/** An event in a few words: "E1 contact on A1 at 31 min". */
+export const evWords = (e: EnEventAt) => `${e.ev} ${EVENT_NAME[e.ev]} on ${e.apch} at ${e.min} min`;
 
 export interface SupPosn {
   /** The approach it faces. */
@@ -74,9 +110,9 @@ export interface WhatIfResult {
    * beside the driving time (2 min per 100 m, the fastest IC gives); null for a mounted En or when not timed.
    */
   enemyToFdlPreparedMin?: number | null;
-  /** The enemy's start: the threat marker, or assumed. */
+  /** The En start: where the En is marked (a point, the En front line or area), or the user's figure with nothing marked. */
   enemyStartAssumed: boolean;
-  /** How far out the assumed start was put (m): 5 km for a Bn, 3 km for a Coy. */
+  /** How far in front of Own FDL the start was put with nothing marked (m): planBuilder.threat.startKm, 10 km by default. */
   enemyStartAssumedM?: number | null;
   /**
    * When the threat marker lies nearer the FDL than his FUP (IBB p201 infantry 1000-1200 m, p214 tanks 2500-3000 m):
@@ -96,8 +132,21 @@ export interface WhatIfResult {
   /** The own moves: on foot at this rate (the ground's), or mounted (an APC unit). */
   ownGo: number;
   ownMounted: boolean;
+  /** The figures the own times use, for the words: x under shelling (moves.underFireFactor, E), minutes to occupy a posn
+   *  (cpen.settleMin, E), and the margin a move needs to pass (the En takes this many times the move, moves.margin, E). */
+  underFire?: number;
+  settleMin?: number;
+  marginX?: number;
   /** What leads his move ("lead tanks", "leading infantry"), for the wording. */
   mover: string;
+  /** The En attack on each approach that meets Own FDL (main first), minutes from the En start: E1 contact, E2 H, E3 break-in, E4 Own forward Pls about to be overrun. */
+  timeline?: EnTimeline[];
+  /** The En quick attack from contact to H (enemy.quickAttackMin): `lo`, the quickest, drives E2. */
+  quickAttack?: { lo: number; hi: number; who: string } | null;
+  /** Minutes from the En H to E4, Own forward Pls about to be overrun (the low end of cpen.decisionH, IBB S57 para 11 a p 310). */
+  cpenDueMin?: number;
+  /** cpen.decisionH, hours after the En H (IBB S57 para 11 a p 310: 1.5-2 h at Bn), for the wording. */
+  cpenDecisionH?: [number, number];
 }
 
 const P = (x: number, y: number): XY => ({ x, y });
@@ -267,21 +316,94 @@ export function enemyMinutesTo(f: FitFrame, doc: DoctrineSet, path: XY[], goPct:
   const fupAt = dismounted && opts.fupAtM !== undefined && Number.isFinite(opts.fupAtM) ? Math.max(0, opts.fupAtM + pad) : Infinity;
   const approach = Math.min(total, fupAt), assault = Math.max(0, total - fupAt);
   let min = (approach / 1000) * (share / go + (1 - share) / slow) * 60 + (assault / 100) * (opts.assaultMin ?? enemyAssaultMin(doc));
-  if (opts.g && kind === 'mountain' && enemyProfile(doc, type) === 'dismounted') {
-    // the climb along his way to that point, every 50 m (as routeOnFoot measures the own moves)
-    let climb = 0, lastE = NaN;
-    for (let i = 1; i <= bestI; i++) {
-      const a = path[i - 1], b = path[i], k = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / f.k / 50));
-      for (let s = i === 1 ? 0 : 1; s <= k; s++) {
-        const e = opts.g.elev(a.x + ((b.x - a.x) * s) / k, a.y + ((b.y - a.y) * s) / k);
-        if (!Number.isFinite(e)) continue;
-        if (Number.isFinite(lastE) && e > lastE) climb += e - lastE;
-        lastE = e;
-      }
-    }
-    min += (climb * num(doc, 'terrain.kinds.mountain.ascentMinPer300m', 45)) / 300;
-  }
+  // the climb along the En way to that point (as routeOnFoot measures the own moves)
+  if (opts.g && kind === 'mountain' && enemyProfile(doc, type) === 'dismounted') min += (climbAlong(f, opts.g, path, bestI) * num(doc, 'terrain.kinds.mountain.ascentMinPer300m', 45)) / 300;
   return Math.round(min);
+}
+
+/** Metres climbed along a world path from its start to vertex `lastI`, sampled every 50 m (the mountains' climb, MW p 81). */
+function climbAlong(f: FitFrame, g: PlanGround, path: XY[], lastI: number): number {
+  let climb = 0, lastE = NaN;
+  for (let i = 1; i <= lastI && i < path.length; i++) {
+    const a = path[i - 1], b = path[i], k = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / f.k / 50));
+    for (let s = i === 1 ? 0 : 1; s <= k; s++) {
+      const e = g.elev(a.x + ((b.x - a.x) * s) / k, a.y + ((b.y - a.y) * s) / k);
+      if (!Number.isFinite(e)) continue;
+      if (Number.isFinite(lastE) && e > lastE) climb += e - lastE;
+      lastE = e;
+    }
+  }
+  return climb;
+}
+
+/** The last vertex of a world path at or before `m` ground metres from its start. */
+function indexAtRun(f: FitFrame, path: XY[], m: number): number {
+  let run = 0;
+  for (let i = 1; i < path.length; i++) {
+    run += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) / f.k;
+    if (run > m) return i - 1;
+  }
+  return path.length - 1;
+}
+
+/**
+ * The En quick attack from contact to H by the En force's echelon (PlanDoctrine enemy.quickAttackMin, MIB s12 para 31 c p
+ * 89; IBB p 133 beside): an En Coy 30-60 min, a Bn 60-100 min, a Bde or Div at least a Bn's (no figure printed). The
+ * quickest (`lo`) drives the En H: the shorter the time from contact to H, the harder for the Own moves (safety first).
+ */
+export function enemyQuickAttack(doc: DoctrineSet, en: EnemySpec | null): { lo: number; hi: number; who: string } {
+  const ech = en?.echelon ?? '16';
+  const key = ech === '15' ? '15' : '16';
+  const r = resolveRange(doc, doctrineAt(doc, `enemy.quickAttackMin.${key}`)) ?? (key === '15' ? [30, 60] : [60, 100]);
+  const who = ech === '15' ? 'a Coy attack' : ech === '16' ? 'a Bn attack' : `a ${ech === '18' ? 'Bde' : 'Div'} attack (no figure printed: at least a Bn's)`;
+  return { lo: r[0], hi: r[1], who };
+}
+
+/**
+ * The En attack on one approach as a timeline, minutes from the En start (PlanDoctrine moves.timeline; the user, 5 Dec
+ * 2026). `at` is where the approach meets Own FDL (plan metres); `opts` the same as the En time to the FDL (`padM` when the
+ * En is marked inside the En FUP distance: then contact is at once). E1 contact: the En lead at the En FUP distance
+ * (enemyFupM: IBB p 201 inf 1000 m, p 214 tanks 2500 m; `moves.timeline.contactAt`, E) at the En approach rates
+ * (`enemyRate`) and, on foot in the mountains, the climb (MW p 81). E2 the En H: E1 + the quickest quick attack
+ * (`enemyQuickAttack`). E3 the break-in on Own FDL: E2 + the assault from the En FUP (the En time to Own FDL less E1: on
+ * foot at the En pace, IC s114 para 35 k p 684; vehicles at the IPB rate). E4 Own forward Pls about to be overrun: E2 +
+ * `cpenDueMin` (IBB S57 para 11 a p 310), never before E3; the main approach only. Null: a path too short to walk.
+ */
+export function enemyTimeline(f: FitFrame, doc: DoctrineSet, a: { id: string; main: boolean; path: XY[]; goPct: number }, at: XY, en: EnemySpec | null, kind: TerrainKind, opts: EnemyTimeOpts, cpenDueMin: number): EnTimeline | null {
+  if (a.path.length < 2) return null;
+  const type = en?.type ?? 'mech';
+  const toFdlMin = enemyMinutesTo(f, doc, a.path, a.goPct, at, en, kind, opts);
+  if (!Number.isFinite(toFdlMin)) return null;
+  const toFup = Math.max(0, runTo(f, a.path, at).m + Math.max(0, opts.padM ?? 0) - enemyFupM(doc, type)[0]);
+  const { go, slow } = enemyRate(doc, type, kind);
+  const share = Math.max(0, Math.min(100, a.goPct)) / 100;
+  let e1 = (toFup / 1000) * (share / go + (1 - share) / slow) * 60;
+  if (opts.g && kind === 'mountain' && enemyProfile(doc, type) === 'dismounted' && toFup > 0) e1 += (climbAlong(f, opts.g, a.path, indexAtRun(f, a.path, toFup)) * num(doc, 'terrain.kinds.mountain.ascentMinPer300m', 45)) / 300;
+  const E1 = Math.min(Math.round(e1), toFdlMin);
+  const E2 = E1 + enemyQuickAttack(doc, en).lo;
+  const E3 = E2 + (toFdlMin - E1);
+  return { apch: a.id, main: a.main, e1: E1, e2: E2, e3: E3, e4: a.main ? Math.max(E3, E2 + cpenDueMin) : null, at: { x: at.x, y: at.y } };
+}
+
+/** An event of a timeline on its approach, or null. */
+function eventOf(t: EnTimeline | null, e: EnEvent): EnEventAt | null {
+  if (!t) return null;
+  const m = e === 'E1' ? t.e1 : e === 'E2' ? t.e2 : e === 'E3' ? t.e3 : e === 'E4' ? t.e4 : 0;
+  return m === null ? null : { ev: e, apch: t.apch, min: m };
+}
+
+/**
+ * The verdict on a move against the time the En attack gives it: ordered at one event, done by another (PlanDoctrine
+ * moves.timeline); pass when that window is `moves.margin` times the move (E), warn when it is only longer, fail otherwise.
+ */
+export function windowVerdict(doc: DoctrineSet, min: number | null, from: EnEventAt, by: EnEventAt, blocked: boolean): { st: CheckState; reason: string } {
+  if (blocked) return { st: 'fail', reason: 'no route on foot round the NO-GO ground: find a crossing or move the posn' };
+  if (min === null) return { st: 'unchecked', reason: 'the ground for the route is not loaded' };
+  const win = by.min - from.min, k = num(doc, 'moves.margin.warnBelow', 2);
+  const span = `ordered at ${evWords(from)}, done by ${evWords(by)}`;
+  if (win >= k * min) return { st: 'pass', reason: `${min} min; it has ${win} min (${span}): ${win - min} min spare` };
+  if (win > min) return { st: 'warn', reason: `${min} min; it has ${win} min (${span}): in time by ${win - min} min only (a pass wants the time it has to be ${k} x the move: moves.margin, E); order it the moment ${from.ev} ${EVENT_NAME[from.ev]} comes` };
+  return { st: 'fail', reason: `${min} min; it has only ${win} min (${span}): ${min > win ? `${min - win} min late` : `0 min spare, done just as ${by.ev} ${EVENT_NAME[by.ev]} comes`}; order it before ${from.ev} or make it shorter` };
 }
 
 /** The verdict on a move against the enemy's arrival (PlanDoctrine moves.margin). */
@@ -290,9 +412,9 @@ export function verdict(doc: DoctrineSet, min: number | null, enemyMin: number |
   if (min === null) return { st: 'unchecked', reason: 'the ground for the route is not loaded' };
   if (enemyMin === null || !Number.isFinite(enemyMin)) return { st: 'unchecked', reason: `${min} min; the enemy's time there is not known (no approach found)` };
   const k = num(doc, 'moves.margin.warnBelow', 2);
-  if (enemyMin >= k * min) return { st: 'pass', reason: `${min} min against the enemy's ${enemyMin} min` };
-  if (enemyMin > min) return { st: 'warn', reason: `${min} min against the enemy's ${enemyMin} min: little to spare, trigger it early` };
-  return { st: 'fail', reason: `${min} min, but the En ${mover} are there in ${enemyMin} min: the move must start before En does` };
+  if (enemyMin >= k * min) return { st: 'pass', reason: `${min} min, En ${enemyMin} min: ${enemyMin - min} min spare` };
+  if (enemyMin > min) return { st: 'warn', reason: `${min} min, En ${enemyMin} min: in time by ${enemyMin - min} min only (a pass wants En to take ${k} x the move: moves.margin, E); order it the moment its trigger comes` };
+  return { st: 'fail', reason: `${min} min, but the En ${mover} are there in ${enemyMin} min: ${min > enemyMin ? `${min - enemyMin} min late` : 'there as En arrives'}; the move must start before En does` };
 }
 
 /**
@@ -312,6 +434,7 @@ export function whatIf(fl: FittedLayout, ground: PlanGround, doc: DoctrineSet, t
     triggers: [], sups: [], cpen: null, enemyToFdlMin: null, enemyStartAssumed: fit.fromAssumed, enemyStartAssumedM: fit.fromAssumed ? fit.fromAssumedM ?? null : null, enemyFromFup: null, enemyClimbs: false, mover,
     enemyInfo: { type: enType, source: en?.source ?? 'default', go: enRate.go, slow: enRate.slow, goSrc: enRate.goSrc, tracked: enemyProfile(doc, enType) !== 'dismounted', assaultMin: enemyAssaultMin(doc), assaultPreparedMin: enemyAssaultPreparedMin(doc), fupM: enemyFupM(doc, enType)[0] },
     ownGo: footKmh(doc, kind).go, ownMounted: !!fl.unit?.mounted,
+    underFire: num(doc, 'moves.underFireFactor', 1.5), settleMin: num(doc, 'cpen.settleMin', 5), marginX: num(doc, 'moves.margin.warnBelow', 2),
   };
   if (fl.recipe.task === 'attack') return out;
   out.enemyClimbs = kind === 'mountain' && enemyProfile(doc, en?.type ?? 'mech') === 'dismounted';
@@ -338,6 +461,28 @@ export function whatIf(fl: FittedLayout, ground: PlanGround, doc: DoctrineSet, t
     const toFdl = runTo(f, a.path, at).m;
     return { g: ground, padM: Math.max(0, fupM - toFdl), fupAtM: toFdl - fupM };
   };
+  // the En attack on each approach as a timeline (moves.timeline): each Own move is ordered at one of its events and must
+  // be done by another, the books' events; the En start (marked, or the user's km) sets only the clock
+  const qa = enemyQuickAttack(doc, en);
+  // E4: the C Pen posn decided not later than 1.5-2 h after the En H (IBB S57 para 11 a p 310), the earlier end taken as
+  // the time it is manned by (moves.timeline.cpenDue, E: the book gives the latest decision, not when it is manned)
+  const decisionH = resolveRange(doc, doctrineAt(doc, 'cpen.decisionH')) ?? [1.5, 2];
+  const cpenDueMin = Math.round(60 * decisionH[0]);
+  out.quickAttack = qa;
+  out.cpenDueMin = cpenDueMin;
+  out.cpenDecisionH = [decisionH[0], decisionH[1]];
+  const tls = new Map<string, EnTimeline | null>();
+  const tl = (a: (typeof fit.approaches)[number] | null | undefined): EnTimeline | null => {
+    if (!a) return null;
+    if (!tls.has(a.id)) { const at = fdlPoint(a); tls.set(a.id, at ? enemyTimeline(f, doc, a, at, en, kind, eOpts(a), cpenDueMin) : null); }
+    return tls.get(a.id) ?? null;
+  };
+  /** The move's window from two events of a timeline, or none (then the En arrival races it). */
+  const windowOf = (t: EnTimeline | null, from: EnEvent, by: EnEvent) => {
+    const a = eventOf(t, from), b = eventOf(t, by);
+    return a && b ? { orderedAt: a, dueBy: b, windowMin: b.min - a.min } : { orderedAt: null, dueBy: null, windowMin: null };
+  };
+  const judge = (r: Route, w: ReturnType<typeof windowOf>, enemy: number | null) => (w.orderedAt && w.dueBy ? windowVerdict(doc, r.blocked ? null : r.min, w.orderedAt, w.dueBy, r.blocked) : verdict(doc, r.min, enemy, r.blocked, mover));
   if (main) {
     const at = fdlPoint(main);
     if (at) {
@@ -363,10 +508,14 @@ export function whatIf(fl: FittedLayout, ground: PlanGround, doc: DoctrineSet, t
     const others = apch.flatMap((a) => a.coveredBy).filter((x) => x !== alt.of);
     const cov = [...new Set(others)].map((x) => slot(x)?.label ?? x);
     const enemy = main ? enemyMinutesTo(f, doc, main.path, main.goPct, alt.centre, en, kind, eOpts(main)) : null;
-    const v = verdict(doc, r.min, enemy, r.blocked, mover);
+    // readjustment: ordered on confirmation of the direction of attack (E1 contact, IBB p 316 para 24), done before the
+    // assault (E2 the En H, IBB p 307 para 6), on the approach the posn covers (the main one first)
+    const wn = windowOf(tl(apch.find((a) => a.main) ?? apch[0] ?? main), 'E1', 'E2');
+    const v = judge(r, wn, enemy);
     out.triggers.push({
       id: `shell-${alt.of}`, trigger: `Heavy shelling on ${s.label}`, who: s.label, from: s.label, to: alt.label, route: r, min: r.blocked ? null : r.min,
       enemyMin: enemy, st: v.st, reason: v.reason, coveredBy: cov.length ? `${cov.join(', ')} (its approach stays under their fire)` : 'DF on its killing ground: no other posn covers its approach',
+      ...wn,
     });
   }
 
@@ -392,22 +541,25 @@ export function whatIf(fl: FittedLayout, ground: PlanGround, doc: DoctrineSet, t
     out.sups.push(sup);
     const enemy = enemyMinutesTo(f, doc, a.path, a.goPct, at, en, kind, eOpts(a));
     const covered = a.coveredBy.length ? `${a.coveredBy.map((x) => slot(x)?.label ?? x).join(', ')} meanwhile` : 'DF on the approach meanwhile: no posn covers it yet';
+    // a Sup posn, dug within the defences, is readjustment: ordered at contact on its approach, when the direction of
+    // attack is confirmed (IBB p 316 para 24), manned before the assault there (IBB p 307 para 6)
+    const wn = windowOf(tl(a), 'E1', 'E2');
     if (resSlot) {
       const r = routeOnFoot(ground, f, doc, resSlot.centre, c, from, false, kind, !!fl.unit?.mounted);
-      const v = verdict(doc, r.min, enemy, r.blocked, mover);
+      const v = judge(r, wn, enemy);
       out.triggers.push({
         id: `sup-${a.id}`, trigger: `Enemy on ${a.id} (secondary)`, who: resSlot.label, from: resSlot.label, to: sup.label, route: r, min: r.blocked ? null : r.min,
-        enemyMin: enemy, st: v.st, reason: v.reason, coveredBy: covered,
+        enemyMin: enemy, st: v.st, reason: v.reason, coveredBy: covered, ...wn,
       });
     }
     // the first tank unit grouped to the plan can switch to this Sup posn too (the others stay for the main approach)
     const q = res.items.find((i) => /^tkSqn\d*$/.test(i.role) && i.pts.length);
     if (q) {
       const r = routeOnFoot(ground, f, doc, q.pts[0], c, from, false, kind, true);
-      const v = verdict(doc, r.min, enemy, r.blocked, mover);
+      const v = judge(r, wn, enemy);
       out.triggers.push({
         id: `tk-sup-${a.id}`, trigger: `Enemy on ${a.id} (secondary)`, who: q.label, from: q.label, to: sup.label, route: r, min: r.blocked ? null : r.min,
-        enemyMin: enemy, st: v.st, reason: v.reason, coveredBy: covered,
+        enemyMin: enemy, st: v.st, reason: v.reason, coveredBy: covered, ...wn,
       });
     }
   }
@@ -440,24 +592,29 @@ export function whatIf(fl: FittedLayout, ground: PlanGround, doc: DoctrineSet, t
       // a Bde or Div reserve is committed at a decision point hours ahead (IBB p 279: Bde 2-3 h, Div 4-6 h), not when the
       // En crosses the start line: its time is judged in Reserve reach, never against the En's clock from 5 km out
       const formation = fl.recipe.echelon === '18' || fl.recipe.echelon === '21';
+      // C Pen posns are occupied only once the En has penetrated (E3 the break-in, IBB p 307 para 6) and manned by the time
+      // Own forward Pls are about to be overrun (E4, the En H + 1.5 h: IBB p 310 para 11 a, the latest decision, E)
+      const wn = windowOf(tl(main), 'E3', 'E4');
+      /** Without a timeline: the old race against the En arrival, and a warn over a counter-attack's half hour. */
+      const over = (r: Route) => wn.windowMin === null && r.min > want;
       if (resSlot && !formation) {
         const r = routeOnFoot(ground, f, doc, resSlot.centre, cp, from, false, kind, !!fl.unit?.mounted);
-        const v = verdict(doc, r.min, enemy, r.blocked, mover);
+        const v = judge(r, wn, enemy);
         out.triggers.push({
           id: 'cpen-main', trigger: `Penetration on ${main.id} (main)`, who: resSlot.label, from: resSlot.label, to: 'C Pen posn', route: r, min: r.blocked ? null : r.min,
-          enemyMin: enemy, st: v.st === 'pass' && r.min > want ? 'warn' : v.st,
-          reason: `${v.reason}${r.min > want ? `; over the ${want} min a Coy C-attk wants (IBB)` : ''}`,
-          coveredBy: `${fwd.map((s) => s.label).join(', ')} hold the shoulders`,
+          enemyMin: enemy, st: v.st === 'pass' && over(r) ? 'warn' : v.st, ...(over(r) && { overMin: want }),
+          reason: `${v.reason}${over(r) ? `; longer than the ${want} min IBB S53 para 12 b p 279 gives a Coy counter-attack ("within half an hour")` : ''}`,
+          coveredBy: `${fwd.map((s) => s.label).join(', ')} hold the shoulders`, ...wn,
         });
       }
       for (const q of sqns) {
         const r = routeOnFoot(ground, f, doc, q.pts[0], cp, from, false, kind, true);
-        const v = verdict(doc, r.min, enemy, r.blocked, mover);
+        const v = judge(r, wn, enemy);
         out.triggers.push({
           id: `tk-cpen-${q.role}`, trigger: `Penetration on ${main.id} (main)`, who: q.label, from: q.label, to: 'C Pen posn', route: r, min: r.blocked ? null : r.min,
-          enemyMin: enemy, st: v.st === 'pass' && r.min > want ? 'warn' : v.st,
-          reason: `${v.reason}${r.min > want ? `; over the ${want} min a C-attk wants (IBB)` : ''}`,
-          coveredBy: `${fwd.map((s) => s.label).join(', ')} hold the shoulders`,
+          enemyMin: enemy, st: v.st === 'pass' && over(r) ? 'warn' : v.st, ...(over(r) && { overMin: want }),
+          reason: `${v.reason}${over(r) ? `; longer than the ${want} min IBB S53 para 12 b p 279 gives a counter-attack ("within half an hour")` : ''}`,
+          coveredBy: `${fwd.map((s) => s.label).join(', ')} hold the shoulders`, ...wn,
         });
       }
     } else {
@@ -470,6 +627,8 @@ export function whatIf(fl: FittedLayout, ground: PlanGround, doc: DoctrineSet, t
   // a path too short to walk gives NaN: not timed
   for (const t of out.triggers) if (t.enemyMin !== null && !Number.isFinite(t.enemyMin)) t.enemyMin = null;
   if (out.enemyToFdlMin !== null && !Number.isFinite(out.enemyToFdlMin)) out.enemyToFdlMin = null;
+  // the En attack on every approach that meets Own FDL, the main one first (the trigger table, the Why, the Evidence)
+  out.timeline = [...fit.approaches].sort((x, y) => Number(y.main) - Number(x.main)).map((a) => tl(a)).filter((t): t is EnTimeline => !!t);
   return out;
 }
 
@@ -477,9 +636,9 @@ const ORDER: CheckState[] = ['fail', 'warn', 'unchecked', 'pass'];
 
 /** Where the enemy's times start from and whether he climbs, in words (the Moves row, the trigger table). */
 export function enemyStartWords(w: WhatIfResult): string {
-  const start = w.enemyStartAssumed ? `an assumed start ${w.enemyStartAssumedM ? fmtM(w.enemyStartAssumedM) : 'in front of the FDL'} out`
-    : w.enemyFromFup ? `the En FUP ${fmtM(w.enemyFromFup.fupM)} out (the threat marker lies ${fmtM(w.enemyFromFup.markerM)} in front of the FDL, inside the En FUP distance: IBB p201, p214)`
-    : 'the threat marker';
+  const start = w.enemyStartAssumed ? `the En start ${w.enemyStartAssumedM ? `${fmtKm(w.enemyStartAssumedM)} in front of Own FDL` : 'in front of Own FDL'} (your figure: no En marked)`
+    : w.enemyFromFup ? `the En FUP ${fmtM(w.enemyFromFup.fupM)} in front of Own FDL (the En is marked ${fmtM(w.enemyFromFup.markerM)} in front of Own FDL, inside the En FUP distance: IBB p201, p214)`
+    : 'where the En is marked';
   return `${start}${w.enemyClimbs ? '; En infantry pay the climb as Own troops do (MW p 81)' : ''}`;
 }
 
@@ -488,26 +647,93 @@ const kindOfTrigger = (t: Trigger) => (t.id.startsWith('shell-') ? 'shell' : t.i
 const moveWords = (t: Trigger) => kindOfTrigger(t) === 'shell' ? `${t.who} to its alternate, when shelled`
   : kindOfTrigger(t) === 'sup' ? `${t.who} to ${t.to}, ${t.trigger.replace(/^Enemy on /, 'enemy on ')}`
   : `${t.who} to the C Pen posn, ${t.trigger.replace(/^Penetration on /, 'penetration on ')}`;
-/** His minutes for a trigger, '-' when not timed (null, or NaN from a path too short to walk). */
-const enMin = (t: Trigger) => (t.enemyMin !== null && Number.isFinite(t.enemyMin) ? String(t.enemyMin) : '-');
-const VERDICT: Record<CheckState, string> = { pass: 'in time', warn: 'little to spare', fail: 'too late', unchecked: 'not timed' };
+/**
+ * The minutes a move has: the window the En attack timeline gives it (ordered at one event, done by another), else the
+ * En arrival at the place (no timeline on its approach); null when not timed (or NaN from a path too short to walk).
+ */
+export function moveHas(t: Pick<Trigger, 'enemyMin' | 'windowMin'>): number | null {
+  const v = t.windowMin ?? t.enemyMin;
+  return v !== null && v !== undefined && Number.isFinite(v) ? v : null;
+}
+/** The minutes a move has, '-' when not timed. */
+const hasMin = (t: Trigger) => { const v = moveHas(t); return v === null ? '-' : String(v); };
+/** Its window in words: "E1 contact at 31 min to E2 the En H at 91 min" (null: raced against the En arrival). */
+const spanWords = (t: Pick<Trigger, 'orderedAt' | 'dueBy'>) => (t.orderedAt && t.dueBy ? `${t.orderedAt.ev} ${EVENT_NAME[t.orderedAt.ev]} at ${t.orderedAt.min} min to ${t.dueBy.ev} ${EVENT_NAME[t.dueBy.ev]} at ${t.dueBy.min} min` : null);
+/** Kilometres for the En start (10 km, 2.5 km). */
+const fmtKm = (m: number) => `${+(m / 1000).toFixed(1)} km`;
+
+/**
+ * A move's verdict in a few words with its numbers (never "little to spare": the user, 5 Dec 2026, asked for words that
+ * cannot be read two ways): "8 min spare", "in time by 4 min only", "6 min late", "35 min: over 30 for a C attk". Against
+ * the time the En attack timeline gives the move (`windowMin`) when it has one, else the En arrival.
+ */
+export function moveSpare(t: Pick<Trigger, 'min' | 'enemyMin' | 'st' | 'route' | 'overMin' | 'windowMin'>): string {
+  if (t.route?.blocked) return 'no route on foot';
+  const has = moveHas(t);
+  if (t.min === null || has === null) return 'not timed';
+  const d = has - t.min;
+  if (d < 0) return `${-d} min late`;
+  if (d === 0) return t.windowMin !== null && t.windowMin !== undefined ? '0 min spare' : 'there as En arrives';
+  if (t.st === 'warn' && t.overMin && t.min > t.overMin) return `${t.min} min: over ${t.overMin} for a C attk`;
+  return t.st === 'pass' ? `${d} min spare` : `in time by ${d} min only`;
+}
+
+/**
+ * The En attack on one approach in words: "E1 contact at the En FUP (1.0 km in front of Own FDL) at 31 min, E2 the En H at
+ * 91 min, E3 the break-in on Own FDL at 111 min, E4 Own forward Pls about to be overrun at 181 min".
+ */
+export function timelineWords(w: WhatIfResult, t: EnTimeline): string {
+  const fup = w.enemyInfo ? ` (${fmtM(w.enemyInfo.fupM)} in front of Own FDL)` : '';
+  return `E1 contact at the En FUP${fup} at ${t.e1} min, E2 the En H at ${t.e2} min, E3 the break-in on Own FDL at ${t.e3} min${t.e4 !== null ? `, E4 Own forward Pls about to be overrun at ${t.e4} min` : ''}`;
+}
+
+/** cpen.decisionH in words: "1.5-2 h" (IBB S57 para 11 a p 310). */
+function decisionWords(w: WhatIfResult): string {
+  const [lo, hi] = w.cpenDecisionH ?? [1.5, 2];
+  return lo === hi ? `${lo} h` : `${lo}-${hi} h`;
+}
 
 /**
  * The cause and the fixes for a set of moves (the plan's or the reserve's): honest about the times, each fix tied to
  * what made the move late (his speed against a move on foot, a long way, no route, a start that is only assumed).
  */
 function movesDetail(w: WhatIfResult, moves: Trigger[], head: string): CheckDetail {
-  const items = moves.map((t) => `${moveWords(t)}: ${t.min === null ? (t.route?.blocked ? 'no route on foot' : 'not timed') : `${t.min} min ${t.route?.mounted ? 'mounted' : 'on foot'}`}, En ${w.mover} ${enMin(t)} min (${VERDICT[t.st]})`);
-  // the card's short forms
+  const items = moves.map((t) => {
+    const mv = t.min === null ? (t.route?.blocked ? 'no route on foot' : 'not timed') : `${t.min} min ${t.route?.mounted ? 'mounted' : 'on foot'}`;
+    const s = spanWords(t);
+    return s ? `${moveWords(t)}: ${mv}; it has ${hasMin(t)} min, ${s} (${moveSpare(t)})` : `${moveWords(t)}: ${mv}, En ${w.mover} ${hasMin(t)} min (${moveSpare(t)})`;
+  });
+  // the card's short forms: the move against the time it has
   const dest = (t: Trigger) => (kindOfTrigger(t) === 'shell' ? 'alt (shelled)' : kindOfTrigger(t) === 'sup' ? t.to : 'C Pen');
-  const short = moves.map((t) => `${t.who} → ${dest(t)}: ${t.min === null ? (t.route?.blocked ? 'no route' : 'not timed') : `${t.min} vs ${enMin(t)} min`}`);
+  const short = moves.map((t) => `${t.who} → ${dest(t)}: ${t.min === null ? (t.route?.blocked ? 'no route' : 'not timed') : `${t.min} vs ${hasMin(t)} min`}`);
   const late = moves.filter((t) => t.st === 'fail' || t.st === 'warn');
   if (!late.length) return { head, items, short };
-  const timed = late.filter((t) => t.min !== null && t.enemyMin !== null);
+  const timed = late.filter((t) => t.min !== null && moveHas(t) !== null);
+  const isWin = (t: Trigger) => t.windowMin !== null && t.windowMin !== undefined;
+  const byWin = timed.filter(isWin), byArr = timed.filter((t) => !isWin(t));
   const noRoute = late.filter((t) => t.route?.blocked);
   const e = w.enemyInfo, shelled = timed.some((t) => kindOfTrigger(t) === 'shell'), reserve = timed.some((t) => kindOfTrigger(t) !== 'shell');
+  const lateReadjust = byWin.some((t) => kindOfTrigger(t) !== 'cpen'), lateCpen = byWin.some((t) => kindOfTrigger(t) === 'cpen');
   const why: string[] = [];
-  if (timed.length) {
+  const fix: string[] = [];
+  const qa = w.quickAttack ?? { lo: 60, hi: 100, who: 'a Bn attack' }, due = w.cpenDueMin ?? 90;
+  const tm = (w.timeline ?? []).find((x) => x.main) ?? (w.timeline ?? []).find((x) => byWin.some((t) => t.orderedAt?.apch === x.apch)) ?? null;
+  const cpenWin = tm && tm.e4 !== null ? tm.e4 - tm.e3 : null;
+  const decH = decisionWords(w);
+  if (byWin.length && tm) {
+    // the time each move has runs between two events of the En attack (the books' events): the En start moves the clock only
+    const rate = e ? (e.tracked ? `${e.go} km/h on GO (IPB p 18)` : `${e.go} km/h on foot (${e.goSrc ?? 'IPB p 18'})`) : 'the En approach rate';
+    // the En infantry assault at the fastest pace IC gives; the prepared-defence pace told beside (it moves E3, not the time a move has)
+    const prepLater = w.enemyToFdlPreparedMin !== null && w.enemyToFdlPreparedMin !== undefined && Number.isFinite(w.enemyToFdlPreparedMin) && w.enemyToFdlMin !== null ? `: the break-in ${w.enemyToFdlPreparedMin - w.enemyToFdlMin} min later` : '';
+    const assault = e?.tracked ? `the assault at the same rate (no mounted assault pace is printed)` : `the assault 100 m in ${e?.assaultMin ?? 2} min (IC s114 para 35 k p 684, the fastest: a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in ${e?.assaultPreparedMin ?? 4} min${prepLater})`;
+    why.push(`The En attack on ${tm.apch}${tm.main ? ' (main)' : ''} from ${enemyStartWords(w)}: ${timelineWords(w, tm)} (the En ${w.mover} at ${rate} to the En FUP; H ${qa.lo} min after contact, ${qa.who} at the quickest of MIB p 89's ${qa.lo}-${qa.hi} min; ${assault}${tm.e4 !== null ? `; Own forward Pls about to be overrun ${due} min after the En H, IBB p 310 para 11 a` : ''}). The En start moves this clock, not the time a move has`);
+    if (lateReadjust) why.push(`readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): ${qa.lo} min`);
+    if (lateCpen) why.push(`the C Pen posn is occupied only once the En has broken in (IBB p 307 para 6) and decided not later than ${decH} after the En H, when Own forward Pls are about to be completely overrun (IBB p 310 para 11 a); manned by the En H + ${due} min, the earlier end (E: the book gives the latest decision, not when it is manned)${cpenWin !== null ? `: ${cpenWin} min from the break-in` : ''}`);
+    if (byWin.some((t) => kindOfTrigger(t) === 'shell')) fix.push('Order the readjustment when the En is first seen on the approach (OPs, a screen), before contact: write it into the orders as a trigger');
+    if (byWin.some((t) => kindOfTrigger(t) === 'sup')) fix.push('Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact');
+    if (lateCpen) fix.push('Pre-position part of the reserve at the C Pen posn, or site the C Pen posn nearer the reserve');
+  }
+  if (byArr.length) {
     // En infantry from the En FUP on at the En assault pace (IC s114 para 35 k p 684), before it at the foot rate; En
     // vehicles at the IPB rate all the way: no mounted assault pace is printed (the user, 23 Nov 2026)
     const prepTo = w.enemyToFdlPreparedMin !== null && w.enemyToFdlPreparedMin !== undefined && Number.isFinite(w.enemyToFdlPreparedMin) ? `, the FDL in ${w.enemyToFdlPreparedMin} min instead of ${w.enemyToFdlMin}` : '';
@@ -517,24 +743,28 @@ function movesDetail(w: WhatIfResult, moves: Trigger[], head: string): CheckDeta
       ? `En ${w.mover} come from ${enemyStartWords(w)} at ${rate} all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves`
       : w.enemyFromFup
         ? `En ${w.mover} come from ${enemyStartWords(w)} at ${pace}, and the clock starts when En moves`
-        : `En ${w.mover} come from ${enemyStartWords(w)} at ${rate} as far as the En FUP${e ? ` (${fmtM(e.fupM)} in front of the FDL)` : ''}, then at ${pace}, and the clock starts when En moves`);
-    why.push(`${w.ownMounted ? 'Own moves go mounted' : `Own Coys move on foot at ${w.ownGo} km/h`}${shelled ? ', half as long again under shelling (+5 min to settle)' : ''}`);
+        : `En ${w.mover} come from ${enemyStartWords(w)} at ${rate} as far as the En FUP${e ? ` (${fmtM(e.fupM)} in front of Own FDL)` : ''}, then at ${pace}, and the clock starts when En moves`);
   }
+  if (timed.length) why.push(`${w.ownMounted ? 'Own moves go mounted' : `Own Coys move on foot at ${w.ownGo} km/h`}${shelled ? `, x ${w.underFire ?? 1.5} under shelling (E)` : ''}, and each move adds ${w.settleMin ?? 5} min to occupy the posn (E)`);
   if (noRoute.length) why.push(`${noRoute.map(moveWords).join(', ')}: no way on foot round the NO-GO`);
-  const fix: string[] = [];
-  if (shelled) fix.push('Start the move on the first shelling, before En leaves the start: write it into the orders as a trigger');
-  if (reserve) fix.push('Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn');
-  if (timed.length && e?.tracked && !w.ownMounted) fix.push('Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed');
+  if (byArr.length) {
+    if (byArr.some((t) => kindOfTrigger(t) === 'shell')) fix.push('Start the move on the first shelling, before En leaves the En start: write it into the orders as a trigger');
+    if (byArr.some((t) => kindOfTrigger(t) !== 'shell')) fix.push('Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn');
+  }
+  if (timed.length && !w.ownMounted && (byWin.length || e?.tracked)) fix.push('Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed');
   if (reserve) fix.push('J moves the reserve nearer the main approach');
   if (timed.some((t) => kindOfTrigger(t) === 'shell' && (t.route?.lengthM ?? 0) > 1000)) fix.push('Site the alternate nearer when you place it: a shorter move');
-  if (timed.length && e?.source === 'default' && e.tracked) fix.push('If En is infantry here, set En type: Inf in the Enemy step');
-  if (timed.length && w.enemyStartAssumed) fix.push('Mark the threat where En really starts, for real times');
-  else if (timed.length && !w.enemyFromFup && w.enemyToFdlMin !== null && w.enemyToFdlMin < 30) fix.push('If the Threat marker only shows the En direction, drag it to where En starts');
+  if (byArr.length && e?.source === 'default' && e.tracked) fix.push('If En is infantry here, set En type: Inf in the Enemy step');
+  if (byArr.length && w.enemyStartAssumed) fix.push('Mark where the En is in step 2 Enemy (a point, the En front line or area), or set the En start km there');
+  else if (byArr.length && !w.enemyFromFup && w.enemyToFdlMin !== null && w.enemyToFdlMin < 30) fix.push('If the En marker only shows the En direction, drag it to where the En is');
   if (noRoute.length) fix.push('Find a crossing, or end the move on this side of the NO-GO');
   const sentence = why.map((x, i) => (i ? x : x.charAt(0).toUpperCase() + x.slice(1))).join('; ');
-  const whyShort = timed.length
-    ? `En ${w.mover} (${e?.tracked ? `${e.go} km/h` : w.enemyFromFup ? `100 m in ${e?.assaultMin ?? '-'} min from the En FUP (${e?.assaultPreparedMin ?? 4} vs a prepared def)` : `${e?.go ?? '-'} km/h on foot to the En FUP, then 100 m in ${e?.assaultMin ?? '-'} min (${e?.assaultPreparedMin ?? 4} vs a prepared def)`}) beat ${w.ownMounted ? 'Own mounted moves' : `Own Coys on foot at ${w.ownGo} km/h`}${shelled ? ' under shelling' : ''}`
-    : 'No way on foot round the NO-GO';
+  const own = `${w.ownMounted ? 'Own mounted moves' : `Own Coys on foot at ${w.ownGo} km/h`}${shelled ? ' under shelling' : ''}`;
+  const whyShort = byWin.length
+    ? `${own} need more than the En attack gives: ${[lateReadjust ? `${qa.lo} min contact to H` : '', lateCpen ? `${cpenWin ?? due} min break-in to Own forward Pls overrun` : ''].filter(Boolean).join(', ')}`
+    : timed.length
+      ? `En ${w.mover} (${e?.tracked ? `${e.go} km/h` : w.enemyFromFup ? `100 m in ${e?.assaultMin ?? '-'} min from the En FUP (${e?.assaultPreparedMin ?? 4} vs a prepared def)` : `${e?.go ?? '-'} km/h on foot to the En FUP, then 100 m in ${e?.assaultMin ?? '-'} min (${e?.assaultPreparedMin ?? 4} vs a prepared def)`}) beat ${own}`
+      : 'No way on foot round the NO-GO';
   return { head, items, why: `${sentence}.`, fix, short, whyShort };
 }
 
@@ -577,9 +807,41 @@ export function movesRow(w: WhatIfResult): Check | null {
   const bad = w.triggers.filter((t) => t.st === 'fail');
   return {
     name: 'Moves in time', st: worst, ...lateWord(w.triggers, worst),
-    reason: `${ok} of ${w.triggers.length} moves in time${bad.length ? `; ${bad.map((t) => `${moveWords(t)}: ${t.min === null ? 'no route on foot' : `${t.min} min against En ${t.enemyMin ?? '-'} min`}`).join('; ')}` : ''}; En times from ${enemyStartWords(w)} (trigger table)`,
+    reason: `${ok} of ${w.triggers.length} moves in time${bad.length ? `; ${bad.map((t) => `${moveWords(t)}: ${t.min === null ? 'no route on foot' : spanWords(t) ? `${t.min} min against the ${hasMin(t)} min it has` : `${t.min} min against En ${hasMin(t)} min`}`).join('; ')}` : ''}; ${w.timeline?.length ? 'each ordered at an event of the En attack and done by another' : 'En times'} from ${enemyStartWords(w)} (trigger table)`,
     detail: movesDetail(w, w.triggers, `${ok} of ${w.triggers.length} in time`),
+    ev: movesEv(w, w.triggers),
   };
+}
+
+/**
+ * The Moves in time row taken apart for the Evidence view: the En timeline and each move against the time it has (Data),
+ * the books' events (Rule), what is taken without being read (Assumed), what only the ground settles (Check on Gr).
+ */
+export function movesEv(w: WhatIfResult, moves: Trigger[]): CheckEvidence {
+  const tm = (w.timeline ?? []).find((x) => x.main) ?? w.timeline?.[0] ?? null;
+  const qa = w.quickAttack ?? { lo: 60, hi: 100, who: 'a Bn attack' }, due = w.cpenDueMin ?? 90;
+  const e = w.enemyInfo;
+  const data = [
+    ...(tm ? [`The En attack on ${tm.apch}${tm.main ? ' (main)' : ''}: ${timelineWords(w, tm)}`] : w.enemyToFdlMin !== null ? [`The En ${w.mover} to Own FDL on the main approach in ${w.enemyToFdlMin} min`] : []),
+    ...(w.timeline ?? []).filter((x) => x !== tm).map((x) => `On ${x.apch}: E1 contact at ${x.e1} min, E2 the En H at ${x.e2} min, E3 the break-in at ${x.e3} min`),
+    ...moves.map((t) => `${moveWords(t)}: ${t.min === null ? (t.route?.blocked ? 'no route on foot' : 'not timed') : `${t.min} min${t.route ? ` over ${fmtM(t.route.lengthM)}${t.route.detour ? ' round NO-GO' : ''}` : ''}`}; ${spanWords(t) ? `it has ${hasMin(t)} min, ${spanWords(t)}` : `En ${hasMin(t)} min`} (${moveSpare(t)})`),
+  ];
+  const rule: EvRule[] = [
+    { t: 'Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)', ref: 'IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)', b: 'D' },
+    { t: `C Pen posns are occupied only when the En has penetrated (E3), and decided not later than ${decisionWords(w)} after the En H, when Own forward Pls are about to be completely overrun (E4)`, ref: 'IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)', b: 'D' },
+    { t: `E4 the En H + ${due} min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned`, ref: 'IBB S57 para 11 a p 310 (moves.timeline.cpenDue)', b: 'E' },
+    { t: `The En H ${qa.lo} min after contact: ${qa.who}, the quickest of ${qa.lo}-${qa.hi} min`, ref: 'MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)', b: 'D' },
+    { t: e?.tracked ? `The En vehicles at ${e.go} km/h on GO, ${e.slow} on SLOW-GO, to the En FUP and in the assault` : `The En on foot at ${e?.go ?? 4.5} km/h to the En FUP, then 100 m in ${e?.assaultMin ?? 2} min`, ref: e?.tracked ? 'IPB p 18' : `${e?.goSrc ?? 'IPB p 18'}; IC s114 para 35 k p 684`, b: 'D' },
+    { t: `A move passes when the time it has is ${w.marginX ?? 2} x the move; warns when only longer; fails otherwise`, ref: 'PlanDoctrine moves.margin', b: 'E' },
+  ];
+  const assumed = [
+    w.enemyStartAssumed ? `The En start ${w.enemyStartAssumedM ? fmtKm(w.enemyStartAssumedM) : ''} in front of Own FDL (your figure: no En marked): it moves the clock, not the time a move has` : 'The En start where the En is marked: it moves the clock, not the time a move has',
+    `Contact is the En lead at the En FUP distance${e ? `, ${fmtM(e.fupM)} in front of Own FDL (IBB p 201 / p 214)` : ''}: no book says where contact is made (moves.timeline.contactAt, E)`,
+    `Own ${w.ownMounted ? 'moves mounted' : `Coys on foot at ${w.ownGo} km/h`}, x ${w.underFire ?? 1.5} under shelling (E), + ${w.settleMin ?? 5} min to occupy a posn (E)`,
+  ];
+  const verify = ['Rehearse each move on the ground by day and by night and time it', 'The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has'];
+  const worst = moves.filter((t) => t.route && t.route.pts.length >= 2).sort((a, b) => ORDER.indexOf(a.st) - ORDER.indexOf(b.st))[0];
+  return { data, rule, assumed, verify, ...(worst?.route && { at: { pts: worst.route.pts, kind: 'line' as const, frame: 'plan' as const, label: `${worst.who} → ${worst.to}` } }) };
 }
 
 /** The reserve's own check: its moves (Sup, C Pen) against the enemy, so J can move it nearer when it is too slow. */
@@ -589,8 +851,9 @@ export function reserveMovesCheck(w: WhatIfResult, resLabel: string): Check | nu
   const st = ORDER.find((x) => mine.some((t) => t.st === x)) ?? 'unchecked';
   return {
     name: 'Moves in time', st, ...lateWord(mine, st),
-    reason: mine.map((t) => `${t.to} ${t.min ?? '-'} against ${t.enemyMin ?? '-'} min`).join(', ') + (st === 'fail' ? ": too far back for the En pace: J moves it nearer; where no spot is in time, mount it, pre-position it or occupy the C Pen posn before En commits" : ''),
+    reason: mine.map((t) => `${t.to} ${t.min ?? '-'} min against the ${hasMin(t)} min it has`).join(', ') + (st === 'fail' ? ": too far back for the time the En attack gives: J moves it nearer; where no spot is in time, mount it or pre-position it" : ''),
     detail: movesDetail(w, mine, `${resLabel}: ${mine.filter((t) => t.st === 'pass').length} of ${mine.length} in time`),
+    ev: movesEv(w, mine),
   };
 }
 
@@ -598,11 +861,16 @@ export function reserveMovesCheck(w: WhatIfResult, resLabel: string): Check | nu
 export function triggerLines(w: WhatIfResult): string[] {
   const word: Record<CheckState, string> = { pass: 'Pass', warn: 'Warn', fail: 'Fail', unchecked: 'Not checked' };
   const L: string[] = [];
-  if (w.enemyToFdlMin !== null) L.push(`  En ${w.mover} to the FDL on the main approach: about ${w.enemyToFdlMin} min from ${enemyStartWords(w)}${w.enemyToFdlPreparedMin !== null && w.enemyToFdlPreparedMin !== undefined && Number.isFinite(w.enemyToFdlPreparedMin) ? ` (${w.enemyToFdlPreparedMin} min at the pace against a well-prepared defence, IC s114 para 35 k p 684)` : ''}.`);
+  const prep = w.enemyToFdlPreparedMin !== null && w.enemyToFdlPreparedMin !== undefined && Number.isFinite(w.enemyToFdlPreparedMin) ? ` (${w.enemyToFdlPreparedMin} min at the pace against a well-prepared defence, IC s114 para 35 k p 684)` : '';
+  if (w.timeline?.length) {
+    for (const t of w.timeline) L.push(`  The En attack on ${t.apch}${t.main ? ' (main)' : ''} from ${enemyStartWords(w)}: ${timelineWords(w, t)}.`);
+    L.push(`  Each Own move is ordered at one event and done by another: readjustment at E1 contact, done by E2 the En H (IBB p 316 para 24, p 307 para 6); C Pen at E3 the break-in, manned by E4 (IBB p 307 para 6, p 310 para 11 a).`);
+  } else if (w.enemyToFdlMin !== null) L.push(`  En ${w.mover} to Own FDL on the main approach: about ${w.enemyToFdlMin} min from ${enemyStartWords(w)}${prep}.`);
   for (const t of w.triggers) {
     const r = t.route;
     const route = r ? `${fmtM(r.lengthM)}${r.detour ? ' round NO-GO' : ''}${r.coveredPct !== null ? `, ${r.coveredPct} % hidden` : ''}${r.slowPct ? `, ${r.slowPct} % SLOW-GO` : ''}` : '-';
-    L.push(`  ${t.trigger}: ${t.who} ${t.from === t.who ? '' : `${t.from} `}-> ${t.to}; ${route}; ${t.min ?? '-'} min, enemy ${t.enemyMin ?? '-'} min [${t.st === 'fail' && t.min !== null ? 'Too late' : word[t.st]}]. Covered by ${t.coveredBy || '-'}.`);
+    const times = spanWords(t) ? `${t.min ?? '-'} min; it has ${hasMin(t)} min, ${spanWords(t)}` : `${t.min ?? '-'} min, En ${hasMin(t)} min`;
+    L.push(`  ${t.trigger}: ${t.who} ${t.from === t.who ? '' : `${t.from} `}-> ${t.to}; ${route}; ${times} [${t.st === 'fail' && t.min !== null ? 'Too late' : word[t.st]}] (${moveSpare(t)}). Covered by ${t.coveredBy || '-'}.`);
   }
   return L;
 }
@@ -658,13 +926,15 @@ export function mineGapRow(w: WhatIfResult, items: { role: string; key?: string;
 export function quickAttackRow(w: WhatIfResult, en: EnemySpec | null, doc: DoctrineSet): Check | null {
   if (w.enemyToFdlMin === null) return null;
   const ech = en?.echelon ?? '16';
-  const key = ech === '15' ? '15' : '16';
-  const r = resolveRange(doc, doctrineAt(doc, `enemy.quickAttackMin.${key}`)) ?? (key === '15' ? [30, 60] : [60, 100]);
-  const t0 = w.enemyToFdlMin;
-  const who = ech === '15' ? 'a Coy attack' : ech === '16' ? 'a Bn attack' : `a ${ech === '18' ? 'Bde' : 'Div'} attack (no figure printed: at least a Bn's)`;
+  const { lo, hi, who } = enemyQuickAttack(doc, en);
+  // contact: the En attack timeline's E1 on the main approach (the En lead at the En FUP); without one, at the FDL
+  const tm = (w.timeline ?? []).find((x) => x.main) ?? null;
+  const t0 = tm ? tm.e1 : w.enemyToFdlMin;
   const fox = ech === '15' ? null : resolveRange(doc, doctrineAt(doc, 'enemy.quickAttackMin.foxlandBn')) ?? [120, 180];
   const foxWords = fox ? `; the En's own doctrine gives a Foxland Bn a quick day attack with armour on a Coy locality in ${fox[0] / 60}-${fox[1] / 60} h (IC s113 para 20 b (3) p 664: its H about ${t0 + fox[0]}-${t0 + fox[1]} min), slower: the own-drill figure drives, safety first` : '';
-  return { name: 'En quick attack', st: 'pass', reason: `the En reaches the FDL about ${t0} min from the En start; held there, ${who} takes about ${r[0]}-${r[1]} min from contact to H (MIB p 89; IBB p 133: a Coy at most 30-45 min, a Bn 1-2 h): its H about ${t0 + r[0]}-${t0 + r[1]} min${foxWords}; a deliberate attack later. The moves stay timed against the En's arrival (Moves in time), not this H` };
+  const books = `(MIB p 89; IBB p 133: a Coy at most 30-45 min, a Bn 1-2 h)`;
+  if (tm) return { name: 'En quick attack', st: 'pass', reason: `contact on ${tm.apch} (main), the En lead at the En FUP, about ${t0} min from the En start; ${who} takes about ${lo}-${hi} min from contact to H ${books}: its H about ${t0 + lo}-${t0 + hi} min${foxWords}; a deliberate attack later. The quickest, H at ${tm.e2} min, is E2 of the En attack timeline: the readjustment is done by then (Moves in time)` };
+  return { name: 'En quick attack', st: 'pass', reason: `the En reaches the FDL about ${t0} min from the En start; held there, ${who} takes about ${lo}-${hi} min from contact to H ${books}: its H about ${t0 + lo}-${t0 + hi} min${foxWords}; a deliberate attack later` };
 }
 
 export function withMoves(fl: FittedLayout, inp: FitLayoutInput): FittedWithMoves {
@@ -695,6 +965,9 @@ export function withMoves(fl: FittedLayout, inp: FitLayoutInput): FittedWithMove
   const rows = [...fl.res.rows];
   const mr = movesRow(w);
   if (mr) rows.push(mr);
+  // no approach read: the moves were not timed, which is not the same as none to time. Said as not checked, so Auto
+  // counts it as a possible fail where another layout at the spot failed it (PlanCoverage.possibleFails), never as a pass
+  else if (fl.recipe.task === 'defence' && !fl.fit.approaches.length) rows.push({ name: 'Moves in time', st: 'unchecked', reason: 'not timed: no approach was read from the En start, so the alternates, Sup and C Pen posns have no En time to race (Approaches covered)' });
   // the En's quick attack from contact (MIB p 89); the reserve's routes against own minefields (OoW Vol I pp 38, 42)
   const qa = quickAttackRow(w, fl.enemy ?? null, inp.ctx.doc);
   if (qa) rows.push(qa);
@@ -712,7 +985,8 @@ export function withMoves(fl: FittedLayout, inp: FitLayoutInput): FittedWithMove
     sl.st = sl.checks.some((c) => c.st === 'fail') ? 'fail' : sl.checks.some((c) => c.st === 'warn') ? 'warn' : sl.checks.some((c) => c.st === 'unchecked') ? 'unchecked' : 'pass';
   }
   const all = [...rows, ...merged.slots.flatMap((s) => s.checks)];
-  const fit = { ...fl.fit, fails: all.filter((c) => c.st === 'fail').length, warns: all.filter((c) => c.st === 'warn').length };
+  // the tally over the rows as they now stand: the moves rows can add open checks as well as fails (Auto's keys)
+  const fit = { ...fl.fit, ...tallyChecks(all) };
   const res = { ...fl.res, items: raw.items, rows, slots: merged.slots };
   return { ...fl, raw, res, fit, whatIf: w };
 }

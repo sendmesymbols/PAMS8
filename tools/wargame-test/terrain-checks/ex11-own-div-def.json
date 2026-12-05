@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex11-own-div-def",
  "planSha": "fec66b3d96523804898950a8ff86148f5bbfdb7a98fd423c32aadfd475524a93",
- "checked": "2026-12-02T20:06:26.846Z",
+ "checked": "2026-12-05T09:06:47.288Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -1289,7 +1289,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "C2: 15 points on a 5 x 3 grid over its 6.0 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 13 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 7820.130597610181,
+           "y": -34487.81838630779
+          },
+          {
+           "x": 13865.993063450469,
+           "y": -34487.81838630779
+          },
+          {
+           "x": 13865.993063450469,
+           "y": -32291.67458517663
+          },
+          {
+           "x": 7820.130597610181,
+           "y": -32291.67458517663
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C2"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1314,7 +1376,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "30 FF: 15 points on a 5 x 3 grid over its 10.4 km x 4.5 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 28613.407467608922,
+           "y": -2337.9446136816896
+          },
+          {
+           "x": 39036.094501966014,
+           "y": -2337.9446136816896
+          },
+          {
+           "x": 39036.094501966014,
+           "y": 2156.152785486018
+          },
+          {
+           "x": 28613.407467608922,
+           "y": 2156.152785486018
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "30 FF"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1344,7 +1468,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "27 % NO-GO on foot at its edge (Irrigated cropland (many watercourses))"
+       "reason": "27 % NO-GO on foot at its edge (Irrigated cropland (many watercourses))",
+       "ev": {
+        "data": [
+         "21 Ranger: 15 points on a 5 x 3 grid over its 3.5 km x 2.8 km",
+         "27 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Irrigated cropland (many watercourses)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -37100.097314625455,
+           "y": 4951.278640058011
+          },
+          {
+           "x": -34043.17979145331,
+           "y": 6716.190794951938
+          },
+          {
+           "x": -35446.35217579806,
+           "y": 9146.556656414607
+          },
+          {
+           "x": -38503.26969897021,
+           "y": 7381.64450152068
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "21 Ranger"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1374,7 +1560,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "(Battle Posn): 15 points on a 5 x 3 grid over its 6.1 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -16968.64785028374,
+           "y": -5386.270540225796
+          },
+          {
+           "x": -10906.615958237584,
+           "y": -5386.270540225796
+          },
+          {
+           "x": -10906.615958237584,
+           "y": -3191.0500862857334
+          },
+          {
+           "x": -16968.64785028374,
+           "y": -3191.0500862857334
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "(Battle Posn)"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1399,7 +1647,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "D2: 15 points on a 5 x 3 grid over its 6.5 km x 3.3 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -12118.841498676546,
+           "y": -5688.692418140683
+          },
+          {
+           "x": -6497.885321679704,
+           "y": -8933.9529800329
+          },
+          {
+           "x": -4845.3949546472095,
+           "y": -6071.755705314477
+          },
+          {
+           "x": -10466.351131644053,
+           "y": -2826.4951434222603
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D2"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1424,7 +1734,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Irrigated cropland (many watercourses)"
+       "reason": "mostly Irrigated cropland (many watercourses)",
+       "ev": {
+        "data": [
+         "D1: 15 points on a 5 x 3 grid over its 4.8 km x 2.7 km",
+         "0 % NO-GO on foot, 7 % SLOW-GO, 0 % built-up",
+         "Mostly Irrigated cropland (many watercourses)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -26265.66360096745,
+           "y": -5979.520039773761
+          },
+          {
+           "x": -23860.02676999394,
+           "y": -1812.834823968656
+          },
+          {
+           "x": -26232.835886030374,
+           "y": -442.8928420894214
+          },
+          {
+           "x": -28638.472717003886,
+           "y": -4609.578057894527
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D1"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1449,7 +1821,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "27 FF: 15 points on a 5 x 3 grid over its 7.9 km x 4.4 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 530.8762607654025,
+           "y": 2486.489146705284
+          },
+          {
+           "x": 8441.006125739596,
+           "y": 2486.489146705284
+          },
+          {
+           "x": 8441.006125739596,
+           "y": 6843.735094797592
+          },
+          {
+           "x": 530.8762607654025,
+           "y": 6843.735094797592
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "27 FF"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1479,7 +1913,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "C3: 15 points on a 5 x 3 grid over its 6.0 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 13 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 34316.284438712944,
+           "y": -35571.63834643812
+          },
+          {
+           "x": 40347.83346633079,
+           "y": -35571.63834643812
+          },
+          {
+           "x": 40347.83346633079,
+           "y": -33374.677184664906
+          },
+          {
+           "x": 34316.284438712944,
+           "y": -33374.677184664906
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C3"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1504,7 +2000,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "D4: 15 points on a 5 x 3 grid over its 6.1 km x 3.7 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 20 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 24801.035637969075,
+           "y": -11111.214572856434
+          },
+          {
+           "x": 30112.40798154671,
+           "y": -14177.736825187314
+          },
+          {
+           "x": 31948.149165083032,
+           "y": -10998.139825755776
+          },
+          {
+           "x": 26636.7768215054,
+           "y": -7931.617573424895
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D4"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1529,7 +2087,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "C1: 15 points on a 5 x 3 grid over its 6.1 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -21225.09738085654,
+           "y": -30653.582603762086
+          },
+          {
+           "x": -15163.138804390153,
+           "y": -30653.582603762086
+          },
+          {
+           "x": -15163.138804390153,
+           "y": -28458.357963168615
+          },
+          {
+           "x": -21225.09738085654,
+           "y": -28458.357963168615
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C1"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1554,7 +2174,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "D5: 15 points on a 5 x 3 grid over its 6.0 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 44415.3144723632,
+           "y": -15980.672591623192
+          },
+          {
+           "x": 50443.29380715446,
+           "y": -15980.672591623192
+          },
+          {
+           "x": 50443.29380715446,
+           "y": -13783.507584790696
+          },
+          {
+           "x": 44415.3144723632,
+           "y": -13783.507584790696
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D5"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1579,7 +2261,69 @@
       {
        "name": "Ground",
        "st": "fail",
-       "reason": "13 % NO-GO on foot (Cropland): move it"
+       "reason": "13 % NO-GO on foot (Cropland): move it",
+       "ev": {
+        "data": [
+         "D3: 15 points on a 5 x 3 grid over its 7.0 km x 3.0 km",
+         "13 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up; its centre on NO-GO",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 1375.373603250484,
+           "y": -8545.924614030078
+          },
+          {
+           "x": 7453.420622413898,
+           "y": -5036.762531368876
+          },
+          {
+           "x": 5944.214895466934,
+           "y": -2422.7415332228147
+          },
+          {
+           "x": -133.83212369648038,
+           "y": -5931.903615884018
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D3"
+        }
+       }
       }
      ],
      "st": "fail"
@@ -1604,7 +2348,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "26 Punjab: 15 points on a 5 x 3 grid over its 7.6 km x 2.9 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -9202.694853499977,
+           "y": 6346.47398352523
+          },
+          {
+           "x": -2581.452312313375,
+           "y": 2523.6978200013446
+          },
+          {
+           "x": -1155.2115310381578,
+           "y": 4994.019316996751
+          },
+          {
+           "x": -7776.45407222476,
+           "y": 8816.795480520637
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "26 Punjab"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1634,7 +2440,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "29 Punjab: 15 points on a 5 x 3 grid over its 8.5 km x 2.9 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 20214.761477983342,
+           "y": -1770.1750568919736
+          },
+          {
+           "x": 27584.518003596804,
+           "y": 2484.7558570329666
+          },
+          {
+           "x": 26146.462715904516,
+           "y": 4975.540679409087
+          },
+          {
+           "x": 18776.706190291054,
+           "y": 720.6097654841471
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "29 Punjab"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1664,7 +2532,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "28 NLI: 15 points on a 5 x 3 grid over its 8.3 km x 2.4 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 9555.604312961706,
+           "y": 3467.897676739679
+          },
+          {
+           "x": 16742.590049080223,
+           "y": -681.5104726703453
+          },
+          {
+           "x": 17939.014291631283,
+           "y": 1390.7571028352063
+          },
+          {
+           "x": 10752.02855551277,
+           "y": 5540.1652522452305
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "28 NLI"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1694,7 +2624,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "36 Sind(-): 15 points on a 5 x 3 grid over its 7.1 km x 2.7 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 21004.695107829903,
+           "y": -5999.575447951512
+          },
+          {
+           "x": 27163.33023974282,
+           "y": -2443.885796700896
+          },
+          {
+           "x": 25806.540791352192,
+           "y": -93.85753691498348
+          },
+          {
+           "x": 19647.905659439275,
+           "y": -3649.5471881655985
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "36 Sind(-)"
+        }
+       }
       }
      ],
      "st": "warn"
@@ -1719,17 +2711,79 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Built-up area"
+       "reason": "mostly Built-up area",
+       "ev": {
+        "data": [
+         "(Strong Pt): 15 points on a 5 x 3 grid over its 2.8 km x 2.8 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 53 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 29729.773038511805,
+           "y": -8045.415567115641
+          },
+          {
+           "x": 32180.793591020032,
+           "y": -9460.512942895573
+          },
+          {
+           "x": 33589.41072279867,
+           "y": -7020.716502243035
+          },
+          {
+           "x": 31138.39017029044,
+           "y": -5605.619126463104
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "(Strong Pt)"
+        }
+       }
       },
       {
        "name": "Moves in time",
        "st": "fail",
-       "reason": "Sup 1 - against 22 min, Sup 2 - against 33 min: too far back for the En pace: J moves it nearer; where no spot is in time, mount it, pre-position it or occupy the C Pen posn before En commits",
+       "reason": "Sup 1 - min against the 60 min it has, Sup 2 - min against the 60 min it has: too far back for the time the En attack gives: J moves it nearer; where no spot is in time, mount it or pre-position it",
        "detail": {
         "head": "(Strong Pt): 0 of 2 in time",
         "items": [
-         "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot, En lead tanks 22 min (too late)",
-         "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot, En lead tanks 33 min (too late)"
+         "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; it has 60 min, E1 contact at 16 min to E2 the En H at 76 min (no route on foot)",
+         "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; it has 60 min, E1 contact at 27 min to E2 the En H at 87 min (no route on foot)"
         ],
         "why": "(Strong Pt) to Sup 1, enemy on A2 (secondary), (Strong Pt) to Sup 2, enemy on A3 (secondary): no way on foot round the NO-GO.",
         "fix": [
@@ -1740,6 +2794,71 @@
          "(Strong Pt) → Sup 2: no route"
         ],
         "whyShort": "No way on foot round the NO-GO"
+       },
+       "ev": {
+        "data": [
+         "The En attack on A1 (main): E1 contact at the En FUP (2.5 km in front of Own FDL) at 18 min, E2 the En H at 78 min, E3 the break-in on Own FDL at 85 min, E4 Own forward Pls about to be overrun at 168 min",
+         "On A2: E1 contact at 16 min, E2 the En H at 76 min, E3 the break-in at 82 min",
+         "On A3: E1 contact at 27 min, E2 the En H at 87 min, E3 the break-in at 93 min",
+         "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; it has 60 min, E1 contact at 16 min to E2 the En H at 76 min (no route on foot)",
+         "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; it has 60 min, E1 contact at 27 min to E2 the En H at 87 min (no route on foot)"
+        ],
+        "rule": [
+         {
+          "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+          "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+          "b": "D"
+         },
+         {
+          "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+          "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+          "b": "D"
+         },
+         {
+          "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+          "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+          "b": "E"
+         },
+         {
+          "t": "The En H 60 min after contact: a Div attack (no figure printed: at least a Bn's), the quickest of 60-100 min",
+          "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+          "b": "D"
+         },
+         {
+          "t": "The En vehicles at 24 km/h on GO, 16 on SLOW-GO, to the En FUP and in the assault",
+          "ref": "IPB p 18",
+          "b": "D"
+         },
+         {
+          "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+          "ref": "PlanDoctrine moves.margin",
+          "b": "E"
+         }
+        ],
+        "assumed": [
+         "The En start where the En is marked: it moves the clock, not the time a move has",
+         "Contact is the En lead at the En FUP distance, 2.5 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+         "Own Coys on foot at 4 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+        ],
+        "verify": [
+         "Rehearse each move on the ground by day and by night and time it",
+         "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+        ],
+        "at": {
+         "pts": [
+          {
+           "x": 31659.591880655236,
+           "y": -7533.066034679338
+          },
+          {
+           "x": 12535.703948872166,
+           "y": 5357.703102552549
+          }
+         ],
+         "kind": "line",
+         "frame": "plan",
+         "label": "(Strong Pt) → Sup 1"
+        }
        }
       }
      ],
@@ -1765,7 +2884,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "13 NLI: 15 points on a 5 x 3 grid over its 6.6 km x 2.1 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -24325.563787329145,
+           "y": 5694.438702723339
+          },
+          {
+           "x": -18620.26151791261,
+           "y": 8988.39650377916
+          },
+          {
+           "x": -19655.688656489507,
+           "y": 10781.808915330006
+          },
+          {
+           "x": -25360.99092590604,
+           "y": 7487.8511142741845
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "13 NLI"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1773,9 +2954,9 @@
        "reason": "about 200 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
       },
       {
-       "name": "Overlooked",
+       "name": "Dominated",
        "st": "warn",
-       "reason": "ground in front is 10 m higher"
+       "reason": "Gr 500 m in front is 10 m higher: the En on it looks down into the posn"
       }
      ],
      "st": "warn"
@@ -1800,7 +2981,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "25 AK: 15 points on a 5 x 3 grid over its 7.1 km x 3.5 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -16058.419148607321,
+           "y": 3509.955383490585
+          },
+          {
+           "x": -9892.275804540735,
+           "y": 7069.979903049252
+          },
+          {
+           "x": -11647.906201064801,
+           "y": 10110.820949141225
+          },
+          {
+           "x": -17814.049545131387,
+           "y": 6550.796429582559
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "25 AK"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -1830,7 +3073,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "Res: 15 points on a 5 x 3 grid over its 4.8 km x 3.0 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -24546.69152437077,
+           "y": -7192.8516516598065
+          },
+          {
+           "x": -19796.69152437077,
+           "y": -7192.8516516598065
+          },
+          {
+           "x": -19796.69152437077,
+           "y": -4192.8516516598065
+          },
+          {
+           "x": -24546.69152437077,
+           "y": -4192.8516516598065
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "Res"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1855,7 +3160,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "Res: 15 points on a 5 x 3 grid over its 4.8 km x 3.0 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -4638.783347952445,
+           "y": 112.56427903184658
+          },
+          {
+           "x": 111.21665204755436,
+           "y": 112.56427903184658
+          },
+          {
+           "x": 111.21665204755436,
+           "y": 3112.5642790318466
+          },
+          {
+           "x": -4638.783347952445,
+           "y": 3112.5642790318466
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "Res"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1880,7 +3247,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "Res: 15 points on a 5 x 3 grid over its 4.8 km x 3.0 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -9229.464289655598,
+           "y": -16979.571877980885
+          },
+          {
+           "x": -4479.464289655598,
+           "y": -16979.571877980885
+          },
+          {
+           "x": -4479.464289655598,
+           "y": -13979.571877980885
+          },
+          {
+           "x": -9229.464289655598,
+           "y": -13979.571877980885
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "Res"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -1925,7 +3354,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "(Strong Pt) to behind the farthest forward posn in 1042 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "(Strong Pt) to behind the farthest forward posn in 1042 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Approaches covered",
@@ -1950,12 +3379,120 @@
     {
      "name": "Fields of fire",
      "st": "fail",
-     "reason": "2 of 8 forward posns clear 270 m or more; about 79 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     "reason": "2 of 8 forward posns clear 270 m or more; about 79 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+     "ev": {
+      "data": [
+       "30 FF: about 500 m or more clear across its front",
+       "21 Ranger: about 0 m clear across its front",
+       "27 FF: about 500 m or more clear across its front",
+       "26 Punjab: about 100 m clear across its front",
+       "29 Punjab: about 100 m clear across its front",
+       "28 NLI: about 100 m clear across its front",
+       "13 NLI: about 200 m clear across its front",
+       "25 AK: about 100 m clear across its front",
+       "Dead ground 300-1200 m out: about 79 % of the sight lines (3 bearings x 3 ranges a posn)"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       },
+       {
+        "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+        "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+        "b": "D"
+       },
+       {
+        "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+        "ref": "IBB p 279; IC s72 para 6 b p 372",
+        "b": "D"
+       },
+       {
+        "t": "More than 40 % dead ground in front warns",
+        "ref": "PlanDoctrine fit.deadGroundWarnPct",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": -38503.26969897021,
+         "y": 7381.64450152068
+        },
+        {
+         "x": -35446.35217579806,
+         "y": 9146.556656414607
+        },
+        {
+         "x": -35696.35217579806,
+         "y": 9579.569358306826
+        },
+        {
+         "x": -38753.26969897021,
+         "y": 7814.6572034128985
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "21 Ranger: field of fire"
+      }
+     }
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "warn",
-     "reason": "13 NLI overlooked from the front"
+     "reason": "13 NLI dominated by Gr in front (10 m or more higher within 0.5-1.5 km): the En there looks down into it",
+     "ev": {
+      "data": [
+       "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+       "Dominated: 13 NLI"
+      ],
+      "src": "terrain data: 30 m elevation",
+      "rule": [
+       {
+        "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+        "ref": "PlanDoctrine fit.overlookedM",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "30 m elevation: ditches, bunds and buildings do not show"
+      ],
+      "verify": [
+       "What Gr in front looks down into the posns"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": -25610.99092590604,
+         "y": 7920.863816166404
+        },
+        {
+         "x": -19905.688656489507,
+         "y": 11214.821617222226
+        },
+        {
+         "x": -20405.68865648951,
+         "y": 12080.847021006664
+        },
+        {
+         "x": -26110.990925906044,
+         "y": 8786.889219950843
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "13 NLI: dominated from here"
+      }
+     }
     },
     {
      "name": "AT cover",
@@ -1965,12 +3502,12 @@
     {
      "name": "Moves in time",
      "st": "fail",
-     "reason": "0 of 2 moves in time; (Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; (Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; En times from the threat marker (trigger table)",
+     "reason": "0 of 2 moves in time; (Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; (Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
       "head": "0 of 2 in time",
       "items": [
-       "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot, En lead tanks 22 min (too late)",
-       "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot, En lead tanks 33 min (too late)"
+       "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; it has 60 min, E1 contact at 16 min to E2 the En H at 76 min (no route on foot)",
+       "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; it has 60 min, E1 contact at 27 min to E2 the En H at 87 min (no route on foot)"
       ],
       "why": "(Strong Pt) to Sup 1, enemy on A2 (secondary), (Strong Pt) to Sup 2, enemy on A3 (secondary): no way on foot round the NO-GO.",
       "fix": [
@@ -1981,6 +3518,71 @@
        "(Strong Pt) → Sup 2: no route"
       ],
       "whyShort": "No way on foot round the NO-GO"
+     },
+     "ev": {
+      "data": [
+       "The En attack on A1 (main): E1 contact at the En FUP (2.5 km in front of Own FDL) at 18 min, E2 the En H at 78 min, E3 the break-in on Own FDL at 85 min, E4 Own forward Pls about to be overrun at 168 min",
+       "On A2: E1 contact at 16 min, E2 the En H at 76 min, E3 the break-in at 82 min",
+       "On A3: E1 contact at 27 min, E2 the En H at 87 min, E3 the break-in at 93 min",
+       "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; it has 60 min, E1 contact at 16 min to E2 the En H at 76 min (no route on foot)",
+       "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; it has 60 min, E1 contact at 27 min to E2 the En H at 87 min (no route on foot)"
+      ],
+      "rule": [
+       {
+        "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+        "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+        "b": "D"
+       },
+       {
+        "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+        "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+        "b": "D"
+       },
+       {
+        "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+        "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+        "b": "E"
+       },
+       {
+        "t": "The En H 60 min after contact: a Div attack (no figure printed: at least a Bn's), the quickest of 60-100 min",
+        "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+        "b": "D"
+       },
+       {
+        "t": "The En vehicles at 24 km/h on GO, 16 on SLOW-GO, to the En FUP and in the assault",
+        "ref": "IPB p 18",
+        "b": "D"
+       },
+       {
+        "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+        "ref": "PlanDoctrine moves.margin",
+        "b": "E"
+       }
+      ],
+      "assumed": [
+       "The En start where the En is marked: it moves the clock, not the time a move has",
+       "Contact is the En lead at the En FUP distance, 2.5 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+       "Own Coys on foot at 4 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+      ],
+      "verify": [
+       "Rehearse each move on the ground by day and by night and time it",
+       "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": 31659.591880655236,
+         "y": -7533.066034679338
+        },
+        {
+         "x": 12535.703948872166,
+         "y": 5357.703102552549
+        }
+       ],
+       "kind": "line",
+       "frame": "plan",
+       "label": "(Strong Pt) → Sup 1"
+      }
      }
     },
     {
@@ -2038,14 +3640,138 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "C2: 15 points on a 5 x 3 grid over its 6.0 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 13 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 7820.130597610181,
+           "y": -34487.81838630779
+          },
+          {
+           "x": 13865.993063450469,
+           "y": -34487.81838630779
+          },
+          {
+           "x": 13865.993063450469,
+           "y": -32291.67458517663
+          },
+          {
+           "x": 7820.130597610181,
+           "y": -32291.67458517663
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C2"
+        }
+       }
       }
      ],
      "9971203e-86ba-45d3-880d-60d8c47bdb41": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "30 FF: 15 points on a 5 x 3 grid over its 10.4 km x 4.5 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 28613.407467608922,
+           "y": -2337.9446136816896
+          },
+          {
+           "x": 39036.094501966014,
+           "y": -2337.9446136816896
+          },
+          {
+           "x": 39036.094501966014,
+           "y": 2156.152785486018
+          },
+          {
+           "x": 28613.407467608922,
+           "y": 2156.152785486018
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "30 FF"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2057,7 +3783,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "27 % NO-GO on foot at its edge (Irrigated cropland (many watercourses))"
+       "reason": "27 % NO-GO on foot at its edge (Irrigated cropland (many watercourses))",
+       "ev": {
+        "data": [
+         "21 Ranger: 15 points on a 5 x 3 grid over its 3.5 km x 2.8 km",
+         "27 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Irrigated cropland (many watercourses)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -37100.097314625455,
+           "y": 4951.278640058011
+          },
+          {
+           "x": -34043.17979145331,
+           "y": 6716.190794951938
+          },
+          {
+           "x": -35446.35217579806,
+           "y": 9146.556656414607
+          },
+          {
+           "x": -38503.26969897021,
+           "y": 7381.64450152068
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "21 Ranger"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2069,28 +3857,276 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "(Battle Posn): 15 points on a 5 x 3 grid over its 6.1 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -16968.64785028374,
+           "y": -5386.270540225796
+          },
+          {
+           "x": -10906.615958237584,
+           "y": -5386.270540225796
+          },
+          {
+           "x": -10906.615958237584,
+           "y": -3191.0500862857334
+          },
+          {
+           "x": -16968.64785028374,
+           "y": -3191.0500862857334
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "(Battle Posn)"
+        }
+       }
       }
      ],
      "6506a553-881d-4973-9a5a-b00e2e085209": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "D2: 15 points on a 5 x 3 grid over its 6.5 km x 3.3 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -12118.841498676546,
+           "y": -5688.692418140683
+          },
+          {
+           "x": -6497.885321679704,
+           "y": -8933.9529800329
+          },
+          {
+           "x": -4845.3949546472095,
+           "y": -6071.755705314477
+          },
+          {
+           "x": -10466.351131644053,
+           "y": -2826.4951434222603
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D2"
+        }
+       }
       }
      ],
      "14bb892e-1961-450f-9d33-faa8a76f7d8e": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Irrigated cropland (many watercourses)"
+       "reason": "mostly Irrigated cropland (many watercourses)",
+       "ev": {
+        "data": [
+         "D1: 15 points on a 5 x 3 grid over its 4.8 km x 2.7 km",
+         "0 % NO-GO on foot, 7 % SLOW-GO, 0 % built-up",
+         "Mostly Irrigated cropland (many watercourses)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -26265.66360096745,
+           "y": -5979.520039773761
+          },
+          {
+           "x": -23860.02676999394,
+           "y": -1812.834823968656
+          },
+          {
+           "x": -26232.835886030374,
+           "y": -442.8928420894214
+          },
+          {
+           "x": -28638.472717003886,
+           "y": -4609.578057894527
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D1"
+        }
+       }
       }
      ],
      "6eba9c4d-9190-49b0-b743-0bb82d7d032e": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "27 FF: 15 points on a 5 x 3 grid over its 7.9 km x 4.4 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 530.8762607654025,
+           "y": 2486.489146705284
+          },
+          {
+           "x": 8441.006125739596,
+           "y": 2486.489146705284
+          },
+          {
+           "x": 8441.006125739596,
+           "y": 6843.735094797592
+          },
+          {
+           "x": 530.8762607654025,
+           "y": 6843.735094797592
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "27 FF"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2102,42 +4138,414 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "C3: 15 points on a 5 x 3 grid over its 6.0 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 13 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 34316.284438712944,
+           "y": -35571.63834643812
+          },
+          {
+           "x": 40347.83346633079,
+           "y": -35571.63834643812
+          },
+          {
+           "x": 40347.83346633079,
+           "y": -33374.677184664906
+          },
+          {
+           "x": 34316.284438712944,
+           "y": -33374.677184664906
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C3"
+        }
+       }
       }
      ],
      "df431b22-664a-48b3-a1ba-23288c6bc2b8": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "D4: 15 points on a 5 x 3 grid over its 6.1 km x 3.7 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 20 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 24801.035637969075,
+           "y": -11111.214572856434
+          },
+          {
+           "x": 30112.40798154671,
+           "y": -14177.736825187314
+          },
+          {
+           "x": 31948.149165083032,
+           "y": -10998.139825755776
+          },
+          {
+           "x": 26636.7768215054,
+           "y": -7931.617573424895
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D4"
+        }
+       }
       }
      ],
      "189b94a5-379a-40da-a574-47edffacd83c": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "C1: 15 points on a 5 x 3 grid over its 6.1 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -21225.09738085654,
+           "y": -30653.582603762086
+          },
+          {
+           "x": -15163.138804390153,
+           "y": -30653.582603762086
+          },
+          {
+           "x": -15163.138804390153,
+           "y": -28458.357963168615
+          },
+          {
+           "x": -21225.09738085654,
+           "y": -28458.357963168615
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C1"
+        }
+       }
       }
      ],
      "15ce69a4-a1d0-4c11-84be-0d85a644177b": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "D5: 15 points on a 5 x 3 grid over its 6.0 km x 2.2 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 44415.3144723632,
+           "y": -15980.672591623192
+          },
+          {
+           "x": 50443.29380715446,
+           "y": -15980.672591623192
+          },
+          {
+           "x": 50443.29380715446,
+           "y": -13783.507584790696
+          },
+          {
+           "x": 44415.3144723632,
+           "y": -13783.507584790696
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D5"
+        }
+       }
       }
      ],
      "7122e1c2-2a33-408e-b07d-37e8b7959d88": [
       {
        "name": "Ground",
        "st": "fail",
-       "reason": "13 % NO-GO on foot (Cropland): move it"
+       "reason": "13 % NO-GO on foot (Cropland): move it",
+       "ev": {
+        "data": [
+         "D3: 15 points on a 5 x 3 grid over its 7.0 km x 3.0 km",
+         "13 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up; its centre on NO-GO",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 1375.373603250484,
+           "y": -8545.924614030078
+          },
+          {
+           "x": 7453.420622413898,
+           "y": -5036.762531368876
+          },
+          {
+           "x": 5944.214895466934,
+           "y": -2422.7415332228147
+          },
+          {
+           "x": -133.83212369648038,
+           "y": -5931.903615884018
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D3"
+        }
+       }
       }
      ],
      "13a23fb9-b9e1-4022-ae3e-844772d06bf5": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "26 Punjab: 15 points on a 5 x 3 grid over its 7.6 km x 2.9 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -9202.694853499977,
+           "y": 6346.47398352523
+          },
+          {
+           "x": -2581.452312313375,
+           "y": 2523.6978200013446
+          },
+          {
+           "x": -1155.2115310381578,
+           "y": 4994.019316996751
+          },
+          {
+           "x": -7776.45407222476,
+           "y": 8816.795480520637
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "26 Punjab"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2149,7 +4557,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "29 Punjab: 15 points on a 5 x 3 grid over its 8.5 km x 2.9 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 20214.761477983342,
+           "y": -1770.1750568919736
+          },
+          {
+           "x": 27584.518003596804,
+           "y": 2484.7558570329666
+          },
+          {
+           "x": 26146.462715904516,
+           "y": 4975.540679409087
+          },
+          {
+           "x": 18776.706190291054,
+           "y": 720.6097654841471
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "29 Punjab"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2161,7 +4631,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "28 NLI: 15 points on a 5 x 3 grid over its 8.3 km x 2.4 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 9555.604312961706,
+           "y": 3467.897676739679
+          },
+          {
+           "x": 16742.590049080223,
+           "y": -681.5104726703453
+          },
+          {
+           "x": 17939.014291631283,
+           "y": 1390.7571028352063
+          },
+          {
+           "x": 10752.02855551277,
+           "y": 5540.1652522452305
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "28 NLI"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2173,21 +4705,207 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "36 Sind(-): 15 points on a 5 x 3 grid over its 7.1 km x 2.7 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 7 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 21004.695107829903,
+           "y": -5999.575447951512
+          },
+          {
+           "x": 27163.33023974282,
+           "y": -2443.885796700896
+          },
+          {
+           "x": 25806.540791352192,
+           "y": -93.85753691498348
+          },
+          {
+           "x": 19647.905659439275,
+           "y": -3649.5471881655985
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "36 Sind(-)"
+        }
+       }
       }
      ],
      "50297027-59f2-4e8e-8ce8-5111f5d4b24c": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Built-up area"
+       "reason": "mostly Built-up area",
+       "ev": {
+        "data": [
+         "(Strong Pt): 15 points on a 5 x 3 grid over its 2.8 km x 2.8 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 53 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 29729.773038511805,
+           "y": -8045.415567115641
+          },
+          {
+           "x": 32180.793591020032,
+           "y": -9460.512942895573
+          },
+          {
+           "x": 33589.41072279867,
+           "y": -7020.716502243035
+          },
+          {
+           "x": 31138.39017029044,
+           "y": -5605.619126463104
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "(Strong Pt)"
+        }
+       }
       }
      ],
      "640f0cce-ff47-4c7b-b4d9-811e21a8375b": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "13 NLI: 15 points on a 5 x 3 grid over its 6.6 km x 2.1 km",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -24325.563787329145,
+           "y": 5694.438702723339
+          },
+          {
+           "x": -18620.26151791261,
+           "y": 8988.39650377916
+          },
+          {
+           "x": -19655.688656489507,
+           "y": 10781.808915330006
+          },
+          {
+           "x": -25360.99092590604,
+           "y": 7487.8511142741845
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "13 NLI"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2195,16 +4913,78 @@
        "reason": "about 200 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
       },
       {
-       "name": "Overlooked",
+       "name": "Dominated",
        "st": "warn",
-       "reason": "ground in front is 10 m higher"
+       "reason": "Gr 500 m in front is 10 m higher: the En on it looks down into the posn"
       }
      ],
      "732bf4f7-a2d8-48ac-b4b1-dc7b0adc8341": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "25 AK: 15 points on a 5 x 3 grid over its 7.1 km x 3.5 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -16058.419148607321,
+           "y": 3509.955383490585
+          },
+          {
+           "x": -9892.275804540735,
+           "y": 7069.979903049252
+          },
+          {
+           "x": -11647.906201064801,
+           "y": 10110.820949141225
+          },
+          {
+           "x": -17814.049545131387,
+           "y": 6550.796429582559
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "25 AK"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2216,21 +4996,207 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "Res: 15 points on a 5 x 3 grid over its 4.8 km x 3.0 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -24546.69152437077,
+           "y": -7192.8516516598065
+          },
+          {
+           "x": -19796.69152437077,
+           "y": -7192.8516516598065
+          },
+          {
+           "x": -19796.69152437077,
+           "y": -4192.8516516598065
+          },
+          {
+           "x": -24546.69152437077,
+           "y": -4192.8516516598065
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "Res"
+        }
+       }
       }
      ],
      "4a128a56-0fcf-499b-8f7e-fca5ff9e4154": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "Res: 15 points on a 5 x 3 grid over its 4.8 km x 3.0 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -4638.783347952445,
+           "y": 112.56427903184658
+          },
+          {
+           "x": 111.21665204755436,
+           "y": 112.56427903184658
+          },
+          {
+           "x": 111.21665204755436,
+           "y": 3112.5642790318466
+          },
+          {
+           "x": -4638.783347952445,
+           "y": 3112.5642790318466
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "Res"
+        }
+       }
       }
      ],
      "747275c0-8cda-4a0f-b0b0-2766dd1185ea": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "Res: 15 points on a 5 x 3 grid over its 4.8 km x 3.0 km",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -9229.464289655598,
+           "y": -16979.571877980885
+          },
+          {
+           "x": -4479.464289655598,
+           "y": -16979.571877980885
+          },
+          {
+           "x": -4479.464289655598,
+           "y": -13979.571877980885
+          },
+          {
+           "x": -9229.464289655598,
+           "y": -13979.571877980885
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "Res"
+        }
+       }
       }
      ]
     },
@@ -2258,12 +5224,120 @@
      {
       "name": "Fields of fire",
       "st": "fail",
-      "reason": "2 of 8 forward posns clear 270 m or more; about 79 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+      "reason": "2 of 8 forward posns clear 270 m or more; about 79 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+      "ev": {
+       "data": [
+        "30 FF: about 500 m or more clear across its front",
+        "21 Ranger: about 0 m clear across its front",
+        "27 FF: about 500 m or more clear across its front",
+        "26 Punjab: about 100 m clear across its front",
+        "29 Punjab: about 100 m clear across its front",
+        "28 NLI: about 100 m clear across its front",
+        "13 NLI: about 200 m clear across its front",
+        "25 AK: about 100 m clear across its front",
+        "Dead ground 300-1200 m out: about 79 % of the sight lines (3 bearings x 3 ranges a posn)"
+       ],
+       "src": "terrain data: 30 m elevation and what stands on it",
+       "rule": [
+        {
+         "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+         "ref": "Plan Builder rule",
+         "b": "M"
+        },
+        {
+         "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+         "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+         "b": "D"
+        },
+        {
+         "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+         "ref": "IBB p 279; IC s72 para 6 b p 372",
+         "b": "D"
+        },
+        {
+         "t": "More than 40 % dead ground in front warns",
+         "ref": "PlanDoctrine fit.deadGroundWarnPct",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+       ],
+       "verify": [
+        "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": -38503.26969897021,
+          "y": 7381.64450152068
+         },
+         {
+          "x": -35446.35217579806,
+          "y": 9146.556656414607
+         },
+         {
+          "x": -35696.35217579806,
+          "y": 9579.569358306826
+         },
+         {
+          "x": -38753.26969897021,
+          "y": 7814.6572034128985
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "21 Ranger: field of fire"
+       }
+      }
      },
      {
-      "name": "Exposure",
+      "name": "Dominating Gr",
       "st": "warn",
-      "reason": "13 NLI overlooked from the front"
+      "reason": "13 NLI dominated by Gr in front (10 m or more higher within 0.5-1.5 km): the En there looks down into it",
+      "ev": {
+       "data": [
+        "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+        "Dominated: 13 NLI"
+       ],
+       "src": "terrain data: 30 m elevation",
+       "rule": [
+        {
+         "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+         "ref": "PlanDoctrine fit.overlookedM",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "30 m elevation: ditches, bunds and buildings do not show"
+       ],
+       "verify": [
+        "What Gr in front looks down into the posns"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": -25610.99092590604,
+          "y": 7920.863816166404
+         },
+         {
+          "x": -19905.688656489507,
+          "y": 11214.821617222226
+         },
+         {
+          "x": -20405.68865648951,
+          "y": 12080.847021006664
+         },
+         {
+          "x": -26110.990925906044,
+          "y": 8786.889219950843
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "13 NLI: dominated from here"
+       }
+      }
      }
     ],
     "approaches": [
@@ -3625,7 +6699,7 @@
       "full": true
      }
     ],
-    "score": 44,
+    "score": 39,
     "fails": 8,
     "warns": 5,
     "pending": false,
@@ -3640,7 +6714,9 @@
     "enFup": {
      "x": -15167.354282688031,
      "y": 12047.705937900137
-    }
+    },
+    "unchecked": 1,
+    "screens": 0
    },
    "whatIf": {
     "triggers": [
@@ -3673,7 +6749,18 @@
       "enemyMin": 22,
       "st": "fail",
       "reason": "no route on foot round the NO-GO ground: find a crossing or move the posn",
-      "coveredBy": "DF on the approach meanwhile: no posn covers it yet"
+      "coveredBy": "DF on the approach meanwhile: no posn covers it yet",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A2",
+       "min": 16
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A2",
+       "min": 76
+      },
+      "windowMin": 60
      },
      {
       "id": "sup-A3",
@@ -3704,7 +6791,18 @@
       "enemyMin": 33,
       "st": "fail",
       "reason": "no route on foot round the NO-GO ground: find a crossing or move the posn",
-      "coveredBy": "DF on the approach meanwhile: no posn covers it yet"
+      "coveredBy": "DF on the approach meanwhile: no posn covers it yet",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A3",
+       "min": 27
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A3",
+       "min": 87
+      },
+      "windowMin": 60
      }
     ],
     "sups": [
@@ -3750,7 +6848,58 @@
      "fupM": 2500
     },
     "ownGo": 4,
-    "ownMounted": false
+    "ownMounted": false,
+    "underFire": 1.5,
+    "settleMin": 5,
+    "marginX": 2,
+    "quickAttack": {
+     "lo": 60,
+     "hi": 100,
+     "who": "a Div attack (no figure printed: at least a Bn's)"
+    },
+    "cpenDueMin": 90,
+    "cpenDecisionH": [
+     1.5,
+     2
+    ],
+    "timeline": [
+     {
+      "apch": "A1",
+      "main": true,
+      "e1": 18,
+      "e2": 78,
+      "e3": 85,
+      "e4": 168,
+      "at": {
+       "x": -13207.047734307725,
+       "y": 9297.643379997164
+      }
+     },
+     {
+      "apch": "A2",
+      "main": false,
+      "e1": 16,
+      "e2": 76,
+      "e3": 82,
+      "e4": null,
+      "at": {
+       "x": 14747.886998673137,
+       "y": 6842.452953844893
+      }
+     },
+     {
+      "apch": "A3",
+      "main": false,
+      "e1": 27,
+      "e2": 87,
+      "e3": 93,
+      "e4": null,
+      "at": {
+       "x": -7478.872289569037,
+       "y": 9337.448976238904
+      }
+     }
+    ]
    },
    "confirm": [
     "(Strong Pt): walk (or drive) the routes to the counter-attack and C Pen posns and time them",
@@ -6512,316 +9661,6 @@
       "base": null
      },
      {
-      "id": "3a7d853c-15bb-4a41-971b-6e324188f907",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10112510001523000000",
-      "side": "other",
-      "status": "1",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8215407.936993853,
-        "y": 3650649.1815891005
-       },
-       {
-        "x": 8215838.367623593,
-        "y": 3640982.1496204
-       },
-       {
-        "x": 8219149.372467737,
-        "y": 3645930.7244829847
-       },
-       {
-        "x": 8204282.960717533,
-        "y": 3644461.40941335
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "56a40d7e-2ce9-4ea2-91b7-10c8de02ca84",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8234817.46362146,
-        "y": 3664036.413386327
-       },
-       {
-        "x": 8237135.16701236,
-        "y": 3653739.7803334612
-       },
-       {
-        "x": 8239717.750790792,
-        "y": 3661325.937970663
-       },
-       {
-        "x": 8222964.066279426,
-        "y": 3651573.164353499
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "a7be43a9-2b09-47b2-8b26-d0d60a861155",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8237970.684070788,
-        "y": 3635274.597447346
-       },
-       {
-        "x": 8239556.083472212,
-        "y": 3623858.796778348
-       },
-       {
-        "x": 8244655.030932192,
-        "y": 3629881.795821387
-       },
-       {
-        "x": 8224457.901382917,
-        "y": 3622700.862945264
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "cf105c16-0e6d-43ad-b25f-28badc0d96d7",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10112510001523000000",
-      "side": "other",
-      "status": "1",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8213230.283956427,
-        "y": 3624731.4314083382
-       },
-       {
-        "x": 8213660.714586167,
-        "y": 3615084.6027647597
-       },
-       {
-        "x": 8216971.719430311,
-        "y": 3620022.8429127946
-       },
-       {
-        "x": 8202105.307680105,
-        "y": 3618556.598016126
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "9cefb1fb-5955-446b-8b6c-efc936752f1e",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8238831.545330267,
-        "y": 3644318.53260229
-       },
-       {
-        "x": 8240416.944731688,
-        "y": 3632894.393252923
-       },
-       {
-        "x": 8245515.892191671,
-        "y": 3638921.788187423
-       },
-       {
-        "x": 8225318.762642396,
-        "y": 3631735.6152253095
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "df0dafbd-d5f6-481b-822c-a91db53cc9a6",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10112510001523000000",
-      "side": "other",
-      "status": "1",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8214378.2144873245,
-        "y": 3635201.0122374487
-       },
-       {
-        "x": 8214808.645117064,
-        "y": 3625546.0415513325
-       },
-       {
-        "x": 8218119.649961207,
-        "y": 3630488.4466403313
-       },
-       {
-        "x": 8203253.238211002,
-        "y": 3629020.9644484892
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "b644920f-b234-4e24-b729-0144acbe5676",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8236141.865559117,
-        "y": 3655597.1829019794
-       },
-       {
-        "x": 8238525.7890469,
-        "y": 3644224.9801732595
-       },
-       {
-        "x": 8242830.095344289,
-        "y": 3651263.67886072
-       },
-       {
-        "x": 8224752.008895263,
-        "y": 3642060.0337029295
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "0fefd671-b757-4523-a65c-63b5e035ef71",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8238154.557936062,
-        "y": 3624423.19281268
-       },
-       {
-        "x": 8239739.957337484,
-        "y": 3613017.367096752
-       },
-       {
-        "x": 8244838.904797466,
-        "y": 3619035.107659231
-       },
-       {
-        "x": 8224641.775248189,
-        "y": 3611860.4431105796
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "870449c2-0c0c-4da5-9111-1bdde7df7c0d",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8232748.6575126555,
-        "y": 3671652.68308251
-       },
-       {
-        "x": 8235794.781969266,
-        "y": 3661427.1098186113
-       },
-       {
-        "x": 8237715.16477887,
-        "y": 3668630.6053206045
-       },
-       {
-        "x": 8220961.480267503,
-        "y": 3657633.415716095
-       }
-      ],
-      "base": null
-     },
-     {
-      "id": "f3447fb7-1ed8-4848-b49e-eb680a8ec41b",
-      "key": "25152300",
-      "name": "Arc of Fire",
-      "geo": "Area",
-      "sidc": "10032500001523000000",
-      "side": "own",
-      "status": "0",
-      "hqtf": "0",
-      "ech": null,
-      "label": "",
-      "pts": [
-       {
-        "x": 8244395.230148351,
-        "y": 3619969.1431161826
-       },
-       {
-        "x": 8247706.234992494,
-        "y": 3606162.4864888964
-       },
-       {
-        "x": 8252805.182452475,
-        "y": 3612948.2014926197
-       },
-       {
-        "x": 8226052.263311798,
-        "y": 3600921.510071724
-       }
-      ],
-      "base": null
-     },
-     {
       "id": "4a975463-b456-4e4a-a806-bec822bf56f7",
       "key": "00000002",
       "name": "Freehand - Area",
@@ -6996,6 +9835,68 @@
       "base": null
      },
      {
+      "id": "3a7d853c-15bb-4a41-971b-6e324188f907",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10112510001523000000",
+      "side": "other",
+      "status": "1",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8215407.936993853,
+        "y": 3650649.1815891005
+       },
+       {
+        "x": 8215838.367623593,
+        "y": 3640982.1496204
+       },
+       {
+        "x": 8219149.372467737,
+        "y": 3645930.7244829847
+       },
+       {
+        "x": 8204282.960717533,
+        "y": 3644461.40941335
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "56a40d7e-2ce9-4ea2-91b7-10c8de02ca84",
+      "key": "25152300",
+      "name": "ArcOfFireSD",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8234817.46362146,
+        "y": 3664036.413386327
+       },
+       {
+        "x": 8237135.16701236,
+        "y": 3653739.7803334612
+       },
+       {
+        "x": 8239717.750790792,
+        "y": 3661325.937970663
+       },
+       {
+        "x": 8222964.066279426,
+        "y": 3651573.164353499
+       }
+      ],
+      "base": null
+     },
+     {
       "id": "645516fc-c3d4-4db3-8f11-508b903c2c6d",
       "key": "25152300",
       "name": "Arc of Fire",
@@ -7022,6 +9923,37 @@
        {
         "x": 8226080.293756548,
         "y": 3576194.9636216145
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "a7be43a9-2b09-47b2-8b26-d0d60a861155",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8237970.684070788,
+        "y": 3635274.597447346
+       },
+       {
+        "x": 8239556.083472212,
+        "y": 3623858.796778348
+       },
+       {
+        "x": 8244655.030932192,
+        "y": 3629881.795821387
+       },
+       {
+        "x": 8224457.901382917,
+        "y": 3622700.862945264
        }
       ],
       "base": null
@@ -7089,6 +10021,37 @@
       "base": null
      },
      {
+      "id": "cf105c16-0e6d-43ad-b25f-28badc0d96d7",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10112510001523000000",
+      "side": "other",
+      "status": "1",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8213230.283956427,
+        "y": 3624731.4314083382
+       },
+       {
+        "x": 8213660.714586167,
+        "y": 3615084.6027647597
+       },
+       {
+        "x": 8216971.719430311,
+        "y": 3620022.8429127946
+       },
+       {
+        "x": 8202105.307680105,
+        "y": 3618556.598016126
+       }
+      ],
+      "base": null
+     },
+     {
       "id": "1ed630b6-da5d-42cd-ac04-d18b4bccae4d",
       "key": "25152300",
       "name": "Arc of Fire",
@@ -7120,6 +10083,99 @@
       "base": null
      },
      {
+      "id": "9cefb1fb-5955-446b-8b6c-efc936752f1e",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8238831.545330267,
+        "y": 3644318.53260229
+       },
+       {
+        "x": 8240416.944731688,
+        "y": 3632894.393252923
+       },
+       {
+        "x": 8245515.892191671,
+        "y": 3638921.788187423
+       },
+       {
+        "x": 8225318.762642396,
+        "y": 3631735.6152253095
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "df0dafbd-d5f6-481b-822c-a91db53cc9a6",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10112510001523000000",
+      "side": "other",
+      "status": "1",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8214378.2144873245,
+        "y": 3635201.0122374487
+       },
+       {
+        "x": 8214808.645117064,
+        "y": 3625546.0415513325
+       },
+       {
+        "x": 8218119.649961207,
+        "y": 3630488.4466403313
+       },
+       {
+        "x": 8203253.238211002,
+        "y": 3629020.9644484892
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "b644920f-b234-4e24-b729-0144acbe5676",
+      "key": "25152300",
+      "name": "ArcOfFireSD",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8236141.865559117,
+        "y": 3655597.1829019794
+       },
+       {
+        "x": 8238525.7890469,
+        "y": 3644224.9801732595
+       },
+       {
+        "x": 8242830.095344289,
+        "y": 3651263.67886072
+       },
+       {
+        "x": 8224752.008895263,
+        "y": 3642060.0337029295
+       }
+      ],
+      "base": null
+     },
+     {
       "id": "8e9a97e0-93bf-4d41-b4d9-de177365138e",
       "key": "25152300",
       "name": "Arc of Fire",
@@ -7146,6 +10202,99 @@
        {
         "x": 8225815.4133690195,
         "y": 3588313.3277526204
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "0fefd671-b757-4523-a65c-63b5e035ef71",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8238154.557936062,
+        "y": 3624423.19281268
+       },
+       {
+        "x": 8239739.957337484,
+        "y": 3613017.367096752
+       },
+       {
+        "x": 8244838.904797466,
+        "y": 3619035.107659231
+       },
+       {
+        "x": 8224641.775248189,
+        "y": 3611860.4431105796
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "870449c2-0c0c-4da5-9111-1bdde7df7c0d",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8232748.6575126555,
+        "y": 3671652.68308251
+       },
+       {
+        "x": 8235794.781969266,
+        "y": 3661427.1098186113
+       },
+       {
+        "x": 8237715.16477887,
+        "y": 3668630.6053206045
+       },
+       {
+        "x": 8220961.480267503,
+        "y": 3657633.415716095
+       }
+      ],
+      "base": null
+     },
+     {
+      "id": "f3447fb7-1ed8-4848-b49e-eb680a8ec41b",
+      "key": "25152300",
+      "name": "Arc of Fire",
+      "geo": "Area",
+      "sidc": "10032500001523000000",
+      "side": "own",
+      "status": "0",
+      "hqtf": "0",
+      "ech": null,
+      "label": "",
+      "pts": [
+       {
+        "x": 8244395.230148351,
+        "y": 3619969.1431161826
+       },
+       {
+        "x": 8247706.234992494,
+        "y": 3606162.4864888964
+       },
+       {
+        "x": 8252805.182452475,
+        "y": 3612948.2014926197
+       },
+       {
+        "x": 8226052.263311798,
+        "y": 3600921.510071724
        }
       ],
       "base": null

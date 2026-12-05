@@ -771,7 +771,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -794,7 +794,7 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
@@ -802,6 +802,74 @@
    "moves": [
     {
      "id": "m1",
+     "unit": "u1",
+     "to": [
+      74.6963792,
+      32.3689398
+     ],
+     "label": "A Coy to Alt A",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.720403,
+        32.365426
+       ]
+      }
+     },
+     "route": [
+      [
+       74.704314,
+       32.3688952
+      ],
+      [
+       74.6963792,
+       32.3689398
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u2",
+     "to": [
+      74.6963792,
+      32.3508518
+     ],
+     "label": "B Coy to Alt B",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.720403,
+        32.350956
+       ]
+      }
+     },
+     "route": [
+      [
+       74.7043139,
+       32.3508072
+      ],
+      [
+       74.6963792,
+       32.3508518
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m3",
      "unit": "u4",
      "to": [
       74.6972207,
@@ -810,10 +878,15 @@
      "label": "D Coy to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.6972207,
-        32.3536553
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.720403,
+        32.350956
        ]
       }
      },
@@ -1034,7 +1107,7 @@
      "mounted": false
     },
     {
-     "id": "m2",
+     "id": "m4",
      "unit": "u12",
      "to": [
       74.6972207,
@@ -1043,10 +1116,15 @@
      "label": "A Sqn to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.6972207,
-        32.3536553
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.720403,
+        32.350956
        ]
       }
      },
@@ -1687,7 +1765,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -1710,14 +1788,212 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
    ],
    "moves": [
     {
-     "id": "m3",
+     "id": "m5",
+     "unit": "u15",
+     "to": [
+      74.6921295,
+      32.3779785
+     ],
+     "label": "A Coy to Alt A",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.720403,
+        32.365426
+       ]
+      }
+     },
+     "route": [
+      [
+       74.700066,
+       32.3779326
+      ],
+      [
+       74.6921295,
+       32.3779785
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m6",
+     "unit": "u16",
+     "to": [
+      74.6921295,
+      32.3598915
+     ],
+     "label": "B Coy to Alt B",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.720403,
+        32.365426
+       ]
+      }
+     },
+     "route": [
+      [
+       74.700066,
+       32.359845
+      ],
+      [
+       74.7002506,
+       32.3595908
+      ],
+      [
+       74.6999073,
+       32.3593008
+      ],
+      [
+       74.699564,
+       32.3591558
+      ],
+      [
+       74.6992207,
+       32.3591558
+      ],
+      [
+       74.6988773,
+       32.3591558
+      ],
+      [
+       74.698534,
+       32.3593008
+      ],
+      [
+       74.6981907,
+       32.3593008
+      ],
+      [
+       74.6978474,
+       32.3593008
+      ],
+      [
+       74.697504,
+       32.3593008
+      ],
+      [
+       74.6971607,
+       32.3593008
+      ],
+      [
+       74.6968174,
+       32.3593008
+      ],
+      [
+       74.6964741,
+       32.3593008
+      ],
+      [
+       74.6961308,
+       32.3593008
+      ],
+      [
+       74.6957874,
+       32.3594458
+      ],
+      [
+       74.6954441,
+       32.3597358
+      ],
+      [
+       74.6951008,
+       32.3598808
+      ],
+      [
+       74.6947575,
+       32.3598808
+      ],
+      [
+       74.6944141,
+       32.3598808
+      ],
+      [
+       74.6940708,
+       32.3598808
+      ],
+      [
+       74.6937275,
+       32.3598808
+      ],
+      [
+       74.6933842,
+       32.3598808
+      ],
+      [
+       74.6930408,
+       32.3598808
+      ],
+      [
+       74.6926975,
+       32.3598808
+      ],
+      [
+       74.6923542,
+       32.3598808
+      ],
+      [
+       74.6921295,
+       32.3598915
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m7",
+     "unit": "u17",
+     "to": [
+      74.6921296,
+      32.3418044
+     ],
+     "label": "C Coy to Alt C",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.720403,
+        32.365426
+       ]
+      }
+     },
+     "route": [
+      [
+       74.7000659,
+       32.3417575
+      ],
+      [
+       74.6921296,
+       32.3418044
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m8",
      "unit": "u18",
      "to": [
       74.6907777,
@@ -1726,10 +2002,15 @@
      "label": "D Coy to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.6907777,
-        32.3542061
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.720403,
+        32.350956
        ]
       }
      },
@@ -1746,7 +2027,7 @@
      "mounted": false
     },
     {
-     "id": "m4",
+     "id": "m9",
      "unit": "u27",
      "to": [
       74.6907777,
@@ -1755,10 +2036,15 @@
      "label": "A Sqn to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.6907777,
-        32.3542061
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.720403,
+        32.350956
        ]
       }
      },

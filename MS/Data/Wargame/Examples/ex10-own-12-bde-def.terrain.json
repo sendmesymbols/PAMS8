@@ -337,7 +337,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "Res to behind the farthest forward posn in 190 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "Res to behind the farthest forward posn in 190 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Approaches covered",
@@ -373,9 +373,9 @@
      "reason": "2 of 3 forward posns clear 270 m or more; about 70 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)"
     },
     {
      "name": "AT cover",
@@ -385,19 +385,18 @@
     {
      "name": "Moves in time",
      "st": "fail",
-     "reason": "0 of 2 moves in time; Res to Sup 1, enemy on A2 (secondary): 50 min against En 15 min; Res to Sup 2, enemy on A3 (secondary): 102 min against En 22 min; En times from the threat marker (trigger table)",
+     "reason": "0 of 2 moves in time; Res to Sup 2, enemy on A3 (secondary): 102 min against the 60 min it has; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
       "head": "0 of 2 in time",
       "items": [
-       "Res to Sup 1, enemy on A2 (secondary): 50 min on foot, En lead vehicles 15 min (too late)",
-       "Res to Sup 2, enemy on A3 (secondary): 102 min on foot, En lead vehicles 22 min (too late)"
+       "Res to Sup 1, enemy on A2 (secondary): 50 min on foot; it has 60 min, E1 contact at 8 min to E2 the En H at 68 min (in time by 10 min only)",
+       "Res to Sup 2, enemy on A3 (secondary): 102 min on foot; it has 60 min, E1 contact at 15 min to E2 the En H at 75 min (42 min late)"
       ],
-      "why": "En lead vehicles come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 4 km/h.",
+      "why": "The En attack on A1 (main) from where the En is marked: E1 contact at the En FUP (2.5 km in front of Own FDL) at 10 min, E2 the En H at 70 min, E3 the break-in on Own FDL at 78 min, E4 Own forward Pls about to be overrun at 160 min (the En lead vehicles at 24 km/h on GO (IPB p 18) to the En FUP; H 60 min after contact, a Div attack (no figure printed: at least a Bn's) at the quickest of MIB p 89's 60-100 min; the assault at the same rate (no mounted assault pace is printed); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; Own Coys move on foot at 4 km/h, and each move adds 5 min to occupy the posn (E).",
       "fix": [
-       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
        "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
-       "J moves the reserve nearer the main approach",
-       "If the Threat marker only shows the En direction, drag it to where En starts"
+       "J moves the reserve nearer the main approach"
       ]
      }
     },
@@ -423,10 +422,15 @@
      "label": "Res to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        73.900485,
-        30.8860296
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        73.936189,
+        30.881447
        ]
       }
      },
@@ -452,10 +456,15 @@
      "label": "Res to Sup 2",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        73.8958383,
-        30.9465354
+       "event": "E2",
+       "apch": "A3",
+       "fdl": [
+        73.942905,
+        30.953318
        ]
       }
      },

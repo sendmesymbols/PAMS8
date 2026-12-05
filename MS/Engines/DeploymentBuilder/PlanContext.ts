@@ -211,8 +211,12 @@ export const gapsAccepted = (doc: DoctrineSet, kind: TerrainKind): boolean => do
  * 24, 56; the mountains, MW pp 148, 150; neither prints a figure, so IBB's extended rows hold) it passes. Beyond the
  * extended row it fails. An obstacle keeps its own row (IBB Annex V, frontageAllowance). Null when no row is found.
  */
-export function bnFrontageCheck(doc: DoctrineSet, kind: TerrainKind, nFwd: number, frontageM: number): Check | null {
-  const ext = frontageAllowance(doc, '16', kind, Math.max(2, nFwd));
+export function bnFrontageCheck(doc: DoctrineSet, kind: TerrainKind, nFwd: number, frontageM: number, rowUnit?: string | null): Check | null {
+  // a layout drawn for extended frontages (IBB Annex U App 7: two Coys of three Pls up) is held to its own row, not to
+  // App 6's two up row its two forward Coys would otherwise pick
+  const own = rowUnit && /extended frontages/i.test(rowUnit) && kind !== 'obstacle' ? (doc.ocoka?.frontage?.rows ?? []).find((x: any) => x.unit === rowUnit) : null;
+  const ownR = own ? resolveRange(doc, own.frontageM) : null;
+  const ext = ownR ? { range: ownR, src: `${rowUnit}: ${own.src}` } : frontageAllowance(doc, '16', kind, Math.max(2, nFwd));
   if (!ext) return null;
   const held = `${fmtM(frontageM)} held by ${nFwd} forward posn${nFwd === 1 ? '' : 's'}`;
   if (kind === 'obstacle' || extendedGround(doc, kind)) {
@@ -281,7 +285,7 @@ export function groundNotes(rows: Check[], doc: DoctrineSet, kind: TerrainKind, 
     } else if (fup.st === 'warn' && fup.m != null && fup.limitM != null && fup.m < fup.limitM) fup.reason += '; in broken ground and BUAs the distance may be reduced (IBB p 203)';
   }
   if (task !== 'attack') {
-    add('Reserve reach', 'the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)');
+    add('Reserve reach', 'the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)');
     if (kind === 'mountain') add('Reserve reach', 'mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)');
     if (kind === 'mountain' && planEch === '21') add('Reserve reach', "a Div in the mountains: its reserves may have to be split to guard the approaches along different valleys or terrain compartments (GSP 1947 Inf Div in Battle s27 para 4 p 122), so placed that they can be launched immediately as well as concentrated quickly (s39 para 11 p 176): Div Def (Mtn) lays them so");
     if (kind === 'desert') {
@@ -456,7 +460,7 @@ export function assaultFrontageCheck(doc: DoctrineSet, kind: TerrainKind, night:
  * the desert and the mountains; an obstacle or a Bde / Div by its row), the gaps (accepted where the ground says so:
  * the desert, OOW1 s22 p 68, DW p 56; the mountains, MW p 148), plus the ground and the enemy as rows of their own.
  */
-export function applyContext(rows: Check[], doc: DoctrineSet, planEch: string, task: string, frontageM: number, nFwd: number, enemy: EnemySpec | null, terrain: TerrainSpec | null, force: ForceSides = {}, night: boolean | null = null): Check[] {
+export function applyContext(rows: Check[], doc: DoctrineSet, planEch: string, task: string, frontageM: number, nFwd: number, enemy: EnemySpec | null, terrain: TerrainSpec | null, force: ForceSides = {}, night: boolean | null = null, frontageRowUnit: string | null = null): Check[] {
   const out = rows.map((r) => ({ ...r }));
   const kind = terrain?.kind ?? 'plains';
   // an attack: the assault frontage by day or by night on this ground (IBB p 248; DW p 47; MW p 79; OOW2 p 36)
@@ -473,7 +477,7 @@ export function applyContext(rows: Check[], doc: DoctrineSet, planEch: string, t
     const fr = out.find((r) => r.name === 'Frontage');
     // a canal or ditch defence is held to its own book row on the obstacle (PlanSolve; IBB S61 p 333)
     const onCanal = !!fr && /held on the obstacle/.test(fr.reason);
-    const bn = fr && frontageM > 0 && planEch === '16' && kind !== 'obstacle' && !onCanal ? bnFrontageCheck(doc, kind, nFwd, frontageM) : null;
+    const bn = fr && frontageM > 0 && planEch === '16' && kind !== 'obstacle' && !onCanal ? bnFrontageCheck(doc, kind, nFwd, frontageM, frontageRowUnit) : null;
     if (fr && bn) Object.assign(fr, bn);
     else {
       // a Coy or Pl on any ground (never extended, IBB p 326); a Bde / Div off the plains, with the leeway extended

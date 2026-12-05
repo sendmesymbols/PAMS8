@@ -1101,7 +1101,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "(Strong Pt) to behind the farthest forward posn in 1042 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "(Strong Pt) to behind the farthest forward posn in 1042 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Approaches covered",
@@ -1129,9 +1129,9 @@
      "reason": "2 of 8 forward posns clear 270 m or more; about 79 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "warn",
-     "reason": "13 NLI overlooked from the front"
+     "reason": "13 NLI dominated by Gr in front (10 m or more higher within 0.5-1.5 km): the En there looks down into it"
     },
     {
      "name": "AT cover",
@@ -1141,12 +1141,12 @@
     {
      "name": "Moves in time",
      "st": "fail",
-     "reason": "0 of 2 moves in time; (Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; (Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; En times from the threat marker (trigger table)",
+     "reason": "0 of 2 moves in time; (Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; (Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
       "head": "0 of 2 in time",
       "items": [
-       "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot, En lead tanks 22 min (too late)",
-       "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot, En lead tanks 33 min (too late)"
+       "(Strong Pt) to Sup 1, enemy on A2 (secondary): no route on foot; it has 60 min, E1 contact at 16 min to E2 the En H at 76 min (no route on foot)",
+       "(Strong Pt) to Sup 2, enemy on A3 (secondary): no route on foot; it has 60 min, E1 contact at 27 min to E2 the En H at 87 min (no route on foot)"
       ],
       "why": "(Strong Pt) to Sup 1, enemy on A2 (secondary), (Strong Pt) to Sup 2, enemy on A3 (secondary): no way on foot round the NO-GO.",
       "fix": [

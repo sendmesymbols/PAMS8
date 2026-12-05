@@ -154,6 +154,24 @@ export const TASKS = ['defence', 'attack', 'crossing', 'advance', 'ambush', 'pat
 export const LAYOUTS = ['ctps-two-up', 'ctps-three-up', 'ctps-narrow', 'ctps-cbtgp-1', 'ctps-cbtgp-2', 'ctps-cbtgp-3', 'two-up', 'three-up', 'one-up', 'all-round', 'canal', 'rev-slope', 'frontal', 'left-flank', 'right-flank', 'two-phase', 'night', 'line', 'l', 'v', 'patrol', 'two-ops', 'three-ops', 'four-bn', 'two-bde', 'area', 'screen', 'armd-lead', 'three-axes', 'delay', 'by-day', 'ridge', 'penetrant', 'lateral', 'pass', 'valley', 'mtn', 'bua', 'fixing', 'extended', 'canal-three-up', 'ditch', 'main-left', 'main-right', 'relief', 'passage', 'anti-hb', 'inf-div', 'salient', 'mobile', 'valleys', 'salient-wedge', 'infiltration'] as const;
 /** A defence laid along a canal by PlanCrossing.canalPrep (IBB Annex V p 483 / App 8 p 484): two up, or three up as the annex draws it. */
 export const isCanalLayout = (layout: string | undefined | null): boolean => layout === 'canal' || layout === 'canal-three-up';
+/** A defence laid along an obstacle the terrain data cannot show (an AT ditch or a DCB, layout `ditch`): Auto ranks it last (PlanFit.rankFits). */
+export const unreadObstacle = (r: { task?: string; layout?: string } | null | undefined): boolean => r?.task === 'defence' && r.layout === 'ditch';
+
+/**
+ * A defence layout whose own ground is not shown where it is fitted: Auto ranks it after the others whatever its counts
+ * (PlanFit.rankFits; a layout that skips checks has fewer chances to fail or warn); chosen by hand it is placed.
+ * 'ditch': an AT ditch or DCB, which the terrain data never shows; 'canal': its Canal row fails (no canal at the click,
+ * or the water runs toward the threat); 'all-round': its All round row does not pass, the approaches read not showing
+ * the En coming from more than one side (IBB S54 para 8 b p 289: the layout for open flanks with no friendly troops near).
+ */
+export type OffGround = 'ditch' | 'canal' | 'all-round';
+export function offItsGround(r: { task?: string; layout?: string } | null | undefined, rows?: { name: string; st: string }[] | null): OffGround | null {
+  if (r?.task !== 'defence') return null;
+  if (unreadObstacle(r)) return 'ditch';
+  if (isCanalLayout(r.layout) && rows?.some((c) => c.name === 'Canal' && c.st === 'fail')) return 'canal';
+  if (rows?.some((c) => c.name === 'All round' && c.st !== 'pass')) return 'all-round';
+  return null;
+}
 export const ECHELONS = ['13', '14', '15', '16', '17', '18', '21'] as const;
 export const CHECK_NAMES = ['approaches', 'facingThreat', 'gaps', 'depth', 'flanks', 'exposure', 'killingGr', 'alternates', 'reserveReach', 'mutualSupport', 'fieldOfFire', 'backBlast', 'dfMinRange', 'deadGroundFront', 'fupDistance', 'assaultFrontage', 'bofFlank', 'bofRange', 'morReach', 'fireLift'] as const;
 

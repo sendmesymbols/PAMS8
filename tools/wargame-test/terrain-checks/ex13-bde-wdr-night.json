@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex13-bde-wdr-night",
  "planSha": "350485bedb877b304dcdf7d4048e83321243855d3fbbcd6ca09c1c3d8cac9e80",
- "checked": "2026-12-03T06:05:59.660Z",
+ "checked": "2026-12-05T09:06:50.263Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -161,7 +161,7 @@
     {
      "name": "Rear parties per apch",
      "st": "warn",
-     "reason": "approach 1 reaches the front 3.2 km from the nearest rear party, beyond its 460 m; approach 2 reaches the front 2.6 km from the nearest rear party, beyond its 460 m: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)",
+     "reason": "approach 1 reaches the front 3.2 km from the nearest rear party, beyond its 460 m; approach 2 reaches the front 2.4 km from the nearest rear party, beyond its 460 m: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)",
      "detail": {
       "head": "2 approaches past the rear parties' reach",
       "why": "An approach no rear party covers lets the En close on the posn unseen and learn of the withdrawal before the time of abandonment (OOW3 p 27; IC s92 para 13 p 488).",
@@ -227,7 +227,7 @@
      "name": "Before daylight",
      "st": "pass",
      "m": 545,
-     "reason": "the rear parties leave at L+386 min (the time of final abandonment), then 21.2 km to Int Posn 1 (Bn) at 8 km/h by night, blacked out (IPB p 18): in at L+545; tonight (3 Dec) at the old posn last light 1721, first light 0618 (civil twilight, PKT): 12 h 57 min of darkness, 3 h 52 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
+     "reason": "the rear parties leave at L+386 min (the time of final abandonment), then 21.2 km to Int Posn 1 (Bn) at 8 km/h by night, blacked out (IPB p 18): in at L+545; tonight (5 Dec) at the old posn last light 1721, first light 0619 (civil twilight, PKT): 12 h 59 min of darkness, 3 h 53 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
     }
    ],
    "groups": [],
@@ -1840,7 +1840,7 @@
     {
      "name": "Rear parties per apch",
      "st": "warn",
-     "reason": "approach 1 reaches the front 3.2 km from the nearest rear party, beyond its 460 m; approach 2 reaches the front 2.6 km from the nearest rear party, beyond its 460 m: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)",
+     "reason": "approach 1 reaches the front 3.2 km from the nearest rear party, beyond its 460 m; approach 2 reaches the front 2.4 km from the nearest rear party, beyond its 460 m: rear parties must cover the different approaches that lead to the posns (OOW3 s5 p 27); a rear party's reach taken as its MG 1A3, 460 m (ORBAT)",
      "detail": {
       "head": "2 approaches past the rear parties' reach",
       "why": "An approach no rear party covers lets the En close on the posn unseen and learn of the withdrawal before the time of abandonment (OOW3 p 27; IC s92 para 13 p 488).",
@@ -1906,7 +1906,7 @@
      "name": "Before daylight",
      "st": "pass",
      "m": 545,
-     "reason": "the rear parties leave at L+386 min (the time of final abandonment), then 21.2 km to Int Posn 1 (Bn) at 8 km/h by night, blacked out (IPB p 18): in at L+545; tonight (3 Dec) at the old posn last light 1721, first light 0618 (civil twilight, PKT): 12 h 57 min of darkness, 3 h 52 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
+     "reason": "the rear parties leave at L+386 min (the time of final abandonment), then 21.2 km to Int Posn 1 (Bn) at 8 km/h by night, blacked out (IPB p 18): in at L+545; tonight (5 Dec) at the old posn last light 1721, first light 0619 (civil twilight, PKT): 12 h 59 min of darkness, 3 h 53 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
     }
    ],
    "groups": [],

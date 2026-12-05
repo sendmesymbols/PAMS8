@@ -483,7 +483,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 36 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 36 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -506,7 +506,7 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
@@ -522,10 +522,15 @@
      "label": "D Coy less 12 Pl (Res) to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        73.8817016,
-        33.561078
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        73.909952,
+        33.55888
        ]
       }
      },
@@ -551,10 +556,15 @@
      "label": "D Coy less 12 Pl (Res) to Sup 2",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        73.8807739,
-        33.5498579
+       "event": "E2",
+       "apch": "A3",
+       "fdl": [
+        73.9018378,
+        33.5460827
        ]
       }
      },
@@ -580,10 +590,15 @@
      "label": "D Coy less 12 Pl (Res) to C Pen posn",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E3"
+      },
       "needBy": {
-       "enAt": [
-        73.897835,
-        33.5679648
+       "event": "E4",
+       "apch": "A1",
+       "fdl": [
+        73.905516,
+        33.570069
        ]
       }
      },
@@ -662,7 +677,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 39 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 39 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -685,7 +700,7 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
@@ -701,10 +716,15 @@
      "label": "D Coy less 12 Pl (Res) to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        73.865346,
-        33.5670502
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        73.909952,
+        33.55888
        ]
       }
      },
@@ -730,10 +750,15 @@
      "label": "D Coy less 12 Pl (Res) to Sup 2",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        73.862389,
-        33.5547344
+       "event": "E2",
+       "apch": "A3",
+       "fdl": [
+        73.8840605,
+        33.5481265
        ]
       }
      },

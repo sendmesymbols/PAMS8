@@ -17,6 +17,9 @@
 //   ctps    PlanCtps.ctpsRows (Phase 13): the plan check's Delay row (each DL held for the En's shallow manoeuvre) against
 //           the covering troops' battle's delay gained with the En's own march netted out, to the minute
 //           (GeoCore's TestAgreementCoveringTroops in internal/wargame/model)
+//   events  PlanWhatIf.enemyTimeline (the En attack timeline, 5 Dec 2026): E1 contact, E2 the En H, E3 the break-in and
+//           E4 Own forward Pls about to be overrun on one approach, each within 1 min (the plan check rounds to the
+//           minute) (GeoCore's TestAgreementEvents in internal/wargame/model)
 // Every grid and figure here is invented. Nothing from the bundle, the ORBAT or the doctrine files.
 //   node tools/wargame-test/fixtures.mjs [folder]      (default: <tmp>/pams8-wargame-parity)
 //   then in GeoCore: WARGAME_PARITY_FIXTURES=<folder> go test ./internal/wargame/... -run Agreement
@@ -193,10 +196,23 @@ const planDoc = {
   attack: {
     basis: 'D', src: 'Invented Book p 4',
     nightFootKmh: { plains: 3 }, spareFactor: 0.2, fupMin: 6, assaultMinPer100m: 2.5, fightOnObjMin: { ph1: 75, ph2: 50 }, reorgMin: 35,
+    fupFromObjM: [1000, 1200], tankFupFromObjM: [2400, 3000],
   },
   // Phase 10: the night programme from last light and the night vehicle rate (the invented IpbDoctrine's night GO)
   withdrawal: { basis: 'D', src: 'Invented Book p 5', programmeMin: { echelons: 20, controlPoints: 100, depthWithdraw: 140, rearPartyIn: 170, denial: 200 }, thinOutBeforeDenialMin: 10 },
-  moves: { basis: 'D', src: 'Invented Book p 6', vehNightKmh: 18, footKmh: { go: 4 } },
+  moves: {
+    basis: 'D', src: 'Invented Book p 6', vehNightKmh: 18, footKmh: { go: 4 },
+    // the En attack timeline (events): the vehicle rates the invented IpbDoctrine's day figures, the assault pace invented
+    tankKmh: { go: 22, slow: 14 }, enemyAssaultMinPer100m: { value: 2.5, prepared: 4 },
+  },
+  // the En attack timeline (events): every figure invented (not IBB's, MIB's or IC's); the En FUP distances are multiples of
+  // 200 m so the half-GO ways below split evenly; the Foxland foot rate set to the GO rate so it changes nothing
+  enemy: {
+    basis: 'D', src: 'Invented Book p 8', footKmhFoxland: 4,
+    types: { inf: { profile: 'dismounted', fupFromFdlM: { doctrine: 'attack.fupFromObjM' } }, mech: { profile: 'tracked', fupFromFdlM: { doctrine: 'attack.tankFupFromObjM' } } },
+    quickAttackMin: { 15: [25, 50], 16: [55, 90] },
+  },
+  cpen: { basis: 'D', src: 'Invented Book p 9', decisionH: [1.25, 2] },
   // Phase 11: a crossing block in PlanDoctrine's shape, every figure invented (not IBB Annex Q's)
   crossing: {
     basis: 'D', src: 'Invented Book p 7',
@@ -439,6 +455,42 @@ const ctps = [];
   ctps.push({ name: `${n} DL${n > 1 ? 's' : ''}, shallow manoeuvre ${sh} h`, dls: n, shallowH: sh, out: { delayH: row.m } });
 });
 
-writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings, advances, ctps }));
+// ── The En attack timeline (5 Dec 2026). PlanWhatIf.enemyTimeline (the plan check's events of the En attack on one
+// approach, minutes from the En start) on a straight approach north to Own FDL, the going GO, SLOW-GO or half and half
+// in 100 m stretches, the En on foot or in vehicles, a Coy or a Bn, some marked inside the En FUP distance (contact at
+// once). TestAgreementEvents times the same approach with the service's own rates (the invented IpbDoctrine's day
+// figures, which the invented PlanDoctrine's above repeat) and its event clock (model.enEvents) at book rates and
+// requires each event within 1 min. The climb in the mountains is not among the cases (the plan check reads it off its
+// own elevation sampling). ──
+const PW = await import('../../MS/Engines/DeploymentBuilder/PlanWhatIf.ts');
+const events = [];
+{
+  const dset = { plan: planDoc, ocoka: {} };
+  const decisionH = planDoc.cpen.decisionH;
+  const cpenDueMin = Math.round(60 * decisionH[0]);
+  let k = 0;
+  for (const type of ['inf', 'mech']) {
+    const fupM = type === 'inf' ? planDoc.attack.fupFromObjM[0] : planDoc.attack.tankFupFromObjM[0];
+    for (const ech of ['15', '16']) {
+      for (const goPct of [100, 0, 50]) {
+        for (const inside of [false, true]) {
+          // a length in 200 m steps: from 1.2 to 11 km past the FUP, or short of the FUP distance (marked inside it)
+          const L = inside ? 200 * (1 + Math.floor(rnd() * (fupM / 200 - 1))) : fupM + 200 * (6 + Math.floor(rnd() * 50));
+          const going = [];
+          for (let i = 0; i < L / 100; i++) going.push(goPct === 100 ? 'go' : goPct === 0 ? 'slow' : i % 2 === 0 ? 'go' : 'slow');
+          const path = [{ x: 0, y: 0 }, { x: 0, y: L }], at = { x: 0, y: L };
+          // as the what-if's eOpts: set back to the En FUP when marked inside it, the assault pace from the FUP on
+          const toFdl = PW.runTo(frame, path, at).m;
+          const opts = { padM: Math.max(0, fupM - toFdl), fupAtM: toFdl - fupM };
+          const t = PW.enemyTimeline(frame, dset, { id: `A${++k}`, main: true, path, goPct }, at, { echelon: ech, type, source: 'user' }, 'plains', opts, cpenDueMin);
+          if (!t) throw new Error(`no timeline for ${type} ${ech} ${goPct}`);
+          events.push({ name: `${type} ${ech === '15' ? 'Coy' : 'Bn'} GO ${goPct} %, ${L} m${inside ? ' (inside the FUP distance)' : ''}`, profile: type === 'inf' ? 'dismounted' : 'tracked', echelon: ech, lengthM: L, going, out: { e1: t.e1, e2: t.e2, e3: t.e3, e4: t.e4 } });
+        }
+      }
+    }
+  }
+}
+
+writeFileSync(join(out, 'cases.json'), JSON.stringify({ about: 'Wargame agreement fixtures, invented; written by tools/wargame-test/fixtures.mjs', ways, rates, blockers, sights, attacks, withdrawals, crossings, advances, ctps, events }));
 const nLines = sights.reduce((s, x) => s + x.lines.length, 0);
-console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals, ${crossings.length} crossings, ${advances.length} advances and ${ctps.length} C Tps battles written to ${out}`);
+console.log(`${ways.length} ways, ${rates.length} rate cases, ${nLines} lines of sight, ${attacks.length} attacks, ${withdrawals.length} withdrawals, ${crossings.length} crossings, ${advances.length} advances, ${ctps.length} C Tps battles and ${events.length} En attack timelines written to ${out}`);

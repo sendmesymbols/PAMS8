@@ -111,7 +111,7 @@
   },
   "enemy": {
     "quickAttackMin": {
-      "note": "From contact to H in a quick attack, as a guide, quicker with well-trained troops (MIB s12 para 31 c p 89): a Coy attack 30-60 min, a Bn attack 60-100 min. IBB p 133 gives the encounter-battle yardstick beside it, a Coy at most 30-45 min, a Bn 1-2 h (the books differ: kept side by side). Used for the En held at the FDL who mounts a quick attack: told beside the moves, never used to pass one (safety first). No Bde figure is printed: a Bde's is said to be at least a Bn's. These are own drills used for the En; the En's own doctrine (foxlandBn: IC s113 para 20 b (3) p 664, a Foxland Bn's quick day attack with armour on a Coy locality in 2-3 h) is slower and told beside, the faster own-drill figure driving (safety first).",
+      "note": "From contact to H in a quick attack, as a guide, quicker with well-trained troops (MIB s12 para 31 c p 89): a Coy attack 30-60 min, a Bn attack 60-100 min. IBB p 133 gives the encounter-battle yardstick beside it, a Coy at most 30-45 min, a Bn 1-2 h (the books differ: kept side by side). Used for the En who mounts a quick attack from contact: the quickest gives E2, the En H, of the En attack timeline (moves.timeline, 5 Dec 2026), by which the readjustment is done; the slower end is told beside. No Bde figure is printed: a Bde's is said to be at least a Bn's. These are own drills used for the En; the En's own doctrine (foxlandBn: IC s113 para 20 b (3) p 664, a Foxland Bn's quick day attack with armour on a Coy locality in 2-3 h) is slower and told beside, the faster own-drill figure driving (safety first).",
       "15": { "value": [30, 60], "basis": "D", "src": "MIB p 89: 'Company attack - 30 to 60 minutes'", "refs": [{ "book": "MIB", "page": "89", "quote": "Company attack 30 to 60 minutes", "role": "rule", "checked": { "status": "ok", "pdfPage": 89, "on": "2026-11-28", "how": "pdftotext of Material/Literature/1. Books/Misc/The Mechanised Infantry Battalion in Battle.pdf (layout mode)" } }] },
       "16": { "value": [60, 100], "basis": "D", "src": "MIB p 89: 'Battalion attack - 60 to 100 minutes'", "refs": [{ "book": "MIB", "page": "89", "quote": "Battalion attack 60 to 100 minutes", "role": "rule", "checked": { "status": "ok", "pdfPage": 89, "on": "2026-11-28", "how": "pdftotext of Material/Literature/1. Books/Misc/The Mechanised Infantry Battalion in Battle.pdf (layout mode)" } }] },
       "foxlandBn": {
@@ -491,7 +491,7 @@
         "basis": "D",
         "gapsAccepted": true,
         "flanksOpen": true,
-        "firstLayout": "all-round",
+        "firstLayout": "three-up",
         "reserveH": {
           "value": [2, 6],
           "src": "DW pp 19-28 (reserves one third or more, committed within 2-6 h)",
@@ -531,13 +531,37 @@
           ],
           "basis": "D"
         },
-        "src": "OOW1 s22 p68 (defended areas with large gaps; tank threat from any direction, the rear included, pp 68-69); DW s7 para 11 a p 27 (strong points in concentric circles with a strongly held inner core: firstLayout all-round), s5 para 6 a p 13 (the defender prepared to fight the battle outflanked: flanksOpen), s7 para 4 b (1) p 22 (area defence accepting large gaps: gapsAccepted)",
+        "src": "OOW1 s22 p68 (defended areas with large gaps; tank threat from any direction, the rear included, pp 68-69); DW s7 para 4 b (1) p 22 (area defence by a front of localities accepting large gaps: gapsAccepted), s5 para 6 a p 13 (the defender prepared to fight the battle outflanked: flanksOpen). firstLayout three up (5 Dec 2026, was all round): on the extended frontages of the desert a Bn may deploy three Coys up, depth always kept (OOW1 s27 para 13 a p 82; IBB S59 para 7 c p 327). DW s7 para 11 a p 27 lays each strong point in concentric circles round a strongly held inner core: that is the all round of every locality (each Coy, mines round it), not a Bn laid all round; IBB lays a Bn all round only when its flanks are open with no friendly troops near (S54 para 8 b p 289), which the All round row judges from the approaches read",
         "refs": [
+          {
+            "book": "OOW1",
+            "page": "82",
+            "quote": "A battalion may, however, normally deploy three companies up",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 87,
+              "on": "2026-12-05",
+              "how": "pdftotext of Material/Literature/1. Books/2. Operations of War (Volume-I) Defence.pdf"
+            }
+          },
+          {
+            "book": "IBB",
+            "page": "327",
+            "quote": "A battalion may, however, deploy even three companies up",
+            "role": "rule",
+            "checked": {
+              "status": "ok",
+              "pdfPage": 344,
+              "on": "2026-12-05",
+              "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
+            }
+          },
           {
             "book": "DW",
             "page": "27",
             "quote": "Strong points are normally organised in concentric circles",
-            "role": "rule",
+            "role": "context",
             "checked": {
               "status": "ok",
               "pdfPage": 27,
@@ -2323,7 +2347,45 @@
     "margin": {
       "warnBelow": 2,
       "basis": "E",
-      "note": "Pass when the enemy needs at least twice the own move time to reach the place; warn when the En needs more than the move but less than twice; fail when the En gets there first."
+      "note": "Pass when the time a move has (the window between two events of the En attack timeline, moves.timeline; without one, the En arrival at the place) is at least twice the move; warn when it is more than the move but less than twice; fail otherwise."
+    },
+    "timeline": {
+      "note": "The En attack as a timeline of named events (the user, 5 Dec 2026: 'Yes, build it'), minutes from the En start on each approach that meets Own FDL: E0 the En start (marked, or planBuilder.threat.startKm); E1 contact, the En lead at the En FUP distance (enemy.types.<type>.fupFromFdlM) at the En approach rates; E2 the En H, the quickest quick attack from contact (enemy.quickAttackMin); E3 the break-in on Own FDL, the assault from the En FUP at the En pace (moves.enemyAssaultMinPer100m; vehicles at the IPB rate); E4 Own forward Pls about to be overrun, the En H + the low end of cpen.decisionH (IBB p 310 para 11 a; cpenDue), never before E3 (main approach). Each Own move is ordered at one event and must be done by another (PlanWhatIf.windowVerdict): the En start moves the clock, not the time a move has.",
+      "readjustOrdered": {
+        "value": "E1",
+        "basis": "D",
+        "src": "IBB S57 para 24 p 316 (Situation 4): B and D companies 'will readjust on confirmation of direction of attack'. Readjustment to the alternates and the Sup posns is ordered at E1, contact on that approach, when the direction of attack is confirmed.",
+        "refs": [{ "book": "IBB", "page": "316", "quote": "will readjust on confirmation of direction of attack", "role": "rule", "checked": { "status": "ok", "pdfPage": 333, "on": "2026-12-05", "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf" } }]
+      },
+      "readjustDue": {
+        "value": "E2",
+        "basis": "D",
+        "src": "IBB S57 para 6 p 307: 'Readjustments are normally carried out before the assault or any penetration.' Done by E2, the En H on that approach.",
+        "refs": [{ "book": "IBB", "page": "307", "quote": "Readjustments are normally carried out before the assault or any penetration", "role": "rule", "checked": { "status": "ok", "pdfPage": 324, "on": "2026-12-05", "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf" } }]
+      },
+      "cpenOrdered": {
+        "value": "E3",
+        "basis": "D",
+        "src": "IBB S57 para 6 p 307: 'counter penetration positions are occupied only when the enemy has overrun a certain portion of forward positions or has achieved penetration within the defences.' Ordered at E3, the break-in on Own FDL on the main approach.",
+        "refs": [{ "book": "IBB", "page": "307", "quote": "counter penetration positions are occupied only when the enemy has overrun a certain portion of forward positions", "role": "rule", "checked": { "status": "ok", "pdfPage": 324, "on": "2026-12-05", "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf" } }]
+      },
+      "cpenDue": {
+        "value": "E4",
+        "basis": "E",
+        "decided": "2026-12-05",
+        "searched": "IBB S53 para 12 b p 279, S56 paras 24-26 pp 306-307, S57 pp 306-319, Annexes S and T pp 475-478; IC s105 paras 24-25 pp 421-422, s113-s114 pp 658-690 (Foxland); OoW Vol I pp 21, 57; MIB s12 p 89; GSP-1947 Inf Div in Battle s23: IBB S57 para 11 p 310 prints the latest time to decide on the C Pen posn (cpen.decisionH: not later than 1.5-2 h after the En H at Bn, 3 h at Bde); no book prints when it must be manned",
+        "note": "E4, Own forward Pls about to be overrun: the En H + the low end of cpen.decisionH (1.5 h), never before E3. IBB S57 para 11 a p 310 has the C Pen posn decided when Own forward Pls are about to be completely overrun, the En forward Bn's phase 1 not yet done, generally not later than 1.5-2 h after the H hour, and at such a time that the troops still occupy it in time after battle procedure and the move. The C Pen posn is taken as manned by then: the latest time the book gives for the decision, its earlier end (safety first). Until the same day E4 was the break-in + 30 min, from the Coy local counter-attack's half hour (S53 para 12 b p 279, S56 para 24 c p 306): that is the forward Coy's counter-attack, not the reserve's C Pen move.",
+        "refs": [
+          { "book": "IBB", "page": "310", "quote": "own forward platoons (of forward companies) are about to be completely overrun", "role": "context", "checked": { "status": "ok", "pdfPage": 327, "on": "2026-12-05", "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf" } }
+        ]
+      },
+      "contactAt": {
+        "value": "fup",
+        "basis": "E",
+        "decided": "2026-12-05",
+        "searched": "MIB s12 para 31 c p 89 (contact to H, no distance), IBB S32 para 2 j p 133, IBB pp 201, 214 (the En FUP), IC s113-s114 pp 658-690 (Foxland), IPB pp 18-30: no book says where contact is made",
+        "note": "Contact, E1, is the En lead at the En FUP distance from Own FDL (infantry 1000-1200 m, IBB p 201; tanks 2500-3000 m, p 214): there the En is under Own direct fire and deploys, and the direction of attack is confirmed. The En H follows at the quickest of enemy.quickAttackMin, safety first: the shorter the time from contact to H, the harder for the Own moves."
+      }
     },
     "enemyAssaultMinPer100m": {
       "value": 2,
@@ -4480,7 +4542,19 @@
         "basis": "D",
         "src": "IBB Annex V App 9 p485 (Bn 2750-4115 m, Coy 1200 m, gap 450 m, mask posns 900-1500 m)"
       },
-      { "when": "No clear front (desert, isolated hill)", "first": "all-round" },
+      {
+        "when": "Flanks open with no friendly troops near, or the En may come from more than one side (an isolated hill, a VP held alone)",
+        "first": "all-round",
+        "basis": "D",
+        "src": "IBB S54 para 8 b p 289: an ideal layout when the flanks of a Bn are open and there are no friendly troops in the area; para 8 d: it divides the Bn's firepower to the front and flanks. Was 'No clear front (desert, isolated hill)' until 5 Dec 2026: the desert is not by itself such ground (DW p 22, a front of localities; the all round of DW p 27 is each strong point's). PlanFit's All round row checks it."
+      },
+      {
+        "when": "Desert or mountains, a clear front, extended frontage",
+        "first": "three-up",
+        "why": "depth kept; each locality ready for all round defence, mines round it; mountain posns prepared for every vulnerable direction, occupied by the direction of attack",
+        "basis": "D",
+        "src": "OOW1 s27 para 13 a p 82 and IBB S59 para 7 c p 327 (a Bn may deploy three Coys up on extended frontages, depth always kept); DW s7 para 4 b (1) p 22, para 11 a p 27; MW s12 para 7 p 151 (the resources may not permit occupying a posn in an all round defence), MW p 198 (Bns 3-4 Coys up)"
+      },
       {
         "when": "Div on an obstacle along the IB",
         "first": "three-up",
@@ -4525,6 +4599,75 @@
     "note": "Judged from what Demo 2 spends its effort on (PlanBuilder_Plan.md 16.4)"
   },
   "fit": {
+    "allRound": {
+      "basis": "D",
+      "src": "The All round row (PlanFit allRoundRow): a Bn laid all round fits where its flanks are open with no friendly troops near or the En may come from more than one side (IBB S54 para 8 b p 289); with a clear front it divides the Bn's firepower to the front and flanks (para 8 d) and two or three up is laid (OOW1 s27 para 15 p 82: extended frontages accentuate the problem of all round defence, met by alternative posns; MW s12 para 7 p 151: in the mountains the resources may not permit occupying an all round defence). A warning, never a fail: the books print no figure for the angle.",
+      "refs": [
+        {
+          "book": "IBB",
+          "page": "289",
+          "quote": "An ideal layout when flanks of a battalion are open",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 306,
+            "on": "2026-12-05",
+            "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
+          }
+        },
+        {
+          "book": "IBB",
+          "page": "289",
+          "quote": "tends to divide the firepower of a battalion to the front",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 306,
+            "on": "2026-12-05",
+            "how": "pdftotext of Material/Literature/1. Books/1. Infantry Battalion in Battle.pdf"
+          }
+        },
+        {
+          "book": "OOW1",
+          "page": "82",
+          "quote": "Increase in the frontages to be defended would accentuate the problem of all round defence",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 87,
+            "on": "2026-12-05",
+            "how": "pdftotext of Material/Literature/1. Books/2. Operations of War (Volume-I) Defence.pdf"
+          }
+        },
+        {
+          "book": "MW",
+          "page": "151",
+          "quote": "The resources may not permit occupation of position in an all round defence",
+          "role": "rule",
+          "checked": {
+            "status": "ok",
+            "pdfPage": 147,
+            "on": "2026-12-05",
+            "how": "pdftotext of Material/Literature/1. Books/8. Mountain Warfare.pdf"
+          }
+        }
+      ],
+      "flankDeg": {
+        "value": 60,
+        "basis": "M",
+        "src": "An approach whose entry (its last point 1,500 m out from the plan's middle) lies more than this many degrees off the front comes in on a flank or the rear: the En may come from more than one side. 60 degrees leaves the front's own 120 degree sector to two or three up."
+      },
+      "entryM": {
+        "value": 1500,
+        "basis": "M",
+        "src": "The approach is read where it enters the plan, this far out from its middle (a Bn's depth is 1,500-3,000 m: IBB Annex U App 6 p 481): further out it may still swing round."
+      },
+      "frontWrapM": {
+        "value": 4000,
+        "basis": "M",
+        "src": "A marked En front that comes level with the plan's middle within this distance either side wraps round that flank (a Bn's two up frontage is 4,500 m: IBB Annex U App 6 p 481)."
+      }
+    },
     "restMs": { "value": 350, "basis": "U", "decided": "User, 15 Nov 2026: quick ghost while the mouse moves, full fit when it rests" },
     "slideMaxM": { "bn": 700, "coy": 400, "basis": "E", "note": "How far a posn may slide out of NO-GO on its own before it is left red." },
     "highGround": {
@@ -4635,20 +4778,20 @@
       }
     },
     "assumedStartM": {
-      "note": "Where the enemy is assumed to start the what-if when no threat is marked: this far in front of the FDL, along the main approach.",
+      "note": "Where the En is taken to start the what-if when nothing is marked: this far in front of Own FDL, along the main approach. The user sets it (planBuilder.threat.startKm, 1-12 km); these are the fallback when no setting reaches the fit.",
       "bn": {
-        "value": 5000,
+        "value": 10000,
         "basis": "E",
-        "decided": "2026-11-23",
+        "decided": "2026-12-05",
         "searched": "IBB p 201 (the En FUP 1000-1200 m), p 214 (tanks 2500-3000 m), IC s113 p 658 (the En Div 20-30 km deep): no start line for a what-if is printed",
-        "note": "A Bn plan: En assembly beyond the En FUP, 5 km out (IBB p 180: 1-5 miles)."
+        "note": "The user, 5 Dec 2026: 5 km was too near (every Own move came out late) - the user sets the km, 10 by default. Was 5 km (23 Nov 2026)."
       },
       "coy": {
-        "value": 3000,
+        "value": 10000,
         "basis": "E",
-        "decided": "2026-11-23",
+        "decided": "2026-12-05",
         "searched": "IBB pp 201, 214: the En FUP 1000-1200 m (infantry) / 2500-3000 m (tanks); no assembly distance for a Coy attack printed",
-        "note": "A Coy plan: 3 km out, beyond the En tank FUP."
+        "note": "The user, 5 Dec 2026: one figure, 10 km by default, for every plan (the En start is measured from Own FDL, whoever holds it). Was 3 km (23 Nov 2026)."
       }
     },
     "ground": {

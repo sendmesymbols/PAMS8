@@ -151,7 +151,7 @@ const valid = (id) => V.validateRecipe(rec(id), { doc, symbols: ctx.symbols }).f
   check('...the field in front of the FDL, off the reserve\'s way: pass (the shelled move to the alternate is not a reserve move)', W.mineGapRow(w, [field(1500, 1800)])?.st === 'pass');
   check('...no own minefield on the plan: pass, the rule said for when one is laid', /no own minefield on the plan/.test(W.mineGapRow(w, [])?.reason ?? ''));
   const q = W.quickAttackRow(w, { echelon: '16', type: 'mech', source: 'default' }, doc);
-  check('the En held at the FDL: a Bn quick attack 60-100 min from contact to H (MIB p 89), its H about 100-140 min; IBB p 133 beside it', q?.st === 'pass' && /60-100 min/.test(q.reason) && /H about 100-140 min/.test(q.reason) && /IBB p 133/.test(q.reason) && /not this H/.test(q.reason), q?.reason);
+  check('the En held at the FDL: a Bn quick attack 60-100 min from contact to H (MIB p 89), its H about 100-140 min; IBB p 133 beside it (no longer "not this H": the moves are timed against the En attack timeline, 5 Dec 2026)', q?.st === 'pass' && /60-100 min/.test(q.reason) && /H about 100-140 min/.test(q.reason) && /IBB p 133/.test(q.reason) && !/not this H/.test(q.reason), q?.reason);
   check('...a Coy 30-60 min; a Bde: no figure printed, at least a Bn\'s', /30-60 min/.test(W.quickAttackRow(w, { echelon: '15', type: 'inf', source: 'user' }, doc).reason) && /no figure printed: at least a Bn's/.test(W.quickAttackRow(w, { echelon: '18', type: 'mech', source: 'default' }, doc).reason));
 }
 

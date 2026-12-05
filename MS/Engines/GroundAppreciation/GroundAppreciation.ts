@@ -1965,7 +1965,14 @@ export default class GroundAppreciation {
       title: String(c.title ?? 'Plan'),
       posns: c.posns.map((p: any) => ({ label: String(p.label ?? ''), kind: String(p.kind ?? ''), ech: p.ech ?? null, planned: !!p.planned })),
       rows: (c.rows ?? []).map((r: any) => ({ name: String(r.name ?? ''), st: String(r.st ?? ''), reason: String(r.reason ?? '') })),
-      triggers: (c.whatIf?.triggers ?? []).map((t: any) => ({ trigger: String(t.trigger ?? ''), who: String(t.who ?? ''), from: String(t.from ?? ''), to: String(t.to ?? ''), min: Number(t.min) || 0, enemyMin: Number(t.enemyMin) || 0, st: String(t.st ?? ''), reason: String(t.reason ?? '') })),
+      triggers: (c.whatIf?.triggers ?? []).map((t: any) => {
+        // the En attack timeline's events (PlanWhatIf, 5 Dec 2026): the move ordered at one, done by another
+        const ev = (e: any) => (e && typeof e.ev === 'string' && Number.isFinite(Number(e.min)) ? { ev: e.ev, apch: String(e.apch ?? ''), min: Number(e.min) } : null);
+        return {
+          trigger: String(t.trigger ?? ''), who: String(t.who ?? ''), from: String(t.from ?? ''), to: String(t.to ?? ''), min: Number(t.min) || 0, enemyMin: Number(t.enemyMin) || 0, st: String(t.st ?? ''), reason: String(t.reason ?? ''),
+          orderedAt: ev(t.orderedAt), dueBy: ev(t.dueBy), windowMin: Number.isFinite(Number(t.windowMin)) && t.windowMin !== null ? Number(t.windowMin) : null,
+        };
+      }),
       confirm: c.confirm ?? [],
       assumptions: c.assumptions ?? [],
     };

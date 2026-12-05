@@ -511,6 +511,8 @@ export interface CheckOptions extends MapOptions {
   ground?: PlanGround | null;
   /** The ORBAT: the enemy's unit for his echelon and type when he is not drawn (Sec 13). */
   orbat?: OrbatSet | null;
+  /** Where the En starts when nothing is marked, metres in front of Own FDL (planBuilder.threat.startKm). */
+  enStartM?: number | null;
 }
 
 const worst = (cs: Check[]): CheckState => (cs.some((c) => c.st === 'fail') ? 'fail' : cs.some((c) => c.st === 'warn') ? 'warn' : cs.some((c) => c.st === 'unchecked') ? 'unchecked' : 'pass');
@@ -664,7 +666,9 @@ function checkDefence(mp: MappedPlan, doc: DoctrineSet, opts: CheckOptions): Che
     const frontageM = x1 - x0;
     const al = frontageAllowance(doc, planEch, kind, fwd.length);
     // a Bn: normal in the plains, extended in the desert and the mountains (IBB S53 p 277, S59 p 325; DW p 24; MW p 148)
-    const bnF = planEch === '16' && kind !== 'obstacle' ? bnFrontageCheck(doc, kind, fwd.length, frontageM) : null;
+    // a built extended layout (IBB Annex U App 7) is held to its own row, as when it was built (PlanContext.bnFrontageCheck)
+    const builtRow = mp.built?.recipe ? ((opts.recipes?.[mp.built.recipe] as unknown as Recipe | undefined)?.frontageRow ?? null) : null;
+    const bnF = planEch === '16' && kind !== 'obstacle' ? bnFrontageCheck(doc, kind, fwd.length, frontageM, builtRow) : null;
     rows.push(bnF ?? (al
       ? frontageRowCheck(doc, planEch, kind, fwd.length, frontageM)!
       : { name: 'Frontage', st: 'warn', reason: `${fmtM(frontageM)}; no printed frontage for a ${echelonLabel(doc, planEch)} (E)` }));
@@ -778,7 +782,7 @@ function checkDefence(mp: MappedPlan, doc: DoctrineSet, opts: CheckOptions): Che
     const enFupSym = enSyms.find((s) => s.key === '25140302');
     // a front read from an obstacle or minefield gives the direction, not where he starts: assumed out along the front
     const start = mp.threat.from === 'marker' || mp.threat.from === 'enemy' || (mp.threat.from === 'plan' && mp.built?.meta?.threat) ? mp.threat.at : null;
-    fit = fitPlan({ res, recipe, doc, frame, ground: opts.ground, threat: start, approaches, enemy, terrain, checkOnly: true, enFup: enFupSym ? centroid(enFupSym.pts) : null, front: mp.front ?? null });
+    fit = fitPlan({ res, recipe, doc, frame, ground: opts.ground, threat: start, approaches, enemy, terrain, checkOnly: true, enFup: enFupSym ? centroid(enFupSym.pts) : null, front: mp.front ?? null, enStartM: opts.enStartM ?? null });
     for (const s of slots) s.checks.push(...(fit.slots[s.role] ?? []));
     // the obstacle drawn (a DCB or AT ditch is not in the bundle): its tie-in read from the symbol, not the ground
     const drawnOb = mp.syms.filter((s) => s.side === 'own' && isDitch(s.key));
@@ -840,7 +844,7 @@ function checkDefence(mp: MappedPlan, doc: DoctrineSet, opts: CheckOptions): Che
     if (axes.length) rows.push({ name: 'Drawn en axes', st: 'pass', reason: `${axes.length} enemy axes read as the En approaches (${axes.map((a) => a.label || a.name).join(', ')})` });
   } else {
     for (const s of slots) s.checks.push({ name: 'Ground', st: 'unchecked', reason: frame ? 'needs terrain data' : 'the front is not known' });
-    for (const n of ['Approaches covered', 'Fields of fire', 'Flanks', 'Exposure']) rows.push({ name: n, st: 'unchecked', reason: opts.ground ? 'the front is not known: mark the threat' : 'needs terrain data' });
+    for (const n of ['Approaches covered', 'Fields of fire', 'Flanks', 'Dominating Gr']) rows.push({ name: n, st: 'unchecked', reason: opts.ground ? 'where the En is is not known: mark the En in step 2 (a point, the En front line or area)' : 'needs terrain data' });
     // the En front is geometry: read without the terrain too
     if (frame && mp.front && slots.length) rows.push(...frontCheckRows(res, recipe, doc, frame, mp.front));
   }
@@ -1185,7 +1189,7 @@ export function checkText(r: CheckReport): string {
     L.push(''); L.push(`${g.label.toUpperCase()} -> ${g.obj?.label ?? '?'} (${W[g.st]})`);
     for (const c of g.rows) L.push(`  ${c.name.padEnd(22)} ${(c.word ?? W[c.st]).padEnd(11)} ${c.reason}`);
   }
-  if (r.whatIf?.triggers.length) { L.push(''); L.push("TRIGGERS (who moves, route, own time against the enemy's)"); for (const t of triggerLines(r.whatIf)) L.push(t); }
+  if (r.whatIf?.triggers.length) { L.push(''); L.push('TRIGGERS (who moves, route, the move against the time the En attack gives it)'); for (const t of triggerLines(r.whatIf)) L.push(t); }
   L.push(''); L.push('CONFIRM ON THE GROUND');
   for (const c of r.confirm) L.push(`  - ${c}`);
   L.push(''); L.push('ASSUMED');

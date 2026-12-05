@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex8-own-bde-def",
  "planSha": "f400c2d12c98a4c1a1abf9850d6b77a15228114bccaee633fd03ac8b3a7fd00d",
- "checked": "2026-12-02T20:06:25.693Z",
+ "checked": "2026-12-05T09:06:42.692Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -427,7 +427,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "47 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "47 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "A coy: 15 points on a 5 x 3 grid over its 250 m x 90 m",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 47 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1087.6076779322557,
+           "y": 141.52372435622095
+          },
+          {
+           "x": -873.9874037651736,
+           "y": 264.8574471509475
+          },
+          {
+           "x": -917.8922504856308,
+           "y": 340.9028723693031
+          },
+          {
+           "x": -1131.5125246527127,
+           "y": 217.56914957457656
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -457,7 +519,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "80 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "80 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "16 PR: 15 points on a 5 x 3 grid over its 1.1 km x 410 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 80 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 195.0938557977115,
+           "y": -133.22141795904963
+          },
+          {
+           "x": 1253.4506787611417,
+           "y": -133.22141795904963
+          },
+          {
+           "x": 1253.4506787611417,
+           "y": 272.5077846140832
+          },
+          {
+           "x": 195.0938557977115,
+           "y": 272.5077846140832
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "16 PR"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -487,7 +611,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "53 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "32 FF: 15 points on a 5 x 3 grid over its 960 m x 390 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 53 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1106.6971971065332,
+           "y": 380.3471487526218
+          },
+          {
+           "x": -627.6019483976806,
+           "y": -449.470163675958
+          },
+          {
+           "x": -289.52433008932417,
+           "y": -254.28095973864083
+          },
+          {
+           "x": -768.6195787981767,
+           "y": 575.536352689939
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "32 FF"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -517,7 +703,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "C coy: 15 points on a 5 x 3 grid over its 230 m x 150 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 73 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -512.4359850673128,
+           "y": 13.615340015825922
+          },
+          {
+           "x": -280.2538559541382,
+           "y": 13.615340015825922
+          },
+          {
+           "x": -280.2538559541382,
+           "y": 166.47216517477645
+          },
+          {
+           "x": -512.4359850673128,
+           "y": 166.47216517477645
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -547,7 +795,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "13 % NO-GO on foot at its edge (Built-up area)"
+       "reason": "13 % NO-GO on foot at its edge (Built-up area)",
+       "ev": {
+        "data": [
+         "B coy: 15 points on a 5 x 3 grid over its 300 m x 140 m",
+         "13 % NO-GO on foot, 0 % SLOW-GO, 87 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 634.4005962286961,
+           "y": 59.987451800637096
+          },
+          {
+           "x": 895.6345175129283,
+           "y": 210.81092657555016
+          },
+          {
+           "x": 826.3625600975441,
+           "y": 330.79347635874285
+          },
+          {
+           "x": 565.128638813312,
+           "y": 179.9700015838298
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -577,7 +887,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Orchard / garden"
+       "reason": "mostly Orchard / garden",
+       "ev": {
+        "data": [
+         "B coy: 15 points on a 5 x 3 grid over its 250 m x 90 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Orchard / garden"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -810.827813164495,
+           "y": 143.10613783575315
+          },
+          {
+           "x": -565.39413845281,
+           "y": 143.10613783575315
+          },
+          {
+           "x": -565.39413845281,
+           "y": 229.8569485823695
+          },
+          {
+           "x": -810.827813164495,
+           "y": 229.8569485823695
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -607,7 +979,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "87 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "87 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "A coy: 15 points on a 5 x 3 grid over its 230 m x 210 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 87 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 336.21031970826937,
+           "y": -67.28516937971386
+          },
+          {
+           "x": 535.443888188055,
+           "y": 47.7423850137002
+          },
+          {
+           "x": 428.0718032980443,
+           "y": 233.71629135779693
+          },
+          {
+           "x": 228.8382348182587,
+           "y": 118.68873696438285
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -637,7 +1071,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "C coy: 15 points on a 5 x 3 grid over its 310 m x 150 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 73 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 977.2335568618992,
+           "y": 98.41049483460529
+          },
+          {
+           "x": 1243.4847316497448,
+           "y": 252.13068227042226
+          },
+          {
+           "x": 1169.1161704264323,
+           "y": 380.94080879499626
+          },
+          {
+           "x": 902.8649956385866,
+           "y": 227.2206213591793
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -692,7 +1188,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -722,12 +1218,97 @@
     {
      "name": "Fields of fire",
      "st": "fail",
-     "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+     "ev": {
+      "data": [
+       "A coy: about 270 m clear across its front",
+       "16 PR: about 500 m or more clear across its front",
+       "32 FF: about 270 m clear across its front",
+       "C coy: about 270 m clear across its front",
+       "B coy: about 350 m clear across its front",
+       "B coy: about 0 m clear across its front",
+       "A coy: about 0 m clear across its front",
+       "C coy: about 200 m clear across its front",
+       "Dead ground 300-1200 m out: about 78 % of the sight lines (3 bearings x 3 ranges a posn)"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       },
+       {
+        "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+        "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+        "b": "D"
+       },
+       {
+        "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+        "ref": "IBB p 279; IC s72 para 6 b p 372",
+        "b": "D"
+       },
+       {
+        "t": "More than 40 % dead ground in front warns",
+        "ref": "PlanDoctrine fit.deadGroundWarnPct",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": -810.827813164495,
+         "y": 229.8569485823695
+        },
+        {
+         "x": -565.39413845281,
+         "y": 229.8569485823695
+        },
+        {
+         "x": -565.39413845281,
+         "y": 729.8569485823696
+        },
+        {
+         "x": -810.827813164495,
+         "y": 729.8569485823696
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "B coy: field of fire"
+      }
+     }
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)",
+     "ev": {
+      "data": [
+       "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+       "None dominated"
+      ],
+      "src": "terrain data: 30 m elevation",
+      "rule": [
+       {
+        "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+        "ref": "PlanDoctrine fit.overlookedM",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "30 m elevation: ditches, bunds and buildings do not show"
+      ],
+      "verify": [
+       "What Gr in front looks down into the posns"
+      ]
+     }
     },
     {
      "name": "AT cover",
@@ -789,7 +1370,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "47 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "47 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "A coy: 15 points on a 5 x 3 grid over its 250 m x 90 m",
+         "7 % NO-GO on foot, 0 % SLOW-GO, 47 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1087.6076779322557,
+           "y": 141.52372435622095
+          },
+          {
+           "x": -873.9874037651736,
+           "y": 264.8574471509475
+          },
+          {
+           "x": -917.8922504856308,
+           "y": 340.9028723693031
+          },
+          {
+           "x": -1131.5125246527127,
+           "y": 217.56914957457656
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -801,7 +1444,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "80 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "80 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "16 PR: 15 points on a 5 x 3 grid over its 1.1 km x 410 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 80 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 195.0938557977115,
+           "y": -133.22141795904963
+          },
+          {
+           "x": 1253.4506787611417,
+           "y": -133.22141795904963
+          },
+          {
+           "x": 1253.4506787611417,
+           "y": 272.5077846140832
+          },
+          {
+           "x": 195.0938557977115,
+           "y": 272.5077846140832
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "16 PR"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -813,7 +1518,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "53 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "32 FF: 15 points on a 5 x 3 grid over its 960 m x 390 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 53 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1106.6971971065332,
+           "y": 380.3471487526218
+          },
+          {
+           "x": -627.6019483976806,
+           "y": -449.470163675958
+          },
+          {
+           "x": -289.52433008932417,
+           "y": -254.28095973864083
+          },
+          {
+           "x": -768.6195787981767,
+           "y": 575.536352689939
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "32 FF"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -825,7 +1592,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "C coy: 15 points on a 5 x 3 grid over its 230 m x 150 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 73 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -512.4359850673128,
+           "y": 13.615340015825922
+          },
+          {
+           "x": -280.2538559541382,
+           "y": 13.615340015825922
+          },
+          {
+           "x": -280.2538559541382,
+           "y": 166.47216517477645
+          },
+          {
+           "x": -512.4359850673128,
+           "y": 166.47216517477645
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -837,7 +1666,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "13 % NO-GO on foot at its edge (Built-up area)"
+       "reason": "13 % NO-GO on foot at its edge (Built-up area)",
+       "ev": {
+        "data": [
+         "B coy: 15 points on a 5 x 3 grid over its 300 m x 140 m",
+         "13 % NO-GO on foot, 0 % SLOW-GO, 87 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 634.4005962286961,
+           "y": 59.987451800637096
+          },
+          {
+           "x": 895.6345175129283,
+           "y": 210.81092657555016
+          },
+          {
+           "x": 826.3625600975441,
+           "y": 330.79347635874285
+          },
+          {
+           "x": 565.128638813312,
+           "y": 179.9700015838298
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -849,7 +1740,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Orchard / garden"
+       "reason": "mostly Orchard / garden",
+       "ev": {
+        "data": [
+         "B coy: 15 points on a 5 x 3 grid over its 250 m x 90 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Orchard / garden"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -810.827813164495,
+           "y": 143.10613783575315
+          },
+          {
+           "x": -565.39413845281,
+           "y": 143.10613783575315
+          },
+          {
+           "x": -565.39413845281,
+           "y": 229.8569485823695
+          },
+          {
+           "x": -810.827813164495,
+           "y": 229.8569485823695
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -861,7 +1814,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "87 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "87 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "A coy: 15 points on a 5 x 3 grid over its 230 m x 210 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 87 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 336.21031970826937,
+           "y": -67.28516937971386
+          },
+          {
+           "x": 535.443888188055,
+           "y": 47.7423850137002
+          },
+          {
+           "x": 428.0718032980443,
+           "y": 233.71629135779693
+          },
+          {
+           "x": 228.8382348182587,
+           "y": 118.68873696438285
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -873,7 +1888,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach"
+       "reason": "73 % built-up: short fields of fire (about 50-100 m in a BUA, IC s52 para 4 a (3) p 204), but cover; a locality in a built-up area is of a limited size (IC s52 para 1 c p 203: no figure printed; the 100 m a Pl of IC s55 para 17 a p 229 is the attack's), so the posn's frontage shrinks: hold the edge that covers the approach",
+       "ev": {
+        "data": [
+         "C coy: 15 points on a 5 x 3 grid over its 310 m x 150 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 73 % built-up",
+         "Mostly Built-up area"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 977.2335568618992,
+           "y": 98.41049483460529
+          },
+          {
+           "x": 1243.4847316497448,
+           "y": 252.13068227042226
+          },
+          {
+           "x": 1169.1161704264323,
+           "y": 380.94080879499626
+          },
+          {
+           "x": 902.8649956385866,
+           "y": 227.2206213591793
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -906,12 +1983,97 @@
      {
       "name": "Fields of fire",
       "st": "fail",
-      "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+      "reason": "5 of 8 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+      "ev": {
+       "data": [
+        "A coy: about 270 m clear across its front",
+        "16 PR: about 500 m or more clear across its front",
+        "32 FF: about 270 m clear across its front",
+        "C coy: about 270 m clear across its front",
+        "B coy: about 350 m clear across its front",
+        "B coy: about 0 m clear across its front",
+        "A coy: about 0 m clear across its front",
+        "C coy: about 200 m clear across its front",
+        "Dead ground 300-1200 m out: about 78 % of the sight lines (3 bearings x 3 ranges a posn)"
+       ],
+       "src": "terrain data: 30 m elevation and what stands on it",
+       "rule": [
+        {
+         "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+         "ref": "Plan Builder rule",
+         "b": "M"
+        },
+        {
+         "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+         "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+         "b": "D"
+        },
+        {
+         "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+         "ref": "IBB p 279; IC s72 para 6 b p 372",
+         "b": "D"
+        },
+        {
+         "t": "More than 40 % dead ground in front warns",
+         "ref": "PlanDoctrine fit.deadGroundWarnPct",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+       ],
+       "verify": [
+        "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": -810.827813164495,
+          "y": 229.8569485823695
+         },
+         {
+          "x": -565.39413845281,
+          "y": 229.8569485823695
+         },
+         {
+          "x": -565.39413845281,
+          "y": 729.8569485823696
+         },
+         {
+          "x": -810.827813164495,
+          "y": 729.8569485823696
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "B coy: field of fire"
+       }
+      }
      },
      {
-      "name": "Exposure",
+      "name": "Dominating Gr",
       "st": "pass",
-      "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+      "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)",
+      "ev": {
+       "data": [
+        "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+        "None dominated"
+       ],
+       "src": "terrain data: 30 m elevation",
+       "rule": [
+        {
+         "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+         "ref": "PlanDoctrine fit.overlookedM",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "30 m elevation: ditches, bunds and buildings do not show"
+       ],
+       "verify": [
+        "What Gr in front looks down into the posns"
+       ]
+      }
      }
     ],
     "approaches": [
@@ -1753,7 +2915,9 @@
     "enFup": {
      "x": -494.39325509173614,
      "y": 3056.8277290567194
-    }
+    },
+    "unchecked": 1,
+    "screens": 0
    },
    "whatIf": {
     "triggers": [],
@@ -1800,7 +2964,58 @@
      "fupM": 2500
     },
     "ownGo": 4,
-    "ownMounted": false
+    "ownMounted": false,
+    "underFire": 1.5,
+    "settleMin": 5,
+    "marginX": 2,
+    "quickAttack": {
+     "lo": 60,
+     "hi": 100,
+     "who": "a Div attack (no figure printed: at least a Bn's)"
+    },
+    "cpenDueMin": 90,
+    "cpenDecisionH": [
+     1.5,
+     2
+    ],
+    "timeline": [
+     {
+      "apch": "A1",
+      "main": true,
+      "e1": 8,
+      "e2": 68,
+      "e3": 74,
+      "e4": 158,
+      "at": {
+       "x": -404.0142468675893,
+       "y": 921.4555305332248
+      }
+     },
+     {
+      "apch": "A2",
+      "main": false,
+      "e1": 7,
+      "e2": 67,
+      "e3": 74,
+      "e4": null,
+      "at": {
+       "x": 449.31077164779913,
+       "y": 916.6792761530417
+      }
+     },
+     {
+      "apch": "A3",
+      "main": false,
+      "e1": 13,
+      "e2": 73,
+      "e3": 80,
+      "e4": null,
+      "at": {
+       "x": -285.36974353342555,
+       "y": 1824.1593778843276
+      }
+     }
+    ]
    },
    "confirm": [
     "A coy: the ground, fields of fire and dead ground in front",

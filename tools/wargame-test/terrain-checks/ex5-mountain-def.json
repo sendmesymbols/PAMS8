@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex5-mountain-def",
  "planSha": "4707b6651603d782fecdc7835a381299283063ac5135455bac656661bbf66ed6",
- "checked": "2026-12-02T20:06:24.841Z",
+ "checked": "2026-12-05T09:06:39.006Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -346,7 +346,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Steep slope (>30°)"
+       "reason": "mostly Steep slope (>30°)",
+       "ev": {
+        "data": [
+         "A Coy: 15 points on a 5 x 3 grid over its 1.5 km x 920 m",
+         "0 % NO-GO on foot, 47 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1131.6460507964373,
+           "y": 735.0605213759354
+          },
+          {
+           "x": 403.75465223297624,
+           "y": 735.0605213759354
+          },
+          {
+           "x": 403.75465223297624,
+           "y": 1658.676114701021
+          },
+          {
+           "x": -1131.6460507964373,
+           "y": 1658.676114701021
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A Coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -376,7 +438,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "B Coy: 15 points on a 5 x 3 grid over its 1.5 km x 920 m",
+         "0 % NO-GO on foot, 60 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -760.0556911098668,
+           "y": -406.4053039592277
+          },
+          {
+           "x": 775.4096784547821,
+           "y": -406.4053039592277
+          },
+          {
+           "x": 775.4096784547821,
+           "y": 517.2152584679275
+          },
+          {
+           "x": -760.0556911098668,
+           "y": 517.2152584679275
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B Coy"
+        }
+       }
       }
      ],
      "st": "warn"
@@ -401,31 +525,161 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "D Coy less 12 Pl (Res): 15 points on a 5 x 3 grid over its 1.5 km x 920 m",
+         "0 % NO-GO on foot, 47 % SLOW-GO, 0 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -388.48057280655644,
+           "y": -1547.8640871291673
+          },
+          {
+           "x": 1146.9447955173036,
+           "y": -1547.8640871291673
+          },
+          {
+           "x": 1146.9447955173036,
+           "y": -624.1613211841467
+          },
+          {
+           "x": -388.48057280655644,
+           "y": -624.1613211841467
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D Coy less 12 Pl (Res)"
+        }
+       }
       },
       {
        "name": "Moves in time",
        "st": "fail",
        "word": "Too late",
-       "reason": "Sup 1 86 against 179 min, Sup 2 147 against 142 min, C Pen posn 220 against 175 min: too far back for the En pace: J moves it nearer; where no spot is in time, mount it, pre-position it or occupy the C Pen posn before En commits",
+       "reason": "Sup 1 86 min against the 60 min it has, Sup 2 147 min against the 60 min it has, C Pen posn 220 min against the 25 min it has: too far back for the time the En attack gives: J moves it nearer; where no spot is in time, mount it or pre-position it",
        "detail": {
-        "head": "D Coy less 12 Pl (Res): 1 of 3 in time",
+        "head": "D Coy less 12 Pl (Res): 0 of 3 in time",
         "items": [
-         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot, En leading infantry 179 min (in time)",
-         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot, En leading infantry 142 min (too late)",
-         "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot, En leading infantry 175 min (too late)"
+         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (26 min late)",
+         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot; it has 60 min, E1 contact at 95 min to E2 the En H at 155 min (87 min late)",
+         "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot; it has 25 min, E3 the break-in on Own FDL at 235 min to E4 Own forward Pls about to be overrun at 260 min (195 min late)"
         ],
-        "why": "En leading infantry come from the threat marker; En infantry pay the climb as Own troops do (MW p 81) at 3 km/h on foot (MW p 81) as far as the En FUP (1.0 km in front of the FDL), then at the En assault pace, 100 m in 2 min (IC s114 para 35 k p 684, Foxland: the fastest, in a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min, the FDL in 195 min instead of 175), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+        "why": "The En attack on A1 (main) from where the En is marked; En infantry pay the climb as Own troops do (MW p 81): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min (the En leading infantry at 3 km/h on foot (MW p 81) to the En FUP; H 60 min after contact, a Bn attack at the quickest of MIB p 89's 60-100 min; the assault 100 m in 2 min (IC s114 para 35 k p 684, the fastest: a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min: the break-in 20 min later); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; the C Pen posn is occupied only once the En has broken in (IBB p 307 para 6) and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (IBB p 310 para 11 a); manned by the En H + 90 min, the earlier end (E: the book gives the latest decision, not when it is manned): 25 min from the break-in; Own Coys move on foot at 3 km/h, and each move adds 5 min to occupy the posn (E).",
         "fix": [
-         "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+         "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
+         "Pre-position part of the reserve at the C Pen posn, or site the C Pen posn nearer the reserve",
+         "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
          "J moves the reserve nearer the main approach"
         ],
         "short": [
-         "D Coy less 12 Pl (Res) → Sup 1: 86 vs 179 min",
-         "D Coy less 12 Pl (Res) → Sup 2: 147 vs 142 min",
-         "D Coy less 12 Pl (Res) → C Pen: 220 vs 175 min"
+         "D Coy less 12 Pl (Res) → Sup 1: 86 vs 60 min",
+         "D Coy less 12 Pl (Res) → Sup 2: 147 vs 60 min",
+         "D Coy less 12 Pl (Res) → C Pen: 220 vs 25 min"
         ],
-        "whyShort": "En leading infantry (3 km/h on foot to the En FUP, then 100 m in 2 min (4 vs a prepared def)) beat Own Coys on foot at 3 km/h"
+        "whyShort": "Own Coys on foot at 3 km/h need more than the En attack gives: 60 min contact to H, 25 min break-in to Own forward Pls overrun"
+       },
+       "ev": {
+        "data": [
+         "The En attack on A1 (main): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min",
+         "On A2: E1 contact at 117 min, E2 the En H at 177 min, E3 the break-in at 239 min",
+         "On A3: E1 contact at 95 min, E2 the En H at 155 min, E3 the break-in at 202 min",
+         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min over 720 m; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (26 min late)",
+         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min over 1.4 km; it has 60 min, E1 contact at 95 min to E2 the En H at 155 min (87 min late)",
+         "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min over 2.3 km; it has 25 min, E3 the break-in on Own FDL at 235 min to E4 Own forward Pls about to be overrun at 260 min (195 min late)"
+        ],
+        "rule": [
+         {
+          "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+          "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+          "b": "D"
+         },
+         {
+          "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+          "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+          "b": "D"
+         },
+         {
+          "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+          "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+          "b": "E"
+         },
+         {
+          "t": "The En H 60 min after contact: a Bn attack, the quickest of 60-100 min",
+          "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+          "b": "D"
+         },
+         {
+          "t": "The En on foot at 3 km/h to the En FUP, then 100 m in 2 min",
+          "ref": "MW p 81; IC s114 para 35 k p 684",
+          "b": "D"
+         },
+         {
+          "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+          "ref": "PlanDoctrine moves.margin",
+          "b": "E"
+         }
+        ],
+        "assumed": [
+         "The En start where the En is marked: it moves the clock, not the time a move has",
+         "Contact is the En lead at the En FUP distance, 1.0 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+         "Own Coys on foot at 3 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+        ],
+        "verify": [
+         "Rehearse each move on the ground by day and by night and time it",
+         "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+        ],
+        "at": {
+         "pts": [
+          {
+           "x": 379.2321113553736,
+           "y": -1086.012704156657
+          },
+          {
+           "x": 362.349866718769,
+           "y": -364.619853379736
+          }
+         ],
+         "kind": "line",
+         "frame": "plan",
+         "label": "D Coy less 12 Pl (Res) → Sup 1"
+        }
        }
       }
      ],
@@ -451,7 +705,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "7 Pl (C Coy), L nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 53 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1670.6040037318858,
+           "y": 586.0221378497456
+          },
+          {
+           "x": -1488.1579760699924,
+           "y": 270.01634830022937
+          },
+          {
+           "x": -1202.0101468214816,
+           "y": 435.22387454488415
+          },
+          {
+           "x": -1384.456174483375,
+           "y": 751.2296640944003
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "7 Pl (C Coy), L nullah"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -481,7 +797,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "8 Pl (C Coy), L nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 27 % SLOW-GO, 0 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1360.8703459954897,
+           "y": -365.17448979812536
+          },
+          {
+           "x": -1178.4811402864595,
+           "y": -681.0818608382968
+          },
+          {
+           "x": -892.4138030870479,
+           "y": -515.920806699857
+          },
+          {
+           "x": -1074.803008796078,
+           "y": -200.0134356596856
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "8 Pl (C Coy), L nullah"
+        }
+       }
       }
      ],
      "st": "pass"
@@ -506,7 +884,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "67 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "67 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "9 Pl (C Coy), R nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 67 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 628.4043738257442,
+           "y": 1326.3598385857383
+          },
+          {
+           "x": 810.8073332599708,
+           "y": 1010.4286453947327
+          },
+          {
+           "x": 1096.9517905965358,
+           "y": 1175.6342248651179
+          },
+          {
+           "x": 914.5488311623092,
+           "y": 1491.5654180561235
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "9 Pl (C Coy), R nullah"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -514,9 +954,9 @@
        "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
       },
       {
-       "name": "Overlooked",
+       "name": "Dominated",
        "st": "warn",
-       "reason": "ground in front is 25 m higher"
+       "reason": "Gr 1.5 km in front is 25 m higher: the En on it looks down into the posn"
       }
      ],
      "st": "fail"
@@ -541,7 +981,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "12 Pl (D Coy), R nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 53 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 938.1065328947808,
+           "y": 375.2072247651945
+          },
+          {
+           "x": 1120.5082087501728,
+           "y": 59.27825479794589
+          },
+          {
+           "x": 1406.5721744060074,
+           "y": 224.43736237479382
+          },
+          {
+           "x": 1224.1704985506153,
+           "y": 540.3663323420424
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "12 Pl (D Coy), R nullah"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -566,7 +1068,7 @@
     {
      "name": "Frontage",
      "st": "pass",
-     "reason": "3.0 km held by 4 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion, three companies up: IBB Annex U App 6, p481 allows 6.5 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
+     "reason": "3.0 km held by 4 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion on extended frontages, two companies and three platoons up: IBB Annex U App 7 (p 482 by the contents; the page itself is unnumbered, PDF 499): Bn 6300 m, two Coys up each with three Pl localities in a row 300 m apart (platoonGapM), 800 m between the Coys (gapM), the Pl localities 500 m deep, depth 3000-4000 m; the Pl locality 600 m (App 5 p 480); larger gaps only where a Bde reserve can close them (S59 p 327). allows 6.3 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
     },
     {
      "name": "Depth",
@@ -591,7 +1093,24 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 47 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)"
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 47 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)",
+     "word": "Straight line",
+     "ev": {
+      "data": [],
+      "rule": [
+       {
+        "t": "A time on the straight line only is never a pass: the route is longer",
+        "ref": "Plan Builder rule (PlanCoverage)",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "The straight line (the route on the ground is longer and not timed here)"
+      ],
+      "verify": [
+       "Walk or drive the route and time it"
+      ]
+     }
     },
     {
      "name": "Alternates",
@@ -621,12 +1140,116 @@
     {
      "name": "Fields of fire",
      "st": "fail",
-     "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+     "ev": {
+      "data": [
+       "A Coy: about 100 m clear across its front",
+       "7 Pl (C Coy), L nullah: about 100 m clear across its front",
+       "9 Pl (C Coy), R nullah: about 0 m clear across its front",
+       "12 Pl (D Coy), R nullah: about 100 m clear across its front",
+       "Dead ground 300-1200 m out: about 78 % of the sight lines (3 bearings x 3 ranges a posn)"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       },
+       {
+        "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+        "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+        "b": "D"
+       },
+       {
+        "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+        "ref": "IBB p 279; IC s72 para 6 b p 372",
+        "b": "D"
+       },
+       {
+        "t": "More than 40 % dead ground in front warns",
+        "ref": "PlanDoctrine fit.deadGroundWarnPct",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": -1131.6460507964373,
+         "y": 1658.676114701021
+        },
+        {
+         "x": 403.75465223297624,
+         "y": 1658.676114701021
+        },
+        {
+         "x": 403.75465223297624,
+         "y": 2158.676114701021
+        },
+        {
+         "x": -1131.6460507964373,
+         "y": 2158.676114701021
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "A Coy: field of fire"
+      }
+     }
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "warn",
-     "reason": "9 Pl (C Coy), R nullah overlooked from the front"
+     "reason": "9 Pl (C Coy), R nullah dominated by Gr in front (10 m or more higher within 0.5-1.5 km): the En there looks down into it",
+     "ev": {
+      "data": [
+       "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+       "Dominated: 9 Pl (C Coy), R nullah"
+      ],
+      "src": "terrain data: 30 m elevation",
+      "rule": [
+       {
+        "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+        "ref": "PlanDoctrine fit.overlookedM",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "30 m elevation: ditches, bunds and buildings do not show"
+      ],
+      "verify": [
+       "What Gr in front looks down into the posns"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": 1347.5615330545284,
+         "y": 1741.5654180561235
+        },
+        {
+         "x": 1529.9644924887552,
+         "y": 1425.6342248651179
+        },
+        {
+         "x": 2395.9898962731936,
+         "y": 1925.634224865118
+        },
+        {
+         "x": 2213.586936838967,
+         "y": 2241.5654180561237
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "9 Pl (C Coy), R nullah: dominated from here"
+      }
+     }
     },
     {
      "name": "Dominates the approach",
@@ -652,25 +1275,93 @@
      "name": "Moves in time",
      "st": "fail",
      "word": "Too late",
-     "reason": "1 of 3 moves in time; D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min against En 142 min; D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min against En 175 min; En times from the threat marker; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
+     "reason": "0 of 3 moves in time; D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min against the 60 min it has; D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min against the 60 min it has; D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min against the 25 min it has; each ordered at an event of the En attack and done by another from where the En is marked; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
      "detail": {
-      "head": "1 of 3 in time",
+      "head": "0 of 3 in time",
       "items": [
-       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot, En leading infantry 179 min (in time)",
-       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot, En leading infantry 142 min (too late)",
-       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot, En leading infantry 175 min (too late)"
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min on foot; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (26 min late)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min on foot; it has 60 min, E1 contact at 95 min to E2 the En H at 155 min (87 min late)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min on foot; it has 25 min, E3 the break-in on Own FDL at 235 min to E4 Own forward Pls about to be overrun at 260 min (195 min late)"
       ],
-      "why": "En leading infantry come from the threat marker; En infantry pay the climb as Own troops do (MW p 81) at 3 km/h on foot (MW p 81) as far as the En FUP (1.0 km in front of the FDL), then at the En assault pace, 100 m in 2 min (IC s114 para 35 k p 684, Foxland: the fastest, in a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min, the FDL in 195 min instead of 175), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "why": "The En attack on A1 (main) from where the En is marked; En infantry pay the climb as Own troops do (MW p 81): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min (the En leading infantry at 3 km/h on foot (MW p 81) to the En FUP; H 60 min after contact, a Bn attack at the quickest of MIB p 89's 60-100 min; the assault 100 m in 2 min (IC s114 para 35 k p 684, the fastest: a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min: the break-in 20 min later); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; the C Pen posn is occupied only once the En has broken in (IBB p 307 para 6) and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (IBB p 310 para 11 a); manned by the En H + 90 min, the earlier end (E: the book gives the latest decision, not when it is manned): 25 min from the break-in; Own Coys move on foot at 3 km/h, and each move adds 5 min to occupy the posn (E).",
       "fix": [
-       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
+       "Pre-position part of the reserve at the C Pen posn, or site the C Pen posn nearer the reserve",
+       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
        "J moves the reserve nearer the main approach"
       ],
       "short": [
-       "D Coy less 12 Pl (Res) → Sup 1: 86 vs 179 min",
-       "D Coy less 12 Pl (Res) → Sup 2: 147 vs 142 min",
-       "D Coy less 12 Pl (Res) → C Pen: 220 vs 175 min"
+       "D Coy less 12 Pl (Res) → Sup 1: 86 vs 60 min",
+       "D Coy less 12 Pl (Res) → Sup 2: 147 vs 60 min",
+       "D Coy less 12 Pl (Res) → C Pen: 220 vs 25 min"
       ],
-      "whyShort": "En leading infantry (3 km/h on foot to the En FUP, then 100 m in 2 min (4 vs a prepared def)) beat Own Coys on foot at 3 km/h"
+      "whyShort": "Own Coys on foot at 3 km/h need more than the En attack gives: 60 min contact to H, 25 min break-in to Own forward Pls overrun"
+     },
+     "ev": {
+      "data": [
+       "The En attack on A1 (main): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min",
+       "On A2: E1 contact at 117 min, E2 the En H at 177 min, E3 the break-in at 239 min",
+       "On A3: E1 contact at 95 min, E2 the En H at 155 min, E3 the break-in at 202 min",
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 86 min over 720 m; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (26 min late)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 147 min over 1.4 km; it has 60 min, E1 contact at 95 min to E2 the En H at 155 min (87 min late)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): 220 min over 2.3 km; it has 25 min, E3 the break-in on Own FDL at 235 min to E4 Own forward Pls about to be overrun at 260 min (195 min late)"
+      ],
+      "rule": [
+       {
+        "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+        "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+        "b": "D"
+       },
+       {
+        "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+        "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+        "b": "D"
+       },
+       {
+        "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+        "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+        "b": "E"
+       },
+       {
+        "t": "The En H 60 min after contact: a Bn attack, the quickest of 60-100 min",
+        "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+        "b": "D"
+       },
+       {
+        "t": "The En on foot at 3 km/h to the En FUP, then 100 m in 2 min",
+        "ref": "MW p 81; IC s114 para 35 k p 684",
+        "b": "D"
+       },
+       {
+        "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+        "ref": "PlanDoctrine moves.margin",
+        "b": "E"
+       }
+      ],
+      "assumed": [
+       "The En start where the En is marked: it moves the clock, not the time a move has",
+       "Contact is the En lead at the En FUP distance, 1.0 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+       "Own Coys on foot at 3 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+      ],
+      "verify": [
+       "Rehearse each move on the ground by day and by night and time it",
+       "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": 379.2321113553736,
+         "y": -1086.012704156657
+        },
+        {
+         "x": 362.349866718769,
+         "y": -364.619853379736
+        }
+       ],
+       "kind": "line",
+       "frame": "plan",
+       "label": "D Coy less 12 Pl (Res) → Sup 1"
+      }
      }
     },
     {
@@ -691,7 +1382,7 @@
     {
      "name": "Strong points",
      "st": "warn",
-     "reason": "A Coy: its top 1202 m (370 m right of its centre) overlooked by 1310 m 600 m away from the En; B Coy: Pl SP on its top 1362 m (300 m forward of its centre), 330 m above its lowest part, nothing higher within 600 m; D Coy less 12 Pl: its top 1081 m (430 m forward of its centre) overlooked by 1172 m 300 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
+     "reason": "A Coy: its top 1202 m (370 m right of its centre) dominated by 1310 m 600 m away from the En; B Coy: Pl SP on its top 1362 m (300 m forward of its centre), 330 m above its lowest part, nothing higher within 600 m; D Coy less 12 Pl: its top 1081 m (430 m forward of its centre) dominated by 1172 m 300 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
      "detail": {
       "head": "A Coy, D Coy less 12 Pl: the SP is not on the most dominating feature",
       "why": "The strong point \"should be selected at most dominating feature difficult to reduce\" (MW s12 para 9 p 152): ground above it within small-arms reach lets the En look and fire down into it, and the other tiers cannot gain strength from it.",
@@ -752,7 +1443,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Steep slope (>30°)"
+       "reason": "mostly Steep slope (>30°)",
+       "ev": {
+        "data": [
+         "A Coy: 15 points on a 5 x 3 grid over its 1.5 km x 920 m",
+         "0 % NO-GO on foot, 47 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1131.6460507964373,
+           "y": 735.0605213759354
+          },
+          {
+           "x": 403.75465223297624,
+           "y": 735.0605213759354
+          },
+          {
+           "x": 403.75465223297624,
+           "y": 1658.676114701021
+          },
+          {
+           "x": -1131.6460507964373,
+           "y": 1658.676114701021
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A Coy"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -764,21 +1517,207 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "B Coy: 15 points on a 5 x 3 grid over its 1.5 km x 920 m",
+         "0 % NO-GO on foot, 60 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -760.0556911098668,
+           "y": -406.4053039592277
+          },
+          {
+           "x": 775.4096784547821,
+           "y": -406.4053039592277
+          },
+          {
+           "x": 775.4096784547821,
+           "y": 517.2152584679275
+          },
+          {
+           "x": -760.0556911098668,
+           "y": 517.2152584679275
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B Coy"
+        }
+       }
       }
      ],
      "ex5-mountain-def-A-pb-res-1": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "D Coy less 12 Pl (Res): 15 points on a 5 x 3 grid over its 1.5 km x 920 m",
+         "0 % NO-GO on foot, 47 % SLOW-GO, 0 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -388.48057280655644,
+           "y": -1547.8640871291673
+          },
+          {
+           "x": 1146.9447955173036,
+           "y": -1547.8640871291673
+          },
+          {
+           "x": 1146.9447955173036,
+           "y": -624.1613211841467
+          },
+          {
+           "x": -388.48057280655644,
+           "y": -624.1613211841467
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D Coy less 12 Pl (Res)"
+        }
+       }
       }
      ],
      "ex5-mountain-def-A-pb-nulL1-1": [
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "7 Pl (C Coy), L nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 53 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1670.6040037318858,
+           "y": 586.0221378497456
+          },
+          {
+           "x": -1488.1579760699924,
+           "y": 270.01634830022937
+          },
+          {
+           "x": -1202.0101468214816,
+           "y": 435.22387454488415
+          },
+          {
+           "x": -1384.456174483375,
+           "y": 751.2296640944003
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "7 Pl (C Coy), L nullah"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -790,14 +1729,138 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "8 Pl (C Coy), L nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 27 % SLOW-GO, 0 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1360.8703459954897,
+           "y": -365.17448979812536
+          },
+          {
+           "x": -1178.4811402864595,
+           "y": -681.0818608382968
+          },
+          {
+           "x": -892.4138030870479,
+           "y": -515.920806699857
+          },
+          {
+           "x": -1074.803008796078,
+           "y": -200.0134356596856
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "8 Pl (C Coy), L nullah"
+        }
+       }
       }
      ],
      "ex5-mountain-def-A-pb-nulR1-1": [
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "67 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "67 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "9 Pl (C Coy), R nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 67 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 628.4043738257442,
+           "y": 1326.3598385857383
+          },
+          {
+           "x": 810.8073332599708,
+           "y": 1010.4286453947327
+          },
+          {
+           "x": 1096.9517905965358,
+           "y": 1175.6342248651179
+          },
+          {
+           "x": 914.5488311623092,
+           "y": 1491.5654180561235
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "9 Pl (C Coy), R nullah"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -805,16 +1868,78 @@
        "reason": "about 0 m clear across its front (IBB p279: 200 m minimum; IC s72 para 6 b p 372: 270-500 m wanted)"
       },
       {
-       "name": "Overlooked",
+       "name": "Dominated",
        "st": "warn",
-       "reason": "ground in front is 25 m higher"
+       "reason": "Gr 1.5 km in front is 25 m higher: the En on it looks down into the posn"
       }
      ],
      "ex5-mountain-def-A-pb-nulR2-1": [
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "12 Pl (D Coy), R nullah: 15 points on a 5 x 3 grid over its 360 m x 330 m",
+         "0 % NO-GO on foot, 53 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 938.1065328947808,
+           "y": 375.2072247651945
+          },
+          {
+           "x": 1120.5082087501728,
+           "y": 59.27825479794589
+          },
+          {
+           "x": 1406.5721744060074,
+           "y": 224.43736237479382
+          },
+          {
+           "x": 1224.1704985506153,
+           "y": 540.3663323420424
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "12 Pl (D Coy), R nullah"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -847,12 +1972,116 @@
      {
       "name": "Fields of fire",
       "st": "fail",
-      "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+      "reason": "0 of 4 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+      "ev": {
+       "data": [
+        "A Coy: about 100 m clear across its front",
+        "7 Pl (C Coy), L nullah: about 100 m clear across its front",
+        "9 Pl (C Coy), R nullah: about 0 m clear across its front",
+        "12 Pl (D Coy), R nullah: about 100 m clear across its front",
+        "Dead ground 300-1200 m out: about 78 % of the sight lines (3 bearings x 3 ranges a posn)"
+       ],
+       "src": "terrain data: 30 m elevation and what stands on it",
+       "rule": [
+        {
+         "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+         "ref": "Plan Builder rule",
+         "b": "M"
+        },
+        {
+         "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+         "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+         "b": "D"
+        },
+        {
+         "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+         "ref": "IBB p 279; IC s72 para 6 b p 372",
+         "b": "D"
+        },
+        {
+         "t": "More than 40 % dead ground in front warns",
+         "ref": "PlanDoctrine fit.deadGroundWarnPct",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+       ],
+       "verify": [
+        "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": -1131.6460507964373,
+          "y": 1658.676114701021
+         },
+         {
+          "x": 403.75465223297624,
+          "y": 1658.676114701021
+         },
+         {
+          "x": 403.75465223297624,
+          "y": 2158.676114701021
+         },
+         {
+          "x": -1131.6460507964373,
+          "y": 2158.676114701021
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "A Coy: field of fire"
+       }
+      }
      },
      {
-      "name": "Exposure",
+      "name": "Dominating Gr",
       "st": "warn",
-      "reason": "9 Pl (C Coy), R nullah overlooked from the front"
+      "reason": "9 Pl (C Coy), R nullah dominated by Gr in front (10 m or more higher within 0.5-1.5 km): the En there looks down into it",
+      "ev": {
+       "data": [
+        "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+        "Dominated: 9 Pl (C Coy), R nullah"
+       ],
+       "src": "terrain data: 30 m elevation",
+       "rule": [
+        {
+         "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+         "ref": "PlanDoctrine fit.overlookedM",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "30 m elevation: ditches, bunds and buildings do not show"
+       ],
+       "verify": [
+        "What Gr in front looks down into the posns"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": 1347.5615330545284,
+          "y": 1741.5654180561235
+         },
+         {
+          "x": 1529.9644924887552,
+          "y": 1425.6342248651179
+         },
+         {
+          "x": 2395.9898962731936,
+          "y": 1925.634224865118
+         },
+         {
+          "x": 2213.586936838967,
+          "y": 2241.5654180561237
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "9 Pl (C Coy), R nullah: dominated from here"
+       }
+      }
      },
      {
       "name": "Dominates the approach",
@@ -1360,7 +2589,7 @@
       "full": true
      }
     ],
-    "score": 68,
+    "score": 63,
     "fails": 5,
     "warns": 8,
     "pending": false,
@@ -1375,7 +2604,9 @@
     "enFup": {
      "x": -1176.1978646781974,
      "y": 2724.2932468814242
-    }
+    },
+    "unchecked": 1,
+    "screens": 0
    },
    "whatIf": {
     "triggers": [
@@ -1406,9 +2637,20 @@
       },
       "min": 86,
       "enemyMin": 179,
-      "st": "pass",
-      "reason": "86 min against the enemy's 179 min",
-      "coveredBy": "A Coy, 9 Pl (C Coy), R nullah meanwhile"
+      "st": "fail",
+      "reason": "86 min; it has only 60 min (ordered at E1 contact on A2 at 117 min, done by E2 the En H on A2 at 177 min): 26 min late; order it before E1 or make it shorter",
+      "coveredBy": "A Coy, 9 Pl (C Coy), R nullah meanwhile",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A2",
+       "min": 117
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A2",
+       "min": 177
+      },
+      "windowMin": 60
      },
      {
       "id": "sup-A3",
@@ -1438,8 +2680,19 @@
       "min": 147,
       "enemyMin": 142,
       "st": "fail",
-      "reason": "147 min, but the En leading infantry are there in 142 min: the move must start before En does",
-      "coveredBy": "9 Pl (C Coy), R nullah, 12 Pl (D Coy), R nullah meanwhile"
+      "reason": "147 min; it has only 60 min (ordered at E1 contact on A3 at 95 min, done by E2 the En H on A3 at 155 min): 87 min late; order it before E1 or make it shorter",
+      "coveredBy": "9 Pl (C Coy), R nullah, 12 Pl (D Coy), R nullah meanwhile",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A3",
+       "min": 95
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A3",
+       "min": 155
+      },
+      "windowMin": 60
      },
      {
       "id": "cpen-main",
@@ -1469,8 +2722,19 @@
       "min": 220,
       "enemyMin": 175,
       "st": "fail",
-      "reason": "220 min, but the En leading infantry are there in 175 min: the move must start before En does; over the 30 min a Coy C-attk wants (IBB)",
-      "coveredBy": "A Coy hold the shoulders"
+      "reason": "220 min; it has only 25 min (ordered at E3 the break-in on Own FDL on A1 at 235 min, done by E4 Own forward Pls about to be overrun on A1 at 260 min): 195 min late; order it before E3 or make it shorter",
+      "coveredBy": "A Coy hold the shoulders",
+      "orderedAt": {
+       "ev": "E3",
+       "apch": "A1",
+       "min": 235
+      },
+      "dueBy": {
+       "ev": "E4",
+       "apch": "A1",
+       "min": 260
+      },
+      "windowMin": 25
      }
     ],
     "sups": [
@@ -1520,7 +2784,58 @@
     },
     "ownGo": 3,
     "ownMounted": false,
-    "enemyToFdlPreparedMin": 195
+    "underFire": 1.5,
+    "settleMin": 5,
+    "marginX": 2,
+    "quickAttack": {
+     "lo": 60,
+     "hi": 100,
+     "who": "a Bn attack"
+    },
+    "cpenDueMin": 90,
+    "cpenDecisionH": [
+     1.5,
+     2
+    ],
+    "enemyToFdlPreparedMin": 195,
+    "timeline": [
+     {
+      "apch": "A1",
+      "main": true,
+      "e1": 110,
+      "e2": 170,
+      "e3": 235,
+      "e4": 260,
+      "at": {
+       "x": -788.0313509482392,
+       "y": 1770.342922517063
+      }
+     },
+     {
+      "apch": "A2",
+      "main": false,
+      "e1": 117,
+      "e2": 177,
+      "e3": 239,
+      "e4": null,
+      "at": {
+       "x": 426.2939608456106,
+       "y": 2266.474395268084
+      }
+     },
+     {
+      "apch": "A3",
+      "main": false,
+      "e1": 95,
+      "e2": 155,
+      "e3": 202,
+      "e4": null,
+      "at": {
+       "x": 1899.064961841255,
+       "y": 1613.512630021845
+      }
+     }
+    ]
    },
    "confirm": [
     "D Coy less 12 Pl (Res): walk (or drive) the routes to the counter-attack and C Pen posns and time them",
@@ -2649,7 +3964,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "A Coy, L spur: 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 53 % SLOW-GO, 7 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1600.7181181317442,
+           "y": -370.602285451676
+          },
+          {
+           "x": -277.8888212544007,
+           "y": 393.1335651923825
+          },
+          {
+           "x": -814.3556989684569,
+           "y": 1322.3214539709666
+          },
+          {
+           "x": -2137.1849958458,
+           "y": 558.5856033269081
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A Coy, L spur"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2679,7 +4056,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "B Coy, R spur: 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 20 % SLOW-GO, 13 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 584.439078457588,
+           "y": 658.750438882334
+          },
+          {
+           "x": 1906.8570771635157,
+           "y": 1422.2488264164085
+          },
+          {
+           "x": 1370.420916010846,
+           "y": 2351.3835125500377
+          },
+          {
+           "x": 48.002917304918185,
+           "y": 1587.8851250159632
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B Coy, R spur"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2709,7 +4148,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "73 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "73 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "C Coy, L spur (2nd line): 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 73 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1085.6119229341537,
+           "y": -1454.888162414751
+          },
+          {
+           "x": 237.1620980464989,
+           "y": -691.1842253245266
+          },
+          {
+           "x": -299.3118691532571,
+           "y": 238.01594280348905
+          },
+          {
+           "x": -1622.0858901339095,
+           "y": -525.6879942867354
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C Coy, L spur (2nd line)"
+        }
+       }
       }
      ],
      "st": "warn"
@@ -2734,28 +4235,164 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "D Coy less 12 Pl (Res): 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 60 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 521.909392758472,
+           "y": -2024.5426018867424
+          },
+          {
+           "x": 1844.5012909836753,
+           "y": -1260.9438134184024
+          },
+          {
+           "x": 1308.0119568344905,
+           "y": -331.7170289532191
+          },
+          {
+           "x": -14.579941390712577,
+           "y": -1095.3158174215591
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D Coy less 12 Pl (Res)"
+        }
+       }
       },
       {
        "name": "Moves in time",
-       "st": "unchecked",
-       "reason": "Sup 1 65 against 179 min, Sup 2 91 against 254 min, C Pen posn - against - min",
+       "st": "fail",
+       "word": "Too late",
+       "reason": "Sup 1 65 min against the 60 min it has, Sup 2 91 min against the 60 min it has, C Pen posn - min against the - min it has: too far back for the time the En attack gives: J moves it nearer; where no spot is in time, mount it or pre-position it",
        "detail": {
-        "head": "D Coy less 12 Pl (Res): 2 of 3 in time",
+        "head": "D Coy less 12 Pl (Res): 0 of 3 in time",
         "items": [
-         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot, En leading infantry 179 min (in time)",
-         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot, En leading infantry 254 min (in time)",
+         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (5 min late)",
+         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot; it has 60 min, E1 contact at 208 min to E2 the En H at 268 min (31 min late)",
          "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed, En leading infantry - min (not timed)"
         ],
+        "why": "The En attack on A1 (main) from where the En is marked; En infantry pay the climb as Own troops do (MW p 81): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min (the En leading infantry at 3 km/h on foot (MW p 81) to the En FUP; H 60 min after contact, a Bn attack at the quickest of MIB p 89's 60-100 min; the assault 100 m in 2 min (IC s114 para 35 k p 684, the fastest: a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min: the break-in 20 min later); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; Own Coys move on foot at 3 km/h, and each move adds 5 min to occupy the posn (E).",
+        "fix": [
+         "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
+         "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+         "J moves the reserve nearer the main approach"
+        ],
         "short": [
-         "D Coy less 12 Pl (Res) → Sup 1: 65 vs 179 min",
-         "D Coy less 12 Pl (Res) → Sup 2: 91 vs 254 min",
+         "D Coy less 12 Pl (Res) → Sup 1: 65 vs 60 min",
+         "D Coy less 12 Pl (Res) → Sup 2: 91 vs 60 min",
          "D Coy less 12 Pl (Res) → C Pen: not timed"
-        ]
+        ],
+        "whyShort": "Own Coys on foot at 3 km/h need more than the En attack gives: 60 min contact to H"
+       },
+       "ev": {
+        "data": [
+         "The En attack on A1 (main): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min",
+         "On A2: E1 contact at 117 min, E2 the En H at 177 min, E3 the break-in at 239 min",
+         "On A3: E1 contact at 208 min, E2 the En H at 268 min, E3 the break-in at 314 min",
+         "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min over 1.0 km; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (5 min late)",
+         "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min over 1.8 km round NO-GO; it has 60 min, E1 contact at 208 min to E2 the En H at 268 min (31 min late)",
+         "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed; En - min (not timed)"
+        ],
+        "rule": [
+         {
+          "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+          "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+          "b": "D"
+         },
+         {
+          "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+          "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+          "b": "D"
+         },
+         {
+          "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+          "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+          "b": "E"
+         },
+         {
+          "t": "The En H 60 min after contact: a Bn attack, the quickest of 60-100 min",
+          "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+          "b": "D"
+         },
+         {
+          "t": "The En on foot at 3 km/h to the En FUP, then 100 m in 2 min",
+          "ref": "MW p 81; IC s114 para 35 k p 684",
+          "b": "D"
+         },
+         {
+          "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+          "ref": "PlanDoctrine moves.margin",
+          "b": "E"
+         }
+        ],
+        "assumed": [
+         "The En start where the En is marked: it moves the clock, not the time a move has",
+         "Contact is the En lead at the En FUP distance, 1.0 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+         "Own Coys on foot at 3 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+        ],
+        "verify": [
+         "Rehearse each move on the ground by day and by night and time it",
+         "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+        ],
+        "at": {
+         "pts": [
+          {
+           "x": 914.9606747964813,
+           "y": -1178.1298154199808
+          },
+          {
+           "x": 453.77982077155843,
+           "y": -2075.5425339044286
+          }
+         ],
+         "kind": "line",
+         "frame": "plan",
+         "label": "D Coy less 12 Pl (Res) → Sup 1"
+        }
        }
       }
      ],
-     "st": "warn"
+     "st": "fail"
     },
     {
      "role": "ex5-mountain-def-B-pb-bed-1",
@@ -2777,7 +4414,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "12 Pl (D Coy), valley bed: 15 points on a 5 x 3 grid over its 380 m x 350 m",
+         "0 % NO-GO on foot, 27 % SLOW-GO, 0 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -158.23645579969573,
+           "y": 589.6369172935158
+          },
+          {
+           "x": 31.941688404155258,
+           "y": 260.2387090432853
+          },
+          {
+           "x": 338.9484634743852,
+           "y": 437.4891532731215
+          },
+          {
+           "x": 148.7703192705342,
+           "y": 766.887361523352
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "12 Pl (D Coy), valley bed"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -2802,7 +4501,7 @@
     {
      "name": "Frontage",
      "st": "pass",
-     "reason": "3.7 km held by 3 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion, three companies up: IBB Annex U App 6, p481 allows 6.5 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
+     "reason": "3.7 km held by 3 forward posns; mountain frontages are generally large (MW p 148, p 150): Battalion on extended frontages, two companies and three platoons up: IBB Annex U App 7 (p 482 by the contents; the page itself is unnumbered, PDF 499): Bn 6300 m, two Coys up each with three Pl localities in a row 300 m apart (platoonGapM), 800 m between the Coys (gapM), the Pl localities 500 m deep, depth 3000-4000 m; the Pl locality 600 m (App 5 p 480); larger gaps only where a Bde reserve can close them (S59 p 327). allows 6.3 km; the Coys are not extended, the gaps grow (IBB S59 p 326)"
     },
     {
      "name": "Depth",
@@ -2827,7 +4526,24 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 50 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)"
+     "reason": "D Coy less 12 Pl (Res) to behind the farthest forward posn in 50 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); mountains: reserves are normally split for the vast frontages (MW p 148); from Bn level upward not from one central place, and reinforcing from quieter localities may beat a counter-attack (MW pp 165, 169); kept as far forward as possible (OOW1 p 72)",
+     "word": "Straight line",
+     "ev": {
+      "data": [],
+      "rule": [
+       {
+        "t": "A time on the straight line only is never a pass: the route is longer",
+        "ref": "Plan Builder rule (PlanCoverage)",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "The straight line (the route on the ground is longer and not timed here)"
+      ],
+      "verify": [
+       "Walk or drive the route and time it"
+      ]
+     }
     },
     {
      "name": "Alternates",
@@ -2857,12 +4573,92 @@
     {
      "name": "Fields of fire",
      "st": "fail",
-     "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+     "ev": {
+      "data": [
+       "A Coy, L spur: about 100 m clear across its front",
+       "B Coy, R spur: about 0 m clear across its front",
+       "12 Pl (D Coy), valley bed: about 100 m clear across its front",
+       "Dead ground 300-1200 m out: about 78 % of the sight lines (3 bearings x 3 ranges a posn)"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       },
+       {
+        "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+        "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+        "b": "D"
+       },
+       {
+        "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+        "ref": "IBB p 279; IC s72 para 6 b p 372",
+        "b": "D"
+       },
+       {
+        "t": "More than 40 % dead ground in front warns",
+        "ref": "PlanDoctrine fit.deadGroundWarnPct",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": -2137.1849958458,
+         "y": 558.5856033269081
+        },
+        {
+         "x": -814.3556989684569,
+         "y": 1322.3214539709666
+        },
+        {
+         "x": -1064.355698968457,
+         "y": 1755.3341558631857
+        },
+        {
+         "x": -2387.1849958458006,
+         "y": 991.5983052191273
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "A Coy, L spur: field of fire"
+      }
+     }
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)",
+     "ev": {
+      "data": [
+       "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+       "None dominated"
+      ],
+      "src": "terrain data: 30 m elevation",
+      "rule": [
+       {
+        "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+        "ref": "PlanDoctrine fit.overlookedM",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "30 m elevation: ditches, bunds and buildings do not show"
+      ],
+      "verify": [
+       "What Gr in front looks down into the posns"
+      ]
+     }
     },
     {
      "name": "Dominates the approach",
@@ -2886,20 +4682,94 @@
     },
     {
      "name": "Moves in time",
-     "st": "unchecked",
-     "reason": "2 of 3 moves in time; En times from the threat marker; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
+     "st": "fail",
+     "word": "Too late",
+     "reason": "0 of 3 moves in time; D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min against the 60 min it has; D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min against the 60 min it has; each ordered at an event of the En attack and done by another from where the En is marked; En infantry pay the climb as Own troops do (MW p 81) (trigger table)",
      "detail": {
-      "head": "2 of 3 in time",
+      "head": "0 of 3 in time",
       "items": [
-       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot, En leading infantry 179 min (in time)",
-       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot, En leading infantry 254 min (in time)",
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min on foot; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (5 min late)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min on foot; it has 60 min, E1 contact at 208 min to E2 the En H at 268 min (31 min late)",
        "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed, En leading infantry - min (not timed)"
       ],
+      "why": "The En attack on A1 (main) from where the En is marked; En infantry pay the climb as Own troops do (MW p 81): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min (the En leading infantry at 3 km/h on foot (MW p 81) to the En FUP; H 60 min after contact, a Bn attack at the quickest of MIB p 89's 60-100 min; the assault 100 m in 2 min (IC s114 para 35 k p 684, the fastest: a day attack over favourable ground against a hastily prepared defence, taken safety first; against well-prepared defences no faster than 100 m in 4 min: the break-in 20 min later); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; Own Coys move on foot at 3 km/h, and each move adds 5 min to occupy the posn (E).",
+      "fix": [
+       "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
+       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
+       "J moves the reserve nearer the main approach"
+      ],
       "short": [
-       "D Coy less 12 Pl (Res) → Sup 1: 65 vs 179 min",
-       "D Coy less 12 Pl (Res) → Sup 2: 91 vs 254 min",
+       "D Coy less 12 Pl (Res) → Sup 1: 65 vs 60 min",
+       "D Coy less 12 Pl (Res) → Sup 2: 91 vs 60 min",
        "D Coy less 12 Pl (Res) → C Pen: not timed"
-      ]
+      ],
+      "whyShort": "Own Coys on foot at 3 km/h need more than the En attack gives: 60 min contact to H"
+     },
+     "ev": {
+      "data": [
+       "The En attack on A1 (main): E1 contact at the En FUP (1.0 km in front of Own FDL) at 110 min, E2 the En H at 170 min, E3 the break-in on Own FDL at 235 min, E4 Own forward Pls about to be overrun at 260 min",
+       "On A2: E1 contact at 117 min, E2 the En H at 177 min, E3 the break-in at 239 min",
+       "On A3: E1 contact at 208 min, E2 the En H at 268 min, E3 the break-in at 314 min",
+       "D Coy less 12 Pl (Res) to Sup 1, enemy on A2 (secondary): 65 min over 1.0 km; it has 60 min, E1 contact at 117 min to E2 the En H at 177 min (5 min late)",
+       "D Coy less 12 Pl (Res) to Sup 2, enemy on A3 (secondary): 91 min over 1.8 km round NO-GO; it has 60 min, E1 contact at 208 min to E2 the En H at 268 min (31 min late)",
+       "D Coy less 12 Pl (Res) to the C Pen posn, penetration on A1 (main): not timed; En - min (not timed)"
+      ],
+      "rule": [
+       {
+        "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+        "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+        "b": "D"
+       },
+       {
+        "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+        "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+        "b": "D"
+       },
+       {
+        "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+        "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+        "b": "E"
+       },
+       {
+        "t": "The En H 60 min after contact: a Bn attack, the quickest of 60-100 min",
+        "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+        "b": "D"
+       },
+       {
+        "t": "The En on foot at 3 km/h to the En FUP, then 100 m in 2 min",
+        "ref": "MW p 81; IC s114 para 35 k p 684",
+        "b": "D"
+       },
+       {
+        "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+        "ref": "PlanDoctrine moves.margin",
+        "b": "E"
+       }
+      ],
+      "assumed": [
+       "The En start where the En is marked: it moves the clock, not the time a move has",
+       "Contact is the En lead at the En FUP distance, 1.0 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+       "Own Coys on foot at 3 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+      ],
+      "verify": [
+       "Rehearse each move on the ground by day and by night and time it",
+       "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": 914.9606747964813,
+         "y": -1178.1298154199808
+        },
+        {
+         "x": 453.77982077155843,
+         "y": -2075.5425339044286
+        }
+       ],
+       "kind": "line",
+       "frame": "plan",
+       "label": "D Coy less 12 Pl (Res) → Sup 1"
+      }
      }
     },
     {
@@ -2930,7 +4800,7 @@
     {
      "name": "Strong points",
      "st": "warn",
-     "reason": "A Coy, L spur: its top 1184 m (280 m rear of its centre) overlooked by 1280 m 600 m away from the En; B Coy, R spur: its top 1098 m (760 m rear left of its centre) overlooked by 1238 m 600 m away from the En; C Coy, L spur: its top 1268 m (650 m forward right of its centre) overlooked by 1345 m 600 m toward the En; D Coy less 12 Pl: its top 1092 m (390 m forward of its centre) overlooked by 1208 m 600 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
+     "reason": "A Coy, L spur: its top 1184 m (280 m rear of its centre) dominated by 1280 m 600 m away from the En; B Coy, R spur: its top 1098 m (760 m rear left of its centre) dominated by 1238 m 600 m away from the En; C Coy, L spur: its top 1268 m (650 m forward right of its centre) dominated by 1345 m 600 m toward the En; D Coy less 12 Pl: its top 1092 m (390 m forward of its centre) dominated by 1208 m 600 m toward the En (read from the 30 m elevation: higher ground 10 m or more above the top, outside the own posns, within 600 m, E): each Coy posn with at least a Pl strong point on its most dominating feature, difficult to reduce, 30 days' staying power, the rallying point and the pivot for counter-attack by the reserves; one third of its force always in it (MW s12 para 9 p 152; s13 p 176); posns held in tiers from the foothills or valleys to the ridge line, the final battle on the ridge; night posns in the valleys, day posns on the heights (para 8 p 152)",
      "detail": {
       "head": "A Coy, L spur, B Coy, R spur, C Coy, L spur, D Coy less 12 Pl: the SP is not on the most dominating feature",
       "why": "The strong point \"should be selected at most dominating feature difficult to reduce\" (MW s12 para 9 p 152): ground above it within small-arms reach lets the En look and fire down into it, and the other tiers cannot gain strength from it.",
@@ -2988,7 +4858,69 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "53 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "A Coy, L spur: 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 53 % SLOW-GO, 7 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1600.7181181317442,
+           "y": -370.602285451676
+          },
+          {
+           "x": -277.8888212544007,
+           "y": 393.1335651923825
+          },
+          {
+           "x": -814.3556989684569,
+           "y": 1322.3214539709666
+          },
+          {
+           "x": -2137.1849958458,
+           "y": 558.5856033269081
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "A Coy, L spur"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -3000,7 +4932,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "B Coy, R spur: 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 20 % SLOW-GO, 13 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 584.439078457588,
+           "y": 658.750438882334
+          },
+          {
+           "x": 1906.8570771635157,
+           "y": 1422.2488264164085
+          },
+          {
+           "x": 1370.420916010846,
+           "y": 2351.3835125500377
+          },
+          {
+           "x": 48.002917304918185,
+           "y": 1587.8851250159632
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "B Coy, R spur"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -3012,21 +5006,207 @@
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "73 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "73 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "C Coy, L spur (2nd line): 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 73 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1085.6119229341537,
+           "y": -1454.888162414751
+          },
+          {
+           "x": 237.1620980464989,
+           "y": -691.1842253245266
+          },
+          {
+           "x": -299.3118691532571,
+           "y": 238.01594280348905
+          },
+          {
+           "x": -1622.0858901339095,
+           "y": -525.6879942867354
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "C Coy, L spur (2nd line)"
+        }
+       }
       }
      ],
      "ex5-mountain-def-B-pb-res-1": [
       {
        "name": "Ground",
        "st": "warn",
-       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))"
+       "reason": "60 % SLOW-GO on foot (Steep slope (>30°))",
+       "ev": {
+        "data": [
+         "D Coy less 12 Pl (Res): 15 points on a 5 x 3 grid over its 1.5 km x 1.1 km",
+         "0 % NO-GO on foot, 60 % SLOW-GO, 0 % built-up",
+         "Mostly Steep slope (>30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": 521.909392758472,
+           "y": -2024.5426018867424
+          },
+          {
+           "x": 1844.5012909836753,
+           "y": -1260.9438134184024
+          },
+          {
+           "x": 1308.0119568344905,
+           "y": -331.7170289532191
+          },
+          {
+           "x": -14.579941390712577,
+           "y": -1095.3158174215591
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "D Coy less 12 Pl (Res)"
+        }
+       }
       }
      ],
      "ex5-mountain-def-B-pb-bed-1": [
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Moderate slope (15–30°)"
+       "reason": "mostly Moderate slope (15–30°)",
+       "ev": {
+        "data": [
+         "12 Pl (D Coy), valley bed: 15 points on a 5 x 3 grid over its 380 m x 350 m",
+         "0 % NO-GO on foot, 27 % SLOW-GO, 0 % built-up",
+         "Mostly Moderate slope (15–30°)"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -158.23645579969573,
+           "y": 589.6369172935158
+          },
+          {
+           "x": 31.941688404155258,
+           "y": 260.2387090432853
+          },
+          {
+           "x": 338.9484634743852,
+           "y": 437.4891532731215
+          },
+          {
+           "x": 148.7703192705342,
+           "y": 766.887361523352
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "12 Pl (D Coy), valley bed"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -3059,12 +5239,92 @@
      {
       "name": "Fields of fire",
       "st": "fail",
-      "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+      "reason": "0 of 3 forward posns clear 270 m or more; about 78 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+      "ev": {
+       "data": [
+        "A Coy, L spur: about 100 m clear across its front",
+        "B Coy, R spur: about 0 m clear across its front",
+        "12 Pl (D Coy), valley bed: about 100 m clear across its front",
+        "Dead ground 300-1200 m out: about 78 % of the sight lines (3 bearings x 3 ranges a posn)"
+       ],
+       "src": "terrain data: 30 m elevation and what stands on it",
+       "rule": [
+        {
+         "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+         "ref": "Plan Builder rule",
+         "b": "M"
+        },
+        {
+         "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+         "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+         "b": "D"
+        },
+        {
+         "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+         "ref": "IBB p 279; IC s72 para 6 b p 372",
+         "b": "D"
+        },
+        {
+         "t": "More than 40 % dead ground in front warns",
+         "ref": "PlanDoctrine fit.deadGroundWarnPct",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+       ],
+       "verify": [
+        "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": -2137.1849958458,
+          "y": 558.5856033269081
+         },
+         {
+          "x": -814.3556989684569,
+          "y": 1322.3214539709666
+         },
+         {
+          "x": -1064.355698968457,
+          "y": 1755.3341558631857
+         },
+         {
+          "x": -2387.1849958458006,
+          "y": 991.5983052191273
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "A Coy, L spur: field of fire"
+       }
+      }
      },
      {
-      "name": "Exposure",
+      "name": "Dominating Gr",
       "st": "pass",
-      "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+      "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)",
+      "ev": {
+       "data": [
+        "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+        "None dominated"
+       ],
+       "src": "terrain data: 30 m elevation",
+       "rule": [
+        {
+         "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+         "ref": "PlanDoctrine fit.overlookedM",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "30 m elevation: ditches, bunds and buildings do not show"
+       ],
+       "verify": [
+        "What Gr in front looks down into the posns"
+       ]
+      }
      },
      {
       "name": "Dominates the approach",
@@ -3571,7 +5831,7 @@
       "full": true
      }
     ],
-    "score": 73,
+    "score": 68,
     "fails": 4,
     "warns": 6,
     "pending": false,
@@ -3586,7 +5846,9 @@
     "enFup": {
      "x": -1395.8835313060513,
      "y": 3104.6597543576804
-    }
+    },
+    "unchecked": 1,
+    "screens": 0
    },
    "whatIf": {
     "triggers": [
@@ -3617,9 +5879,20 @@
       },
       "min": 65,
       "enemyMin": 179,
-      "st": "pass",
-      "reason": "65 min against the enemy's 179 min",
-      "coveredBy": "B Coy, R spur meanwhile"
+      "st": "fail",
+      "reason": "65 min; it has only 60 min (ordered at E1 contact on A2 at 117 min, done by E2 the En H on A2 at 177 min): 5 min late; order it before E1 or make it shorter",
+      "coveredBy": "B Coy, R spur meanwhile",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A2",
+       "min": 117
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A2",
+       "min": 177
+      },
+      "windowMin": 60
      },
      {
       "id": "sup-A3",
@@ -3824,9 +6097,20 @@
       },
       "min": 91,
       "enemyMin": 254,
-      "st": "pass",
-      "reason": "91 min against the enemy's 254 min",
-      "coveredBy": "B Coy, R spur meanwhile"
+      "st": "fail",
+      "reason": "91 min; it has only 60 min (ordered at E1 contact on A3 at 208 min, done by E2 the En H on A3 at 268 min): 31 min late; order it before E1 or make it shorter",
+      "coveredBy": "B Coy, R spur meanwhile",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A3",
+       "min": 208
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A3",
+       "min": 268
+      },
+      "windowMin": 60
      },
      {
       "id": "cpen-main",
@@ -3886,7 +6170,58 @@
     },
     "ownGo": 3,
     "ownMounted": false,
-    "enemyToFdlPreparedMin": 195
+    "underFire": 1.5,
+    "settleMin": 5,
+    "marginX": 2,
+    "quickAttack": {
+     "lo": 60,
+     "hi": 100,
+     "who": "a Bn attack"
+    },
+    "cpenDueMin": 90,
+    "cpenDecisionH": [
+     1.5,
+     2
+    ],
+    "enemyToFdlPreparedMin": 195,
+    "timeline": [
+     {
+      "apch": "A1",
+      "main": true,
+      "e1": 110,
+      "e2": 170,
+      "e3": 235,
+      "e4": 260,
+      "at": {
+       "x": -606.7258818097235,
+       "y": 1512.1044651245468
+      }
+     },
+     {
+      "apch": "A2",
+      "main": false,
+      "e1": 117,
+      "e2": 177,
+      "e3": 239,
+      "e4": null,
+      "at": {
+       "x": 533.8586126724217,
+       "y": 2159.9225884950724
+      }
+     },
+     {
+      "apch": "A3",
+      "main": false,
+      "e1": 208,
+      "e2": 268,
+      "e3": 314,
+      "e4": null,
+      "at": {
+       "x": 2178.630748353736,
+       "y": 39.82141656851883
+      }
+     }
+    ]
    },
    "confirm": [
     "D Coy less 12 Pl (Res): walk (or drive) the routes to the counter-attack and C Pen posns and time them",

@@ -608,7 +608,7 @@ function readCrossing(c: Ctx): Read {
       docRule(doc, 'crossing.observe.maxM', `Ground out to ${fmtM(maxM)} from the far bank is looked at`),
       { t: 'A place seen with a chance of 50 % or more counts as seeing; any outside the bridgehead warns', ref: 'Plan Builder rule', b: 'M' },
     ],
-    assumed: ['Sight is a chance on 30 m elevation and what stands on it, not a surveyed line of sight'],
+    assumed: ['Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight'],
     verify: ['From the home bank: what on the far side looks down on the crossing places'],
   };
   if (pendingSight) rows.push({ name: 'Observed fire', st: 'unchecked', reason: 'the ground on the far side is still loading' });

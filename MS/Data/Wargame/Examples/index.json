@@ -12,7 +12,7 @@
    "courses": 2,
    "about": "Std Inf Bn with a Tk Sqn astride the Phillora road: two up two back (IBB Annex U App 6) against three up. An Armd Regt and a MIB come from the east, an Inf Bn feints from the north-east.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex1-bn-def-plains.terrain.json"
@@ -35,7 +35,7 @@
    "courses": 2,
    "about": "Bn on the home bank of a canal: three Coys up on the bank (IBB Annex V / App 8) against the canal layout with depth. An Inf Bn crosses in the gap, an Armd Regt waits for the bridgehead.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex3-canal-def.terrain.json"
@@ -49,7 +49,7 @@
    "courses": 2,
    "about": "Bn delay on the desert axis (MIB s28, OoW Vol III): successive against alternate delay positions, 12 h to win in front of an IAB.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex4-desert-delay.terrain.json"
@@ -63,7 +63,7 @@
    "courses": 2,
    "about": "Mtn Bn defence (MW s12): on the ridge against astride the valley. An Inf Bn comes up the valley and over the spur, a Ghatak Pl infiltrates.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex5-mountain-def.terrain.json"
@@ -77,7 +77,7 @@
    "courses": 1,
    "about": "Your Bn Def template: four Battle Posns facing an En Bn attack drawn with its FUP, SL, phase lines and Sp Attk arrows.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex6-own-bn-def.terrain.json"
@@ -100,7 +100,7 @@
    "courses": 1,
    "about": "Your Bde Def template (eight Battle Posns, C Pen posns, reserve, guns, boundaries) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind. Your template file is not changed.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex8-own-bde-def.terrain.json"
@@ -123,7 +123,7 @@
    "courses": 1,
    "about": "12 Bde on the ditch cum bund (posns, minefields, arcs of fire, guns, reserve) facing an En Inf Div added for the wargame: two Inf Bdes up, the main effort on the left (a judgement), an Armd Regt behind.",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex10-own-12-bde-def.terrain.json"
@@ -137,7 +137,7 @@
    "courses": 1,
    "about": "Your Div Def template (Bdes on the DCB, strong points, minefields, arcs of fire, reserves, guns, Div Adm Area, lines of denial) facing an En Corps added for the wargame: two Inf Divs up, an IAB and an Armd Div behind. Needs the service's max_area_km2 at 10000 or more (the area is about 6,000 km2).",
    "terrain": {
-    "checked": "2026-12-02",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex11-own-div-def.terrain.json"
@@ -151,7 +151,7 @@
    "courses": 1,
    "about": "Std Inf Bn breaks contact by night (OoW Vol III; IBB s75 pp 379-380): forward Coys at the time of denial, depth and reserve before them, rear parties and the covering troops last, back through an Int Posn to the new main posn about 25 km behind. An Inf Bn is in contact, an Armd Regt behind it.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex12-bn-wdr-night.terrain.json"
@@ -165,7 +165,7 @@
    "courses": 2,
    "about": "Inf Bde withdraws by night 60 km to a new posn (OoW Vol III Annex P): two intermediate posns as the annex draws them, against one (GSP-1947 s30 para 15 p 145: fewer to save infantry). An Inf Div is in contact, an Armd Regt behind it.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex13-bde-wdr-night.terrain.json"
@@ -179,7 +179,7 @@
    "courses": 1,
    "about": "Bn withdraws by day in contact (MIB s27 para 16 p 223; OoW Vol III s8 pp 40-43): the forward Coys back through the depth to fresh posns, then on through the Int Posn, each posn held until the En is within its reach. An Inf Bn is in contact, a Mech Inf Bn behind it. The delay gained is tested against 4 h.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex14-bn-wdr-day.terrain.json"
@@ -194,7 +194,7 @@
    "courses": 1,
    "about": "Std Inf Bn crosses the Upper Bari Doab Canal by M2 assault boats (IBB S46-47, Annex Q; IC s70-71): A and B Coys at H onto the bund, C Coy in the second wave on to the depth Obj, the rafts and the bridge once the bund is taken. An En Coy holds the far bund with a Coy behind it; an AFV Sqn counter-attacks.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex15-bn-crossing.terrain.json"
@@ -209,7 +209,7 @@
    "courses": 2,
    "about": "Inf Bde crosses the Upper Bari Doab Canal (IBB S46 paras 19-23 pp 238-239): two Bns up with the third through to the depth Obj, against four Bns in two phases; the En minefield in front of the canal (IBB S47 para 6 p 243) is breached for the vehicle lanes. An En Bn holds the far bank, an Armd Regt counter-attacks from the Bde reserve.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex16-bde-crossing.terrain.json"
@@ -223,7 +223,7 @@
    "courses": 1,
    "about": "An Armd Bde leads an Armd Div's advance to contact as OoW Vol II Fig 2 draws it, laid on the ground as the Intelligent Deployment tab lays it (the axis routed for tracks over a Cl 60 bridge): the C Tps 6 km ahead, the Adv Gd (Van Gd and Main Gd), the Main Body behind, the flank guards out (not timed). An En Coy holds a posn beyond a canal about 10 km ahead, covering its bridge (of unrecorded class); an En Armd Regt moves up from beyond to meet the advance.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex17-armd-bde-advance.terrain.json"
@@ -237,7 +237,7 @@
    "courses": 1,
    "about": "A Std Inf Bn as the advanced guard of its Bde (IBB pp 133-150), laid on the ground as the Intelligent Deployment tab lays it (the axis routed for tracks, report lines on the lateral roads): a Coy group as the vanguard with a Tp of tanks, the ATGMs, Bn HQ and the mortars, the main guard behind. An En Pl holds a posn about 5 km up the axis; an En Armd Sqn moves down it to meet the advance.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex18-bn-adv-gd.terrain.json"
@@ -251,7 +251,7 @@
    "courses": 1,
    "about": "An Armr Regt BG fights the C Tps battle in the desert SZ (SZB pp 14-22; option 1, p 17 para 28 b (1)): a Tk Tp in the mask posn ahead of DL 1, A and B CATs on DL 1, C CAT in depth, each DL held and the CATs back along their routes to the next, then through the BHOL at its two passage points. DL 1 is about 4 km inside the IB. An Armd Regt (the main effort, on the left: a judgement of the example) and an MIB lead an IAB. The delay gained is tested against 12 h (a judgement: first light to last light).",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex19-bg-ctps.terrain.json"
@@ -265,7 +265,7 @@
    "courses": 1,
    "about": "An Armd Bde Cbt Gp fights the C Tps battle on 60-70 km of desert (SZB p 16 para 28 a (1)): the heavy BG on the main armour approach (the left: a judgement of the example), a BG against the secondary effort, a BG in reserve, three DLs 9 km apart to the BHOL. DL 1 is about 4 km inside the IB. Two Armd Bdes lead an Armd Div. The delay gained is tested against 8 h (a judgement). The area is about 3,600 km2: the service's max_area_km2 must be 4000 or more.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex20-cbtgp-ctps.terrain.json"
@@ -279,7 +279,7 @@
    "courses": 1,
    "about": "An Inf Div defends two Bdes up 35 km behind the IB (OoW Vol I), its SZ laid by the ground (SZB p 3: the desert gives 20-50 km): the C Tps on DL 1 by the IB fight back on three DLs to the BHOL, then the En comes on to the FDL later by the delay they gain. A RAPID (the main effort, on the left: a judgement of the example) and an IAB lead an Armd Div.",
    "terrain": {
-    "checked": "2026-12-03",
+    "checked": "2026-12-05",
     "bundle": "2026-11-20T16:07:51Z"
    },
    "terrainFile": "ex21-div-def-desert-sz.terrain.json"

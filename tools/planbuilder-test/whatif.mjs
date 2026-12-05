@@ -42,6 +42,9 @@ function ground({ canalY = null, lakes = [], avenues = [0, 3600], from = 8000 } 
     pending: () => false, dataLine: () => 'synthetic',
   };
 }
+// a test doctrine with the C Pen posn decided 0.5-0.75 h after the En H (IBB p 310: 1.5-2 h), so the C Pen move is late
+const docTight = { ...doc, plan: { ...doc.plan, cpen: { ...doc.plan.cpen, decisionH: { ...doc.plan.cpen.decisionH, value: [0.5, 0.75] } } } };
+const ctxTight = { ...ctx, doc: docTight };
 const inp = (g, opts = { alternates: 'visible' }, c = ctx) => ({ recipe: r2, ctx: c, opts, ground: g, anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } });
 const run = (g, opts, c = ctx) => { const i = inp(g, opts, c); const fl = F.fitLayout(i); return W.withMoves(fl, i); };
 // the En type set (as the Enemy step sets it)
@@ -103,8 +106,13 @@ check('the enemy 30 km out: the shelled move is in time', far.whatIf.triggers.fi
 // distances from the FDL (the click is on the Bn HQ behind the depth Coys, not on the FDL)
 const near = run(ground({ from: Math.round(yFdlA + 1500) }));
 const nearMv = near.res.rows.find((r) => r.name === 'Moves in time');
-check('the En mech 2.5 km out: the move is too late, and the Moves row reads "Too late", not "Fail" (the user, 23 Nov 2026)', near.whatIf.triggers.find((x) => x.id === 'shell-fwdL').st === 'fail' && nearMv?.st === 'fail' && nearMv.word === 'Too late', `${near.whatIf.triggers.find((x) => x.id === 'shell-fwdL').reason} / ${nearMv?.word}`);
-check('...Copy as Text: the row and the trigger table say "Too late"', /\n {2}Moves in time {8}Too late/.test(S.planText(near.res, '', W.triggerLines(near.whatIf))) && W.triggerLines(near.whatIf).some((l) => /\[Too late\]/.test(l)));
+const nearSh = near.whatIf.triggers.find((x) => x.id === 'shell-fwdL'), nearCp = near.whatIf.triggers.find((x) => x.id === 'cpen-main');
+const nearTl = near.whatIf.timeline?.find((x) => x.main);
+check('the En mech 2.5 km out: the readjustment still has contact to H (60 min, MIB p 89), in time; the C Pen move has the break-in to Own forward Pls about to be overrun, the En H + 90 min (IBB p 310 para 11 a, the low end of 1.5-2 h): in time', nearSh.st !== 'fail' && nearSh.windowMin === 60 && nearCp?.st !== 'fail' && !!nearTl && nearTl.e4 - nearTl.e2 === 90 && nearCp.windowMin === nearTl.e4 - nearTl.e3 && nearMv?.st !== 'fail', `${nearSh.reason} / ${nearCp?.reason} / ${nearMv?.word}`);
+const tight = run(ground({ from: Math.round(yFdlA + 1500) }), undefined, ctxTight);
+const tightMv = tight.res.rows.find((r) => r.name === 'Moves in time'), tightCp = tight.whatIf.triggers.find((x) => x.id === 'cpen-main'), tightTl = tight.whatIf.timeline?.find((x) => x.main);
+check('...with the C Pen decided 0.5-0.75 h after the En H (a test doctrine) the C Pen move is too late, and the Moves row reads "Too late", not "Fail" (the user, 23 Nov 2026)', tightCp?.st === 'fail' && !!tightTl && tightTl.e4 - tightTl.e2 === 30 && tightCp.windowMin === tightTl.e4 - tightTl.e3 && tightMv?.st === 'fail' && tightMv.word === 'Too late', `${tightCp?.reason} / ${tightMv?.word}`);
+check('...Copy as Text: the row and the trigger table say "Too late"', /\n {2}Moves in time {8}Too late/.test(S.planText(tight.res, '', W.triggerLines(tight.whatIf))) && W.triggerLines(tight.whatIf).some((l) => /\[Too late\]/.test(l)));
 const noWay = W.movesRow({ ...near.whatIf, triggers: near.whatIf.triggers.map((x, k) => (k ? x : { ...x, st: 'fail', min: null, route: { ...x.route, blocked: true } })) });
 check('...a move with no route on foot keeps "Fail" (it is not late, it cannot go)', noWay.st === 'fail' && !noWay.word);
 // En infantry 2.5 km out: 4 km/h on foot to the En FUP (1 km out, IBB p201), then the En assault pace (IC s114 p 684)
@@ -114,7 +122,7 @@ check(`En infantry 2.5 km out: on foot to the En FUP, then 100 m in ${bookPace} 
 
 // Copy as Text
 const txt = S.planText(a.res, '', W.triggerLines(a.whatIf));
-check('Copy as Text carries the trigger table with own and enemy times', /TRIGGERS \(who moves/.test(txt) && /Heavy shelling on A Coy/.test(txt) && /enemy \d+ min/.test(txt));
+check('Copy as Text carries the trigger table: the En attack timeline, each move against the time it has between two of its events', /TRIGGERS \(who moves/.test(txt) && /The En attack on A\d \(main\) from .*: E1 contact at the En FUP \([\d.]+ k?m in front of Own FDL\) at \d+ min, E2 the En H at \d+ min, E3 the break-in on Own FDL at \d+ min, E4 Own forward Pls about to be overrun at \d+ min/.test(txt) && /Heavy shelling on A Coy: .*; \d+ min; it has 60 min, E1 contact at \d+ min to E2 the En H at \d+ min \[/.test(txt), txt.split('\n').filter((l) => /En attack|Heavy shelling/.test(l)).join(' / '));
 
 // attack: no what-if
 const ra = json('MS/Data/Deployments/Recipes/bn-attk-frontal.json');
@@ -129,29 +137,30 @@ check('attack: no trigger table (defence only)', at.whatIf.triggers.length === 0
   // the synthetic ground is in world metres: the FDL's world y (the plan's pivot is not its origin)
   const yFdl = F.toWorld(base.frame, { x: 0, y: fy }).y;
   // a threat marker 400 m in front of the FDL: inside his FUP distance, so his times start from his FUP
-  const near = (enemy) => { const g = ground({ from: Math.round(yFdl + 400), avenues: [0] }); const i = { ...inp(g), threat: { x: 0, y: yFdl + 400 }, enemy }; return W.withMoves(F.fitLayout(i), i); };
-  const mech = near(null);
+  const near = (enemy, c = ctx) => { const g = ground({ from: Math.round(yFdl + 400), avenues: [0] }); const i = { ...inp(g, undefined, c), threat: { x: 0, y: yFdl + 400 }, enemy }; return W.withMoves(F.fitLayout(i), i); };
+  // the test doctrine (C Pen decided 0.5-0.75 h after the En H), so the C Pen move is late and the row is laid out in full
+  const mech = near(null, ctxTight);
   check('Threat marker inside the En FUP distance: En times start from the En FUP (tanks 2.5 km, IBB p214), not the marker', mech.whatIf.enemyFromFup && Math.abs(mech.whatIf.enemyFromFup.markerM - 400) <= 100 && mech.whatIf.enemyFromFup.fupM === 2500 && Math.abs(mech.whatIf.enemyToFdlMin - Math.round((2500 / 1000 / 24) * 60)) <= 1, `${JSON.stringify(mech.whatIf.enemyFromFup)}, ${mech.whatIf.enemyToFdlMin} min to the FDL`);
   const inf = near({ echelon: '15', type: 'inf', source: 'user' });
   check(`...En infantry from theirs, 1 km out (IBB p201): 1 km at the En assault pace, 100 m in ${bookPace} min (IC s114 p 684)`, inf.whatIf.enemyFromFup?.fupM === 1000 && Math.abs(inf.whatIf.enemyToFdlMin - 10 * bookPace) <= 1, `${inf.whatIf.enemyToFdlMin} min`);
   const mr = mech.res.rows.find((r) => r.name === 'Moves in time');
-  check('...the Moves row and the trigger table say so', /the En FUP 2\.5 km out \(the threat marker lies [3-5]\d0 m in front of the FDL/.test(mr?.reason ?? '') && W.triggerLines(mech.whatIf).some((l) => /the En FUP 2\.5 km out/.test(l)), mr?.reason);
-  check('...a fail names each move\'s times', mr?.st !== 'fail' || /\d+ min against En \d+ min|no route on foot/.test(mr.reason));
+  check('...the Moves row and the trigger table say so', /the En FUP 2\.5 km in front of Own FDL \(the En is marked [3-5]\d0 m in front of Own FDL/.test(mr?.reason ?? '') && W.triggerLines(mech.whatIf).some((l) => /the En FUP 2\.5 km in front of Own FDL/.test(l)), mr?.reason);
+  check('...a fail names each move\'s times', mr?.st !== 'fail' || /\d+ min against the \d+ min it has|\d+ min against En \d+ min|no route on foot/.test(mr.reason), mr?.reason);
   // the row laid out for the reader (the user, 15 Nov 2026: "keep it honest, format it well, suggest why and how to fix")
   const d = mr?.detail;
-  check('Moves in time laid out: a headline, one line per move with both times', d && /^\d+ of \d+ in time$/.test(d.head) && d.items.length === mech.whatIf.triggers.length && d.items.every((x) => /: (\d+ min (on foot|mounted)|no route on foot|not timed), En lead vehicles [\d-]+ min \((in time|little to spare|too late|not timed)\)$/.test(x)), d?.items.join(' | '));
-  check('...why: the En speed and start against Own Coys on foot, half as long again under shelling; no mounted assault pace printed', /^En lead vehicles come from the En FUP 2\.5 km out .* at 24 km\/h on GO \(IPB p 18\) all the way \(no assault pace for a mounted attack is printed: IC s114 p 684/.test(d?.why ?? '') && /Own Coys move on foot at 4 km\/h, half as long again under shelling/.test(d?.why ?? ''), d?.why);
-  check('...fixes tied to the cause: start on the first shelling, mount the Bn, set the En type if En is infantry', d?.fix[0]?.startsWith('Start the move on the first shelling') && d.fix.some((x) => /MIB or ABIB/.test(x)) && d.fix.some((x) => /En type: Inf/.test(x)), d?.fix.join(' | '));
-  check('...the card\'s short forms: a move a line with both times, a one-line why', d?.short?.length === d?.items?.length && d.short.every((x) => /^[A-D] Coy → (alt \(shelled\)|C Pen|Sup \d): (\d+ vs [\d-]+ min|no route|not timed)$/.test(x)) && /^En lead vehicles \(24 km\/h\) beat Own Coys on foot at 4 km\/h under shelling$/.test(d.whyShort ?? ''), `${d?.short?.join(' | ')} / ${d?.whyShort}`);
+  check('Moves in time laid out: a headline, one line per move with both times', d && /^\d+ of \d+ in time$/.test(d.head) && d.items.length === mech.whatIf.triggers.length && d.items.every((x) => /: (\d+ min (on foot|mounted)|no route on foot|not timed); it has [\d-]+ min, E\d [a-zA-Z -]+ at \d+ min to E\d [a-zA-Z -]+ at \d+ min \((\d+ min spare|in time by \d+ min only|\d+ min late|not timed|no route on foot)\)$/.test(x)), d?.items.join(' | '));
+  check('...why: the En attack timeline from the En FUP (contact at once, H 60 min later, the break-in, Own forward Pls about to be overrun 30 min after H in the test doctrine), the books\' events, and Own Coys on foot +5 min to occupy', /^The En attack on A\d \(main\) from the En FUP 2\.5 km in front of Own FDL .*: E1 contact at the En FUP \(2\.5 km in front of Own FDL\) at 0 min, E2 the En H at 60 min, E3 the break-in on Own FDL at \d+ min, E4 Own forward Pls about to be overrun at 90 min \(the En lead vehicles at 24 km\/h on GO \(IPB p 18\) to the En FUP; H 60 min after contact, a Bn attack at the quickest of MIB p 89's 60-100 min; the assault at the same rate \(no mounted assault pace is printed\)/.test(d?.why ?? '') && /The En start moves this clock, not the time a move has/.test(d?.why ?? '') && /the C Pen posn is occupied only once the En has broken in \(IBB p 307 para 6\) and decided not later than 0\.5-0\.75 h after the En H, when Own forward Pls are about to be completely overrun \(IBB p 310 para 11 a\); manned by the En H \+ 30 min, the earlier end \(E: the book gives the latest decision, not when it is manned\): \d+ min from the break-in/.test(d?.why ?? '') && /Own Coys move on foot at 4 km\/h(, x 1\.5 under shelling \(E\))?, and each move adds 5 min to occupy the posn \(E\)/.test(d?.why ?? ''), d?.why);
+  check('...fixes tied to the cause: pre-position the reserve or site the C Pen posn nearer, mount the Bn, J; never the En start or type (they move the clock only)', d?.fix[0]?.startsWith('Pre-position part of the reserve at the C Pen posn') && d.fix.some((x) => /MIB or ABIB/.test(x)) && d.fix.some((x) => /^J moves the reserve/.test(x)) && !d.fix.some((x) => /En type: Inf|Mark where the En is|drag it/.test(x)), d?.fix.join(' | '));
+  check('...the card\'s short forms: a move a line with the move and the time it has, a one-line why', d?.short?.length === d?.items?.length && d.short.every((x) => /^[A-D] Coy → (alt \(shelled\)|C Pen|Sup \d): (\d+ vs [\d-]+ min|no route|not timed)$/.test(x)) && /^Own Coys on foot at 4 km\/h need more than the En attack gives: \d+ min break-in to Own forward Pls overrun$/.test(d.whyShort ?? ''), `${d?.short?.join(' | ')} / ${d?.whyShort}`);
   const infRow = inf.res.rows.find((r) => r.name === 'Moves in time');
-  check('...against infantry set by the user: no "set En type" or "mount" fix offered', !infRow?.detail?.fix?.some((x) => /En type|MIB or ABIB/.test(x)), infRow?.detail?.fix?.join(' | '));
+  check('...against infantry set by the user: no "set En type" fix offered', !infRow?.detail?.fix?.some((x) => /En type/.test(x)), infRow?.detail?.fix?.join(' | '));
   const passRow = W.movesRow({ ...a.whatIf, triggers: a.whatIf.triggers.map((x) => ({ ...x, st: 'pass' })) });
   check('...all in time: the headline and the moves, no why or fix', passRow.st === 'pass' && passRow.detail.items.length && !passRow.detail.why && !passRow.detail.fix);
   const txt = S.planText(mech.res, null, null);
-  check('...Copy as Text carries the moves, Why and Fix under the row, the row as "Too late"', /Moves in time {8}Too late[^\n]*\n {6}- [^\n]+too late\)[\s\S]*\n {6}Why: En lead vehicles[\s\S]*\n {6}Fix:\n {8}- Start the move on the first shelling/.test(txt), txt.split('\n').filter((l) => /Moves in time|^ {6}/.test(l)).slice(0, 6).join(' / '));
+  check('...Copy as Text carries the moves, Why and Fix under the row, the row as "Too late"', /Moves in time {8}Too late[^\n]*(\n {6}- [^\n]+)*\n {6}- [^\n]+min late\)[\s\S]*\n {6}Why: The En attack on A\d[\s\S]*\n {6}Fix:\n {8}- Pre-position part of the reserve/.test(txt), txt.split('\n').filter((l) => /Moves in time|^ {6}/.test(l)).slice(0, 6).join(' / '));
   const resChk = mech.res.slots.flatMap((s) => s.checks).find((c) => c.name === 'Moves in time');
   check('...the reserve\'s own check is laid out the same way', !resChk || (resChk.detail && /^D Coy: \d+ of \d+ in time$/.test(resChk.detail.head)), resChk?.detail?.head);
-  check('A marker beyond his FUP is his start, as before', a.whatIf.enemyFromFup === null && /the threat marker/.test(a.res.rows.find((r) => r.name === 'Moves in time')?.reason ?? ''));
+  check('A marker beyond his FUP is his start, as before', a.whatIf.enemyFromFup === null && /where the En is marked/.test(a.res.rows.find((r) => r.name === 'Moves in time')?.reason ?? ''));
   // the mountains: his infantry pay the climb on the way, as the own moves do; read on a fixed path rising 300 m
   const f0 = base.frame, path = [0, 1, 2, 3].map((k) => F.toWorld(f0, { x: 0, y: 3000 - k * 1000 }));
   const rising = { elev: (x, y) => 200 + (F.toLocal(f0, { x, y }).y < 3000 ? (3000 - F.toLocal(f0, { x, y }).y) * 0.1 : 0) };
@@ -202,6 +211,45 @@ check('attack: no trigger table (defence only)', at.whatIf.triggers.length === 0
   const plainInf = (() => { const i = { ...inp(ground()), terrain: 'plains', enemy: infE }; return W.withMoves(F.fitLayout(i), i); })();
   const pRow = plainInf.res.rows.find((r) => r.name === 'Moves in time');
   check('IC16: En infantry on the plains: the FDL time at the prepared-defence pace is timed beside (longer), and any Why names 2 min as the hasty-defence pace, 4 against a well-prepared one', plainInf.whatIf.enemyToFdlPreparedMin > plainInf.whatIf.enemyToFdlMin && (!pRow?.detail?.why || (/hastily prepared defence/.test(pRow.detail.why) && /no faster than 100 m in 4 min/.test(pRow.detail.why) && !/in a deliberate attack\)/.test(pRow.detail.why))), `${plainInf.whatIf.enemyToFdlMin} / ${plainInf.whatIf.enemyToFdlPreparedMin} min; ${pRow?.detail?.why ?? pRow?.reason}`);
+}
+
+// ── the En attack timeline (the user, 5 Dec 2026: "Yes, build it"): each Own move ordered at one event, done by another ──
+{
+  const tlA = a.whatIf.timeline?.[0];
+  check('Timeline: one per approach meeting Own FDL, the main first; E1 < E2 < E3 < E4; H 60 min after contact (an En Bde: a Bn attack at the quickest of MIB p 89), E4 Own forward Pls about to be overrun 90 min after H (IBB p 310 para 11 a, the low end of 1.5-2 h)', a.whatIf.timeline.length >= 1 && tlA.main && tlA.e1 > 0 && tlA.e2 - tlA.e1 === 60 && tlA.e3 > tlA.e2 && tlA.e4 - tlA.e2 === 90 && a.whatIf.cpenDueMin === 90 && a.whatIf.timeline.slice(1).every((t) => !t.main && t.e4 === null), JSON.stringify(a.whatIf.timeline));
+  const sh = a.whatIf.triggers.filter((t) => t.id.startsWith('shell-')), sp = a.whatIf.triggers.filter((t) => t.id.startsWith('sup-')), cp = a.whatIf.triggers.filter((t) => /cpen/.test(t.id));
+  check('...the alternates: ordered at E1 contact (IBB p 316 para 24), done by E2 the En H (IBB p 307 para 6): 60 min', sh.length && sh.every((t) => t.orderedAt?.ev === 'E1' && t.dueBy?.ev === 'E2' && t.windowMin === 60), sh.map((t) => `${t.orderedAt?.ev}-${t.dueBy?.ev} ${t.windowMin}`).join(', '));
+  check('...a Sup posn: E1 to E2 on its own approach', sp.length && sp.every((t) => t.orderedAt?.ev === 'E1' && t.dueBy?.ev === 'E2' && t.orderedAt.apch === t.id.slice(4) && t.windowMin === 60), sp.map((t) => `${t.id} ${t.orderedAt?.apch} ${t.windowMin}`).join(', '));
+  check('...the C Pen posn: ordered at E3 the break-in (IBB p 307 para 6), manned by E4 Own forward Pls about to be overrun (IBB p 310): E4 - E3', cp.length && cp.every((t) => t.orderedAt?.ev === 'E3' && t.dueBy?.ev === 'E4' && t.windowMin === tlA.e4 - tlA.e3 && !t.overMin), cp.map((t) => `${t.orderedAt?.ev}-${t.dueBy?.ev} ${t.windowMin}`).join(', '));
+  const shFar = far.whatIf.triggers.find((x) => x.id === 'shell-fwdL'), shA = a.whatIf.triggers.find((x) => x.id === 'shell-fwdL');
+  check('...the En start moves the clock, not the time a move has: 30 km out, contact later, the same window and verdict', far.whatIf.timeline[0].e1 > tlA.e1 && shFar.windowMin === shA.windowMin && shFar.st === shA.st, `${far.whatIf.timeline[0].e1} / ${tlA.e1} min; ${shFar.windowMin} / ${shA.windowMin}`);
+  const coyEn = runEn(ground(), { echelon: '15', type: 'mech', source: 'user' });
+  check('...an En Coy: a Coy attack, H 30 min after contact (MIB p 89: 30-60 min)', coyEn.whatIf.timeline[0].e2 - coyEn.whatIf.timeline[0].e1 === 30 && coyEn.whatIf.triggers.filter((t) => t.id.startsWith('shell-')).every((t) => t.windowMin === 30), JSON.stringify(coyEn.whatIf.timeline[0]));
+  const fromFup = (() => { const g = ground({ from: Math.round(yFdlA + 400) }); const i = { ...inp(g), threat: { x: 0, y: yFdlA + 400 } }; return W.withMoves(F.fitLayout(i), i); })();
+  check('...the En marked inside the En FUP distance: contact at once (E1 0)', fromFup.whatIf.timeline[0]?.e1 === 0, JSON.stringify(fromFup.whatIf.timeline[0]));
+  // the verdict against the window: a pass wants it 2 x the move (moves.margin, E)
+  const e1 = { ev: 'E1', apch: 'A1', min: 30 }, e2 = { ev: 'E2', apch: 'A1', min: 90 };
+  const v = (m) => W.windowVerdict(doc, m, e1, e2, false);
+  check('windowVerdict: 20 of 60 min passes (40 min spare); 40 warns (in time by 20 min only); 60 fails (0 min spare); 70 fails (10 min late); no route fails', v(20).st === 'pass' && /40 min spare/.test(v(20).reason) && v(40).st === 'warn' && /in time by 20 min only/.test(v(40).reason) && v(60).st === 'fail' && /0 min spare/.test(v(60).reason) && v(70).st === 'fail' && /10 min late/.test(v(70).reason) && W.windowVerdict(doc, 20, e1, e2, true).st === 'fail' && /ordered at E1 contact on A1 at 30 min, done by E2 the En H on A1 at 90 min/.test(v(20).reason), [20, 40, 60, 70].map((m) => v(m).reason).join(' | '));
+  check('moveSpare against the window: "0 min spare" when done just as due', W.moveSpare({ min: 60, enemyMin: 200, st: 'fail', route: null, windowMin: 60 }) === '0 min spare' && W.moveSpare({ min: 20, enemyMin: 10, st: 'pass', route: null, windowMin: 60 }) === '40 min spare');
+  // the Evidence view: the timeline under Data, the books' events under Rule
+  const ev = a.res.rows.find((r) => r.name === 'Moves in time')?.ev;
+  check('Evidence: Data has the En attack timeline and each move against the time it has; Rule the books (IBB p 316, p 307, p 310, MIB p 89); Assumed the start and contact', ev && /^The En attack on A\d \(main\): E1 contact/.test(ev.data[0]) && ev.data.some((x) => /it has 60 min, E1 contact/.test(x)) && ev.rule.some((r) => /IBB S57 para 24 p 316/.test(r.ref ?? '')) && ev.rule.some((r) => /para 11 a p 310 \(cpen\.decisionH\)/.test(r.ref ?? '')) && ev.rule.some((r) => r.b === 'E' && /moves\.timeline\.cpenDue/.test(r.ref ?? '')) && ev.rule.some((r) => /MIB s12 para 31 c p 89/.test(r.ref ?? '')) && ev.assumed.some((x) => /moves the clock, not the time a move has/.test(x)) && ev.assumed.some((x) => /Contact is the En lead at the En FUP distance/.test(x)), JSON.stringify(ev?.data));
+  // the En quick attack row now reads its contact off the timeline
+  const qaRow = a.res.rows.find((r) => r.name === 'En quick attack');
+  check('En quick attack row: contact on the main approach at E1, its H at E1 + 60-100, the quickest = E2 of the timeline', qaRow && new RegExp(`contact on A\\d \\(main\\), the En lead at the En FUP, about ${tlA.e1} min from the En start`).test(qaRow.reason) && new RegExp(`H at ${tlA.e2} min, is E2 of the En attack timeline`).test(qaRow.reason), qaRow?.reason);
+}
+
+// no approach read (5 Dec 2026, the Poonch: a mountain layout ranked first because its moves were never timed): the
+// row is there as not checked, never left out, and the fit's open count carries it (Auto's keys, possible fails)
+{
+  const none = run(ground({ avenues: [] }), { alternates: 'none' });
+  const mv = none.res.rows.find((r) => r.name === 'Moves in time');
+  check('no approach read: Moves in time is not checked, not left out', mv?.st === 'unchecked' && /no approach was read/.test(mv.reason) && !none.whatIf.triggers.length, mv ? `${mv.st}: ${mv.reason}` : 'no row');
+  const open = [...none.res.rows, ...none.res.slots.flatMap((s) => s.checks)].filter((c) => c.st === 'unchecked').length;
+  check('...and the fit\'s open count includes it (tallied after the moves rows)', none.fit.unchecked === open, `${none.fit.unchecked} vs ${open}`);
+  const some = run(ground(), { alternates: 'none' });
+  check('...with approaches read the row is the timed one', some.res.rows.filter((r) => r.name === 'Moves in time').length === 1 && some.res.rows.find((r) => r.name === 'Moves in time').st !== 'unchecked');
 }
 
 console.log(`\n${n} checks, ${fails} failed`);

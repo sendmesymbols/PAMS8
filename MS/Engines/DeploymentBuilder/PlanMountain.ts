@@ -290,7 +290,7 @@ function mtnDefRows(items: Item[], recipe: Recipe, doc: DoctrineSet, elevAt?: El
   const unread = reads.filter((x) => !x.r);
   const over = reads.filter((x) => x.r?.over);
   const parts = reads.map(({ i, r }) => !r ? `${name(i)} not read`
-    : r.over ? `${name(i)}: its top ${Math.round(r.topM)} m (${partOf(r.top, centre(i.pts), en)}) overlooked by ${Math.round(r.over.m)} m ${fmtM(r.over.dM)} ${en * (r.over.at.y - r.top.y) > 0 ? 'toward the En' : 'away from the En'}`
+    : r.over ? `${name(i)}: its top ${Math.round(r.topM)} m (${partOf(r.top, centre(i.pts), en)}) dominated by ${Math.round(r.over.m)} m ${fmtM(r.over.dM)} ${en * (r.over.at.y - r.top.y) > 0 ? 'toward the En' : 'away from the En'}`
     : r.topM - r.lowM < tol ? `${name(i)}: level ground about ${Math.round(r.topM)} m, no top to choose (the Pl SP where it is hardest to reduce), nothing higher within ${fmtM(radius)}`
     : `${name(i)}: Pl SP on its top ${Math.round(r.topM)} m (${partOf(r.top, centre(i.pts), en)}), ${Math.round(r.topM - r.lowM)} m above its lowest part, nothing higher within ${fmtM(radius)}`);
   const st = over.length ? 'warn' : unread.length ? 'unchecked' : 'pass';
@@ -344,7 +344,7 @@ function objectiveRow(obj: Item, doc: DoctrineSet, elevAt?: ElevAt): Check {
   if (!r) return { name: 'Objective', st: 'unchecked', reason: `${objRule}: read with the ground` };
   if (r.over) return {
     name: 'Objective', st: 'warn',
-    reason: `the Obj's top ${Math.round(r.topM)} m is overlooked by ${Math.round(r.over.m)} m ${fmtM(r.over.dM)} from it (read from the 30 m elevation, E: ${tol} m higher within ${fmtM(radius)}): ${objRule}`,
+    reason: `the Obj's top ${Math.round(r.topM)} m is dominated by ${Math.round(r.over.m)} m ${fmtM(r.over.dM)} from it (read from the 30 m elevation, E: ${tol} m higher within ${fmtM(radius)}): ${objRule}`,
     detail: { head: 'Higher ground overlooks the Obj', why: 'Taken, an Obj under higher ground is not the feature that dominates the defences (MW p 78); the En on the height above fires down into the reorganisation.', fix: ['Make the higher ground the Obj, or a later phase onto it', 'Take or neutralise it first (a fire base on it, MW p 84)', 'Mask it with smoke and fire during the reorganisation'] },
   };
   return { name: 'Objective', st: 'pass', reason: `the Obj's top ${Math.round(r.topM)} m, ${Math.round(r.topM - r.lowM)} m above its lowest part, nothing higher within ${fmtM(radius)} (read from the 30 m elevation): ${objRule}` };

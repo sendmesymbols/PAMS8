@@ -5,7 +5,8 @@
 // The scenario carries ORBAT ids only, never ORBAT content.
 
 import { attackEchelonOf, isAxisKey, mergeCoyArrows, readSymbols, strengthOfSyms, type DrawnSymbol, type PlanRecord } from '../DeploymentBuilder/PlanCheck';
-import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackLeftOut, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnOption, Fire, Gate, GateState, LonLat, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrArea, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
+import { EN_EVENT_WORDS } from './WargameFormat';
+import type { Advance, AdvanceAxis, AdvanceEchelon, AdvanceLine, AirAvenue, Attack, AttackLeftOut, AttackPhase, BridgeClass, Course, Crossing, Demolition, EnEventId, EnOption, Fire, Gate, GateState, LonLat, Move, Obstacle, Scenario, ScenarioKind, ScenarioUnit, Sensor, Site, Success, Supply, WdrArea, WdrGroup, WdrPosn, WdrStep, Withdrawal } from './WargameContract';
 
 export interface ScenarioOptions {
   name?: string;
@@ -424,6 +425,21 @@ export function planToWorld(f: { anchor: { x: number; y: number }; bearing: numb
 }
 
 /** The unit nearest a place, or null. */
+const EN_EVENTS: EnEventId[] = ['E1', 'E2', 'E3', 'E4'];
+
+/**
+ * The events a plan check's what-if move is ordered at and done by (PlanWhatIf Trigger orderedAt / dueBy, 5 Dec 2026),
+ * on one approach, the earlier first; null when the check gave none (or an event the service does not time, E0 the En
+ * start): then the move races the En to the place.
+ */
+export function moveEvents(t: any): { from: EnEventId; by: EnEventId; apch: string } | null {
+  const a = t?.orderedAt, b = t?.dueBy;
+  const from = EN_EVENTS.indexOf(a?.ev), by = EN_EVENTS.indexOf(b?.ev);
+  if (from < 0 || by < 0 || from >= by) return null;
+  const apch = String(b?.apch ?? a?.apch ?? '').trim();
+  return { from: EN_EVENTS[from], by: EN_EVENTS[by], apch };
+}
+
 function nearestUnit(list: ScenarioUnit[], at: LonLat): ScenarioUnit | null {
   let best: ScenarioUnit | null = null, bd = Infinity;
   for (const u of list) {
@@ -2104,8 +2120,13 @@ export function buildScenario(input: BuildInput): Built {
 
   // ── Own moves: each course's Check my plan what-if (Sup / C Pen moves with their routes): its own check, else the
   //    last check for the course it was made on ──
+  //    5 Dec 2026: a move the check times on the En attack timeline (ordered at one event, done by another) goes with
+  //    those events (moveEvents), so a move under shelling is timed too; a check without one keeps the race to the place
   let movesN = 0;
   let shelled = 0;
+  let evented = 0;
+  let shellTimed = 0;
+  let noFdl = 0;
   for (const target of courses) {
     const ck = checkFor(target);
     const wi = ck?.whatIf;
@@ -2114,9 +2135,12 @@ export function buildScenario(input: BuildInput): Built {
     // with each course checked on its own, a move is one of that course's units (another course's of the same name is not)
     const mine = input.checks ? own.filter((u) => target.units.includes(u.id)) : [];
     const pool = mine.length ? mine : own;
+    const timeline: any[] = Array.isArray(wi.timeline) ? wi.timeline : [];
     for (const t of wi.triggers) {
       const pts = Array.isArray(t?.route?.pts) ? t.route.pts : [];
-      if (String(t?.id ?? '').startsWith('shell-')) { shelled++; continue; } // a move under shelling has no En arrival to beat
+      const ev = moveEvents(t);
+      const shell = String(t?.id ?? '').startsWith('shell-');
+      if (shell && !ev) { shelled++; continue; } // a move under shelling with no timeline has no En arrival to beat
       if (!pts.length || t.route.blocked) continue;
       const line = pts.map((p: any) => toLonLat(planToWorld(frame, p)));
       if (line.length === 1) line.unshift(line[0]);
@@ -2124,15 +2148,27 @@ export function buildScenario(input: BuildInput): Built {
       const unit = pool.find((u) => u.label === who) ?? nearestUnit(pool, line[0]);
       if (!unit) continue;
       const to = line[line.length - 1];
+      let trigger: Move['trigger'] = { kind: 'decision', needBy: { enAt: to } };
+      if (ev) {
+        const at = timeline.find((x) => x?.apch === ev.apch)?.at;
+        const fdl = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? toLonLat(planToWorld(frame, at)) : null;
+        if (!fdl) noFdl++;
+        trigger = { kind: 'decision', from: { event: ev.from }, needBy: { event: ev.by, apch: ev.apch, ...(fdl ? { fdl } : {}) } };
+        evented++;
+        if (shell) shellTimed++;
+      }
       movesN++;
       target.moves.push({
         id: `m${movesN}`, unit: unit.id, to, label: `${who || unit.label} to ${String(t.to ?? 'the new posn')}`,
-        trigger: { kind: 'decision', needBy: { enAt: to } }, route: line, mounted: !!t.route.mounted,
+        trigger, route: line, mounted: !!t.route.mounted,
       });
     }
   }
-  if (movesN) notes.push(`${movesN} Own move${movesN > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found; each must beat the En on whichever approach reaches the place first.`);
-  if (shelled) notes.push(`${shelled} move${shelled > 1 ? 's' : ''} under shelling left out: no En arrival to time them against.`);
+  const raced = movesN - evented;
+  if (evented) notes.push(`${evented} Own move${evented > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found, each ordered at an event of the En attack on its approach and done by another, as the check times it (the readjustment ${EN_EVENT_WORDS.E1} to ${EN_EVENT_WORDS.E2}, the C Pen ${EN_EVENT_WORDS.E3} to ${EN_EVENT_WORDS.E4}); the service times those events on its own clock per approach, run by run${shellTimed ? `; ${shellTimed} of them under shelling (the readjustment's window)` : ''}.`);
+  if (noFdl) notes.push(`${noFdl} evented move${noFdl > 1 ? 's' : ''} without where its approach meets Own FDL (a plan check from before 5 Dec 2026): the service times the events at the end of each En way. Check the plan again for the place.`);
+  if (raced) notes.push(`${raced} Own move${raced > 1 ? 's' : ''} from the plan check's what-if, timed on the routes it found; each must beat the En on whichever approach reaches the place first (the check gave no events of the En attack for them).`);
+  if (shelled) notes.push(`${shelled} move${shelled > 1 ? 's' : ''} under shelling left out: no En arrival to time them against and no En attack timeline in the check.`);
 
   // ── Phase 9: each course's attack, from its own check, else the last check for the course it was made on ──
   const atkFig = { assyMaxM: o.attack?.assyFromObjMaxM ?? ATTACK_DEFAULTS.assyFromObjMaxM, counterM: o.attack?.counterFromM ?? ATTACK_DEFAULTS.counterFromM };

@@ -356,16 +356,19 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     else if (ctps) check(`part C ${e.id}: the terrain check read it as a C Tps battle (the DLs, the delay, the BHOL and its passage or the Cbt Gp's C Tps)`, ter.courses.every((c) => ['Delaying lines', 'Delay', 'Fall-back routes'].every((n) => c.gates.some((g) => g.name === n)) && c.gates.some((g) => /^(BHOL and passage|Covering troops)$/.test(g.name) && g.st === 'pass')), ter.courses.map((c) => c.gates.map((g) => g.name).slice(-8).join('/')).join(' | '));
     else if (wdrKind && e.kind !== 'adv') check(`part C ${e.id}: the terrain check read it as a withdrawal or delay (its own rows, not a defence's)`, ter.courses.every((c) => !c.gates.some((g) => /^(Frontage|Depth)$/.test(g.name)) && c.gates.some((g) => /^(Routes hidden|Obstacles in front|Before daylight|By day|Int posn view|Routes back)/.test(g.name))), ter.courses.map((c) => c.gates.map((g) => g.name).slice(0, 4).join('/')).join(' | '));
     check(`part C ${e.id}: the terrain gates are its terrain check's rows`, !!ter && ter.courses.every((c) => JSON.stringify(c.gates) === JSON.stringify(S.gatesFromCheck(tc.reports[c.planId || 'own']))));
-    // the moves: one per what-if trigger with a route (not under shelling, not blocked), ending where the route ends;
+    // the moves: one per what-if trigger with a route (not blocked; under shelling only when the check times it by the
+    // En attack timeline), ending where the route ends, ordered at the check's events when it has them (5 Dec 2026);
     // a C Tps plan none (Phase 13: its bodies move by its DLs, the check's Sup / C Pen moves are a defence's)
     const movesOk = geo.courses.every((c) => {
       if (c.withdrawal?.sz && c.withdrawal.sz.level !== 'div') return (c.moves ?? []).length === 0;
       const rep = tc.reports[c.planId || 'own'];
-      const trig = (rep.whatIf?.triggers ?? []).filter((t) => !String(t.id ?? '').startsWith('shell-') && t.route?.pts?.length && !t.route.blocked);
+      const trig = (rep.whatIf?.triggers ?? []).filter((t) => (!String(t.id ?? '').startsWith('shell-') || S.moveEvents(t)) && t.route?.pts?.length && !t.route.blocked);
       const ms = c.moves ?? [];
       return ms.length === trig.length && ms.every((m, k) => {
         const end = S.toLonLat(S.planToWorld(rep.frame, trig[k].route.pts[trig[k].route.pts.length - 1]));
-        return Math.abs(m.to[0] - end[0]) < 1e-9 && Math.abs(m.to[1] - end[1]) < 1e-9 && m.route.length === Math.max(2, trig[k].route.pts.length) && m.mounted === !!trig[k].route.mounted && m.trigger?.kind === 'decision';
+        const ev = S.moveEvents(trig[k]);
+        const tOk = ev ? m.trigger?.from?.event === ev.from && m.trigger?.needBy?.event === ev.by && m.trigger.needBy.apch === ev.apch && !m.trigger.needBy.enAt : !!m.trigger?.needBy?.enAt;
+        return Math.abs(m.to[0] - end[0]) < 1e-9 && Math.abs(m.to[1] - end[1]) < 1e-9 && m.route.length === Math.max(2, trig[k].route.pts.length) && m.mounted === !!trig[k].route.mounted && m.trigger?.kind === 'decision' && tOk;
       });
     });
     check(`part C ${e.id}: the Own moves are the terrain check's what-if (routes on the ground)${ctps ? ' (a C Tps plan: none)' : ''}`, movesOk, geo.courses.map((c) => (c.moves ?? []).length).join(','));
@@ -563,6 +566,19 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
   const dw = F.aprcDrafts(wset, { run: 'r-1', seed: 7 }, null, '17:00');
   check('Phase 10: Send to the Aprc carries the withdrawal as its own heading', dw.items.some((x) => x.head === 'The Withdrawal' && x.children.length === 2 && x.children[0].key === 'f-wdr-a-programme'), JSON.stringify(dw.items.map((x) => x.head)));
   check('Phase 10: no withdrawal findings, no withdrawal block', !F.aprcText({ ...wset, findings: wset.findings.slice(0, 1) }, null, null, '17:00').includes('THE WITHDRAWAL'));
+
+  // 5 Dec 2026: a move ordered at an event of the En attack: the deadline names the event on the board, in the alarm and
+  // in the Aprc; ordered earlier than its event when the event comes too late; an old move keeps "Decide by"
+  const evF = (o) => wf({ id: 'f-move-a-m1', kind: 'decision', model: 'timespace', title: 'Res Coy to C Pen 1', decideByH: 1.5, events: { from: 'E1', by: 'E2', apch: 'A1', fromH: 1.5, byH: 2 }, answer: { text: 'Ordered at E1 contact on A1 (H+1:30 at book rates), done by E2 the En H (H+2:00).', odds: null, range: null, unit: 'min' }, ...o });
+  const d1 = F.decideWords(evF({}), '05:30');
+  check('events: "Order at E1 contact" at the time of the event, local time beside', d1?.label === 'Order at E1 contact' && d1.by === 'H+1:30' && d1.local === '07:00' && d1.text === 'order it at E1 contact on A1, H+1:30 (07:00) at book rates', JSON.stringify(d1));
+  const d2 = F.decideWords(evF({ decideByH: 1.2 }), '05:30');
+  check('events: the event comes too late: decide by the earlier time, before E1 contact', d2?.label === 'Decide by, before E1 contact' && /^decide by H\+1:12 \(06:42\), before E1 contact on A1: the event that orders it comes too late$/.test(d2.text), JSON.stringify(d2));
+  check('events: a move with no events keeps "Decide by"', F.decideWords(evF({ events: undefined }), '05:30')?.label === 'Decide by' && F.decideWords(evF({ decideByH: null }), '05:30') === null);
+  check('events: the alarm names the event', F.alarmText({ f: evF({}), minutes: 20 }, '05:30') === 'Decide within 20 min: Res Coy to C Pen 1 (Course A), at E1 contact on A1, H+1:30 (07:00) at book rates.', F.alarmText({ f: evF({}), minutes: 20 }, '05:30'));
+  const te = F.aprcText({ ...wset, findings: [evF({})] }, null, null, '05:30');
+  check('events: the Aprc decision names both events and says order it at E1 contact', /DECISIONS[\s\S]*Res Coy to C Pen 1 \(Course A\): Ordered at E1 contact on A1[\s\S]*E2 the En H[\s\S]*Order it at E1 contact on A1, H\+1:30 \(07:00\) at book rates\./.test(te), te);
+  check('events: the event words are those of the plan check', Object.values(F.EN_EVENT_WORDS).join('|') === 'E1 contact|E2 the En H|E3 the break-in on Own FDL|E4 Own forward Pls about to be overrun');
 }
 
 // ── Phase 11: the water crossing, read from the plan's terrain check (the water, its width, the crossing places and
@@ -995,6 +1011,28 @@ for (const [name, p] of [['Div Def', 'MS/Data/Deployments/Plans/Own/Div Def.json
     JSON.stringify(mv[0].route));
   check('moves: must beat the En to where the route ends', mv[0].trigger.kind === 'decision' && mv[0].trigger.needBy.enAt[0] === mv[0].to[0] && mv[0].to === mv[0].route[2] && !mv[0].trigger.needBy.option);
   check('moves: shelling left out, and said so', bm.notes.some((x) => x.includes('under shelling')));
+  // 5 Dec 2026: a check with the En attack timeline: each move ordered at one event and done by another, sent as
+  // from.event / needBy.event with the approach and where it meets Own FDL; a move under shelling is timed too; an event
+  // the service does not time (E0) or a pair the wrong way round keeps the race to the place
+  const tl = [{ apch: 'A1', main: true, e1: 40, e2: 100, e3: 120, e4: 190, at: { x: 0, y: 2500 } }, { apch: 'A2', main: false, e1: 50, e2: 110, e3: 130, e4: null }];
+  const ev = (e, apch, min) => ({ ev: e, apch, min });
+  const whatIfT = { timeline: tl, triggers: [
+    { ...whatIf.triggers[0], orderedAt: ev('E3', 'A1', 120), dueBy: ev('E4', 'A1', 190), windowMin: 70 },
+    { ...whatIf.triggers[1], orderedAt: ev('E1', 'A2', 50), dueBy: ev('E2', 'A2', 110), windowMin: 60 },
+    { ...whatIf.triggers[0], id: 'sup-1', to: 'Sup posn 1', orderedAt: ev('E0', 'A1', 0), dueBy: ev('E2', 'A1', 100), windowMin: 100 },
+    { ...whatIf.triggers[0], id: 'sup-3', to: 'Sup posn 3', orderedAt: ev('E2', 'A1', 100), dueBy: ev('E1', 'A1', 40), windowMin: -60 },
+  ] };
+  const be = S.buildScenario({ records: plan, check: { ...check1, whatIf: whatIfT, frame }, apchs: { aas: [aa] }, options: OPTS });
+  const me = be.scenario.courses[0].moves;
+  const fdl = S.toLonLat(S.planToWorld(frame, tl[0].at));
+  check('moves (events): the C Pen ordered at E3, done by E4 on A1, where A1 meets Own FDL; no enAt', me.length === 4 && me[0].trigger.from?.event === 'E3' && me[0].trigger.needBy.event === 'E4'
+    && me[0].trigger.needBy.apch === 'A1' && Math.abs(me[0].trigger.needBy.fdl[1] - fdl[1]) < 1e-12 && !me[0].trigger.needBy.enAt, JSON.stringify(me.map((m) => m.trigger)));
+  check('moves (events): a move under shelling timed by its events (E1 to E2 on A2, no fdl on that timeline)', me[1].trigger.from?.event === 'E1' && me[1].trigger.needBy.event === 'E2' && me[1].trigger.needBy.apch === 'A2' && !me[1].trigger.needBy.fdl);
+  check('moves (events): E0 or a pair the wrong way round keeps the race to the place', !!me[2].trigger.needBy.enAt && !me[2].trigger.from && !!me[3].trigger.needBy.enAt && !me[3].trigger.from);
+  check('moves (events): said, with the events named, the shelled one counted, the missing fdl and the raced ones', be.notes.some((x) => /3 Own moves .* ordered at an event of the En attack .*E1 contact to E2 the En H, the C Pen E3 the break-in on Own FDL to E4 Own forward Pls about to be overrun.*1 of them under shelling/.test(x) || /2 Own moves .* ordered at an event of the En attack .*E1 contact to E2 the En H.*1 of them under shelling/.test(x))
+    && be.notes.some((x) => /1 evented move without where its approach meets Own FDL/.test(x)) && be.notes.some((x) => /2 Own moves .*whichever approach reaches the place first \(the check gave no events of the En attack for them\)/.test(x)) && !be.notes.some((x) => x.includes('under shelling left out')), be.notes.filter((x) => /move/.test(x)).join(' | '));
+  check('moveEvents: E1..E4 only, the earlier first, the approach from dueBy', JSON.stringify(S.moveEvents({ orderedAt: ev('E1', 'A1', 1), dueBy: ev('E2', 'A1', 2) })) === '{"from":"E1","by":"E2","apch":"A1"}'
+    && S.moveEvents({ orderedAt: ev('E0', 'A1', 0), dueBy: ev('E2', 'A1', 2) }) === null && S.moveEvents({ orderedAt: ev('E2', 'A1', 2), dueBy: ev('E2', 'A1', 2) }) === null && S.moveEvents({}) === null);
   const r90 = S.planToWorld({ anchor: { x: 0, y: 0 }, bearing: Math.PI / 2, k: 1 }, { x: 0, y: 100 });
   check('planToWorld: the frame turns as PlanFit.toWorld (front to the east)', Math.abs(r90.x - 100) < 1e-9 && Math.abs(r90.y) < 1e-9, JSON.stringify(r90));
 }
@@ -1983,7 +2021,12 @@ if (url) {
     const y = (id) => p21.byId[id]?.answer.text ?? '';
     check('service: ex21: the Div\'s C Tps hold each DL and come back through the BHOL', p21.status === 'done' && ['dl1', 'dl2', 'dl3'].every((d) => /3 h 00 min in contact/.test(y(`f-wdr-a-${d}`))) && !!p21.byId['f-wdr-a-bhol'], y('f-wdr-a-dl1'));
     check('service: ex21: the En on to the end of his approach (the FDL), later by the DLs\' holds', /On to the end of his approach, [\d.]+ km beyond BHOL, at H\+\d+:\d\d, held by the DLs/.test(y('f-wdr-a-en-o1')), y('f-wdr-a-en-o1'));
-    check('service: ex21: the defence\'s own move timed against the En as the C Tps hold him', p21.byId['f-move-a-m1']?.kind === 'decision' && /Release by H\+\d+:\d\d[\s\S]*reaches the place at H\+([5-9]|\d\d):\d\d/.test(y('f-move-a-m1')), y('f-move-a-m1'));
+    // 5 Dec 2026: the move goes on the En attack timeline (ordered at E1 contact, done by E2 the En H); the event clock
+    // reads the En lead as the C Tps hold him on the DLs, so contact comes late (the old form, the En at the place, kept)
+    const m21 = p21.byId['f-move-a-m1'];
+    check('service: ex21: the defence\'s own move timed against the En as the C Tps hold him', m21?.kind === 'decision'
+      && (m21.events?.from === 'E1' && /rdered at E1 contact[^:]*?\(H\+([5-9]|\d\d):\d\d at book rates\)/.test(y('f-move-a-m1'))
+        || /Release by H\+\d+:\d\d[\s\S]*reaches the place at H\+([5-9]|\d\d):\d\d/.test(y('f-move-a-m1'))), y('f-move-a-m1'));
     if (!quiet) console.log(`INFO  phase 13 C Tps battle (ex19 x3, ex21, book runs): ${((Date.now() - tz) / 1000).toFixed(1)} s`);
   }
 

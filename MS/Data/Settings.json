@@ -1036,7 +1036,7 @@
     "orbatUrl": "/MS/Data/Orbat/PK",
     "fit": { "atRest": true, "restMs": 350 },
     "auto": { "enabled": true, "maxLayouts": 6 },
-    "threat": { "fromEnemySymbols": false },
+    "threat": { "fromEnemySymbols": false, "startKm": 10 },
     "alternates": { "show": false, "create": "hidden" },
     "map": { "ruleLines": "selected", "approachBands": true },
     "card": true,

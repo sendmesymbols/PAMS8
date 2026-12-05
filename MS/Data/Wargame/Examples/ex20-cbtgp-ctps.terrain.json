@@ -267,7 +267,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "BG (Res) to behind the farthest forward posn in 348 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); desert: reserves one third or more of the force, mainly armour, down to Bde (DW p 26); a Bde or Div reserve employed as early as possible, within 2-6 h (DW p 27); desert: the Div and Bde reserves counter-attack; their counter-penetration mode is less preferred, though not ruled out (DW p 27 para 10 h)"
+     "reason": "BG (Res) to behind the farthest forward posn in 348 min on foot, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313); desert: reserves one third or more of the force, mainly armour, down to Bde (DW p 26); a Bde or Div reserve employed as early as possible, within 2-6 h (DW p 27); desert: the Div and Bde reserves counter-attack; their counter-penetration mode is less preferred, though not ruled out (DW p 27 para 10 h)"
     },
     {
      "name": "Approaches covered",
@@ -282,7 +282,7 @@
     {
      "name": "Flanks",
      "st": "warn",
-     "reason": "Lt open to tanks; Rt open to tanks: cover the open flank with mines, fire and a patrol. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns"
+     "reason": "Lt open (no tank obstacle within 1 km); Rt open (no tank obstacle within 1 km): cover the open flank with mines, fire and a patrol. In the desert the defended posns will not have secure flanks and the tank threat may come from any direction, the rear too (OOW1 s22 paras 2-3 pp 68-69): AT weapons sited in depth and in AT nests, each locality ready for all round defence with mines round it (DW s7 para 11 a p 27)"
     },
     {
      "name": "Fields of fire",
@@ -290,9 +290,9 @@
      "reason": "2 of 2 forward posns clear 270 m or more; about 28 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)"
     },
     {
      "name": "AT cover",
@@ -302,18 +302,17 @@
     {
      "name": "Moves in time",
      "st": "fail",
-     "reason": "0 of 1 moves in time; BG (Res) to Sup 1, enemy on A2 (secondary): 280 min against En 22 min; En times from the threat marker (trigger table)",
+     "reason": "0 of 1 moves in time; BG (Res) to Sup 1, enemy on A2 (secondary): 280 min against the 60 min it has; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
       "head": "0 of 1 in time",
       "items": [
-       "BG (Res) to Sup 1, enemy on A2 (secondary): 280 min on foot, En lead tanks 22 min (too late)"
+       "BG (Res) to Sup 1, enemy on A2 (secondary): 280 min on foot; it has 60 min, E1 contact at 16 min to E2 the En H at 76 min (220 min late)"
       ],
-      "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 3 km/h.",
+      "why": "The En attack on A1 (main) from where the En is marked: E1 contact at the En FUP (2.5 km in front of Own FDL) at 16 min, E2 the En H at 76 min, E3 the break-in on Own FDL at 82 min, E4 Own forward Pls about to be overrun at 166 min (the En lead tanks at 24 km/h on GO (IPB p 18) to the En FUP; H 60 min after contact, a Div attack (no figure printed: at least a Bn's) at the quickest of MIB p 89's 60-100 min; the assault at the same rate (no mounted assault pace is printed); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; Own Coys move on foot at 3 km/h, and each move adds 5 min to occupy the posn (E).",
       "fix": [
-       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
        "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
-       "J moves the reserve nearer the main approach",
-       "If the Threat marker only shows the En direction, drag it to where En starts"
+       "J moves the reserve nearer the main approach"
       ]
      }
     },

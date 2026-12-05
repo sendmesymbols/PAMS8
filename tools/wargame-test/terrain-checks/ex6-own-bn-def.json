@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex6-own-bn-def",
  "planSha": "a584fde1e87e9f42d7210f93610ccc869b6d4bcff0249b5dd8abb71fa6bfc070",
- "checked": "2026-12-02T20:06:25.272Z",
+ "checked": "2026-12-05T09:06:40.892Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -235,7 +235,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "1: 15 points on a 5 x 3 grid over its 1.3 km x 780 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1206.7259092185031,
+           "y": -540.5564438711026
+          },
+          {
+           "x": -62.9785291542062,
+           "y": 119.78641389394915
+          },
+          {
+           "x": -454.26765478112316,
+           "y": 797.5190599289697
+          },
+          {
+           "x": -1598.01503484542,
+           "y": 137.17620216391805
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "1"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -265,7 +327,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "3: 15 points on a 5 x 3 grid over its 1.3 km x 520 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -4.0645329065512215,
+           "y": 286.8920335902734
+          },
+          {
+           "x": 1313.1190972805823,
+           "y": 286.8920335902734
+          },
+          {
+           "x": 1313.1190972805823,
+           "y": 807.4367531224949
+          },
+          {
+           "x": -4.0645329065512215,
+           "y": 807.4367531224949
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "3"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -295,7 +419,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "2: 15 points on a 5 x 3 grid over its 1.2 km x 610 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 27 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -246.13014500605482,
+           "y": -961.8061884630924
+          },
+          {
+           "x": 829.0116022018899,
+           "y": -341.07281129558015
+          },
+          {
+           "x": 525.9425692941857,
+           "y": 183.85815190132695
+          },
+          {
+           "x": -549.1991779137591,
+           "y": -436.8752252661853
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "2"
+        }
+       }
       }
      ],
      "st": "fail"
@@ -345,7 +531,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -375,12 +561,91 @@
     {
      "name": "Fields of fire",
      "st": "warn",
-     "reason": "1 of 2 forward posns clear 270 m or more; about 94 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+     "reason": "1 of 2 forward posns clear 270 m or more; about 94 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+     "ev": {
+      "data": [
+       "1: about 200 m clear across its front",
+       "3: about 270 m clear across its front",
+       "Dead ground 300-1200 m out: about 94 % of the sight lines (3 bearings x 3 ranges a posn)"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       },
+       {
+        "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+        "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+        "b": "D"
+       },
+       {
+        "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+        "ref": "IBB p 279; IC s72 para 6 b p 372",
+        "b": "D"
+       },
+       {
+        "t": "More than 40 % dead ground in front warns",
+        "ref": "PlanDoctrine fit.deadGroundWarnPct",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": -1598.01503484542,
+         "y": 137.17620216391805
+        },
+        {
+         "x": -454.26765478112316,
+         "y": 797.5190599289697
+        },
+        {
+         "x": -704.2676547811234,
+         "y": 1230.5317618211889
+        },
+        {
+         "x": -1848.0150348454201,
+         "y": 570.1889040561372
+        }
+       ],
+       "kind": "area",
+       "frame": "plan",
+       "label": "1: field of fire"
+      }
+     }
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)",
+     "ev": {
+      "data": [
+       "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+       "None dominated"
+      ],
+      "src": "terrain data: 30 m elevation",
+      "rule": [
+       {
+        "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+        "ref": "PlanDoctrine fit.overlookedM",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "30 m elevation: ditches, bunds and buildings do not show"
+      ],
+      "verify": [
+       "What Gr in front looks down into the posns"
+      ]
+     }
     },
     {
      "name": "AT cover",
@@ -389,29 +654,86 @@
     },
     {
      "name": "Moves in time",
-     "st": "fail",
-     "word": "Too late",
-     "reason": "0 of 3 moves in time; 2 to Sup 1, enemy on A2 (secondary): 16 min against En 6 min; 2 to Sup 2, enemy on A3 (secondary): 24 min against En 6 min; 2 to the C Pen posn, penetration on A1 (main): 19 min against En 8 min; En times from the threat marker (trigger table)",
+     "st": "pass",
+     "reason": "3 of 3 moves in time; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
-      "head": "0 of 3 in time",
+      "head": "3 of 3 in time",
       "items": [
-       "2 to Sup 1, enemy on A2 (secondary): 16 min on foot, En lead vehicles 6 min (too late)",
-       "2 to Sup 2, enemy on A3 (secondary): 24 min on foot, En lead vehicles 6 min (too late)",
-       "2 to the C Pen posn, penetration on A1 (main): 19 min on foot, En lead vehicles 8 min (too late)"
-      ],
-      "why": "En lead vehicles come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 4 km/h.",
-      "fix": [
-       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
-       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
-       "J moves the reserve nearer the main approach",
-       "If the Threat marker only shows the En direction, drag it to where En starts"
+       "2 to Sup 1, enemy on A2 (secondary): 16 min on foot; it has 60 min, E1 contact at 0 min to E2 the En H at 60 min (44 min spare)",
+       "2 to Sup 2, enemy on A3 (secondary): 24 min on foot; it has 60 min, E1 contact at 0 min to E2 the En H at 60 min (36 min spare)",
+       "2 to the C Pen posn, penetration on A1 (main): 19 min on foot; it has 84 min, E3 the break-in on Own FDL at 67 min to E4 Own forward Pls about to be overrun at 151 min (65 min spare)"
       ],
       "short": [
-       "2 → Sup 1: 16 vs 6 min",
-       "2 → Sup 2: 24 vs 6 min",
-       "2 → C Pen: 19 vs 8 min"
+       "2 → Sup 1: 16 vs 60 min",
+       "2 → Sup 2: 24 vs 60 min",
+       "2 → C Pen: 19 vs 84 min"
+      ]
+     },
+     "ev": {
+      "data": [
+       "The En attack on A1 (main): E1 contact at the En FUP (2.5 km in front of Own FDL) at 1 min, E2 the En H at 61 min, E3 the break-in on Own FDL at 67 min, E4 Own forward Pls about to be overrun at 151 min",
+       "On A2: E1 contact at 0 min, E2 the En H at 60 min, E3 the break-in at 66 min",
+       "On A3: E1 contact at 0 min, E2 the En H at 60 min, E3 the break-in at 66 min",
+       "2 to Sup 1, enemy on A2 (secondary): 16 min over 720 m; it has 60 min, E1 contact at 0 min to E2 the En H at 60 min (44 min spare)",
+       "2 to Sup 2, enemy on A3 (secondary): 24 min over 1.3 km; it has 60 min, E1 contact at 0 min to E2 the En H at 60 min (36 min spare)",
+       "2 to the C Pen posn, penetration on A1 (main): 19 min over 940 m; it has 84 min, E3 the break-in on Own FDL at 67 min to E4 Own forward Pls about to be overrun at 151 min (65 min spare)"
       ],
-      "whyShort": "En lead vehicles (24 km/h) beat Own Coys on foot at 4 km/h"
+      "rule": [
+       {
+        "t": "Readjustment (the alternates, the Sup posns) is ordered on confirmation of the direction of attack (E1 contact) and carried out before the assault (E2 the En H)",
+        "ref": "IBB S57 para 24 p 316, para 6 p 307 (PlanDoctrine moves.timeline)",
+        "b": "D"
+       },
+       {
+        "t": "C Pen posns are occupied only when the En has penetrated (E3), and decided not later than 1.5-2 h after the En H, when Own forward Pls are about to be completely overrun (E4)",
+        "ref": "IBB S57 para 6 p 307, para 11 a p 310 (cpen.decisionH)",
+        "b": "D"
+       },
+       {
+        "t": "E4 the En H + 90 min, the earlier end, taken as the time the C Pen posn is manned by: the book gives the latest decision, not when it is manned",
+        "ref": "IBB S57 para 11 a p 310 (moves.timeline.cpenDue)",
+        "b": "E"
+       },
+       {
+        "t": "The En H 60 min after contact: a Bn attack, the quickest of 60-100 min",
+        "ref": "MIB s12 para 31 c p 89; IBB p 133 beside (enemy.quickAttackMin)",
+        "b": "D"
+       },
+       {
+        "t": "The En vehicles at 24 km/h on GO, 16 on SLOW-GO, to the En FUP and in the assault",
+        "ref": "IPB p 18",
+        "b": "D"
+       },
+       {
+        "t": "A move passes when the time it has is 2 x the move; warns when only longer; fails otherwise",
+        "ref": "PlanDoctrine moves.margin",
+        "b": "E"
+       }
+      ],
+      "assumed": [
+       "The En start where the En is marked: it moves the clock, not the time a move has",
+       "Contact is the En lead at the En FUP distance, 2.5 km in front of Own FDL (IBB p 201 / p 214): no book says where contact is made (moves.timeline.contactAt, E)",
+       "Own Coys on foot at 4 km/h, x 1.5 under shelling (E), + 5 min to occupy a posn (E)"
+      ],
+      "verify": [
+       "Rehearse each move on the ground by day and by night and time it",
+       "The OPs and screen that see the En first on each approach: the earlier a move is ordered, the more time it has"
+      ],
+      "at": {
+       "pts": [
+        {
+         "x": 139.9062121440654,
+         "y": -388.9740182808827
+        },
+        {
+         "x": 72.82423848567562,
+         "y": -1104.7115699128979
+        }
+       ],
+       "kind": "line",
+       "frame": "plan",
+       "label": "2 → Sup 1"
+      }
      }
     },
     {
@@ -469,7 +791,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "1: 15 points on a 5 x 3 grid over its 1.3 km x 780 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -1206.7259092185031,
+           "y": -540.5564438711026
+          },
+          {
+           "x": -62.9785291542062,
+           "y": 119.78641389394915
+          },
+          {
+           "x": -454.26765478112316,
+           "y": 797.5190599289697
+          },
+          {
+           "x": -1598.01503484542,
+           "y": 137.17620216391805
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "1"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -481,7 +865,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "3: 15 points on a 5 x 3 grid over its 1.3 km x 520 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 0 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -4.0645329065512215,
+           "y": 286.8920335902734
+          },
+          {
+           "x": 1313.1190972805823,
+           "y": 286.8920335902734
+          },
+          {
+           "x": 1313.1190972805823,
+           "y": 807.4367531224949
+          },
+          {
+           "x": -4.0645329065512215,
+           "y": 807.4367531224949
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "3"
+        }
+       }
       },
       {
        "name": "Fd of fire",
@@ -493,7 +939,69 @@
       {
        "name": "Ground",
        "st": "pass",
-       "reason": "mostly Cropland"
+       "reason": "mostly Cropland",
+       "ev": {
+        "data": [
+         "2: 15 points on a 5 x 3 grid over its 1.2 km x 610 m",
+         "0 % NO-GO on foot, 0 % SLOW-GO, 27 % built-up",
+         "Mostly Cropland"
+        ],
+        "src": "bundle 2026-11-20, land cover 2021, roads 2026-10-28, people 2026 (estimate)",
+        "rule": [
+         {
+          "t": "NO-GO and SLOW-GO on foot by ground class",
+          "ref": "terrain rules, Dismounted",
+          "b": "T"
+         },
+         {
+          "t": "More than 30 % NO-GO, or the centre on NO-GO, fails",
+          "ref": "PlanDoctrine fit.ground.nogoFailShare",
+          "b": "M"
+         },
+         {
+          "t": "More than 10 % NO-GO warns",
+          "ref": "PlanDoctrine fit.ground.nogoWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "A forward posn more than 30 % built-up warns (short fields of fire, IC s52 para 4 a (3) p 204)",
+          "ref": "PlanDoctrine fit.ground.buaWarnShare",
+          "b": "M"
+         },
+         {
+          "t": "More than half SLOW-GO on foot warns",
+          "ref": "Plan Builder rule",
+          "b": "M"
+         }
+        ],
+        "assumed": [
+         "15 points stand for the whole posn: a sample, not a survey"
+        ],
+        "verify": [],
+        "at": {
+         "pts": [
+          {
+           "x": -246.13014500605482,
+           "y": -961.8061884630924
+          },
+          {
+           "x": 829.0116022018899,
+           "y": -341.07281129558015
+          },
+          {
+           "x": 525.9425692941857,
+           "y": 183.85815190132695
+          },
+          {
+           "x": -549.1991779137591,
+           "y": -436.8752252661853
+          }
+         ],
+         "kind": "area",
+         "frame": "plan",
+         "label": "2"
+        }
+       }
       }
      ]
     },
@@ -521,12 +1029,91 @@
      {
       "name": "Fields of fire",
       "st": "warn",
-      "reason": "1 of 2 forward posns clear 270 m or more; about 94 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
+      "reason": "1 of 2 forward posns clear 270 m or more; about 94 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols",
+      "ev": {
+       "data": [
+        "1: about 200 m clear across its front",
+        "3: about 270 m clear across its front",
+        "Dead ground 300-1200 m out: about 94 % of the sight lines (3 bearings x 3 ranges a posn)"
+       ],
+       "src": "terrain data: 30 m elevation and what stands on it",
+       "rule": [
+        {
+         "t": "A field of fire is how far a sight line from the front edge stays seen (a chance of 50 % or more), the median of 5 bearings",
+         "ref": "Plan Builder rule",
+         "b": "M"
+        },
+        {
+         "t": "270 m or more passes (IC s72 para 6 b p 372: 270-500 m wanted)",
+         "ref": "IC p 372 (PlanDoctrine fit.fieldOfFire.wantM)",
+         "b": "D"
+        },
+        {
+         "t": "Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)",
+         "ref": "IBB p 279; IC s72 para 6 b p 372",
+         "b": "D"
+        },
+        {
+         "t": "More than 40 % dead ground in front warns",
+         "ref": "PlanDoctrine fit.deadGroundWarnPct",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+       ],
+       "verify": [
+        "From each forward posn: how far the MGs see across the front, and where the dead ground lies"
+       ],
+       "at": {
+        "pts": [
+         {
+          "x": -1598.01503484542,
+          "y": 137.17620216391805
+         },
+         {
+          "x": -454.26765478112316,
+          "y": 797.5190599289697
+         },
+         {
+          "x": -704.2676547811234,
+          "y": 1230.5317618211889
+         },
+         {
+          "x": -1848.0150348454201,
+          "y": 570.1889040561372
+         }
+        ],
+        "kind": "area",
+        "frame": "plan",
+        "label": "1: field of fire"
+       }
+      }
      },
      {
-      "name": "Exposure",
+      "name": "Dominating Gr",
       "st": "pass",
-      "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+      "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)",
+      "ev": {
+       "data": [
+        "Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own",
+        "None dominated"
+       ],
+       "src": "terrain data: 30 m elevation",
+       "rule": [
+        {
+         "t": "Gr in front 10 m or more higher than the posn dominates it: the En on it looks down into the posn",
+         "ref": "PlanDoctrine fit.overlookedM",
+         "b": "M"
+        }
+       ],
+       "assumed": [
+        "30 m elevation: ditches, bunds and buildings do not show"
+       ],
+       "verify": [
+        "What Gr in front looks down into the posns"
+       ]
+      }
      }
     ],
     "approaches": [
@@ -865,7 +1452,9 @@
     "enFup": {
      "x": -566.9893479727773,
      "y": 4089.494969003553
-    }
+    },
+    "unchecked": 1,
+    "screens": 0
    },
    "whatIf": {
     "triggers": [
@@ -896,9 +1485,20 @@
       },
       "min": 16,
       "enemyMin": 6,
-      "st": "fail",
-      "reason": "16 min, but the En lead vehicles are there in 6 min: the move must start before En does",
-      "coveredBy": "DF on the approach meanwhile: no posn covers it yet"
+      "st": "pass",
+      "reason": "16 min; it has 60 min (ordered at E1 contact on A2 at 0 min, done by E2 the En H on A2 at 60 min): 44 min spare",
+      "coveredBy": "DF on the approach meanwhile: no posn covers it yet",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A2",
+       "min": 0
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A2",
+       "min": 60
+      },
+      "windowMin": 60
      },
      {
       "id": "sup-A3",
@@ -927,9 +1527,20 @@
       },
       "min": 24,
       "enemyMin": 6,
-      "st": "fail",
-      "reason": "24 min, but the En lead vehicles are there in 6 min: the move must start before En does",
-      "coveredBy": "1 meanwhile"
+      "st": "pass",
+      "reason": "24 min; it has 60 min (ordered at E1 contact on A3 at 0 min, done by E2 the En H on A3 at 60 min): 36 min spare",
+      "coveredBy": "1 meanwhile",
+      "orderedAt": {
+       "ev": "E1",
+       "apch": "A3",
+       "min": 0
+      },
+      "dueBy": {
+       "ev": "E2",
+       "apch": "A3",
+       "min": 60
+      },
+      "windowMin": 60
      },
      {
       "id": "cpen-main",
@@ -958,9 +1569,20 @@
       },
       "min": 19,
       "enemyMin": 8,
-      "st": "fail",
-      "reason": "19 min, but the En lead vehicles are there in 8 min: the move must start before En does",
-      "coveredBy": "3 hold the shoulders"
+      "st": "pass",
+      "reason": "19 min; it has 84 min (ordered at E3 the break-in on Own FDL on A1 at 67 min, done by E4 Own forward Pls about to be overrun on A1 at 151 min): 65 min spare",
+      "coveredBy": "3 hold the shoulders",
+      "orderedAt": {
+       "ev": "E3",
+       "apch": "A1",
+       "min": 67
+      },
+      "dueBy": {
+       "ev": "E4",
+       "apch": "A1",
+       "min": 151
+      },
+      "windowMin": 84
      }
     ],
     "sups": [
@@ -1009,7 +1631,58 @@
      "fupM": 2500
     },
     "ownGo": 4,
-    "ownMounted": false
+    "ownMounted": false,
+    "underFire": 1.5,
+    "settleMin": 5,
+    "marginX": 2,
+    "quickAttack": {
+     "lo": 60,
+     "hi": 100,
+     "who": "a Bn attack"
+    },
+    "cpenDueMin": 90,
+    "cpenDecisionH": [
+     1.5,
+     2
+    ],
+    "timeline": [
+     {
+      "apch": "A1",
+      "main": true,
+      "e1": 1,
+      "e2": 61,
+      "e3": 67,
+      "e4": 151,
+      "at": {
+       "x": 558.017502054048,
+       "y": 783.8013684309849
+      }
+     },
+     {
+      "apch": "A2",
+      "main": false,
+      "e1": 0,
+      "e2": 60,
+      "e3": 66,
+      "e4": null,
+      "at": {
+       "x": 85.67557468903014,
+       "y": 69.11694771626061
+      }
+     },
+     {
+      "apch": "A3",
+      "main": false,
+      "e1": 0,
+      "e2": 60,
+      "e3": 66,
+      "e4": null,
+      "at": {
+       "x": -1265.187144343087,
+       "y": 810.1332267424386
+      }
+     }
+    ]
    },
    "confirm": [
     "1: the ground, fields of fire and dead ground in front",

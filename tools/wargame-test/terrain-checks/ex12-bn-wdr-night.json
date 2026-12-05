@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex12-bn-wdr-night",
  "planSha": "0cc88adf46d88d8ebb31d04db3bd35cabb4a011b209a5d93899b1e1dd9934e71",
- "checked": "2026-12-03T06:05:57.964Z",
+ "checked": "2026-12-05T09:06:48.500Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -158,7 +158,7 @@
      "name": "Before daylight",
      "st": "pass",
      "m": 405,
-     "reason": "the rear parties leave at L+264 min (the time of final abandonment), then 18.8 km to Int Posn (Coy Gp) at 8 km/h by night, blacked out (IPB p 18): in at L+405; tonight (3 Dec) at the old posn last light 1722, first light 0620 (civil twilight, PKT): 12 h 58 min of darkness, 6 h 13 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
+     "reason": "the rear parties leave at L+264 min (the time of final abandonment), then 18.8 km to Int Posn (Coy Gp) at 8 km/h by night, blacked out (IPB p 18): in at L+405; tonight (5 Dec) at the old posn last light 1722, first light 0622 (civil twilight, PKT): 12 h 59 min of darkness, 6 h 14 min to spare: a night withdrawal starts at such a time as to finish before daylight, the hours of darkness used to the full for the main body's move (OOW3 s9 para 1 pp 43-44)"
     }
    ],
    "groups": [],

@@ -818,7 +818,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -843,7 +843,7 @@
     {
      "name": "Flanks",
      "st": "warn",
-     "reason": "Lt open to tanks; Rt rests on Canal: cover the open flank with mines, fire and a patrol"
+     "reason": "Lt open (no tank obstacle within 1 km); Rt rests on Canal: cover the open flank with mines, fire and a patrol"
     },
     {
      "name": "Fields of fire",
@@ -851,9 +851,9 @@
      "reason": "2 of 3 forward posns clear 270 m or more; about 63 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)"
     },
     {
      "name": "AT cover",
@@ -862,24 +862,16 @@
     },
     {
      "name": "Moves in time",
-     "st": "fail",
-     "reason": "0 of 5 moves in time; A Coy to its alternate, when shelled: 27 min against En 9 min; B Coy to its alternate, when shelled: 22 min against En 9 min; C Coy to its alternate, when shelled: 27 min against En 9 min; D Coy to Sup 1, enemy on A2 (secondary): 19 min against En 15 min; D Coy to the C Pen posn, penetration on A1 (main): 32 min against En 9 min; En times from the threat marker (trigger table)",
+     "st": "pass",
+     "reason": "5 of 5 moves in time; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
-      "head": "0 of 5 in time",
+      "head": "5 of 5 in time",
       "items": [
-       "A Coy to its alternate, when shelled: 27 min on foot, En lead tanks 9 min (too late)",
-       "B Coy to its alternate, when shelled: 22 min on foot, En lead tanks 9 min (too late)",
-       "C Coy to its alternate, when shelled: 27 min on foot, En lead tanks 9 min (too late)",
-       "D Coy to Sup 1, enemy on A2 (secondary): 19 min on foot, En lead tanks 15 min (too late)",
-       "D Coy to the C Pen posn, penetration on A1 (main): 32 min on foot, En lead tanks 9 min (too late)"
-      ],
-      "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 4 km/h, half as long again under shelling (+5 min to settle).",
-      "fix": [
-       "Start the move on the first shelling, before En leaves the start: write it into the orders as a trigger",
-       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
-       "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
-       "J moves the reserve nearer the main approach",
-       "If the Threat marker only shows the En direction, drag it to where En starts"
+       "A Coy to its alternate, when shelled: 27 min on foot; it has 60 min, E1 contact at 1 min to E2 the En H at 61 min (33 min spare)",
+       "B Coy to its alternate, when shelled: 22 min on foot; it has 60 min, E1 contact at 1 min to E2 the En H at 61 min (38 min spare)",
+       "C Coy to its alternate, when shelled: 27 min on foot; it has 60 min, E1 contact at 1 min to E2 the En H at 61 min (33 min spare)",
+       "D Coy to Sup 1, enemy on A2 (secondary): 19 min on foot; it has 60 min, E1 contact at 8 min to E2 the En H at 68 min (41 min spare)",
+       "D Coy to the C Pen posn, penetration on A1 (main): 32 min on foot; it has 83 min, E3 the break-in on Own FDL at 68 min to E4 Own forward Pls about to be overrun at 151 min (51 min spare)"
       ]
      }
     },
@@ -897,6 +889,108 @@
    "moves": [
     {
      "id": "m1",
+     "unit": "u1",
+     "to": [
+      74.4538544,
+      31.5269827
+     ],
+     "label": "A Coy to Alt A",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4614518,
+       31.5331276
+      ],
+      [
+       74.4538544,
+       31.5269827
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u2",
+     "to": [
+      74.4530259,
+      31.5195867
+     ],
+     "label": "B Coy to Alt B",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4608928,
+       31.5193896
+      ],
+      [
+       74.4530259,
+       31.5195867
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m3",
+     "unit": "u3",
+     "to": [
+      74.4532509,
+      31.5121597
+     ],
+     "label": "C Coy to Alt C",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4603337,
+       31.5056515
+      ],
+      [
+       74.4532509,
+       31.5121597
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m4",
      "unit": "u4",
      "to": [
       74.451912,
@@ -905,10 +999,15 @@
      "label": "D Coy to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.451912,
-        31.5241427
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.473968,
+        31.527014
        ]
       }
      },
@@ -925,7 +1024,7 @@
      "mounted": false
     },
     {
-     "id": "m2",
+     "id": "m5",
      "unit": "u4",
      "to": [
       74.4593955,
@@ -934,10 +1033,15 @@
      "label": "D Coy to C Pen posn",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E3"
+      },
       "needBy": {
-       "enAt": [
-        74.4593955,
-        31.5200333
+       "event": "E4",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
        ]
       }
      },
@@ -1125,7 +1229,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -1158,7 +1262,7 @@
     {
      "name": "Flanks",
      "st": "warn",
-     "reason": "Lt open to tanks; Rt rests on Canal: cover the open flank with mines, fire and a patrol"
+     "reason": "Lt open (no tank obstacle within 1 km); Rt rests on Canal: cover the open flank with mines, fire and a patrol"
     },
     {
      "name": "Fields of fire",
@@ -1166,9 +1270,9 @@
      "reason": "2 of 2 forward posns clear 270 m or more; about 22 % of the ground 300-1200 m out is dead ground: cover it with DF and patrols"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "pass",
-     "reason": "not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)"
+     "reason": "no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)"
     },
     {
      "name": "AT cover",
@@ -1177,20 +1281,19 @@
     },
     {
      "name": "Moves in time",
-     "st": "fail",
-     "reason": "0 of 2 moves in time; D Coy to Sup 1, enemy on A2 (secondary): 32 min against En 15 min; D Coy to the C Pen posn, penetration on A1 (main): 41 min against En 9 min; En times from the threat marker (trigger table)",
+     "st": "warn",
+     "reason": "1 of 2 moves in time; each ordered at an event of the En attack and done by another from where the En is marked (trigger table)",
      "detail": {
-      "head": "0 of 2 in time",
+      "head": "1 of 2 in time",
       "items": [
-       "D Coy to Sup 1, enemy on A2 (secondary): 32 min on foot, En lead tanks 15 min (too late)",
-       "D Coy to the C Pen posn, penetration on A1 (main): 41 min on foot, En lead tanks 9 min (too late)"
+       "D Coy to Sup 1, enemy on A2 (secondary): 32 min on foot; it has 60 min, E1 contact at 8 min to E2 the En H at 68 min (in time by 28 min only)",
+       "D Coy to the C Pen posn, penetration on A1 (main): 41 min on foot; it has 83 min, E3 the break-in on Own FDL at 67 min to E4 Own forward Pls about to be overrun at 150 min (42 min spare)"
       ],
-      "why": "En lead tanks come from the threat marker at 24 km/h on GO (IPB p 18) all the way (no assault pace for a mounted attack is printed: IC s114 p 684 gives the infantry's), and the clock starts when En moves; Own Coys move on foot at 4 km/h.",
+      "why": "The En attack on A1 (main) from where the En is marked: E1 contact at the En FUP (2.5 km in front of Own FDL) at 0 min, E2 the En H at 60 min, E3 the break-in on Own FDL at 67 min, E4 Own forward Pls about to be overrun at 150 min (the En lead tanks at 24 km/h on GO (IPB p 18) to the En FUP; H 60 min after contact, a Bn attack at the quickest of MIB p 89's 60-100 min; the assault at the same rate (no mounted assault pace is printed); Own forward Pls about to be overrun 90 min after the En H, IBB p 310 para 11 a). The En start moves this clock, not the time a move has; readjustment to the alternates and Sup posns is ordered at contact, when the direction of attack is confirmed (IBB p 316 para 24), and done by the En H, before the assault (IBB p 307 para 6): 60 min; Own Coys move on foot at 4 km/h, and each move adds 5 min to occupy the posn (E).",
       "fix": [
-       "Commit the reserve on the first sign of the En main effort, or pre-position it at the C Pen posn",
+       "Order the move to the Sup posn when the En is first seen on that approach (OPs, a screen), before contact",
        "Mount the Bn: an MIB or ABIB type (Type) moves at vehicle speed",
-       "J moves the reserve nearer the main approach",
-       "If the Threat marker only shows the En direction, drag it to where En starts"
+       "J moves the reserve nearer the main approach"
       ]
      }
     },
@@ -1207,7 +1310,7 @@
    ],
    "moves": [
     {
-     "id": "m3",
+     "id": "m6",
      "unit": "u23",
      "to": [
       74.449356,
@@ -1216,10 +1319,15 @@
      "label": "D Coy to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.449356,
-        31.52422
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.473968,
+        31.527014
        ]
       }
      },
@@ -1236,7 +1344,7 @@
      "mounted": false
     },
     {
-     "id": "m4",
+     "id": "m7",
      "unit": "u23",
      "to": [
       74.464158,
@@ -1245,10 +1353,15 @@
      "label": "D Coy to C Pen posn",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E3"
+      },
       "needBy": {
-       "enAt": [
-        74.464158,
-        31.519164
+       "event": "E4",
+       "apch": "A1",
+       "fdl": [
+        74.4710779,
+        31.5179009
        ]
       }
      },

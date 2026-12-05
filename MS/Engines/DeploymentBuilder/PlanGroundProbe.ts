@@ -102,8 +102,16 @@ export class PlanGroundProbe implements PlanGround {
     if (!this._ready) return null;
     const key = `${Math.round(from.x / 200)}|${Math.round(from.y / 200)}|${Math.round(to.x / 200)}|${Math.round(to.y / 200)}|${frontageM}|${profile}`;
     if (this._avCache.has(key)) return this._avCache.get(key)!;
-    const g = this._probe.gridAt(to.x, to.y);
+    let g = this._probe.gridAt(to.x, to.y);
     if (!g) return null;
+    // the grid is 3 x 3 tiles round the tile its point lies in (at least a tile, about 8 km, each way): a start further
+    // out than that (an En start 10-12 km in front, planBuilder.threat.startKm) lays it half way along, up to 0.7 of a
+    // tile from the plan, so both ends lie inside it and the start is not drawn in
+    const tile = (2 * ORIGIN) / 2 ** g.z, d = Math.hypot(from.x - to.x, from.y - to.y);
+    if (d > 0.9 * tile) {
+      const s = Math.min(d / 2, 0.7 * tile) / d;
+      g = this._probe.gridAt(to.x + (from.x - to.x) * s, to.y + (from.y - to.y) * s) ?? g;
+    }
     if (g.pending) { this._pending = true; return null; }
     const world = (2 * ORIGIN) / (g.ts * 2 ** g.z);
     const gx = (x: number) => (x + ORIGIN) / world - g.px0;

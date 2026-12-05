@@ -106,7 +106,7 @@ const assaultStep = (h) => h.steps.find((s) => /^Assault: SL to (the Obj|Obj 1)/
   check('readFeature: the top of a posn is its knoll (the Pl SP site), nothing higher round it', r1 && Math.hypot(r1.top.x - 100, r1.top.y - 50) < 40 && !r1.over && Math.round(r1.topM) >= 1575, JSON.stringify(r1 && { top: r1.top, m: r1.topM }));
   const two = (p) => Math.max(domeAt(0, 0, 60)(p), domeAt(0, 700, 120)(p));
   const r2 = M.readFeature(sq(0, 0, 250), [], two, 600, 10);
-  check('...a higher hill 700 m off, its slope within 600 m: overlooked, the higher ground named with its distance', r2?.over && r2.over.m > r2.topM + 10 && r2.over.dM <= 600, JSON.stringify(r2?.over));
+  check('...a higher hill 700 m off, its slope within 600 m: dominated, the higher ground named with its distance', r2?.over && r2.over.m > r2.topM + 10 && r2.over.dM <= 600, JSON.stringify(r2?.over));
   const r3 = M.readFeature(sq(0, 0, 250), [sq(0, 700, 400)], two, 600, 10);
   check('...the same hill inside another own posn: not counted as overlooking', r3 && !r3.over, JSON.stringify(r3?.over));
   check('...no elevation: no reading (never invented)', M.readFeature(sq(0, 0, 250), [], () => NaN, 600, 10) === null);
@@ -122,7 +122,7 @@ const assaultStep = (h) => h.steps.find((s) => /^Assault: SL to (the Obj|Obj 1)/
   const rising = { ...flatG, elev: (x, y) => 1500 + 0.1 * LD({ x, y }).y };
   const up = F.fitLayout(inpOf(def, rising, { terrain: 'mountain' }));
   const upRow = row(up.res.rows, 'Strong points');
-  check('ridge defence with the ground rising toward the En: overlooked toward the En, warns with a Why and a Fix', upRow?.st === 'warn' && /overlooked by \d+ m .* toward the En/.test(upRow.reason) && upRow.detail?.fix?.length === 3 && /most dominating feature/.test(upRow.detail.why), upRow?.reason?.slice(0, 260));
+  check('ridge defence with the ground rising toward the En: dominated toward the En, warns with a Why and a Fix', upRow?.st === 'warn' && /dominated by \d+ m .* toward the En/.test(upRow.reason) && upRow.detail?.fix?.length === 3 && /most dominating feature/.test(upRow.detail.why), upRow?.reason?.slice(0, 260));
 
   const atk = rec('bn-attk-mtn');
   const refA = F.fitLayout(inpOf(atk, flatG, { terrain: 'mountain' }));
@@ -133,7 +133,7 @@ const assaultStep = (h) => h.steps.find((s) => /^Assault: SL to (the Obj|Obj 1)/
   check('mountain attack, the Obj on its hill: Objective passes (MW s7 para 3 p 78)', oA?.st === 'pass' && /nothing higher within 600 m/.test(oA.reason), oA?.reason);
   const under = { ...flatG, elev: (x, y) => { const l = LA({ x, y }); return onHill.elev(x, y) + 300 * Math.exp(-(dist(l, { x: objC.x, y: objC.y + 900 }) ** 2) / (2 * 300 ** 2)); } };
   const oB = row(F.fitLayout(inpOf(atk, under, { terrain: 'mountain' })).res.rows, 'Objective');
-  check('...a higher hill just beyond the Obj: Objective warns, the higher ground the Obj or taken first', oB?.st === 'warn' && /overlooked by/.test(oB.reason) && oB.detail?.fix?.length === 3, oB?.reason);
+  check('...a higher hill just beyond the Obj: Objective warns, the higher ground the Obj or taken first', oB?.st === 'warn' && /dominated by/.test(oB.reason) && oB.detail?.fix?.length === 3, oB?.reason);
   const sp = doc.plan.mountain.strongPoint;
   check('PlanDoctrine mountain.strongPoint: MW p 152 / p 176 refs, overlookM 600 E (decided, searched), overlookTolM 10 M', sp?.refs?.some((r) => r.page === '152') && sp.refs.some((r) => r.page === '176') && sp.overlookM?.value === 600 && sp.overlookM.basis === 'E' && sp.overlookM.decided && sp.overlookM.searched && sp.overlookTolM?.basis === 'M');
 }

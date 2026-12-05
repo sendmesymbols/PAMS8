@@ -3,7 +3,7 @@
  "version": 1,
  "id": "ex16-bde-crossing",
  "planSha": "1e4b6ec69444fb6d44f8655df65b089261ddf13ed8ef842f829ad4059648af02",
- "checked": "2026-12-03T08:04:36.515Z",
+ "checked": "2026-12-05T09:06:54.682Z",
  "bundleBuilt": "2026-11-20T16:07:51Z",
  "tab": {
   "enEch": "auto",
@@ -178,6 +178,36 @@
      "name": "Observed fire",
      "st": "warn",
      "reason": "40 places on the far side see the crossing places: 0 inside the bridgehead, 39 in front of it, 1 on its flanks (250 m-2.3 km from the bund)",
+     "ev": {
+      "data": [
+       "1200 sight lines from the ground on the far side, every 250 m out to 3.0 km, to the crossing places",
+       "40 places see the crossing places: 0 inside the bridgehead, 40 outside it"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "The ground that overlooks the crossing places is taken as the bridgehead's objectives (IBB S46 para 24 c p 240)",
+        "ref": "IBB S46 para 24 c p 240",
+        "b": "D"
+       },
+       {
+        "t": "Ground out to 3.0 km from the far bank is looked at",
+        "ref": "PlanDoctrine crossing.observe.maxM",
+        "b": "M"
+       },
+       {
+        "t": "A place seen with a chance of 50 % or more counts as seeing; any outside the bridgehead warns",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From the home bank: what on the far side looks down on the crossing places"
+      ]
+     },
      "detail": {
       "head": "40 observers outside the bridgehead",
       "items": [
@@ -821,6 +851,36 @@
      "name": "Observed fire",
      "st": "warn",
      "reason": "40 places on the far side see the crossing places: 0 inside the bridgehead, 39 in front of it, 1 on its flanks (250 m-2.3 km from the bund)",
+     "ev": {
+      "data": [
+       "1320 sight lines from the ground on the far side, every 250 m out to 3.0 km, to the crossing places",
+       "40 places see the crossing places: 0 inside the bridgehead, 40 outside it"
+      ],
+      "src": "terrain data: 30 m elevation and what stands on it",
+      "rule": [
+       {
+        "t": "The ground that overlooks the crossing places is taken as the bridgehead's objectives (IBB S46 para 24 c p 240)",
+        "ref": "IBB S46 para 24 c p 240",
+        "b": "D"
+       },
+       {
+        "t": "Ground out to 3.0 km from the far bank is looked at",
+        "ref": "PlanDoctrine crossing.observe.maxM",
+        "b": "M"
+       },
+       {
+        "t": "A place seen with a chance of 50 % or more counts as seeing; any outside the bridgehead warns",
+        "ref": "Plan Builder rule",
+        "b": "M"
+       }
+      ],
+      "assumed": [
+       "Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight"
+      ],
+      "verify": [
+       "From the home bank: what on the far side looks down on the crossing places"
+      ]
+     },
      "detail": {
       "head": "40 observers outside the bridgehead",
       "items": [

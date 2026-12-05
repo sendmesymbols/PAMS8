@@ -915,12 +915,18 @@ export function writeSymbols(symbols: AprcSymbolIn[], o: { attack?: boolean } = 
 
 // ── a checked plan ───────────────────────────────────────────────────────────────────────────────────────────────
 
+/** An event of the En attack timeline (PlanWhatIf.EnEventAt). */
+export interface AprcEnEvent { ev: string; apch: string; min: number }
+/** Its name (PlanWhatIf.EVENT_NAME), without importing the Plan Builder into the writer. */
+const EN_EVENT: Record<string, string> = { E0: 'the En start', E1: 'contact', E2: 'the En H', E3: 'the break-in on Own FDL', E4: 'Own forward Pls about to be overrun' };
+
 /** The parts of a plan check (PlanCheck.CheckReport) the appreciation uses. */
 export interface AprcCheckIn {
   title: string;
   posns: Array<{ label: string; kind: string; ech?: string | null; planned?: boolean }>;
   rows: Array<{ name: string; st: string; reason: string }>;
-  triggers?: Array<{ trigger: string; who: string; from: string; to: string; min: number; enemyMin: number; st: string; reason: string }>;
+  /** `orderedAt` / `dueBy` / `windowMin`: the En attack timeline's events the move is ordered at and done by (PlanWhatIf, 5 Dec 2026). */
+  triggers?: Array<{ trigger: string; who: string; from: string; to: string; min: number; enemyMin: number; st: string; reason: string; orderedAt?: AprcEnEvent | null; dueBy?: AprcEnEvent | null; windowMin?: number | null }>;
   confirm?: string[];
   assumptions?: string[];
 }
@@ -950,10 +956,14 @@ export function writePlan(c: AprcCheckIn): AprcWritten {
       state: 'judge',
       table: {
         head: ['Ser', 'En Reactions', 'Own Ctr Actions'],
-        rows: tr.slice(0, 26).map((t, i) => [`${String.fromCharCode(97 + i)}.`, `${t.trigger}: the En's lead element there in ${Math.round(t.enemyMin)} min.`, `${t.who} from ${t.from} to ${t.to}: ${Math.round(t.min)} min. ${t.st === 'pass' ? 'In time.' : t.reason}`]),
+        rows: tr.slice(0, 26).map((t, i) => [`${String.fromCharCode(97 + i)}.`,
+          t.orderedAt && t.dueBy ? `${t.trigger}: ${EN_EVENT[t.orderedAt.ev] ?? t.orderedAt.ev} at ${t.orderedAt.min} min from the En start, ${EN_EVENT[t.dueBy.ev] ?? t.dueBy.ev} at ${t.dueBy.min} min.` : `${t.trigger}: the En's lead element there in ${Math.round(t.enemyMin)} min.`,
+          `${t.who} from ${t.from} to ${t.to}: ${Math.round(t.min)} min${t.orderedAt && t.dueBy ? `, ordered at ${EN_EVENT[t.orderedAt.ev] ?? t.orderedAt.ev}, done by ${EN_EVENT[t.dueBy.ev] ?? t.dueBy.ev} (${t.windowMin ?? t.dueBy.min - t.orderedAt.min} min)` : ''}. ${t.st === 'pass' ? 'In time.' : t.reason}`]),
         widths: [0.08, 0.42, 0.5],
       },
-      basis: [planIn, calc('The what-if: the En\'s time along the approach at the IPB rates against each own move on foot or mounted')],
+      basis: [planIn, calc(tr.some((t) => t.orderedAt && t.dueBy)
+        ? 'The what-if: each own move ordered at an event of the En attack and done by another (readjustment at contact, done by H: IBB p 316 para 24, p 307 para 6; C Pen at the break-in, manned by the time Own forward Pls are about to be overrun: IBB p 307 para 6, p 310 para 11 a), on foot or mounted'
+        : 'The what-if: the En\'s time along the approach at the IPB rates against each own move on foot or mounted')],
     });
   }
   return { patches, confirm: [...(c.confirm ?? []), ...(c.assumptions ?? []).map((a) => `Assumed: ${a}`)].map((text) => ({ text, paras: ['crs.a'] })) };

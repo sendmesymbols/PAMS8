@@ -39,7 +39,8 @@ import ocokaDoctrine from '../../Data/OcokaDoctrine.json';
 import { doctrineAt, validateRecipe, validateFamilies, type Recipe, type DoctrineSet } from './PlanRecipes';
 import { solveRecipe, toPlanDocument, planText, detailLines, type SolveResult, type CheckState, type SlotResult, type Check, type XY, type EvAt } from './PlanSolve';
 import { aheadWhy, BASIS_WORD, belowWhy, coverText, differs, evidenceLines, evidenceOf, fittedAgainst, rankWhy } from './PlanEvidence';
-import { withMoves, triggerLines, enemyStartWords, type WhatIfResult } from './PlanWhatIf';
+import { withMoves, triggerLines, enemyStartWords, moveSpare, moveHas, timelineWords, type WhatIfResult } from './PlanWhatIf';
+import { STRAIGHT_WORD } from './PlanCoverage';
 import { fitLayout, frontNudges, isScreen, nextBestSpot, openOf, rankFits, scoreRowState, SCORE_ROWS, toLocal, toWorld, type FitFrame, type FittedLayout, type FitLayoutInput } from './PlanFit';
 import { facePoint, frontPoint, frontValid, simplifyFront, type EnFront, type EnFrontKind } from './PlanEnFront';
 import { PlanGroundProbe } from './PlanGroundProbe';
@@ -224,14 +225,16 @@ const ckRow = (st: CheckState, name: string, body: string, word?: string): strin
  * What the 0-100 number is (review of 4 Dec 2026): a relative index of the checks, for ranking layouts at one spot, never
  * a probability or an approval. Its tooltip everywhere it is shown.
  */
-const FIT_INDEX_TIP = 'Fit index: a relative index of this plan\'s checks where it rests (pass 1; warn, not checked and a straight-line screen \u00bd; fail 0; weighted by PlanDoctrine.scoreWeights), to rank layouts at one spot. Not a probability and not an approval of the plan: read the fails, warns and the checks not done.';
+/** The En start km at most: the ground read round a plan reaches about 12 km (PlanGroundProbe.avenues). */
+const START_KM_MAX = 12;
+const FIT_INDEX_TIP = 'Fit index: a relative index of this plan\'s checks where it rests (pass 1; warn, not checked and a time on the straight line only \u00bd; fail 0; weighted by PlanDoctrine.scoreWeights), to rank layouts at one spot. Not a probability and not an approval of the plan: read the fails, warns and the checks not done.';
 /** An attack's Fit index is its weighed factors (PlanAttack.attackFactors), not the defence's score card. */
 const FIT_INDEX_TIP_ATTACK = 'Fit index (attack): the weighed factors where the plan rests (form of attack, the En MSR choke, going, FUP and approach hidden, the BOF\'s view, the SL, the time from the Assy Area; a warn or a factor not read \u00bd; weighted by PlanDoctrine.attack.compareWeights), to rank layouts at one spot. Not a probability and not an approval of the plan: read the fails, warns and the checks not done.';
 const fitIndexTip = (task?: string): string => (task === 'attack' ? FIT_INDEX_TIP_ATTACK : FIT_INDEX_TIP);
 /** How Auto ranks the layouts of a task (PlanFit.rankFits), in words. */
 const autoRule = (task?: string): string => task === 'attack'
-  ? 'fewest fails, then a flank before frontal (the user\'s rule), then the higher fit index (the weighed factors: warnings count inside it)'
-  : 'fewest fails, then fewest warns and checks not done together (a known warn before an unknown), then the higher fit index';
+  ? 'fewest fails and possible fails together (a check not read here that another layout failed at this spot), then fewer of them known, then a flank before frontal (the user\'s rule), then the higher fit index (the weighed factors: warnings count inside it)'
+  : 'fewest fails and possible fails together (a check not read here that another layout failed at this spot), then fewer of them known, then fewest warns and checks not done together (a known warn before an unknown), then the higher fit index; a layout whose own ground is not shown here (all round on a clear front, a canal layout off a canal, an AT ditch) after the others';
 const ckList = (rows: Check[]): string => `<ul class="pb-checks">${worstFirst(rows).map((c) => ckRow(c.st, c.name, reasonHtml(c), c.word)).join('')}</ul>`;
 /** A row of plain text under a check's name. */
 const whyHtml = (s: string): string => `<div class="pb-ck-why">${esc(s)}</div>`;
@@ -265,7 +268,7 @@ const oneLine = (s: string) => {
   const t = cut > 30 ? s.slice(0, cut) : s;
   return t.length > 140 ? `${t.slice(0, 137).replace(/\s+\S*$/, '')}…` : t;
 };
-/** A trigger's short line, "B Coy → alt (shelled): 19 vs 12 min" (PlanWhatIf.movesDetail): drawn as a race. */
+/** A trigger's short line, "B Coy → alt (shelled): 19 vs 60 min" (PlanWhatIf.movesDetail: the move, the time it has): drawn as a race. */
 const RACE = /^(.+?): (\d+) vs (\d+) min$/;
 
 /**
@@ -286,10 +289,12 @@ const ledgerRow = (c: Check & { name: string }, open: boolean): string => {
     const rows = (race as RegExpExecArray[]).slice(0, 3);
     const max = Math.max(...rows.flatMap((m) => [Number(m[2]), Number(m[3])])) * 1.08 || 1;
     const pc = (v: number) => `${((100 * v) / max).toFixed(1)}%`;
-    body = `<div class="pb-c-race"><span></span><span></span><span class="pb-c-rh">min: Own / En</span>${rows.map((m) => {
+    // in time but under the margin a pass wants (PlanDoctrine moves.margin: the time it has 2 x the move, E) reads amber
+    const k = Number((planDoctrine as any).moves?.margin?.warnBelow) || 2;
+    body = `<div class="pb-c-race"><span></span><span></span><span class="pb-c-rh">min: move / time it has</span>${rows.map((m) => {
       const own = Number(m[2]), en = Number(m[3]), late = own > en;
       const bar = late ? `<i class="o" style="width:${pc(en)}"></i><i class="lt" style="left:${pc(en)};width:${pc(own - en)}"></i>` : `<i class="o" style="width:${pc(own)}"></i><i class="sp" style="left:${pc(own)};width:${pc(en - own)}"></i>`;
-      return `<span class="wh">${esc(m[1])}</span><span class="bar">${bar}<i class="en" style="left:calc(${pc(en)} - 1px)"></i></span><span class="mm">${own} / ${en}</span><span class="rs pb-${late ? 'fail' : 'pass'}">${late ? `${own - en} late` : `${en - own} spare`}</span>`;
+      return `<span class="wh">${esc(m[1])}</span><span class="bar">${bar}<i class="en" style="left:calc(${pc(en)} - 1px)"></i></span><span class="mm">${own} / ${en}</span><span class="rs pb-${late ? 'fail' : en < k * own ? 'warn' : 'pass'}" title="${esc(late ? `${own - en} min late: the move takes ${own} min, it has ${en}` : en < k * own ? `In time by ${en - own} min only: a pass wants the time it has to be ${k} x the move (moves.margin, E)` : `${en - own} min spare`)}">${late ? `${own - en} late` : `${en - own} spare`}</span>`;
     }).join('')}${lines.length > 3 ? `<span class="more">${lines.length - 3} more in the Check step</span>` : ''}</div>`;
   } else if (lines.length) body = `<ul class="pb-c-items">${lines.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}${lines.length > 3 ? `<li class="more">${lines.length - 3} more in the Check step</li>` : ''}</ul>`;
   const why = d.whyShort || d.why ? `<span class="k">Why</span><div class="v">${esc(d.whyShort ?? d.why)}</div>` : '';
@@ -1218,7 +1223,7 @@ export class PlanBuildTab {
   private _withContext(res: SolveResult): SolveResult {
     const r = res.recipe;
     const t: TerrainSpec = this._ground !== 'auto' ? { kind: this._ground, source: 'user' } : { kind: 'plains', source: 'assumed', why: this._terrain ? 'read where the plan rests, once it is placed' : 'no terrain data' };
-    const rows = applyContext(res.rows, this._doc, r.echelon, r.task, res.frontageM, r.slots.filter((s) => s.kind === 'fwd').length, this._enemyFor(r, t.kind), t, this._force(r, t.kind), r.task === 'attack' ? this._night : null);
+    const rows = applyContext(res.rows, this._doc, r.echelon, r.task, res.frontageM, r.slots.filter((s) => s.kind === 'fwd').length, this._enemyFor(r, t.kind), t, this._force(r, t.kind), r.task === 'attack' ? this._night : null, r.frontageRow);
     // the SZ by its ground (SZB p 3): grey while the IB is not read
     if (res.sz) rows.push(...szRows(res.sz, t.source));
     const h = r.task === 'attack' ? attackTimes(res, null, null, this._doc, t.kind, this._night, null) : null;
@@ -1606,6 +1611,7 @@ export class PlanBuildTab {
     else if (path === 'labelSize') v = Math.max(5, Math.min(16, Math.round(Number(raw) || 7)));
     else if (path === 'fit.restMs') v = Math.max(150, Math.min(1500, Math.round(Number(raw) || 350)));
     else if (path === 'auto.maxLayouts') v = Math.max(1, Math.min(12, Math.round(Number(raw) || 6)));
+    else if (path === 'threat.startKm') v = Math.max(1, Math.min(START_KM_MAX, Math.round(Number(raw) || 10)));
     try { setSetting(['planBuilder', ...keys], v); }
     catch { /* no settings bus (a host without window.symbolEngine): set here only */ }
     // laid over the tab's copy at once (a host without the bus, or one that answers later, still sees it)
@@ -1615,7 +1621,7 @@ export class PlanBuildTab {
     node[keys[keys.length - 1]] = v;
     if (path === 'alternates.create') this._altFromSettings = true;
     this.setSettings(next);
-    if (path === 'alternates.create' || path === 'labelSize') this._solve();
+    if (path === 'alternates.create' || path === 'labelSize' || path === 'threat.startKm') this._solve();
     this._render();
   }
 
@@ -1626,6 +1632,23 @@ export class PlanBuildTab {
     if (!t || !path) return;
     this._setOpt(path, t.type === 'checkbox' ? String(t.checked) : t.value);
   };
+
+  /**
+   * Where the En starts when nothing is marked, metres in front of Own FDL: planBuilder.threat.startKm (the user's figure,
+   * 10 km by default: the user, 5 Dec 2026), 1 to START_KM_MAX km (the ground read reaches about 12 km from the plan).
+   */
+  private _enStartM(): number {
+    const km = Number(this._optVal('threat.startKm'));
+    return (Number.isFinite(km) && km > 0 ? Math.max(1, Math.min(START_KM_MAX, km)) : 10) * 1000;
+  }
+
+  /** The En start km chips, shown while nothing is marked: the figure the race starts from, said in words. */
+  private _startKmRow(sm = false): string {
+    const cur = Math.round(this._enStartM() / 1000);
+    const chips = [...new Set([2, 5, 8, 10, 12, cur])].sort((a, b) => a - b);
+    const bar = `<div class="pb-seg${sm ? ' pb-seg--sm' : ''}" role="group" aria-label="En start, km in front of Own FDL">${chips.map((k) => `<button type="button" data-pb="opt:threat.startKm" data-v="${k}" aria-pressed="${k === cur}" title="With no En marked, the En starts ${k} km in front of Own FDL, on the main approach">${k} km</button>`).join('')}</div>`;
+    return `${row('En start', bar)}<p class="pb-p pb-dim">No En marked: the En is taken to start <b>${cur} km in front of Own FDL</b> (the middle of the forward posns' front), on the main approach; Moves in time races the Own moves against the En from there. Mark where the En is for real times.</p>`;
+  }
 
   /** The value of a planBuilder setting now (the bus first, else the tab's copy). */
   private _optVal(path: string): unknown {
@@ -2005,7 +2028,7 @@ export class PlanBuildTab {
   /** The keys while placing. */
   private _placingKey(e: KeyboardEvent): void {
     const low = e.key.length === 1 ? e.key.toLowerCase() : '';
-    if (!['j', 'r', 'p', 't', 'm', 'g', 'e', 'n'].includes(low)) return;
+    if (!['j', 'r', 'p', 't', 'm', 'g', 'e', 'n', 'b'].includes(low)) return;
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2315,7 +2338,7 @@ export class PlanBuildTab {
     const kind = this._ground === 'auto' ? null : this._ground;
     return {
       recipe, ctx: this._ctx(recipe), opts: this._opts(), ground: probe, anchor, bearing,
-      threat: this._startPoint(), front: this._front, manual, begin: () => probe.begin(),
+      threat: this._startPoint(), front: this._front, manual, begin: () => probe.begin(), enStartM: this._enStartM(),
       enemy: this._enemyFor(recipe, kind), terrain: this._ground,
       unit: this._unit(recipe), force: this._force(recipe, kind),
       night: (recipe.task === 'attack' || recipe.task === 'patrol' || recipe.task === 'ambush') && this._night, nmRules: this._nmRules,
@@ -2800,12 +2823,12 @@ export class PlanBuildTab {
     // a move the what-if finds late, marked on its route (whether or not the routes are shown); only the latest carries a
     // tag, the others their marker alone, so the tags do not pile up round the posns (the card lists them all)
     const lateMoves = (f.whatIf?.triggers ?? []).filter((t) => (t.st === 'fail' || t.st === 'warn') && this._ruleOn(t.st) && t.route && t.route.pts.length >= 2);
-    const by = (t: (typeof lateMoves)[number]) => (t.route!.blocked ? 1e6 : t.min !== null && t.enemyMin !== null ? t.min - t.enemyMin : -1e6);
+    const by = (t: (typeof lateMoves)[number]) => { const has = moveHas(t); return t.route!.blocked ? 1e6 : t.min !== null && has !== null ? t.min - has : -1e6; };
     const latest = lateMoves.reduce<(typeof lateMoves)[number] | null>((p, t) => (!p || by(t) > by(p) ? t : p), null);
     for (const t of lateMoves) {
       const a = toWorld(f.frame, t.route!.pts[0]), b = toWorld(f.frame, t.route!.pts[t.route!.pts.length - 1]);
       const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      const late = t.route!.blocked ? 'no route' : t.min !== null && t.enemyMin !== null && t.min > t.enemyMin ? `${t.min - t.enemyMin} min late` : 'little to spare';
+      const late = moveSpare(t);
       gs.push(...verdictMarks(m, t.st, t === latest ? `${t.who} → ${t.to} · ${late}` : null, { x: m.x + 260 * f.frame.k, y: m.y }, 'status'));
     }
     layer.addMany(gs);
@@ -3220,17 +3243,18 @@ export class PlanBuildTab {
     const ctx: string[] = [];
     if (best.terrain) ctx.push(`${terrainLabel(this._doc, best.terrain.kind)}${best.terrain.source === 'assumed' ? ' assumed' : ''}`);
     if (best.enemy) ctx.push(`En ${echelonLabel(this._doc, best.enemy.echelon)} ${String((planDoctrine as any).enemy?.types?.[best.enemy.type]?.label ?? best.enemy.type)}`);
-    if (best.fit.from && !best.fit.fromAssumed) ctx.push('faces the threat');
+    if (best.fit.from && !best.fit.fromAssumed) ctx.push('faces the En marked');
+    else if (best.fit.fromAssumed && best.fit.fromAssumedM) ctx.push(`En start ${+(best.fit.fromAssumedM / 1000).toFixed(1)} km (your figure)`);
     if (best.fit.pending) ctx.push('Gr loading…');
     const score = Math.max(0, Math.min(100, Math.round(best.fit.score)));
     const autoNow = this._auto && this._autoOn && this._terrain;
     // Auto's pick ranked with checks not done (or the ground only assumed) is provisional: it may change once they are read
-    if (autoNow && (grey.length || best.terrain?.source === 'assumed')) ctx.push('Auto pick provisional');
+    if (autoNow && (grey.length || best.terrain?.source === 'assumed')) ctx.push(`Auto's pick may change: ${[grey.length ? `${grey.length} check${grey.length > 1 ? 's' : ''} not done` : '', best.terrain?.source === 'assumed' ? 'Gr assumed' : ''].filter(Boolean).join(', ')}`);
     // the head's tally, the answer in one line (folded too: the ledger is hidden, the ground and the layouts stay): the
     // fails and warns, then the passes and the checks not done, each as icon, count and word
     const nf = best.fit.fails, nw = best.fit.warns;
     const tally = (st: CheckState, n: number, word: string) => `<span class="pb-c-tl pb-${st}">${cardIcon(st)}<b>${n}</b><span>${word}</span></span>`;
-    const verdict = `<span class="pb-c-fv">${nf ? tally('fail', nf, nf > 1 ? 'fails' : 'fail') : ''}${nw ? tally('warn', nw, nw > 1 ? 'warns' : 'warn') : ''}${tally('pass', nPass, 'pass')}${nScreen ? tally('unchecked', nScreen, nScreen > 1 ? 'screens' : 'screen') : ''}${grey.length ? tally('unchecked', grey.length, 'not checked') : ''}</span>`;
+    const verdict = `<span class="pb-c-fv">${nf ? tally('fail', nf, nf > 1 ? 'fails' : 'fail') : ''}${nw ? tally('warn', nw, nw > 1 ? 'warns' : 'warn') : ''}${tally('pass', nPass, 'pass')}${nScreen ? tally('unchecked', nScreen, 'straight line only') : ''}${grey.length ? tally('unchecked', grey.length, 'not checked') : ''}</span>`;
     const head = `<div class="pb-c-h"><div class="pb-c-tt"><div class="pb-c-t">${esc(best.recipe.name)}${autoNow ? '<span class="pb-c-chip">Auto</span>' : ''}</div>${ctx.length ? `<div class="pb-c-ctx">${esc(ctx.join(' · '))}</div>` : ''}</div><span class="pb-c-status" role="status"></span>${verdict}<div class="pb-c-fit" title="${esc(fitIndexTip(best.recipe.task))}"><div><span>Fit index</span><b>${score}</b><small>/100</small></div><i class="pb-c-bar"><b style="width:${score}%"></b></i></div><button type="button" class="pb-c-fold" data-dock="fold" title="Fold the ledger away (the ground and the layouts stay) / open it again" aria-label="Fold or open the ledger">${this._dockFolded ? '▴' : '▾'}</button></div>`;
     // the ledger: the worst open and two more (as the mockup), the rest counted
     const shown = bad.slice(0, 3);
@@ -3309,7 +3333,7 @@ export class PlanBuildTab {
       const star = !autoNow && f && id === this._autoPick && id !== placed;
       const unc = f?.fit.unchecked ?? 0, scr = f?.fit.screens ?? 0;
       const tip = f
-        ? `${this._layoutWord(id)}: fit index ${Math.round(f.fit.score)}/100${f.fit.fails ? `, ${pl(f.fit.fails, 'fail')}` : ''}${f.fit.warns ? `, ${pl(f.fit.warns, 'warn')}` : ''}${unc ? `, ${unc} not checked` : ''}${scr ? `, ${pl(scr, 'straight-line screen')}` : ''}${!f.fit.fails && !f.fit.warns && !open ? ', every check passed' : ''}${on ? ' (placed)' : ''}${star ? '; Auto ranks it first here' : ''}`
+        ? `${this._layoutWord(id)}: fit index ${Math.round(f.fit.score)}/100${f.fit.fails ? `, ${pl(f.fit.fails, 'fail')}` : ''}${f.fit.warns ? `, ${pl(f.fit.warns, 'warn')}` : ''}${unc ? `, ${unc} not checked` : ''}${scr ? `, ${scr} timed on the straight line only` : ''}${!f.fit.fails && !f.fit.warns && !open ? ', every check passed' : ''}${on ? ' (placed)' : ''}${star ? '; Auto ranks it first here' : ''}`
         : `${this._layoutWord(id)}: not fitted here (Auto fits at most planBuilder.auto.maxLayouts); click to lay it`;
       // the icon carries the count of its verdict (2 fails, or 3 warns when none fails, or the checks not done when
       // neither): Auto ranks on those before the score
@@ -3330,7 +3354,7 @@ export class PlanBuildTab {
     const notFitted = famN - ranked.length;
     const nf = notFitted > 0 ? ` (${notFitted} not fitted: dash)` : '';
     const among = ranked.length > 1 ? `Auto's pick: best of ${ranked.length} fitted${nf}` : `Auto's pick: the only layout fitted${nf}`;
-    const why = ranked[1] ? `; ${aheadWhy(best, ranked[1])}` : '';
+    const why = ranked[1] ? `; ${aheadWhy(best, ranked[1], ranked)}` : '';
     return `${among}${why}. Ranked by ${autoRule(best.recipe.task)}`;
   }
 
@@ -3403,7 +3427,7 @@ export class PlanBuildTab {
       : null;
     return {
       threat: this._startPoint(false), front: this._front, kinds, enemyOverride: override, terrain: this._ground,
-      ground: this._terrain ? this._probe : null, orbat: this._orbat, recipes: Object.fromEntries([...this._recipes, ...[...this._ph2.values()].map((t) => [t.id, t] as const)]) as any,
+      ground: this._terrain ? this._probe : null, orbat: this._orbat, enStartM: this._enStartM(), recipes: Object.fromEntries([...this._recipes, ...[...this._ph2.values()].map((t) => [t.id, t] as const)]) as any,
     };
   }
 
@@ -3763,10 +3787,10 @@ export class PlanBuildTab {
   /** The verdicts at a glance: the heading (with the score when there is one), a bar and the counts. */
   private _tally(rows: { st: CheckState; word?: string }[], title: string, score: number | null): string {
     // a straight-line screen is counted with the checks not done: no verdict on the route
-    const scr = (r: { st: CheckState; word?: string }) => r.st === 'pass' && r.word === 'Screen';
+    const scr = (r: { st: CheckState; word?: string }) => r.st === 'pass' && r.word === STRAIGHT_WORD;
     const n = (s: CheckState) => rows.filter((r) => (s === 'pass' ? r.st === 'pass' && !scr(r) : s === 'unchecked' ? r.st === 'unchecked' || scr(r) : r.st === s)).length;
     const order: CheckState[] = ['pass', 'warn', 'fail', 'unchecked'];
-    const words: Record<CheckState, string> = { pass: 'pass', warn: 'warn', fail: 'fail', unchecked: rows.some(scr) ? 'not checked or screen' : 'not checked' };
+    const words: Record<CheckState, string> = { pass: 'pass', warn: 'warn', fail: 'fail', unchecked: rows.some(scr) ? 'not checked or straight line only' : 'not checked' };
     return `<div class="pb-tallyhead"><div class="pb-sum">${title}</div>${score !== null ? `<div class="pb-score" title="${esc(fitIndexTip(this._result?.recipe.task))}">Fit index<b>${score}</b></div>` : ''}</div>
       <div class="pb-tally" role="img" aria-label="${order.map((s) => `${n(s)} ${words[s]}`).join(', ')}">${order.map((s) => (n(s) ? `<span class="s-${s}" style="flex:${n(s)}"></span>` : '')).join('')}</div>
       <div class="pb-tl">${order.filter((s) => n(s)).map((s) => `<span class="c-${s}">${icon(VERDICT_ICON[s], 'pb-ic-sm')}<b>${n(s)}</b>${words[s]}</span>`).join('')}</div>`;
@@ -3779,7 +3803,7 @@ export class PlanBuildTab {
       ${row('Read', scope)}
       ${this._check && [...SMALL_TASKS, 'crossing', 'advance'].includes(this._check.task as string) ? '' : `${this._enemyRows(this._check?.task ?? 'defence', null)}${this._groundRow()}`}
       ${row('Threat', this._threatButtons({ sm: true, mark: 'Mark the threat', title: 'Sets the front; without it the front is read from the enemy symbols, then a DCB or minefield in front', check: true, front: true }))}
-      ${this._threatLine(true)}`;
+      ${this._threatLine(true)}${!this._startPoint(false) && !this._front ? this._startKmRow(true) : ''}`;
     const r = this._check;
     if (!r) return `${head}<div class="pb-empty">${icon('scan', 'pb-ic-lg')}<p>Select the plan's symbols (or place one from Templates), then <b>Read and check</b>.</p><p>Own and enemy symbols are both read: the enemy symbols give the En force, axes and FUP.</p></div>`;
     const pill = pillHtml;
@@ -3798,7 +3822,7 @@ export class PlanBuildTab {
     return `${head}${top}
       <ul class="pb-read">${r.read.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       ${r.unclear.length ? `<div class="pb-hint">To confirm: ${r.unclear.map(esc).join('; ')}</div>` : ''}
-      ${rows}${posns}${groups}${r.whatIf?.triggers.length ? `<div class="pb-sum">Trigger table <span class="pb-dim">(own moves against the enemy's ${esc(r.whatIf.mover)})</span></div><table class="pb-t">${r.whatIf.triggers.map((t) => `<tr><td>${esc(t.trigger)}</td><td>${esc(t.who)} → ${esc(t.to)}</td><td>${t.min ?? '—'} / ${t.enemyMin ?? '—'} min</td><td>${pill(t.st)}</td></tr>`).join('')}</table>` : ''}`;
+      ${rows}${posns}${groups}${r.whatIf?.triggers.length ? `<div class="pb-sum">Trigger table <span class="pb-dim">(each Own move against the time the En attack gives it, min: move / time it has)</span></div><table class="pb-t">${r.whatIf.triggers.map((t) => `<tr><td>${esc(t.trigger)}</td><td>${esc(t.who)} → ${esc(t.to)}</td><td>${t.min ?? '—'} / ${moveHas(t) ?? '—'} min</td><td>${pill(t.st)}</td></tr>`).join('')}</table>` : ''}`;
   }
 
   // ── copy ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -4146,7 +4170,7 @@ export class PlanBuildTab {
         ? `<p class="pb-p">${esc(this._frontWord().replace(/^the /, 'The '))}${this._startPoint() ? ` and ${esc(this._threatInfo()?.word.split(' and ')[0] ?? 'the threat')} (the En approaches start there)` : ''}. The plan turns square to the part of the En front nearest it as it follows the cursor, and <b>one click</b> places it. Each forward posn moves whole, straight forward or back (up to ${fmtM(Number(doctrineAt(this._doc, 'fit.enFront.moveM.bn')) || 600)} in a Bn plan), so it stands as far from the En front as the plan's axis does where you put it; the posns behind it go with it, the layout as the annex draws it.</p>`
         : t
           ? `<p class="pb-p">Threat: ${esc(this._threatInfo()?.word ?? 'marked')}. The plan turns to face it as it follows the cursor, and <b>one click</b> places it.</p>`
-          : `<p class="pb-p pb-dim">No threat marked:</p>${howTo('click where the <b>HQ</b> goes', 'Click toward the <b>enemy</b>')}`}
+          : `${this._startKmRow()}${howTo('click where the <b>HQ</b> goes', 'Click toward the <b>enemy</b>')}`}
       <p class="pb-p pb-dim">Mark the En as a point (where he comes from), a front line along the En FDLs, or an area round the En posns with its ins and outs, or a point with a line or area.</p>
       <p class="pb-p pb-dim">${this._terrain
         ? `When the mouse rests, the En approaches are found (for its going, as wide as its corridors) from ${t ? 'the threat' : 'out along the front (assumed)'} to the plan and drawn in red; each is checked for direct fire from the forward posns, and the killing ground goes on the main one.`
@@ -4347,7 +4371,7 @@ export class PlanBuildTab {
       return `<tr${k ? ` class="pb-cmp-map" data-pb="evMap:${k}" data-pbmap="${k}"` : ''}><td>${esc(x.name)}</td>${cell(x.a)}${cell(x.b)}</tr>`;
     }).join('');
     const [iu, il] = ia < ib ? [ia, ib] : [ib, ia];
-    const why = `${name(iu)} ranks above ${name(il)}. ${name(il)}: ${belowWhy(list[iu], list[il])}.`;
+    const why = `${name(iu)} ranks above ${name(il)}. ${name(il)}: ${belowWhy(list[iu], list[il], list)}.`;
     const aa = this._against(A), ab = this._against(B);
     const sameAss = aa.join('|') === ab.join('|');
     return `
@@ -4467,9 +4491,10 @@ export class PlanBuildTab {
       return `${fmtM(r.lengthM)}${r.detour ? ' round NO-GO' : ''}${r.coveredPct !== null ? ` · ${r.coveredPct} % hidden` : ''}${r.slowPct ? ` · ${r.slowPct} % SLOW-GO` : ''}`;
     };
     return `
-      <div class="pb-sum">Trigger table <span class="pb-dim">(own move on foot against the enemy's ${w.mover}${w.enemyToFdlMin !== null ? `: ${w.enemyToFdlMin} min to the FDL on the main approach` : ''}, from ${esc(enemyStartWords(w))}${w.enemyStartAssumed ? ': mark the threat where the En starts for a real time' : ''})</span></div>
+      <div class="pb-sum">Trigger table <span class="pb-dim">(${w.timeline?.length ? 'each Own move is ordered at one event of the En attack and done by another' : `Own move on foot against the En ${w.mover}${w.enemyToFdlMin !== null ? `: ${w.enemyToFdlMin} min to Own FDL on the main approach` : ''}`}, from ${esc(enemyStartWords(w))}${w.enemyStartAssumed ? ': mark where the En is in step 2 for real times' : ''})</span></div>
+      ${(w.timeline ?? []).map((tl) => `<div class="pb-dim pb-enline">The En attack on ${esc(tl.apch)}${tl.main ? ' (main)' : ''}: ${esc(timelineWords(w, tl))}</div>`).join('')}
       <ul class="pb-checks">${w.triggers.map((t) => ckRow(t.st, t.trigger,
-        `<div class="pb-det-head">${esc(t.who)} → ${esc(t.to)} · own ${t.min ?? '—'} min, the En's ${t.enemyMin ?? '—'} min</div>`
+        `<div class="pb-det-head">${esc(t.who)} → ${esc(t.to)} · ${t.orderedAt && t.dueBy ? `move ${t.min ?? '—'} min; it has ${moveHas(t) ?? '—'} min, ${t.orderedAt.ev} → ${t.dueBy.ev}` : `own ${t.min ?? '—'} min, the En's ${t.enemyMin ?? '—'} min`}</div>`
         + whyHtml(`${route(t)}. ${t.reason}${t.coveredBy ? `. Covered by ${t.coveredBy}` : ''}`))).join('')}</ul>
       <div class="pb-actions">${btn(this._routesShown ? 'Hide the routes' : 'Show the routes on the map', 'routes', { sm: true })}</div>`;
   }

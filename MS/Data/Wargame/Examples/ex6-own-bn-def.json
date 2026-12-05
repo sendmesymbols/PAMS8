@@ -394,7 +394,7 @@
     {
      "name": "Reserve reach",
      "st": "warn",
-     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "no reserve marked: label one posn Res (or set its role) to check its reach; the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -417,7 +417,7 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
@@ -433,10 +433,15 @@
      "label": "2 to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.1094132,
-        32.8598316
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.1186359,
+        32.8526779
        ]
       }
      },
@@ -462,10 +467,15 @@
      "label": "2 to Sup 2",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.1200244,
-        32.8656789
+       "event": "E2",
+       "apch": "A3",
+       "fdl": [
+        74.1341991,
+        32.8572209
        ]
       }
      },
@@ -491,10 +501,15 @@
      "label": "2 to C Pen posn",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E3"
+      },
       "needBy": {
-       "enAt": [
-        74.1172235,
-        32.8469628
+       "event": "E4",
+       "apch": "A1",
+       "fdl": [
+        74.1209215,
+        32.8452252
        ]
       }
      },

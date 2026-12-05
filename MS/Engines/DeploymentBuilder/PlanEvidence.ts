@@ -14,7 +14,8 @@
  */
 
 import type { Check, CheckState, EvAt, EvRule } from './PlanSolve';
-import type { DoctrineSet, Recipe } from './PlanRecipes';
+import { offItsGround, type DoctrineSet, type OffGround, type Recipe } from './PlanRecipes';
+import { possibleFailWeights, possibleWeight, STRAIGHT_WORD } from './PlanCoverage';
 
 /** What each basis letter means (PlanDoctrine `basis`, the site finders' R / U / S, the terrain rules T). */
 export const BASIS_WORD: Record<string, string> = {
@@ -86,12 +87,12 @@ export function evidenceLines(c: Check, indent = '      '): string[] {
 }
 
 // ── Compare ──────────────────────────────────────────────────────────────────────────────────────────────────────
-type Ranked = { fit: { fails: number; warns: number; score: number; unchecked?: number; screens?: number }; recipe?: Recipe; res?: { rows: Check[] } };
+type Ranked = { fit: { fails: number; warns: number; score: number; unchecked?: number; screens?: number }; recipe?: Recipe; res?: { rows: Check[]; slots?: { checks?: Check[] }[] } };
 
 const names = (x: Ranked, st: CheckState): string[] => (x.res?.rows ?? []).filter((r) => r.st === st).map((r) => r.name);
 /** Checks with no verdict (not done, or a straight-line screen): the same count as PlanFit.openOf. */
 const open = (x: Ranked) => (x.fit.unchecked ?? 0) + (x.fit.screens ?? 0);
-const openNames = (x: Ranked): string[] => (x.res?.rows ?? []).filter((r) => r.st === 'unchecked' || (r.st === 'pass' && r.word === 'Screen')).map((r) => r.name);
+const openNames = (x: Ranked): string[] => (x.res?.rows ?? []).filter((r) => r.st === 'unchecked' || (r.st === 'pass' && r.word === STRAIGHT_WORD)).map((r) => r.name);
 /** Warns and checks with no verdict together: what is not known to pass. */
 const notKnown = (x: Ranked) => x.fit.warns + open(x);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -106,12 +107,29 @@ function extra(a: string[], b: string[]): string[] {
 }
 
 /** The first key of PlanFit.rankFits that puts `up` above `lo`, in rankFits' order. */
-type Key = { k: 'three-up' } | { k: 'fails' | 'warns' | 'open'; n: number; names: string[] } | { k: 'frontal' } | { k: 'index'; up: number; lo: number; attack: boolean } | { k: 'order' };
-export function rankKey(up: Ranked, lo: Ranked): Key {
+type Key = { k: 'off'; why: OffGround } | { k: 'three-up' } | { k: 'fails'; n: number; names: string[]; possible: string[]; possibleN: number } | { k: 'known'; n: number; names: string[] } | { k: 'warns' | 'open'; n: number; names: string[] } | { k: 'frontal' } | { k: 'index'; up: number; lo: number; attack: boolean } | { k: 'order' };
+/**
+ * `all`: the layouts fitted together at the spot (Auto's list): a check `lo` or `up` could not read is a possible fail
+ * when another of them failed it (PlanCoverage.possibleFails), as rankFits counts it; without it, the two alone.
+ */
+export function rankKey(up: Ranked, lo: Ranked, all?: Ranked[]): Key {
+  const list = all && all.includes(up) && all.includes(lo) ? all : [up, lo];
+  const pf = possibleFailWeights(list);
+  const wUp = pf[list.indexOf(up)], wLo = pf[list.indexOf(lo)];
+  const pfUp = [...wUp.keys()], pfLo = [...wLo.keys()];
+  const bad = (x: Ranked, w: Map<string, number>) => x.fit.fails + possibleWeight(w);
+  // a layout whose own ground is not shown here (PlanRecipes.offItsGround) goes after every other, whatever its counts
+  const offLo = offItsGround(lo.recipe, lo.res?.rows);
+  if (offLo && !offItsGround(up.recipe, up.res?.rows)) return { k: 'off', why: offLo };
   // the Coy defence's rule moves three up after two up even when two up has more warns or a lower index
-  if (coyDef(up, 'two-up') && coyDef(lo, 'three-up') && up.recipe?.family === lo.recipe?.family && up.fit.fails <= lo.fit.fails
+  if (coyDef(up, 'two-up') && coyDef(lo, 'three-up') && up.recipe?.family === lo.recipe?.family && bad(up, wUp) <= bad(lo, wLo)
     && (notKnown(up) > notKnown(lo) || (notKnown(up) === notKnown(lo) && (open(up) > open(lo) || (open(up) === open(lo) && up.fit.score < lo.fit.score))))) return { k: 'three-up' };
-  if (lo.fit.fails > up.fit.fails) return { k: 'fails', n: lo.fit.fails - up.fit.fails, names: extra(names(up, 'fail'), names(lo, 'fail')) };
+  // fails and possible fails together, then the fewer known fails (an unread check may yet pass)
+  if (bad(lo, wLo) > bad(up, wUp)) {
+    const possible = pfLo.filter((n) => !pfUp.includes(n));
+    return { k: 'fails', n: bad(lo, wLo) - bad(up, wUp), names: extra(names(up, 'fail'), names(lo, 'fail')), possible, possibleN: possible.reduce((t, n) => t + (wLo.get(n) ?? 0), 0) };
+  }
+  if (lo.fit.fails > up.fit.fails) return { k: 'known', n: lo.fit.fails - up.fit.fails, names: extra(names(up, 'fail'), names(lo, 'fail')) };
   if (isAttack(up) && isAttack(lo)) {
     if (isFrontal(lo) && !isFrontal(up)) return { k: 'frontal' };
   } else {
@@ -123,16 +141,30 @@ export function rankKey(up: Ranked, lo: Ranked): Key {
   return { k: 'order' };
 }
 const OPEN = 'a known warn ranks before a check not done, which may hide worse';
+const POSSIBLE = 'a check it could not read that another layout failed here counts as a possible fail';
+const KNOWN = 'a known fail ranks after a possible one, which may yet pass';
+/** "1 fail more (Fields of fire); possible fails: Moves in time (...)": the known fails and the unread ones another failed. */
+const failWords = (k: { n: number; names: string[]; possible: string[]; possibleN: number }, more: string, whose = 'possible'): string => {
+  const known = k.names.length && k.n > k.possibleN ? listed(k.names) : '';
+  return `${plural(k.n, k.possible.length ? 'fail or possible fail' : 'fail')} ${more}${known}${k.possible.length ? `; ${whose}: ${k.possible.join(', ')} (${POSSIBLE})` : ''}`;
+};
 const THREE_UP = 'three up ranks after two up unless the frontage is overextended (IC s74 para 11 p 391)';
 const FRONTAL = 'frontal ranks after a feasible flank (the user\'s rule, 14 Nov 2026)';
+const OFF: Record<OffGround, string> = {
+  ditch: 'laid along an AT ditch the terrain data cannot show: Auto ranks it after the others (choose it by hand where the ditch runs)',
+  canal: 'a canal layout whose Canal row fails (no canal at the click, or the water runs toward the threat): Auto ranks it after the others',
+  'all-round': 'all round where the approaches read do not show the En coming from more than one side: the layout for open flanks with no friendly troops near (IBB S54 para 8 b p 289), so Auto ranks it after the layouts that face the front (choose it by hand where the flanks are open)',
+};
 const listed = (ns: string[]) => (ns.length ? ` (${ns.join(', ')})` : '');
 
 /** Why `lo` ranks below `up`, said of `lo`. */
-export function belowWhy(up: Ranked, lo: Ranked): string {
-  const k = rankKey(up, lo);
+export function belowWhy(up: Ranked, lo: Ranked, all?: Ranked[]): string {
+  const k = rankKey(up, lo, all);
   switch (k.k) {
+    case 'off': return OFF[k.why];
     case 'three-up': return THREE_UP;
-    case 'fails': return `${plural(k.n, 'fail')} more${listed(k.names)}`;
+    case 'fails': return failWords(k, 'more');
+    case 'known': return `as many fails and possible fails, ${k.n} more of them known${listed(k.names)}: ${KNOWN}`;
     case 'warns': return `the same fails, ${k.n} more ${k.n === 1 ? 'warn or check' : 'warns or checks'} not known to pass${listed(k.names)}`;
     case 'open': return `as many warns and checks not known to pass, ${k.n} more of them not done${listed(k.names)}: ${OPEN}`;
     case 'frontal': return FRONTAL;
@@ -142,11 +174,13 @@ export function belowWhy(up: Ranked, lo: Ranked): string {
 }
 
 /** Why `up` leads `lo`, said of `up` (the first place). */
-export function aheadWhy(up: Ranked, lo: Ranked): string {
-  const k = rankKey(up, lo);
+export function aheadWhy(up: Ranked, lo: Ranked, all?: Ranked[]): string {
+  const k = rankKey(up, lo, all);
   switch (k.k) {
+    case 'off': return `the next is ${OFF[k.why]}`;
     case 'three-up': return `two up before three up: ${THREE_UP}`;
-    case 'fails': return `${plural(k.n, 'fail')} fewer than the next${listed(k.names)}`;
+    case 'fails': return failWords(k, 'fewer than the next', 'the next\'s possible fails');
+    case 'known': return `level with the next on fails and possible fails, ${k.n} fewer of them known${listed(k.names)}: ${KNOWN}`;
     case 'warns': return `no more fails than the next, ${k.n} fewer ${k.n === 1 ? 'warn or check' : 'warns or checks'} not known to pass${listed(k.names)}`;
     case 'open': return `level with the next on fails, warns and checks not done together, ${k.n} more of them read${listed(k.names)}: ${OPEN}`;
     case 'frontal': return `a feasible flank: ${FRONTAL}`;
@@ -159,10 +193,11 @@ const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['
 
 /** One line a layout: its place, its counts and why it sits there (the first against the second, the rest against the one above). */
 export function rankWhy(ranked: Ranked[]): { place: string; counts: string; why: string }[] {
+  const pf = possibleFailWeights(ranked).map(possibleWeight);
   return ranked.map((x, i) => ({
     place: ordinal(i + 1),
-    counts: `${plural(x.fit.fails, 'fail')}, ${plural(x.fit.warns, 'warn')}${open(x) ? `, ${open(x)} not checked` : ''}`,
-    why: i === 0 ? (ranked[1] ? aheadWhy(x, ranked[1]) : 'the only layout fitted') : belowWhy(ranked[i - 1], x),
+    counts: `${plural(x.fit.fails, 'fail')}${pf[i] ? ` (+${pf[i]} possible)` : ''}, ${plural(x.fit.warns, 'warn')}${open(x) ? `, ${open(x)} not checked` : ''}`,
+    why: i === 0 ? (ranked[1] ? aheadWhy(x, ranked[1], ranked) : 'the only layout fitted') : belowWhy(ranked[i - 1], x, ranked),
   }));
 }
 
@@ -182,9 +217,9 @@ export function fittedAgainst(
     const how: Record<string, string> = { user: 'set by hand', default: 'Auto: one level up (doctrine)', symbols: 'from the En symbols', plan: 'from the plan' };
     L.push(`En ${label.echelon(e.echelon)} ${label.enemyType(e.type)}, ${how[e.source] ?? e.source}`);
   }
-  if (!f.fit.from) L.push('No threat: faces the plan\'s own front');
-  else if (f.fit.fromAssumed) L.push(`Threat assumed${f.fit.fromAssumedM ? ` ${Math.round(f.fit.fromAssumedM)} m in front of the FDL` : ' in front'}`);
-  else L.push('Threat at the marker');
+  if (!f.fit.from) L.push('No En marked: faces the plan\'s own front');
+  else if (f.fit.fromAssumed) L.push(`En start ${f.fit.fromAssumedM ? `${+(f.fit.fromAssumedM / 1000).toFixed(1)} km in front of Own FDL` : 'in front of Own FDL'} (your figure: no En marked)`);
+  else L.push('En start where the En is marked');
   const grey = (f.res?.rows ?? []).filter((r) => r.st === 'unchecked').length;
   if (grey) L.push(`${grey} check${grey === 1 ? '' : 's'} not done`);
   if (f.fit.pending) L.push('Some ground still loading');

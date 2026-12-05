@@ -1,7 +1,7 @@
 // WargameFormat.ts -- findings and runs in words: odds as "n in 10", clock times from H, what the findings rest
 // on, and whether the service's data and rules match what PAMS8 loaded. Pure: no DOM, no ArcGIS.
 
-import type { Actual, Batch, Calibration, CompareResult, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, Scenario, StreamSettings, Trust } from './WargameContract';
+import type { Actual, Batch, Calibration, CompareResult, EnEventId, Finding, FindingChange, FindingSet, GameRecord, GateState, Info, Odds, Picture, Report, RunState, RunStatus, Scenario, StreamSettings, Trust } from './WargameContract';
 
 /** HTML-escape text that came from the user, the map or the service. */
 export function esc(s: unknown): string {
@@ -45,6 +45,31 @@ export function hClock(h: number | null | undefined): string | null {
   const m = Math.round(Math.abs(h) * 60);
   if (m === 0) return 'H';
   return `H${h < 0 ? '-' : '+'}${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** The events of the En attack in words, as the plan check and the service say them (PlanWhatIf.EVENT_NAME). */
+export const EN_EVENT_WORDS: Record<EnEventId, string> = { E1: 'E1 contact', E2: 'E2 the En H', E3: 'E3 the break-in on Own FDL', E4: 'E4 Own forward Pls about to be overrun' };
+
+/**
+ * A decision's deadline in words (5 Dec 2026). A move ordered at an event of the En attack: "Order at E1 contact" (on the
+ * approach, at the event's time at book rates); when the event comes too late, "Decide by ..., before E1 contact".
+ * Otherwise "Decide by". Null with no deadline.
+ */
+export function decideWords(f: Pick<Finding, 'decideByH' | 'events'>, hLocal: string): { by: string; local: string | null; label: string; text: string } | null {
+  const by = hClock(f.decideByH);
+  if (!by || f.decideByH == null) return null;
+  const local = localClock(f.decideByH, hLocal);
+  const lt = local ? ` (${local})` : '';
+  const e = f.events;
+  const w = e ? EN_EVENT_WORDS[e.from] : undefined;
+  if (e && w) {
+    const on = `${w}${e.apch ? ` on ${e.apch}` : ''}`;
+    if (e.fromH != null && Number.isFinite(e.fromH) && f.decideByH < e.fromH - 1 / 120) {
+      return { by, local, label: `Decide by, before ${w}`, text: `decide by ${by}${lt}, before ${on}: the event that orders it comes too late` };
+    }
+    return { by, local, label: `Order at ${w}`, text: `order it at ${on}, ${by}${lt} at book rates` };
+  }
+  return { by, local, label: 'Decide by', text: `decide by ${by}${lt}` };
 }
 
 /** An 8-in-10 range in words: one figure when both ends print alike ("H+0:17", never "H+0:17 to H+0:17"). */
@@ -232,11 +257,7 @@ function aprcParts(set: FindingSet | null, run: AprcRun | null, compare: Compare
     if (w && !w.noneAgree && w.options.length) after = `En options after it: ${w.options.map((o) => `${o.label} ${tenths(o.after)} (was ${tenths(o.before)})`).join('; ')}.`;
     if (set.changes?.length) blocks.push({ key: 'changed', title: 'WHAT CHANGED', head: 'What Changed', lettered: true, lines: set.changes.map((c, i) => ({ key: `c${i + 1}`, text: `${c.title}: ${c.text}` })) });
   }
-  const when = (f: Finding) => {
-    const by = hClock(f.decideByH);
-    const local = localClock(f.decideByH, hLocal);
-    return by ? `decide by ${by}${local ? ` (${local})` : ''}` : '';
-  };
+  const when = (f: Finding) => decideWords(f, hLocal)?.text ?? '';
   const line = (f: Finding) => {
     const parts = [`${f.title}${f.course ? ` (Course ${f.course})` : ''}: ${f.answer.text}`];
     const w = when(f);
@@ -335,12 +356,17 @@ export function dueSoon(set: Pick<FindingSet, 'findings'> | null, h: number, ala
   return { due, passed };
 }
 
-/** The alarm in words: "Decide within 25 min: Res Coy to C Pen 1, by H+2:10 (07:40)". */
+/**
+ * The alarm in words: "Decide within 25 min: Res Coy to C Pen 1, by H+2:10 (07:40)"; a move ordered at an event of the
+ * En attack names it: "..., at E1 contact on A1, H+2:10 (07:40) at book rates".
+ */
 export function alarmText(x: { f: Finding; minutes: number }, hLocal: string): string {
   const by = hClock(x.f.decideByH);
   const local = localClock(x.f.decideByH, hLocal);
   const when = x.minutes === 0 ? 'Decide now' : `Decide within ${x.minutes} min`;
-  return `${when}: ${x.f.title}${x.f.course ? ` (Course ${x.f.course})` : ''}, by ${by}${local ? ` (${local})` : ''}.`;
+  const d = decideWords(x.f, hLocal);
+  const at = d && x.f.events && d.label.startsWith('Order at') ? `, ${d.text.replace(/^order it /, '')}` : `, by ${by}${local ? ` (${local})` : ''}`;
+  return `${when}: ${x.f.title}${x.f.course ? ` (Course ${x.f.course})` : ''}${at}.`;
 }
 
 /** What a branch is, in words: "Branch of r-0012 at H+2:00: Rpt 14 (report, 1 order)". */

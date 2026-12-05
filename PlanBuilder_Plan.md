@@ -1375,12 +1375,12 @@ AD", "His mover taken as armour"), which are other engines.
 - **Ground kind**: Auto's plains is what is left when nothing else is found; when the samples not read could still
   make it mountains, an obstacle or desert, it is plains *assumed* (`source: 'assumed'`, the Terrain row grey,
   the dock says "Not read", never "Read here").
-- **Reserve reach** on the straight line: a pass reads **Screen**, not Pass, and names the route and its going as
+- **Reserve reach** on the straight line: a pass reads **Straight line** (was "Screen", 5 Dec 2026), not Pass, and names the route and its going as
   not timed here (Moves in time times the moves on the terrain); a warn stands (the route is only longer).
 - **Fit index**: the 0-100 number is named *Fit index* in the dock, the Check step and Compare, its tooltip saying
   what it is (pass 1, warn and not checked ½, fail 0, weighted; for ranking layouts at one spot, not a probability
-  or an approval). The dock's context says "plains assumed" and "Auto pick provisional" when Auto ranked with checks
-  not done or the ground assumed.
+  or an approval). The dock's context says "plains assumed" and "Auto's pick may change: N checks not done, Gr
+  assumed" when Auto ranked with checks not done or the ground assumed.
 - Checks: `node tools/verdict-coverage-test/run.mjs` (24, with the Ground Guide's side).
 
 ## Evidence and Compare that explains (5 Dec 2026, review items 3 and 4)
@@ -1401,7 +1401,7 @@ Data / Rule / Assumed / Check on Gr / Fix.
   `differs`.
 - **Rows taken apart so far**: Reserve reach (defence and attack), each posn's Ground, FUP unseen, Approach going
   (the NO-GO stretch on the map), SL, BOF sees the Obj, the crossing's Observed fire, Flanks (the open flank),
-  Fields of fire (the posn with the shortest field), Exposure (the ground that overlooks), and the coverage rule
+  Fields of fire (the posn with the shortest field), Dominating Gr (the Gr in front that dominates), and the coverage rule
   `gateByCover` / `straightLineScreen` add to any row. The rest show their one line with "not taken apart yet".
   `ev` is built only at the final reading, not inside the slide searches.
 - **Evidence tab** (`PlanBuildTab._evidenceView`): Fitted against chips (ground and its source, the En and his
@@ -1412,3 +1412,113 @@ Data / Rule / Assumed / Check on Gr / Fix.
   layouts, shows only the checks they disagree on with both reasons, why the order and what each assumed.
 - Not yet: Check my plan's rows (PlanCheck) carry no `ev`; the what-if's moves (Moves in time) are not taken apart.
 - Checks: `node tools/verdict-coverage-test/run.mjs` (43).
+
+## The En start and words that cannot be read two ways (5 Dec 2026)
+
+The user: a fresh template read "late", "fail", "delay" as soon as it was placed; "5 km is a huge area when war breaks
+out"; "overlooked" and "little to spare" are not clear; look for other words that can be read two ways.
+
+- **Where the En starts** is, in order: a point marked in the tab, the Ground Guide's marker, the En front line or
+  area marked in step 2 (straight ahead of the middle of Own FDL), the enemy symbols (when
+  `planBuilder.threat.fromEnemySymbols`); with **nothing marked**, the user's figure: `planBuilder.threat.startKm`
+  (1-12 km, **10 by default**, the user's ruling) in front of Own FDL on the main approach (`FitInput.enStartM`,
+  PlanDoctrine `fit.assumedStartM` the fallback, now 10 km for every plan). Chips 2 / 5 / 8 / 10 / 12 km in step 2 and
+  in Check my plan while nothing is marked, with the sentence "No En marked: the En is taken to start N km in front of
+  Own FDL ... Mark where the En is for real times"; Ctrl+K "En start with nothing marked (km)". 12 km at most: the
+  ground grid round a plan is 3 x 3 tiles (at least about 8 km each way), so `PlanGroundProbe.avenues` now lays it half
+  way to a start further out than 0.9 of a tile (up to 0.7 of a tile from the plan), and the start is no longer
+  drawn in toward the plan without a word.
+- **Words**: every race names "Own FDL" and "the En start (your figure: no En marked)" / "where the En is marked" /
+  "the En FUP ... in front of Own FDL"; a move's verdict carries its numbers (`PlanWhatIf.moveSpare`: "8 min spare",
+  "in time by 4 min only", "6 min late", "there as En arrives", "35 min: over 30 for a C attk"), never "little to
+  spare"; a warn says the margin wanted (`moves.margin`, En twice the move, E); the C Pen move names IBB S53 para 12 b
+  p 279 ("within half an hour"); the own times say "x 1.5 under shelling (E), and each move adds 5 min to occupy the
+  posn (E)" (the 5 min was added to every move, not only shelled ones). A forward posn with higher Gr 0.5-1.5 km in
+  front is **Dominated** ("Gr 1 km in front is 20 m higher: the En on it looks down into the posn"), the plan row
+  **Dominating Gr** (was Overlooked / Exposure; the Army's "dominating ground", IC, OOW1, IBB); the mountain rows say
+  "dominated by". The straight-line time reads **Straight line** (in the Army a screen is a security element). Flanks:
+  "open (no tank obstacle within 1 km)", not "open to tanks". Sight is "estimated ... (a likelihood)", not "a chance".
+  The dock: "faces the En marked" / "En start 10 km (your figure)"; "Auto's pick may change: N checks not done".
+- **The En attack timeline** (built 5 Dec 2026, the user: "Yes, build it"; PlanDoctrine `moves.timeline`,
+  `PlanWhatIf.enemyTimeline`): on each approach that meets Own FDL, minutes from the En start, **E1 contact** (the En
+  lead at the En FUP distance, IBB p 201 inf / p 214 tanks, at the En approach rates and the mountain climb;
+  `contactAt`, E: no book says where contact is made), **E2 the En H** (E1 + the quickest quick attack, MIB s12 para 31
+  c p 89), **E3 the break-in on Own FDL** (E2 + the assault from the En FUP at the En pace, IC s114 para 35 k p 684;
+  vehicles at the IPB rate) and, on the main approach, **E4 Own forward Pls about to be overrun** (the En H + the low
+  end of `cpen.decisionH`, 1.5 h: IBB S57 para 11 a p 310 has the C Pen posn decided then, not later than 1.5-2 h after
+  the H hour; taken as the time it is manned by, `cpenDue`, E: no book prints that; never before E3). Each Own move is
+  **ordered at one event and done by another**, and judged on that window (`windowVerdict`: pass at `moves.margin` 2 x
+  the move, warn when only longer, fail otherwise, with its minutes): the readjustment to the alternates and the Sup
+  posns E1 to E2 (IBB S57 para 24 p 316 "will readjust on confirmation of direction of attack"; para 6 p 307 "before
+  the assault or any penetration"); the C Pen move E3 to E4 (para 6 p 307: occupied only once the En has penetrated;
+  para 11 a p 310). The En start (marked, or the km above) **moves the clock, not the time a move has**. Without a
+  timeline (no approach meeting the FDL) the old race against the En arrival stays; formations' C Pen reserves are
+  still not raced (Reserve reach). Shown in: the trigger table (a line per approach, "move N min; it has M min,
+  E1 → E2"), the dock's race ("min: move / time it has"), Moves in time items and Why, the Evidence tab (data, the books,
+  what is assumed), Copy as Text, the En quick-attack row (E2 named) and the Aprc's reactions table ("ordered at
+  contact, done by the En H (60 min)"). The straight-line Reserve reach row says its hour is the Bn counter-attack's
+  launch (IBB p 306) and that manning the C Pen posn is judged in Moves in time. First built with E4 = the break-in +
+  30 min from the Coy local counter-attack's half hour (IBB p 279); changed the same day to p 310, the C Pen figure:
+  the half hour is the forward Coy's counter-attack, not the reserve's move. A Bn Def west of Kasur, En start 10 km:
+  E1 21, E2 81, E3 88, E4 171 min; D Coy to the C Pen posn 38 min of the 83 it has.
+- Checks: `whatif.mjs` (60), `check.mjs` (121), `gaps2.mjs` (40), `aprc-test/run.mjs` (428), `planbuilder-fixes/run.mjs`
+  (19), `verdict-coverage-test/run.mjs` (55), `mw.mjs` (72); the late paths are tested with a test doctrine that
+  decides the C Pen sooner (0.5-0.75 h, 0.6-0.75 h after the En H).
+
+## All round, the desert and the mountains (5 Dec 2026)
+
+The user: Auto always prefers all round defence, in the desert too, which looks wrong; frontages expand in the desert and
+the mountains; confirm the rules from the books and change them if required.
+
+- **What the books say.** IBB S54 para 8 p 289 (Variations 1 and 3): the all round layout is "an ideal layout when flanks
+  of a battalion are open and there are no friendly troops in the area"; it "tends to divide the firepower of a
+  battalion to the front and flanks" (para 8 d) and is less flexible (para 8 g). The desert (DW s7 para 4 b (1) p 22):
+  an area defence by a front of localities accepting large gaps; DW s7 para 11 a p 27 lays each **strong point** in
+  concentric circles round a strongly held inner core (the all round of every locality, mines round it), not a Bn ring;
+  on the desert's extended frontages "a battalion may, however, normally deploy three companies up", depth always kept
+  (OOW1 s27 para 13 a p 82; IBB S59 para 7 c p 327), and the larger the frontage the harder all round defence becomes,
+  met by alternative posns (OOW1 s27 para 15 p 82). The mountains (MW s12 para 7 p 151): "the resources may not permit
+  occupation of position in an all round defence"; posns prepared for every vulnerable direction and occupied by the
+  direction of attack; strong points, each with all round defence, held in tiers (para 8 p 152); Bns on the LoC 3-4
+  Coys up (p 198).
+- **Why all round led.** It carries fewer rows than the other layouts (no Mortars, Approach responsibility...), so on
+  Auto's "warns and checks not done together" key it tied or won; in the desert `terrain.kinds.desert.firstLayout` was
+  `all-round` (p 27 misread as a Bn layout), which broke the ties toward it.
+- **Changed.** Row **All round** on the all round layout (`PlanFit.allRoundRow`, `entryOffDeg`; PlanDoctrine
+  `fit.allRound`, D with the four quotes above, `flankDeg` 60 / `entryM` 1500 / `frontWrapM` 4000 M): pass when an
+  approach read comes in more than 60° off the front 1,500 m out, or the marked En front comes level with the plan on
+  a side (the En may come from more than one side); warn on a clear front (the firepower divided; two or three up,
+  localities prepared to fight in any direction); not checked when no approach is read. Desert and mountain notes in
+  its reason. `terrain.kinds.desert.firstLayout` is now `three-up` (OOW1 p 82, IBB p 327 rules; DW p 27 kept as
+  context); `layoutHints` no longer gives the desert all round. The desert Flanks row cites OOW1 s22 paras 2-3 pp 68-69
+  and says each locality is ready for all round defence (DW p 27). The extended layout (IBB Annex U App 7, two Coys of
+  three Pls up, 6,300 m) is held to its own row, not App 6's two up 4,500 m (`bnFrontageCheck(..., rowUnit)`, applied
+  in the build and in Check my plan): it passes in the desert and mountains, warns in the plains.
+- **Off its own ground, ranked last.** With all round no longer winning ties, the AT ditch layout (`bn-def-at-ditch`,
+  and the Bde DCB) could lead on open ground: the bundle shows no ditches, so nothing failed it. It now carries a row
+  **AT ditch** (not checked: confirm the ditch runs at the point clicked). Checked on real ground in the harness, the
+  count-based order still let layouts that skip checks win: all round where its approaches were not read (fewer
+  fails: no Approach responsibility, no Moves in time), and near Chakothi the canal layout with a failing Canal row
+  (F1 against F4 for the others). So Auto ranks a defence layout **off its own ground** after all the others whatever
+  its counts (`PlanRecipes.offItsGround`, used by `PlanFit.rankFits` and PlanEvidence's Rank row): the AT ditch
+  always, a canal layout whose Canal row fails, all round whose All round row does not pass (IBB S54 para 8 b p 289:
+  the En may come from more than one side is what makes it the layout). Chosen by hand, any of them is placed as before.
+- **Result on real ground** (the harness, the tab at its defaults, nothing marked, the En start 10 km ahead):
+  Cholistan at Derawar (read Desert, facing SE): Extended (IBB App 7, its Frontage passing), then three up, all round
+  last; the Thar at Mithi and east of Islamkot (read Plains: the class grid there is fields): Extended, all round
+  last; Chakothi (Mountains, facing E): one up, every Bn Def layout with 4+ fails, the Bn Def (Mtn) family better
+  (penetrant, 2 fails); the Poonch (Mountains): the canal layout along the river (its Canal row passes), all round last.
+  Synthetic ground: plains two up, desert three up. Check: `node tools/planbuilder-test/allround.mjs` (47); `dw.mjs` 73.
+- **Possible fails, in every family.** The same count effect showed in other families: at the Poonch the Bn Def (Mtn)
+  lateral layout led because no approach was read for it, so its moves were never timed (no Moves in time row at all),
+  while ridge and penetrant were read and failed them. Now (`PlanCoverage.possibleFails` / `possibleFailWeights`, used by
+  `PlanFit.rankFits` and PlanEvidence's Rank row): a check a layout could not read that another layout fitted at the
+  same spot failed is a possible fail, counted with the known fails; it stands for as many fails as the layout that
+  failed it least often (ridge fails Moves in time twice, the plan's row and the reserve's own); each name once, never
+  a name the layout already fails. Level on fails and possible fails, the fewer known fails go first (an unread check
+  may yet pass); a check no layout failed stays a check not done, ranked with the warns. A defence with no approach read
+  keeps its **Moves in time** row, not checked (`PlanWhatIf.withMoves`), and the fit's open count is tallied after the
+  moves rows (`tallyChecks`). The Rank row shows "2 fails (+2 possible)" and names them. On real ground: the Poonch
+  (Mtn) lateral and ridge level at 4, lateral first on 2 known fails against 4 (Moves in time); Chakothi (Mtn) penetrant
+  first, lateral last; the Poonch (Bn Def) canal level with one up, first on fewer known fails. Checks:
+  `allround.mjs` (47), `whatif.mjs` (63).

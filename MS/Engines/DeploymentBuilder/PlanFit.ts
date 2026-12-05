@@ -13,10 +13,10 @@
  * `k` Mercator units per ground metre (1 / cos latitude); `toWorld` / `toLocal` do the same.
  */
 import type { DoctrineSet, Recipe } from './PlanRecipes';
-import { doctrineAt, resolveRange, frontageRow, SMALL_TASKS, isCanalLayout } from './PlanRecipes';
+import { doctrineAt, resolveRange, frontageRow, SMALL_TASKS, isCanalLayout, unreadObstacle, offItsGround } from './PlanRecipes';
 import type { Check, CheckState, SlotResult, SolveResult, SolveCtx, SolveOptions, XY } from './PlanSolve';
 import { plSpots, solveRecipe } from './PlanSolve';
-import { gateByCover } from './PlanCoverage';
+import { gateByCover, possibleFailWeights, possibleWeight, STRAIGHT_WORD } from './PlanCoverage';
 import { docRule } from './PlanEvidence';
 import type { CheckEvidence, EvAt } from './PlanSolve';
 import { shapePosn, curveOf, type ShapeGround, type ShapeParams } from './PlanShape';
@@ -370,6 +370,9 @@ export interface FitInput {
   itgAt?: { at: XY; label: string }[] | null;
   /** The En front line or area marked (world, PlanEnFront): the plan follows its curvature, its rows read against it. */
   front?: EnFront | null;
+  /** Where the En starts when nothing is marked: this far in front of Own FDL, metres (planBuilder.threat.startKm, the
+   *  user's figure; else PlanDoctrine fit.assumedStartM). */
+  enStartM?: number | null;
 }
 
 /**
@@ -638,7 +641,7 @@ export function fitPlan(inp: FitInput): FitResult {
   const sight = g.sight ? (a: XY, b: XY, e = eye, t = tgt) => { const wa = toWorld(f, a), wb = toWorld(f, b); return g.sight!(wa.x, wa.y, e, wb.x, wb.y, t); } : null;
   const fofMin = num('fieldOfFire.minimumM', 200); // IBB p279 (PlanDoctrine.fieldOfFire.minimumM once added)
   let deadShare: number[] = [];
-  let overlooked: string[] = [];
+  let dominated: string[] = [];
   // the BUA defence's own guard (IC s52): the localities in the buildings, fields of fire about 50-100 m
   const buaDef = recipe.layout === 'bua' && recipe.task === 'defence';
   const buaFof: [number, number] = resolveRange(doc, doctrineAt(doc, 'bua.fofM')) ?? [50, 100];
@@ -694,17 +697,18 @@ export function fitPlan(inp: FitInput): FitResult {
           if (n) deadShare.push(1 - seen / n);
         } else checks.push({ name: 'Fd of fire', st: 'unchecked', reason: 'the ground in front is not loaded' });
       } else checks.push({ name: 'Fd of fire', st: 'unchecked', reason: 'no sight data in the bundle' });
-      // overlooked: ground 500-1500 m in front higher than the posn
+      // dominated: Gr 500-1500 m in front higher than the posn (the Army's "dominating Gr": the En on it looks down into
+      // the posn)
       if (Number.isFinite(gr.elev)) {
-        let hi = -Infinity;
+        let hi = -Infinity, hiD = 0;
         for (const d of [500, 1000, 1500]) for (const da of [-20, 0, 20]) {
           const a = ((b.turn + da) * Math.PI) / 180;
           const fp = boxPt(b, 0, b.h / 2);
           const w = toWorld(f, P(fp.x + d * Math.sin(a), fp.y + d * Math.cos(a)));
           const e = g.elev(w.x, w.y);
-          if (Number.isFinite(e)) hi = Math.max(hi, e);
+          if (Number.isFinite(e) && e > hi) { hi = e; hiD = d; }
         }
-        if (Number.isFinite(hi) && hi - gr.elev >= TH.overlookM) { overlooked.push(b.label); checks.push({ name: 'Overlooked', st: 'warn', reason: `ground in front is ${Math.round(hi - gr.elev)} m higher` }); }
+        if (Number.isFinite(hi) && hi - gr.elev >= TH.overlookM) { dominated.push(b.label); checks.push({ name: 'Dominated', st: 'warn', reason: `Gr ${fmtM(hiD)} in front is ${Math.round(hi - gr.elev)} m higher: the En on it looks down into the posn` }); }
       }
     }
     out.slots[b.role] = checks;
@@ -725,7 +729,8 @@ export function fitPlan(inp: FitInput): FitResult {
     from = ahead !== null && ahead > 0 ? toWorld(f, P(fdlX ?? 0, frontY + ahead)) : nearestOnFront(front, toWorld(f, P(fdlX ?? 0, frontY))).at;
   }
   if (!from) {
-    const startM = num(bn ? 'fit.assumedStartM.bn' : 'fit.assumedStartM.coy', bn ? 5000 : 3000);
+    // nothing marked: the user's figure (planBuilder.threat.startKm, 10 km by default: the user, 5 Dec 2026)
+    const startM = inp.enStartM && inp.enStartM > 0 ? inp.enStartM : num(bn ? 'fit.assumedStartM.bn' : 'fit.assumedStartM.coy', 10000);
     from = toWorld(f, P(fdlX ?? 0, frontY + startM)); out.fromAssumed = true; out.fromAssumedM = startM;
   }
   out.from = from;
@@ -738,7 +743,7 @@ export function fitPlan(inp: FitInput): FitResult {
   const narrowOf = (a: { chokes: { widthM: number }[]; minWidthM: number }) => (a.chokes.length ? Math.min(...a.chokes.map((c) => c.widthM)) : null);
   if (avs === null) out.rows.push({ name: 'Approaches covered', st: 'unchecked', reason: g.avenues ? 'the ground between is not loaded yet' : 'no road / going grid in the bundle' });
   // none found is not proof none exist (the search box, a start on NO-GO): grey, never a Pass
-  else if (!avs.length) out.rows.push({ name: 'Approaches covered', st: 'unchecked', reason: `no ${moverWord} approach found from ${out.fromAssumed ? 'the front' : 'the threat'} to the plan: confirm the ground is NO-GO ${profile === 'dismounted' ? 'on foot' : 'for tanks'}` });
+  else if (!avs.length) out.rows.push({ name: 'Approaches covered', st: 'unchecked', reason: `no ${moverWord} approach found from ${out.fromAssumed ? `the En start (${fmtM(out.fromAssumedM ?? 0)} in front of Own FDL: nothing marked)` : 'where the En is marked'} to the plan: confirm the ground is NO-GO ${profile === 'dismounted' ? 'on foot' : 'for tanks'}` });
   else {
     avs.slice(0, 3).forEach((a, i) => {
       // posns that have the approach under direct fire inside 2 km of the plan
@@ -759,7 +764,7 @@ export function fitPlan(inp: FitInput): FitResult {
     const st: CheckState = unc.some((a) => a.main || (en && a.full)) ? 'fail' : unc.length ? 'warn' : 'pass';
     const lab = (r: string) => boxes.find((b) => b.role === r)?.label ?? r;
     const cap = (a: FitApproach) => (!en ? '' : a.full ? `, takes an en ${echelonLabel(doc, en.echelon)}` : a.carries ? `, narrow: an en ${echelonLabel(doc, a.carries)} at most` : ', narrower than a Coy corridor (single file through a gap)');
-    out.rows.push({ name: 'Approaches covered', st, reason: out.approaches.map((a) => `${a.id}${a.main ? ' (main)' : ''} ${a.coveredBy.length ? `under fire from ${a.coveredBy.map(lab).join(', ')}` : `NOT under direct fire within ${fmtM(reach)}`}${cap(a)}, ${Math.round(a.goPct)} % GO, narrowest ${fmtM(narrowOf(a) ?? a.minWidthM)}`).join('; ') + (en ? ` (${moverWord} going; an en ${echelonLabel(doc, en.echelon)} attacks on ${fmtM(corridor)} corridors, IPB p 7)` : '') + (out.fromAssumed ? ' (enemy start assumed along the front)' : '') });
+    out.rows.push({ name: 'Approaches covered', st, reason: out.approaches.map((a) => `${a.id}${a.main ? ' (main)' : ''} ${a.coveredBy.length ? `under fire from ${a.coveredBy.map(lab).join(', ')}` : `NOT under direct fire within ${fmtM(reach)}`}${cap(a)}, ${Math.round(a.goPct)} % GO, narrowest ${fmtM(narrowOf(a) ?? a.minWidthM)}`).join('; ') + (en ? ` (${moverWord} going; an en ${echelonLabel(doc, en.echelon)} attacks on ${fmtM(corridor)} corridors, IPB p 7)` : '') + (out.fromAssumed ? ` (from the En start ${fmtM(out.fromAssumedM ?? 0)} in front of Own FDL: nothing marked)` : '') });
     if (en && !out.approaches.some((a) => a.full)) out.rows.push({ name: 'Approach capacity', st: 'pass', reason: `no approach here is ${fmtM(corridor)} wide at its narrowest: an en ${echelonLabel(doc, en.echelon)} must come on a narrower front or file through the chokepoints, where fire and obstacles hurt the En most` });
     // killing ground: on the main approach, 400-1000 m ahead of the FDL (a Coy / Pl plan: IC's 300-500 m), inside the forward posns' reach
     const kb = bn ? TH.killBand : TH.killBandCoy;
@@ -839,6 +844,27 @@ export function fitPlan(inp: FitInput): FitResult {
     }
   }
 
+  // 3c. an all round layout judged against the front it faces (allRoundRow): right where the En may come from more than
+  // one side, a warning where every approach read comes from the front (IBB S54 para 8 b, d, g p 289)
+  if (recipe.task === 'defence' && boxes.some((b) => b.kind === 'round')) {
+    const posns = boxes.filter((b) => ['fwd', 'depth', 'res', 'round'].includes(b.kind));
+    const mid = P(posns.reduce((a, b) => a + b.c.x, 0) / posns.length, posns.reduce((a, b) => a + b.c.y, 0) / posns.length);
+    const entryM = num('fit.allRound.entryM', 1500), wrapM = num('fit.allRound.frontWrapM', 4000);
+    const entries = avs === null ? null : out.approaches.map((a) => ({ id: a.id, offDeg: entryOffDeg(a.path.map((w) => toLocal(f, w)), mid, entryM) }));
+    // the En front marked: a side it comes level with the plan's middle on, within frontWrapM across
+    const frontSides = front ? [...new Set(frontLocal(front, f).pts.filter((p) => p.y <= mid.y && Math.abs(p.x - mid.x) <= wrapM).map((p) => (p.x < mid.x ? 'Lt' : 'Rt') as 'Lt' | 'Rt'))] : null;
+    out.rows.push(allRoundRow({ entries, frontSides, kind: kindT, flankDeg: num('fit.allRound.flankDeg', 60), entryM, assumed: !!out.fromAssumed, doc }));
+  }
+  // 3d. a layout along an AT ditch or a DCB: the terrain data holds neither, so the obstacle itself is not checked
+  // (Auto ranks the layout last: offItsGround)
+  if (unreadObstacle(recipe)) {
+    const bde = recipe.echelon === '18';
+    const ref = bde ? 'GSP 1947 Inf Div in Battle s26 pp 118-121' : 'IBB Annex V App 9 p 485';
+    out.rows.push({ name: 'AT ditch', st: 'unchecked', reason: `the terrain data holds no AT ditch or ditch cum bund: the layout is laid on the point clicked as on the obstacle (${ref}); confirm on the ground that the ditch runs there, across the En approach`,
+      detail: { head: 'The ditch is not in the data', why: `The ${bde ? 'Bde on a DCB' : 'AT ditch layout'} stands only where the obstacle runs across the En approach; the bundle shows no ditches or bunds (the 30 m elevation does not show them either), so Auto takes this layout only when it is chosen by hand.`, fix: ['Confirm the ditch on the map or the ground and click on it in front of the centre', 'Draw it as an obstacle symbol for the Ground Guide coding', 'Take another layout (two up, three up) where there is no ditch'] },
+      ev: { data: ['Terrain bundle: no AT ditch or DCB layer'], rule: [{ t: 'The layout laid along the obstacle, wholly on the home side', ref, b: 'D' }], verify: ['The ditch runs at the point clicked, across the En approach'] } });
+  }
+
   // the enemy's FUP: drawn, or the likely one on the main approach at his FUP distance (IBB p201 inf, p214 tanks)
   const mainA = out.approaches.find((a) => a.main) ?? null;
   if (en || inp.enFup) {
@@ -890,13 +916,13 @@ export function fitPlan(inp: FitInput): FitResult {
       rule: [
         { t: 'A flank rests where tank NO-GO lies within 1 km of it', ref: 'terrain rules, Tracked', b: 'T' },
         { t: 'An open flank warns: cover it with mines, fire and a patrol', ref: 'Plan Builder rule', b: 'M' },
-        ...(desert ? [{ t: 'In the desert the tank threat comes from any direction, the rear too: all-round defence', ref: 'OOW1 pp 68-69', b: 'D' }] : []),
+        ...(desert ? [{ t: 'In the desert the defended posns will not have secure flanks, and the tank threat may come from any direction, the rear too: the AT weapons sited in depth and in AT nests; each locality ready for all round defence, mines round it', ref: 'OOW1 s22 paras 2-3 pp 68-69; DW s7 para 11 a p 27', b: 'D' }] : []),
       ],
       assumed: ['Tank NO-GO by ground class on the map: a canal, drain or marsh narrower than a cell may not show'],
       verify: [`${!l ? 'The Lt flank' : !r ? 'The Rt flank' : 'Both flanks'}: an obstacle tanks cannot cross within 1 km`],
       ...(openX && { at: { pts: [P(openX[0], frontY - 200), P(openX[0] + openX[1] * 1000, frontY - 200), P(openX[0] + openX[1] * 1000, frontY), P(openX[0], frontY)], kind: 'area', frame: 'plan', label: `${openX[1] < 0 ? 'Lt' : 'Rt'} flank open` } as EvAt }),
     };
-    out.rows.push({ name: 'Flanks', st: l && r && !desert ? 'pass' : 'warn', reason: `Lt ${l ? `rests on ${l}` : 'open to tanks'}; Rt ${r ? `rests on ${r}` : 'open to tanks'}${l && r ? '' : ': cover the open flank with mines, fire and a patrol'}${desert ? '. In the desert the tank threat comes from any direction, the rear too (OOW1 pp 68-69): all-round defence, mines round the posns' : ''}`, ev: flankEv });
+    out.rows.push({ name: 'Flanks', st: l && r && !desert ? 'pass' : 'warn', reason: `Lt ${l ? `rests on ${l}` : 'open (no tank obstacle within 1 km)'}; Rt ${r ? `rests on ${r}` : 'open (no tank obstacle within 1 km)'}${l && r ? '' : ': cover the open flank with mines, fire and a patrol'}${desert ? '. In the desert the defended posns will not have secure flanks and the tank threat may come from any direction, the rear too (OOW1 s22 paras 2-3 pp 68-69): AT weapons sited in depth and in AT nests, each locality ready for all round defence with mines round it (DW s7 para 11 a p 27)' : ''}`, ev: flankEv });
   } else out.rows.push({ name: 'Flanks', st: 'unchecked', reason: 'all round: no flanks' });
   const fof = Object.values(out.slots).flatMap((c) => c.filter((x) => x.name === 'Fd of fire'));
   if (fof.length && fof.every((c) => c.st !== 'unchecked')) {
@@ -918,7 +944,7 @@ export function fitPlan(inp: FitInput): FitResult {
         { t: 'Below the minimum fails (IBB p 279; a Coy or Pl plan: 100 m minimum acceptable, IC s72 para 6 b p 372, warns)', ref: 'IBB p 279; IC s72 para 6 b p 372', b: 'D' },
         docRule(doc, 'fit.deadGroundWarnPct', `More than ${TH.deadWarnPct} % dead ground in front warns`),
       ],
-      assumed: ['Sight is a chance on 30 m elevation and what stands on it, not a surveyed line of sight'],
+      assumed: ['Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight'],
       verify: ['From each forward posn: how far the MGs see across the front, and where the dead ground lies'],
       ...(wb && { at: aheadAt(wb.b, wb.c!.st === 'pass' ? 300 : 0, wb.c!.st === 'pass' ? 1200 : 500, wb.c!.st === 'pass' ? `${wb.b.label}: ground in front` : `${wb.b.label}: field of fire`) }),
     };
@@ -926,18 +952,18 @@ export function fitPlan(inp: FitInput): FitResult {
   } else out.rows.push({ name: 'Fields of fire', st: 'unchecked', reason: 'the ground in front is not loaded' });
   // the BUA defence: its plan row on IC's 50-100 m, no dead-ground warning (fighting at close quarter, IC s52 para 1 c)
   if (buaDef) buaFofRow(out.rows, fof, buaFof);
-  const ob = fwdBoxes.find((b) => b.label === overlooked[0]);
+  const ob = fwdBoxes.find((b) => b.label === dominated[0]);
   const expEv: CheckEvidence = {
-    data: [`Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own`, overlooked.length ? `Overlooked: ${overlooked.join(', ')}` : 'None overlooked'],
+    data: [`Heights 500, 1000 and 1500 m in front of each forward posn on 3 bearings, against the posn's own`, dominated.length ? `Dominated: ${dominated.join(', ')}` : 'None dominated'],
     src: 'terrain data: 30 m elevation',
-    rule: [docRule(doc, 'fit.overlookedM', `Ground in front ${TH.overlookM} m or more higher than the posn overlooks it`)],
+    rule: [docRule(doc, 'fit.overlookedM', `Gr in front ${TH.overlookM} m or more higher than the posn dominates it: the En on it looks down into the posn`)],
     assumed: ['30 m elevation: ditches, bunds and buildings do not show'],
-    verify: ['What in front looks down into the posns'],
-    ...(ob && { at: aheadAt(ob, 500, 1500, `${ob.label}: overlooked from here`) }),
+    verify: ['What Gr in front looks down into the posns'],
+    ...(ob && { at: aheadAt(ob, 500, 1500, `${ob.label}: dominated from here`) }),
   };
-  out.rows.push(overlooked.length
-    ? { name: 'Exposure', st: 'warn', reason: `${overlooked.join(', ')} overlooked from the front`, ev: expEv }
-    : { name: 'Exposure', st: fwdBoxes.some((b) => Number.isFinite(readGround(g, f, b, foot).elev)) ? 'pass' : 'unchecked', reason: 'not overlooked from 0.5-1.5 km in front (30 m elevation: ditches and bunds do not show)', ev: expEv });
+  out.rows.push(dominated.length
+    ? { name: 'Dominating Gr', st: 'warn', reason: `${dominated.join(', ')} dominated by Gr in front (${TH.overlookM} m or more higher within 0.5-1.5 km): the En there looks down into ${dominated.length > 1 ? 'them' : 'it'}`, ev: expEv }
+    : { name: 'Dominating Gr', st: fwdBoxes.some((b) => Number.isFinite(readGround(g, f, b, foot).elev)) ? 'pass' : 'unchecked', reason: 'no Gr 0.5-1.5 km in front dominates the forward posns (30 m elevation: ditches and bunds do not show)', ev: expEv });
   // on an obstacle: each forward posn has it under its MGs (IBB Annex V App 9: three up on the higher bank)
   if (kindT === 'obstacle' && fwdBoxes.length) {
     const cls = new Set<number>(((doctrineAt(doc, 'terrain.detect.obstacle.classes') as number[]) ?? [20, 21, 22, 24, 25]));
@@ -1053,7 +1079,7 @@ export function fitPlan(inp: FitInput): FitResult {
     (W.obstacle ?? 0.15) * (v(row('Fields of fire')) + groundAvg) / 2 +
     (W.gaps ?? 0.15) * v(row('Gaps')) +
     (W.flanks ?? 0.1) * v(row('Flanks')) +
-    (W.exposure ?? 0.1) * v(row('Exposure')) +
+    (W.exposure ?? 0.1) * v(row('Dominating Gr')) +
     (W.alternates ?? 0.05) * (row('Alternates') ? v(row('Alternates')) : 1)));
   void kindOf;
   return out;
@@ -1085,7 +1111,7 @@ function fitAttack(inp: FitInput): FitResult {
           data: [`The FUP's centre and ${fup.pts.length} points of its edge, each looked at from the Obj's centre`, `${seen} of ${ps.length} read likely seen (a chance of 50 % or more)`],
           src: g.dataLine(),
           rule: [{ t: 'A point seen with a chance of 50 % or more counts as seen; any seen warns', ref: 'Plan Builder rule', b: 'M' }],
-          assumed: ['Sight is a chance on 30 m elevation and what stands on it, not a surveyed line of sight', 'An eye 2 m up on the Obj, a man 1.7 m tall in the FUP'],
+          assumed: ['Sight is estimated from the 30 m elevation and what stands on it (a likelihood), not a surveyed line of sight', 'An eye 2 m up on the Obj, a man 1.7 m tall in the FUP'],
           verify: ['Confirm by recce that the FUP is hidden from the Obj'],
           at: { pts: fup.pts.length >= 3 ? fup.pts : [fc], kind: fup.pts.length >= 3 ? 'area' : 'pt', frame: 'plan', label: 'FUP' },
         };
@@ -1189,7 +1215,7 @@ function fitAttack(inp: FitInput): FitResult {
           data: [`The Obj's centre and ${obj.pts.length} points of its edge, each looked at from the BOF`, `${seen} of ${ps.length} read likely in view (a chance of 50 % or more)`],
           src: g.dataLine(),
           rule: [{ t: '60 % or more of the Obj in view passes; some warns; none fails', ref: 'Plan Builder rule', b: 'M' }],
-          assumed: ['Sight is a chance on 30 m elevation and what stands on it', 'An eye 2 m up at the BOF, a man 1.7 m tall on the Obj'],
+          assumed: ['Sight is estimated from the 30 m elevation and what stands on it (a likelihood)', 'An eye 2 m up at the BOF, a man 1.7 m tall on the Obj'],
           verify: ['From the BOF: the Obj in view, its fire not masked by the assault'],
           at: { pts: [bp, oc!], kind: 'line', frame: 'plan', label: 'BOF to the Obj' },
         } },
@@ -1284,6 +1310,82 @@ export function detectTerrain(g: PlanGround, f: FitFrame, res: SolveResult, reci
 }
 
 /**
+ * Where an approach comes in to a plan: its bearing off the plan's front in degrees (0 straight ahead, + toward the Rt,
+ * - toward the Lt, +-180 the rear), read where its path (plan metres, the En end first) last lies `rM` or more from the
+ * plan's middle: its last stretch bends to the middle it was searched to (M). Null: the path never lies that far out.
+ */
+export function entryOffDeg(path: XY[], mid: XY, rM: number): number | null {
+  for (let i = path.length - 1; i >= 0; i--) {
+    const p = path[i];
+    if (Math.hypot(p.x - mid.x, p.y - mid.y) >= rM) return Math.round((Math.atan2(p.x - mid.x, p.y - mid.y) * 180) / Math.PI);
+  }
+  return null;
+}
+
+/**
+ * The all round layout against the front it faces. IBB S54 lays a Bn group all round (Variation 1, Fig 26; Variation
+ * 3, Fig 28) as "an ideal layout when flanks of a battalion are open and there are no friendly troops in the area" (para
+ * 8 b p 289), all avenues guarded (f); it "tends to divide the firepower of a battalion to the front and flanks" (d) and
+ * is less flexible (g). All round defence is otherwise a quality of every layout: localities prepared to fight in any
+ * direction, concentrated on the likely ones, repositioned by plan (IBB p 277); in the mountains occupied by the
+ * direction of attack (MW s12 para 7 p 151); on extended frontages by alternative posns (OOW1 s27 para 15 p 82). In the
+ * desert each strong point is laid in concentric circles (DW s7 para 11 a p 27), the Bn in a front of localities
+ * accepting large gaps (para 4 b (1) p 22), three Coys up on an extended frontage (IBB S59 para 7 c p 327; OOW1 s27
+ * para 13 a p 82).
+ * So: an approach coming in more than `flankDeg` off the front, or the En front marked level with the plan's middle on
+ * a side, passes (the En may come from more than one side); every approach from the front warns (a clear front); no
+ * approach read is grey.
+ */
+export function allRoundRow(o: { entries: { id: string; offDeg: number | null }[] | null; frontSides: ('Lt' | 'Rt')[] | null; kind: TerrainKind; flankDeg: number; entryM: number; assumed?: boolean; doc?: DoctrineSet }): Check {
+  const NAME = 'All round';
+  const fl = o.flankDeg;
+  const where = (d: number) => (Math.abs(d) <= fl ? 'from the front' : Math.abs(d) > 135 ? 'from the rear' : `from the ${d < 0 ? 'Lt' : 'Rt'} flank`);
+  const read = (o.entries ?? []).filter((e) => e.offDeg !== null) as { id: string; offDeg: number }[];
+  const side = read.filter((e) => Math.abs(e.offDeg) > fl);
+  const sides = o.frontSides ?? [];
+  const groundNote = o.kind === 'desert'
+    ? '. Desert: the Bn holds a front of defended localities accepting large gaps (DW s7 para 4 b (1) p 22); each strong point is laid in concentric circles round a strongly held inner core, with mines (para 11 a p 27): all round inside each locality, not the Bn laid round; on an extended frontage a Bn may deploy three Coys up, depth kept (IBB S59 para 7 c p 327; OOW1 s27 para 13 a p 82)'
+    : o.kind === 'mountain'
+      ? '. Mountains: the resources may not permit occupying a posn in an all round defence: posns prepared for every vulnerable direction, occupied by the direction of attack (MW s12 para 7 p 151); the strong points, each with all round defence, held in tiers (para 8 p 152)'
+      : '';
+  const ev: CheckEvidence = {
+    data: [
+      o.entries === null ? 'Approaches: not read' : read.length ? `Where each approach comes in, ${fmtM(o.entryM)} out from the plan's middle: ${read.map((e) => `${e.id} ${Math.abs(e.offDeg)}° off the front, ${where(e.offDeg)}`).join('; ')}` : 'No approach read reaches the plan',
+      o.frontSides === null ? 'En front: not marked' : sides.length ? `En front marked: level with the plan's middle on the ${sides.join(' and ')}` : 'En front marked: wholly in front of the plan',
+    ],
+    rule: [
+      { t: 'All round (IBB S54 Variations 1 and 3): ideal when the Bn\'s flanks are open with no friendly troops near; all avenues guarded; it divides the Bn\'s firepower to the front and flanks and is less flexible', ref: 'IBB S54 paras 8, 10 pp 289-291', b: 'D' },
+      { t: 'All round defence in any layout: localities prepared to fight in any direction, concentrated on the likely ones, repositioned by plan', ref: 'IBB p 277; MW s12 para 7 p 151; OOW1 s27 para 15 p 82', b: 'D' },
+      o.doc ? docRule(o.doc, 'fit.allRound.flankDeg', `An approach more than ${fl}° off the front comes from a flank`) : { t: `An approach more than ${fl}° off the front comes from a flank`, ref: 'Plan Builder rule', b: 'M' },
+    ],
+    assumed: [
+      ...(o.assumed ? ['The En start assumed straight ahead of the plan (nothing marked): mark the threat or the En front where he is'] : []),
+      'Whether friendly troops stand on the flanks is not read: the plan alone is judged',
+    ],
+    verify: ['Are the flanks open with no friendly troops near, or can the En come from more than one side? Then all round; else two or three up facing the threat'],
+  };
+  if (side.length || sides.length) {
+    const what = [...side.map((e) => `${e.id} comes in ${where(e.offDeg)} (${Math.abs(e.offDeg)}° off the front)`), ...(sides.length ? [`the En front marked comes level with the plan on the ${sides.join(' and ')}`] : [])].join('; ');
+    return { name: NAME, st: 'pass', reason: `${what}: the En may come from more than one side, where the all round layout fits: all avenues guarded, less chance of surprise, compact, depth, the rearmost Coy the committed reserve (IBB S54 para 8 b, f p 289; para 10 p 291)${groundNote}`, ev };
+  }
+  if (!read.length) return { name: NAME, st: 'unchecked', reason: `${o.entries === null ? 'the approaches are not read here' : 'no approach read reaches the plan'}: the all round layout suits a Bn whose flanks are open with no friendly troops near, or an En who may come from more than one side (IBB S54 para 8 b p 289); with a clear front, two or three up${groundNote}`, ev };
+  return {
+    name: NAME, st: 'warn',
+    reason: `every approach read comes from the front (${read.map((e) => `${e.id} ${Math.abs(e.offDeg)}° off it`).join(', ')}${o.assumed ? '; the En start assumed ahead: nothing marked' : ''}): a clear front. The all round layout divides the Bn's firepower to the front and flanks and is less flexible (IBB S54 para 8 d, g p 289); it is the layout for a Bn whose flanks are open with no friendly troops near (para 8 b). With a clear front, two or three up, the localities prepared to fight in any direction and repositioned by plan (IBB p 277; OOW1 s27 para 15 p 82)${groundNote}`,
+    detail: {
+      head: 'Clear front: all round divides the fire',
+      why: `Every approach read comes in from the front, so the Coys facing the flanks and rear add little fire where the En attacks; IBB lays a Bn all round when its flanks are open with no friendly troops near (S54 para 8 b, d p 289)${o.kind === 'desert' ? '. In the desert the all round of DW p 27 is each strong point\'s, laid in concentric circles; the Bn presents a front of localities accepting large gaps (DW p 22)' : o.kind === 'mountain' ? '. In the mountains the resources may not permit occupying an all round defence: prepare every vulnerable direction, occupy by the direction of attack (MW p 151)' : ''}.`,
+      fix: [
+        `Take two up or three up facing the threat${o.kind === 'desert' || o.kind === 'mountain' ? ' (three up on the extended frontage: IBB S59 para 7 c p 327; OOW1 s27 para 13 a p 82)' : ''}`,
+        'Keep it all round only where the Bn stands alone, flanks open with no friendly troops near, or the En may come from more than one side: an isolated strong point, a nodal point in depth (IBB S54 para 8 b p 289)',
+        'Either way: alternative posns dug for an unexpected direction, mines round the localities (OOW1 s27 para 15 p 82; DW s7 para 11 a p 27)',
+      ],
+    },
+    ev,
+  };
+}
+
+/**
  * The checks the Check step shows: the geometry rows from the solver with the ground rows it could not answer
  * replaced by the fit's, and each posn's ground rows replaced the same way.
  */
@@ -1301,7 +1403,7 @@ export function mergeChecks(res: SolveResult, fit: FitResult): { rows: Check[]; 
 }
 
 /** A straight-line screen (PlanCoverage.straightLineScreen): shown green with the word Screen, but no verdict on the route. */
-export const isScreen = (c: Check): boolean => c.st === 'pass' && c.word === 'Screen';
+export const isScreen = (c: Check): boolean => c.st === 'pass' && c.word === STRAIGHT_WORD;
 
 /** A check's value in the Fit index: pass 1, fail 0; warn, not checked and a screen 1/2; no row at all 1/2. */
 export function checkValue(c?: Check | null): number {
@@ -1336,20 +1438,38 @@ export function compareFitKeys(a: FitKeys, b: FitKeys): number {
     || b.score - a.score;
 }
 
+export { unreadObstacle, offItsGround };
+
 /**
- * Auto's order (PlanBuilder_Plan.md 7.4): fewest fails, then fewest checks not known to pass (warns, not checked and
- * screens), then the fewer of those not read, then the higher weighted score (compareFitKeys); an attack: fewest fails,
- * a flank before frontal, then the weighed factors. A tie goes to the layout listed first in the family (the safer,
- * doctrinal default).
+ * Auto's order (PlanBuilder_Plan.md 7.4): fewest fails and possible fails together (PlanCoverage.possibleFails: a check
+ * the layout could not read that another layout fitted at the same spot failed, weighed as often as that layout failed
+ * it: possibleFailWeights), then fewer of them known, then fewest
+ * checks not known to pass (warns, not checked and screens), then the fewer of those not read, then the higher weighted
+ * score (compareFitKeys); an attack: fails and possible fails, the known ones, a flank before frontal, then the weighed
+ * factors. A tie goes to the layout listed first in the family (the safer, doctrinal default). A defence layout whose
+ * own ground is not shown where it is fitted (offItsGround: an AT ditch, a canal layout off a canal, all round on a
+ * clear front) comes after all the others.
  */
-export function rankFits<T extends { fit: FitResult; recipe?: Recipe; res?: { frontageM: number } }>(list: T[], opts: { holdM?: number | null } = {}): T[] {
+export function rankFits<T extends { fit: FitResult; recipe?: Recipe; res?: { frontageM: number; rows?: { name: string; st: string }[]; slots?: { checks?: { name: string; st: string }[] }[] } }>(list: T[], opts: { holdM?: number | null } = {}): T[] {
   // an attack (user, 14 Nov 2026): frontal only if unavoidable, so a feasible flank (no fail) comes before it whatever
   // its warnings; then the weighed factors (the score already counts the warnings' weight)
   const frontal = (x: T) => (x.recipe?.task === 'attack' && x.recipe.layout === 'frontal' ? 1 : 0);
   const attack = (x: T) => x.recipe?.task === 'attack';
-  const out = list.map((x, i) => ({ x, i })).sort((a, b) => a.x.fit.fails - b.x.fit.fails
+  // checks not done never rank a layout above one that was read and failed (the user, 5 Dec 2026): a check this layout
+  // could not read that another here failed counts with its fails; level on that, the fewer known fails first (an unread
+  // check may yet pass, a known fail will not)
+  const pf = possibleFailWeights(list);
+  const pfOf = new Map(list.map((x, i) => [x, possibleWeight(pf[i])] as const));
+  const bad = (x: T) => x.fit.fails + (pfOf.get(x) ?? 0);
+  const out = list.map((x, i) => ({ x, i })).sort((a, b) => bad(a.x) - bad(b.x) || a.x.fit.fails - b.x.fit.fails
     || (attack(a.x) && attack(b.x) ? frontal(a.x) - frontal(b.x) || b.x.fit.score - a.x.fit.score : compareFitKeys(a.x.fit, b.x.fit))
     || a.i - b.i).map((e) => e.x);
+  // a defence layout whose own ground is not shown here goes after the others whatever its counts (a layout that skips
+  // checks has fewer chances to fail or warn: measured on real ground, 5 Dec 2026): an AT ditch the data cannot show, a
+  // canal layout whose Canal row fails, all round where the approaches read do not show the En coming from more than one
+  // side (IBB S54 para 8 b p 289). Auto never lays one of them there; chosen by hand, the tab places it first
+  const off = (x: T) => Number(!!offItsGround(x.recipe, x.res?.rows));
+  if (out.some((x) => !off(x))) out.sort((a, b) => off(a) - off(b));
   // a Coy defence: two up, one in depth, normally; three up only "if the frontages are over extended" (IC s74 para 11 p
   // 391), so three up ranks after the family's two up, unless two up fails more, or the frontage to hold (opts.holdM,
   // when the caller knows it) is wider than two up's
@@ -1362,7 +1482,7 @@ export function rankFits<T extends { fit: FitResult; recipe?: Recipe; res?: { fr
     if (i2 < 0) break;
     const two = out[i2];
     const overExtended = opts.holdM != null && two.res?.frontageM != null && opts.holdM > two.res.frontageM + 1;
-    if (two.fit.fails > out[i3].fit.fails || overExtended) break;
+    if (bad(two) > bad(out[i3]) || overExtended) break;
     out.splice(i2, 1);
     out.splice(i3, 0, two);
   }
@@ -1376,7 +1496,7 @@ export const SCORE_ROWS: { key: string; label: string; rows: string[] }[] = [
   { key: 'obstacle', label: 'Fields of fire, ground', rows: ['Fields of fire'] },
   { key: 'gaps', label: 'Gaps', rows: ['Gaps', 'Mutual support'] },
   { key: 'flanks', label: 'Flanks', rows: ['Flanks'] },
-  { key: 'exposure', label: 'Exposure', rows: ['Exposure'] },
+  { key: 'exposure', label: 'Dominating Gr', rows: ['Dominating Gr'] },
   { key: 'alternates', label: 'Alternates', rows: ['Alternates'] },
 ];
 
@@ -1453,6 +1573,8 @@ export interface FitLayoutInput {
   itgAt?: { at: XY; label: string }[] | null;
   /** Ambush, patrol, recce (PlanSmallOps): the aim point (a patrol's Obj, a recce's NAI), Web Mercator. */
   cursor?: XY | null;
+  /** Where the En starts when nothing is marked, metres in front of Own FDL (planBuilder.threat.startKm). */
+  enStartM?: number | null;
   /** The IB / WB / LoC lines the Ground Guide reads from the bundle (Web Mercator): an SZ runs from its near edge to the IB (PlanSz, SZB p 3 para 7). */
   borders?: XY[][] | null;
   /** MovementDoctrine rules (rulesFrom) and PlatoonDoctrine rules (plRulesFrom); the foot speeds (MovementSpeeds.json). */
@@ -1597,7 +1719,7 @@ export function fitLayout(inp: FitLayoutInput): FittedLayout | null {
   const enemy: EnemySpec | null = inp.enemy && inp.enemy.source === 'default' && terrain.kind === 'mountain' && recipe.task !== 'attack' && typeof mtnType === 'string'
     ? { ...inp.enemy, type: mtnType as EnemySpec['type'] }
     : inp.enemy ?? null;
-  const fit = fitPlan({ res: fitBase, recipe, doc: ctx.doc, frame, ground, threat: recipe.task === 'attack' ? null : inp.threat ?? null, enemy: recipe.task === 'attack' ? null : enemy, terrain, rowsOver: rs?.rows, itgAt: inp.itgAt ?? null, front: recipe.task === 'attack' ? null : inp.front ?? null });
+  const fit = fitPlan({ res: fitBase, recipe, doc: ctx.doc, frame, ground, threat: recipe.task === 'attack' ? null : inp.threat ?? null, enemy: recipe.task === 'attack' ? null : enemy, terrain, rowsOver: rs?.rows, itgAt: inp.itgAt ?? null, front: recipe.task === 'attack' ? null : inp.front ?? null, enStartM: inp.enStartM ?? null });
   // an attack's axes, and the FDL laid along an En front
   fit.paths = paths || fit.frontPaths ? { ...(paths ?? {}), ...(fit.frontPaths ?? {}) } : undefined;
   // a phased attack's phase lines on the ground: each control point onto the easily recognized line in reach (a road,
@@ -1626,7 +1748,7 @@ export function fitLayout(inp: FitLayoutInput): FittedLayout | null {
   if (fit.atExtras.length) raw = solveRecipe(recipe, ctx, { ...solveOpts, extraPoints: fit.atExtras });
   fit.pending = fit.pending || ground.pending();
   const merged = mergeChecks(raw, fit);
-  merged.rows = applyContext(merged.rows, ctx.doc, recipe.echelon, recipe.task, raw.frontageM, recipe.slots.filter((s) => s.kind === 'fwd').length, enemy, terrain, inp.force, recipe.task === 'attack' ? !!inp.night : null);
+  merged.rows = applyContext(merged.rows, ctx.doc, recipe.echelon, recipe.task, raw.frontageM, recipe.slots.filter((s) => s.kind === 'fwd').length, enemy, terrain, inp.force, recipe.task === 'attack' ? !!inp.night : null, recipe.frontageRow);
   // an attack against a marked En area / front: own control measures outside it, the Obj on it
   if (recipe.task === 'attack') merged.rows.push(...attackFront(raw, frame, inp.front ?? null));
   const at = recipe.task === 'attack' ? null : atCoverRow(raw, recipe, unit, fit.approaches, frame, ctx.doc, enemy);

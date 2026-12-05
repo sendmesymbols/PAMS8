@@ -1132,6 +1132,61 @@ service (the tracks over the window for the runs a set rests on, every unit of t
 times read, 404 for no such run); GeoCore `run/tracks_test.go`, and the tracks address in the access test of every
 role.
 
+## The En attack timeline (5 Dec 2026)
+
+The Intelligent Deployment tab times each Own move of a defence against the En attack as a timeline of named events
+(PlanDoctrine `moves.timeline`, `PlanWhatIf.enemyTimeline` / `windowVerdict`): ordered at one event and done by
+another, not raced against the En reaching the place. The wargame now times them the same way.
+
+- **The events**, per approach, from the En start: **E1 contact**, the En lead at the En FUP distance short of Own FDL
+  (`attack.fupFromObjM` on foot, `attack.tankFupFromObjM` in vehicles, the near end; IBB pp 201, 214;
+  `moves.timeline.contactAt`, E); **E2 the En H**, E1 + the quick attack (`enemy.quickAttackMin`, MIB p 89: a Coy
+  30-60 min, a Bn 60-100 min); **E3 the break-in on Own FDL**, E2 + the assault from the En FUP (on foot
+  `moves.enemyAssaultMinPer100m`, IC p 684, plus the MW climb in the mountains; vehicles at the En rate); **E4 Own
+  forward Pls about to be overrun**, the En H + 1.5 h (`cpen.decisionH`, IBB p 310 para 11 a), never before E3.
+- **Which moves**: the readjustment to the alternates and the Sup posns E1 to E2 (IBB p 316 para 24, p 307 para 6),
+  the C Pen E3 to E4 (p 307). Moves under shelling (`shell-`) are timed too now: they have the readjustment's window.
+- **Gather** (`WargameScenario.ts`, `moveEvents`): for every what-if trigger with `orderedAt` and `dueBy` (E1-E4, the
+  earlier first) the move goes as `from: { event }`, `needBy: { event, apch, fdl }`, `fdl` where that approach meets
+  Own FDL (`EnTimeline.at`, plan metres, through the check's frame). A check without a timeline (or with E0) keeps
+  `needBy.enAt`; the notes say which moves went which way, how many were under shelling, and any without an `fdl` (a
+  check from before 5 Dec 2026: check the plan again).
+- **The service** (GeoCore contract 1, additive; `model/timespace_events.go`): its own clock per approach, run by run,
+  from the same PlanDoctrine figures: the En lead's speed to his FUP at the IPB rates for the going (the plan check
+  uses its own approach rate, so E1 can differ by the rates; the windows are the same figures), the quick attack drawn
+  over the MIB range (its low end in the book run), the assault pace over IC's 2-4 min a 100 m. The option is the
+  approach's when its way passes within `WargameDoctrine events.fdlMatchM` (1,000 m, M) of `fdl`, else every timed
+  option, the one leaving the least spare governing the run. In time when the ordering event + reaction + the move +
+  settling in is no later than the event it is done by.
+- **Findings** name both events ("Ordered at E1 contact on A1 (H+0:40 at book rates), done by E2 the En H (H+1:10):
+  in time 8 in 10; 12 min spare ..."), the quick attack and E4 rules with their pages, and "The En start moves this
+  clock, not the time the move has"; when 8 runs in 10 need the move ordered before its event, they say by when and
+  that it is before the event that orders it. The finding carries `events` (`from`, `by`, `apch`, `fromH`, `byH`).
+  The map mark reads "E1 / E2 here". Fails-when says "Late when ordered at E1 contact if ..."; the release lever
+  becomes "Order it n min before E1 contact" (advice, no Try it); blowing bridges is not offered (it puts both events
+  back alike).
+- **The board** (`WargameFormat.decideWords`): the row and the Finding view read "Order at E1 contact H+0:40" (or
+  "Decide by, before E1 contact"), the alarm "..., at E1 contact on A1, H+0:40 (06:10) at book rates", the Aprc's
+  DECISIONS "Order it at E1 contact on A1, ...". The battle clock's En lane shows each governing approach's E1-E4 as
+  moments (kind `event`, amber), opening the move's finding. After a report the events are timed on the options still
+  played; an order releases the move at its clock time and is judged against the event it is done by; `aim`,
+  `exposure` and `reserve` read the move at its ordering event.
+
+Agreement: `fixtures.mjs` writes 24 `events` cases (PlanWhatIf.enemyTimeline on straight approaches: on foot and in
+vehicles, a Coy and a Bn, GO, SLOW-GO and half and half, some marked inside the En FUP distance) and GeoCore's
+`TestAgreementEvents` requires E1-E4 within 1 min (worst 0.5 min, the plan check's rounding). Tests: `run.mjs` 619 (11
+new: the evented moves gathered, shelled ones timed, E0 or a wrong-way pair raced, the notes, `moveEvents`,
+`decideWords`, the alarm and the Aprc; 735 with the service: ex21's Own move is now read in its evented form);
+`doctrine.mjs` 750; GeoCore `model/events_test.go`, `contract/events_test.go`.
+
+Examples: the harness terrain checks were run again on 5 Dec 2026 (`terrain-checks/*.json` now carry each check's
+timeline) and `make-examples.mjs` rebuilt all 22, so the defences' Own moves go evented: ex1 9, ex3 7, ex5 5, ex6 3,
+ex10 2, ex21 1 (none left on `needBy.enAt`). ex6 and ex10 are stopped by their Frontage gate, as before, so their moves
+are not played. The rebuild also takes the Intelligent Deployment check as it stood that day (rows such as "Moves in
+time (not checked)"). Played at 200 runs: ex1 nine moves on E1 / E2; ex5's five late in the mountains (moves of 1 h
+46 min and more against the Bn's 60 min quick attack); ex21's at E1 H+10:37, as the C Tps hold the En on the DLs (the
+event clock reads `szHeld`).
+
 ## The plan file
 
 The run ids and the last scenario ride in the plan file (`pamsExtras.wargame` through

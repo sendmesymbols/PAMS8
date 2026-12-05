@@ -198,12 +198,20 @@ export interface Gate {
   refs?: Array<{ book: string; page?: string; quote?: string }>;
 }
 
+/** The events of the En attack on an approach (the plan check's timeline, PlanWhatIf.enemyTimeline). */
+export type EnEventId = 'E1' | 'E2' | 'E3' | 'E4';
+
 export interface Move {
   id: string;
   unit: string;
   to: LonLat;
   label: string;
-  trigger: { kind: string; needBy?: { enAt?: LonLat; option?: string }; atH?: number };
+  /**
+   * needBy.enAt: done before the En reaches the place. needBy.event with from.event (5 Dec 2026, additive): ordered at
+   * one event of the En attack on the approach and done by another, the plan check's timeline (E1 contact, E2 the En H,
+   * E3 the break-in on Own FDL, E4 Own forward Pls about to be overrun); fdl where the approach meets Own FDL.
+   */
+  trigger: { kind: string; needBy?: { enAt?: LonLat; option?: string; event?: EnEventId; apch?: string; fdl?: LonLat }; atH?: number; from?: { event: EnEventId } };
   route: LonLat[] | null;
   mounted?: boolean;
 }
@@ -545,6 +553,11 @@ export interface Finding {
   gate?: { name: string; st: GateState };
   /** 2 Dec 2026 (additive): what the planner can answer to firm the finding up. */
   asks?: Ask[];
+  /**
+   * 5 Dec 2026 (additive): an Own move ordered at one event of the En attack and done by another, the approach, and when
+   * each comes at book rates (hours from H); decideByH is fromH unless the move must be ordered before its event.
+   */
+  events?: { from: EnEventId; by: EnEventId; apch?: string; fromH?: number | null; byH?: number | null };
 }
 
 /** What a finding draws: lines, areas and marks, all [lon, lat]. */

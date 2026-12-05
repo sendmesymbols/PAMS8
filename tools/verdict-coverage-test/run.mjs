@@ -84,7 +84,7 @@ const smp = (c, d = 5000) => ({ classCode: c, distanceM: d });
   const warn = C.gateByCover({ name: 'X', st: 'warn', reason: 'slow' }, { read: 9999, of: 10000, what: 'the axis' });
   check('a share just short of all is never rounded up to 100 %', warn.st === 'warn' && /99 %/.test(warn.reason), warn.reason);
   const scr = C.straightLineScreen({ name: 'Reserve reach', st: 'pass', reason: 'Res in 12 min, straight line' });
-  check('a straight-line pass reads "Screen", the route time named as not checked', scr.st === 'pass' && scr.word === 'Screen' && /not timed here/.test(scr.reason));
+  check('a straight-line pass reads "Straight line" (not "Screen": an Army word for a security element), the route time named as not checked', scr.st === 'pass' && scr.word === 'Straight line' && /not timed here/.test(scr.reason));
   const w2 = C.straightLineScreen({ name: 'Reserve reach', st: 'warn', reason: 'late' });
   check('...a straight-line warn stands as it is (the route is only longer)', w2.word === undefined && w2.reason === 'late');
 }
@@ -106,7 +106,7 @@ function ground({ cls = () => 2, elev = () => 200, sight = () => 0.2 } = {}) {
   const r2 = rec('bn-def-two-up');
   const res = S.solveRecipe(r2, ctx, {});
   const rr = res.rows.find((r) => r.name === 'Reserve reach');
-  check('Bn Def: the reserve\'s straight-line time in time reads "Screen", not "Pass"', rr?.st === 'pass' && rr.word === 'Screen', `${rr?.st} ${rr?.word}`);
+  check('Bn Def: the reserve\'s straight-line time in time reads "Straight line", not "Pass"', rr?.st === 'pass' && rr.word === 'Straight line', `${rr?.st} ${rr?.word}`);
   const f = { anchor: { x: 0, y: 0 }, bearing: 0, k: 1, pivot: res.items.find((i) => i.id === res.pivotId).pts[0] };
   const all = F.detectTerrain(ground(), f, res, r2, doc);
   check('plains read in full: source auto', all?.kind === 'plains' && all.source === 'auto', `${all?.kind} ${all?.source}`);
@@ -153,7 +153,7 @@ const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
   const gch = Object.values(fitD.fit.slots).flat().find((c) => c.name === 'Ground');
   check('a posn\'s Ground check: 15 points, the shares, the NO-GO rules with their figures, its outline on the map',
     gch?.ev && /15 points/.test(gch.ev.data[0]) && gch.ev.rule.some((x) => /fit\.ground\.nogoFailShare/.test(x.ref ?? '')) && gch.ev.at?.kind === 'area', gch?.ev?.data?.[0]);
-  for (const nm of ['Flanks', 'Fields of fire', 'Exposure']) {
+  for (const nm of ['Flanks', 'Fields of fire', 'Dominating Gr']) {
     const r = fitD.res.rows.find((x) => x.name === nm);
     check(`a fitted defence's ${nm}: data, rules with refs${nm === 'Flanks' ? ', the open flank on the map' : ''}`,
       r?.ev && r.ev.data.length > 0 && r.ev.rule.length > 0 && r.ev.rule.every((x) => x.ref) && (nm !== 'Flanks' || r.st === 'pass' || r.ev.at?.kind === 'area'), `${r?.st} ${JSON.stringify(r?.ev?.at?.label)}`);
@@ -180,11 +180,11 @@ const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
   check('rank: a Coy\'s three up after two up cites IC s74 para 11 p 391', /IC s74 para 11 p 391/.test(EV.belowWhy(coyTwo, coyThree)));
   const fl = L('left', 0, 3, 60, [], 'attack'), fr = L('frontal', 0, 0, 90, [], 'attack');
   check('rank: frontal after a feasible flank, said as the rule', /frontal ranks after a feasible flank/.test(EV.belowWhy(fl, fr)));
-  const d = EV.differs([{ name: 'A', st: 'pass' }, { name: 'B', st: 'warn' }, { name: 'C', st: 'pass', word: 'Screen' }], [{ name: 'A', st: 'pass' }, { name: 'B', st: 'fail' }, { name: 'C', st: 'pass' }, { name: 'D', st: 'warn' }]);
-  check('What differs: only the checks the two disagree on (a Screen is not a Pass; one side only counts)', d.map((x) => x.name).join(',') === 'B,C,D', d.map((x) => x.name).join(','));
+  const d = EV.differs([{ name: 'A', st: 'pass' }, { name: 'B', st: 'warn' }, { name: 'C', st: 'pass', word: 'Straight line' }], [{ name: 'A', st: 'pass' }, { name: 'B', st: 'fail' }, { name: 'C', st: 'pass' }, { name: 'D', st: 'warn' }]);
+  check('What differs: only the checks the two disagree on (a Straight line is not a Pass; one side only counts)', d.map((x) => x.name).join(',') === 'B,C,D', d.map((x) => x.name).join(','));
   const ag2 = EV.fittedAgainst({ terrain: { kind: 'plains', source: 'assumed', why: 'east not read' }, enemy: { echelon: '16', type: 'mech', source: 'default' }, fit: { from: {}, fromAssumed: true, fromAssumedM: 3000, pending: false }, res: { rows: [{ st: 'unchecked' }] } },
     { terrain: (k) => k, echelon: (e) => e, enemyType: (t) => t });
-  check('Fitted against: ground assumed with why, En Auto, threat assumed, checks not done', /assumed \(east not read\)/.test(ag2[0]) && /Auto/.test(ag2[1]) && /Threat assumed 3000 m/.test(ag2[2]) && /1 check not done/.test(ag2[3]), ag2.join(' | '));
+  check('Fitted against: ground assumed with why, En Auto, threat assumed, checks not done', /assumed \(east not read\)/.test(ag2[0]) && /Auto/.test(ag2[1]) && /En start 3 km in front of Own FDL \(your figure: no En marked\)/.test(ag2[2]) && /1 check not done/.test(ag2[3]), ag2.join(' | '));
 }
 
 // ── Auto's ranking and the layout chips (review of 4 Dec 2026, items 1, 2, 4 and 5) ───────────────────────────────
@@ -192,11 +192,11 @@ const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
   const L = (lay, fit, task = 'defence', rows = []) => ({ recipe: { task, layout: lay, echelon: '16', family: 'f' }, fit: { score: 70, ...fit }, res: { rows } });
   // item 2: a check not done never ranks a layout above a known warn
   const known = L('known', { fails: 0, warns: 1, unchecked: 0, score: 60 }, 'defence', [{ name: 'Gaps', st: 'warn' }]);
-  const unknown = L('unknown', { fails: 0, warns: 0, unchecked: 1, score: 90 }, 'defence', [{ name: 'Exposure', st: 'unchecked' }]);
+  const unknown = L('unknown', { fails: 0, warns: 0, unchecked: 1, score: 90 }, 'defence', [{ name: 'Dominating Gr', st: 'unchecked' }]);
   check('Auto: a layout with a known warn ranks before one with a check not done in its place (whatever the Fit index)', F.rankFits([unknown, known])[0] === known);
   const twoWarns = L('two', { fails: 0, warns: 2, unchecked: 0, score: 95 });
   check('...but one check not done still ranks before two known warns', F.rankFits([twoWarns, unknown])[0] === unknown);
-  const screened = L('scr', { fails: 0, warns: 0, unchecked: 0, screens: 1, score: 99 }, 'defence', [{ name: 'Reserve reach', st: 'pass', word: 'Screen' }]);
+  const screened = L('scr', { fails: 0, warns: 0, unchecked: 0, screens: 1, score: 99 }, 'defence', [{ name: 'Reserve reach', st: 'pass', word: 'Straight line' }]);
   const clean = L('clean', { fails: 0, warns: 0, unchecked: 0, screens: 0, score: 80 });
   check('...a straight-line screen counts as not known: every check passed ranks first', F.rankFits([screened, clean])[0] === clean);
   check('...the rank says why: a known warn before a check not done', /a known warn ranks before a check not done/.test(EV.belowWhy(known, unknown)), EV.belowWhy(known, unknown));
@@ -206,8 +206,8 @@ const EV = await import('../../MS/Engines/DeploymentBuilder/PlanEvidence.ts');
   check('Attack: a feasible flank before frontal whatever its warns and checks not done (the user\'s rule)', F.rankFits([front, flank])[0] === flank);
   check('...said of the pick: a feasible flank', /a feasible flank/.test(EV.aheadWhy(flank, front)), EV.aheadWhy(flank, front));
   // item 5: a screen is half in the Fit index and counted apart; no Reserve reach row is never a reserve in time
-  check('Fit index: a straight-line screen scores 1/2, a pass 1, a missing row 1/2', F.checkValue({ st: 'pass', word: 'Screen' }) === 0.5 && F.checkValue({ st: 'pass' }) === 1 && F.checkValue(undefined) === 0.5);
-  const t = F.tallyChecks([{ st: 'pass' }, { st: 'pass', word: 'Screen' }, { st: 'unchecked' }, { st: 'warn' }, { st: 'fail' }]);
+  check('Fit index: a straight-line screen scores 1/2, a pass 1, a missing row 1/2', F.checkValue({ st: 'pass', word: 'Straight line' }) === 0.5 && F.checkValue({ st: 'pass' }) === 1 && F.checkValue(undefined) === 0.5);
+  const t = F.tallyChecks([{ st: 'pass' }, { st: 'pass', word: 'Straight line' }, { st: 'unchecked' }, { st: 'warn' }, { st: 'fail' }]);
   check('tallyChecks: fails, warns, checks not done and screens counted apart', t.fails === 1 && t.warns === 1 && t.unchecked === 1 && t.screens === 1 && F.openOf(t) === 2, JSON.stringify(t));
   // the real fit carries the counts the chips use (item 1: grey, not green, with checks not done)
   const fd = F.fitLayout({ recipe: rec('bn-def-two-up'), ctx, opts: {}, ground: ground(), anchor: { x: 0, y: 0 }, bearing: 0, threat: { x: 0, y: 8000 } });

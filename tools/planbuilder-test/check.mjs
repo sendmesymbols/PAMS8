@@ -372,13 +372,15 @@ const S = await import('../../MS/Engines/DeploymentBuilder/PlanSolve.ts');
 }
 // ── J moves the reserve when its moves are too slow ─────────────────────────────────────────────────────────────────
 {
-  // the enemy's tanks 11 km in front of the FDL: the reserve on foot is late to the C Pen posn
+  // the enemy's tanks 11 km in front of the FDL, and a test doctrine with the C Pen posn decided 0.6-0.75 h after the
+  // En H (IBB p 310: 1.5-2 h; 36 min less the 6 min assault leaves the 30 min the old E4 gave): the reserve on foot is late to the C Pen posn
+  const ctxTight = { ...ctx, doc: { ...doc, plan: { ...doc.plan, cpen: { ...doc.plan.cpen, decisionH: { ...doc.plan.cpen.decisionH, value: [0.6, 0.75] } } } } };
   const f0 = F.fitLayout(fitIn(ground(), { terrain: 'plains' }));
   const fdlJ = Math.max(...f0.raw.slots.filter((s) => s.role.startsWith('fwd')).map((s) => F.toWorld(f0.frame, { x: s.centre.x, y: s.centre.y + s.hM / 2 }).y));
   const from = Math.round(fdlJ + 11000);
   const g = ground({ avenues: [{ x: 0, chokes: [] }] });
   g.avenues = () => { const path = []; for (let y = from; y >= -500; y -= 100) path.push({ x: 0, y }); return [{ path, lengthM: from + 500, goPct: 100, minWidthM: 2000, chokes: [] }]; };
-  const inp = { ...fitIn(g, { enemy: { echelon: '18', type: 'mech', source: 'user' }, terrain: 'plains' }), threat: { x: 0, y: from } };
+  const inp = { ...fitIn(g, { enemy: { echelon: '18', type: 'mech', source: 'user' }, terrain: 'plains' }), ctx: ctxTight, threat: { x: 0, y: from } };
   const refit = (i) => { const f = F.fitLayout(i); return f ? W.withMoves(f, i) : null; };
   const cur = refit(inp);
   const dres = cur.res.slots.find((s) => s.role === 'res');

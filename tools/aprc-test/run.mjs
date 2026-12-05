@@ -360,6 +360,9 @@ M.setMine(doc, 'aim', 'To def <Qila Mor> & hold it.');
   const plan = W.writePlan({ title: 'P', posns: [], rows: [], triggers: [{ trigger: 'x', who: 'D Coy', from: 'a', to: 'b', min: 10, enemyMin: 20, st: 'pass', reason: '' }] });
   M.applyPatches(d, plan.patches);
   check('en: a checked plan replaces the reactions table', M.find(d, 'crs.react').table.rows.length === 1 && /D Coy/.test(M.find(d, 'crs.react').table.rows[0][2]));
+  // the En attack timeline (Plan Builder, 5 Dec 2026): a move ordered at one event and done by another is written so
+  const tlPlan = W.writePlan({ title: 'P', posns: [], rows: [], triggers: [{ trigger: 'Heavy shelling on A Coy', who: 'A Coy', from: 'A Coy', to: 'Alt A', min: 22, enemyMin: 40, st: 'pass', reason: '', orderedAt: { ev: 'E1', apch: 'A1', min: 31 }, dueBy: { ev: 'E2', apch: 'A1', min: 91 }, windowMin: 60 }] }).patches.find((x) => x.id === 'crs.react');
+  check('en: a timed move in the reactions table names the En events (contact at 31 min, the En H at 91 min) and the 60 min the move has', /contact at 31 min from the En start, the En H at 91 min/.test(tlPlan.table.rows[0][1]) && /22 min, ordered at contact, done by the En H \(60 min\)\. In time\./.test(tlPlan.table.rows[0][2]) && /IBB p 316 para 24, p 307 para 6/.test(JSON.stringify(tlPlan.basis)), JSON.stringify(tlPlan.table.rows[0]));
   const gw2 = W.writeGround({ ...gin, wx: { marginal: ['Tr veh day (vis)'], unfavourable: ['CAS (ceiling)'] } });
   const met = gw2.patches.find((x) => x.id === 'gr.met');
   check('weather: Annex A values in Met Conditions with the book cited', /unfavourable for CAS \(ceiling\); marginal for Tr veh day \(vis\)/.test(met.draft) && met.basis.some((b) => /Annex A pp 19-20/.test(b.text)));

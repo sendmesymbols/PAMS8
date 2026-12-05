@@ -14,7 +14,7 @@ import type { CompareResult, Finding, FindingDetail, FindingSet, LonLat, Picture
 import type { Built } from './WargameScenario';
 import type { CellsView } from './WargameCells';
 import type { AnalystView } from './WargameAnalyst';
-import { branchHead, cellWord, changeTone, compareStanding, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, spanText, statusText, tenths, trustWord, type DataMatch, type PreflightRow } from './WargameFormat';
+import { branchHead, cellWord, changeTone, compareStanding, decideWords, esc, forecastKindWord, gateTally, gateTone, gateWord, hClock, localClock, oddsLabel, oddsText, restsOn, spanText, statusText, tenths, trustWord, type DataMatch, type PreflightRow } from './WargameFormat';
 
 export type BoardView = 'board' | 'start' | 'finding' | 'compare' | 'report' | 'air' | 'cells' | 'analyst';
 export const BOARD_VIEWS: BoardView[] = ['start', 'board', 'compare', 'report', 'finding', 'air', 'cells', 'analyst'];
@@ -705,12 +705,11 @@ export class WargameBoard {
   private _row(f: Finding, s: BoardState): string {
     const tone = f.kind === 'gate' ? TONE[gateTone(f.gate?.st)] : TONE.chk;
     const chip = f.kind === 'gate' ? gateWord(f.gate?.st) : KIND_WORD[f.kind] ?? f.kind;
-    const by = hClock(f.decideByH);
-    const local = localClock(f.decideByH, s.hLocal);
+    const dw = decideWords(f, s.hLocal);
     const odds = oddsText(f.answer.odds);
     const due = s.alarm?.due.find((d) => d.id === f.id);
     const passed = s.alarm?.passed.includes(f.id);
-    const side = [by ? `Decide by ${by}${local ? ` (${local})` : ''}` : '', due ? (due.minutes === 0 ? 'Due now' : `Due in ${due.minutes} min`) : passed ? 'Deadline passed at the clock' : '',
+    const side = [dw ? `${dw.label} ${dw.by}${dw.local ? ` (${dw.local})` : ''}` : '', due ? (due.minutes === 0 ? 'Due now' : `Due in ${due.minutes} min`) : passed ? 'Deadline passed at the clock' : '',
       odds ? `${odds}` : '', f.course ? `Course ${f.course}` : ''].filter(Boolean).map(esc).join('<br>');
     const fix = f.fix.length ? ` Fix: ${f.fix.map((x) => esc(x.text)).join('; ')}.` : '';
     // each book page once (several figures may stand on one page)
@@ -871,14 +870,13 @@ export class WargameBoard {
     parts.push(`<div class="ms-wg-rest">${back}<button class="ms-wg-btn" data-act="map" aria-pressed="${s.mapOn}">${s.mapOn ? 'Hide on map' : 'Show on map'}</button>`
       + `<span class="ms-wg-chip" style="background:${tone.fill};color:${tone.fg}">${esc(chip)}</span><h3>${esc(f.title)}</h3>${f.course ? `<span class="ms-wg-meta">Course ${esc(f.course)}</span>` : ''}</div>`);
     parts.push(`<div class="ms-wg-big">${esc(f.answer.text)}</div>`);
-    const by = hClock(f.decideByH);
-    const local = localClock(f.decideByH, s.hLocal);
+    const dw = decideWords(f, s.hLocal);
     const odds = oddsText(f.answer.odds);
     const rg = f.answer.range
       ? (f.answer.unit === 'h from H' ? spanText(hClock(f.answer.range[0]) ?? '', hClock(f.answer.range[1]) ?? '') : `${spanText(String(f.answer.range[0]), String(f.answer.range[1]))} ${f.answer.unit}`)
       : null;
     const nums = [
-      by ? `<div class="ms-wg-num"><b>${esc(by)}</b>Decide by${local ? ` (${esc(local)})` : ''}</div>` : '',
+      dw ? `<div class="ms-wg-num"><b>${esc(dw.by)}</b>${esc(dw.label)}${f.events?.apch && dw.label.startsWith('Order at') ? ` on ${esc(f.events.apch)}` : ''}${dw.local ? ` (${esc(dw.local)})` : ''}</div>` : '',
       odds ? `<div class="ms-wg-num"><b>${esc(odds)}</b>${esc(oddsLabel(f.model))}</div>` : '',
       rg ? `<div class="ms-wg-num"><b>${esc(rg)}</b>8 runs in 10</div>` : '',
       `<div class="ms-wg-num"><b>${esc(f.runs.n)}</b>Runs it rests on</div>`,

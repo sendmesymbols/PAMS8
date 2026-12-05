@@ -346,7 +346,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "Depth Bde (Res) to behind the farthest forward posn in 26 min mounted, straight line (wants 120 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "Depth Bde (Res) to behind the farthest forward posn in 26 min mounted, straight line (wants 120 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Approaches covered",
@@ -364,7 +364,7 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
@@ -380,10 +380,15 @@
      "label": "Depth Bde (Res) to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        70.4933955,
-        24.9899644
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        70.532247,
+        24.999958
        ]
       }
      },

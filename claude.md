@@ -761,6 +761,15 @@ MS/
   head, moved in place as the slider moves; the clock's ▶ Play runs it at `wargame.playSpeedH` (1 h a second; speeds
   15 min/s to 8 h/s), the En's areas read as it goes. `wargame.tracks`, `wargame.trackTimes`. The plan's own symbols do
   not move. `run.mjs` 608 (724 with the service).
+  **The En attack timeline** (5 Dec 2026; `23-wargame.md`): a plan check's Own move ordered at one event of the En attack
+  and done by another (`PlanWhatIf` trigger `orderedAt` / `dueBy`: readjustment E1 contact to E2 the En H, C Pen E3 the
+  break-in to E4 Own forward Pls about to be overrun) goes as `from: { event }`, `needBy: { event, apch, fdl }`
+  (`moveEvents`; `EnTimeline.at` = where the approach meets Own FDL), moves under shelling included; a check without
+  one keeps `needBy.enAt`. GeoCore times the events per approach and run from the same PlanDoctrine figures
+  (`model/timespace_events.go`; option matched within `WargameDoctrine events.fdlMatchM` 1,000 m, M) and the finding
+  carries `events`; the board, the alarm and the Aprc say "Order at E1 contact" (`WargameFormat.decideWords`), the
+  clock's En lane shows E1-E4. Agreement `fixtures.mjs` `events` with GeoCore `TestAgreementEvents` (24 cases, worst
+  0.5 min). `run.mjs` 619, `doctrine.mjs` 750.
 - **Deployment Mgr Intelligent Deployment tab** (was "Build"; `PlanBuilder_Plan.md`; Phases 0–8 built 15 Nov 2026: geometry, terrain fit, Auto /
   Compare / J) — on by default (`features.planBuilder`; it loads nothing until the tab is opened), `planBuilder.*`.
   J while the plan rests moves the worst posn to better ground (never leaving the plan worse), Shift+J takes it back;
@@ -893,7 +902,33 @@ MS/
   (data read, rule with book / page or PlanDoctrine path and basis, assumed, check on Gr, a place for the map; pure
   `PlanEvidence.ts`); the Check step's own **Evidence** tab shows the rows in two columns (the normal rows, the dock and
   the cursor cards unchanged; the Ground Guide G tab unchanged: user); Compare adds a Rank row (why each layout is
-  placed), Assumed, map-lit cells and a **What differs** toggle. `node tools/verdict-coverage-test/run.mjs` (43).
+  placed), Assumed, map-lit cells and a **What differs** toggle. `node tools/verdict-coverage-test/run.mjs` (55).
+  **En start and clear words** (5 Dec 2026, `PlanBuilder_Plan.md` "The En start and words that cannot be read two
+  ways"): with no En marked (point, En front line / area, Ground Guide marker, enemy symbols) the En starts
+  `planBuilder.threat.startKm` (1-12 km, 10 by default: the user) in front of Own FDL (chips in step 2 and Check my plan);
+  a move's verdict carries its minutes (`PlanWhatIf.moveSpare`: "9 min spare", "in time by 7 min only", "6 min late");
+  a posn with higher Gr in front is **Dominated**, the row **Dominating Gr** (was Overlooked / Exposure); a time on the
+  straight line reads **Straight line** (not "Screen"). **The En attack timeline** (PlanDoctrine `moves.timeline`,
+  `PlanWhatIf.enemyTimeline`): E1 contact (the En lead at the En FUP), E2 the En H (MIB p 89's quickest), E3 the
+  break-in on Own FDL, E4 Own forward Pls about to be overrun (the En H + 1.5 h, IBB p 310 para 11 a; main approach);
+  each Own move is ordered at one event and done by another (readjustment E1 to E2, IBB p 316 para 24, p 307 para 6;
+  C Pen E3 to E4) and judged on that window (`windowVerdict`); the En start moves the clock, not the time a move has.
+  **All round judged against the front** (5 Dec 2026, `node tools/planbuilder-test/allround.mjs` 47): a Bn laid all round
+  fits where its flanks are open with no friendly troops near or the En may come from more than one side (IBB S54 para 8 b
+  p 289); row **All round** (`PlanFit.allRoundRow`, `fit.allRound.*`): pass when an approach enters more than 60° off the
+  front (`entryOffDeg`, 1,500 m out) or the marked En front comes level with the plan, warn on a clear front (it divides
+  the firepower, para 8 d), grey when no approach is read. The desert lays **three up** first (`terrain.kinds.desert.
+  firstLayout`; OOW1 s27 para 13 a p 82, IBB S59 para 7 c p 327): DW p 27's concentric circles are each strong point's
+  all round, not a Bn ring (DW p 22: a front of localities with large gaps). Mountains: MW s12 para 7 p 151, prepared
+  for every direction, occupied by the direction of attack. The extended layout is held to its own App 7 row
+  (`bnFrontageCheck(..., rowUnit)`, also in Check my plan). The AT ditch layout (data shows no ditch) gets a row **AT
+  ditch**, not checked. Auto ranks a defence layout off its own ground after the others whatever its counts
+  (`PlanRecipes.offItsGround`: the AT ditch, a canal layout whose Canal row fails, all round whose All round row does not
+  pass; a layout that skips checks has fewer chances to fail, seen on real ground); PlanEvidence's Rank row says why;
+  chosen by hand it is placed. In every family a check a layout could not read that another layout fitted at the same
+  spot failed is a **possible fail** (`PlanCoverage.possibleFails`, weighed as often as that layout failed it:
+  `possibleFailWeights`), counted with the fails by `rankFits`; level on both, the fewer known fails go first; the Rank
+  row shows "(+N possible)". A defence with no approach read keeps a **Moves in time** row, not checked (`withMoves`).
   Review fixes (23 Nov 2026), checked by `node tools/planbuilder-fixes/run.mjs` (18): the ground's kind needs class data
   (elevation alone is never "plains"); no approach found is grey, never a Pass; Check my plan faces each posn by its drawn
   open face and times the drawn Sup / C Pen posns; the alternate's move one way (foot rate x under-fire factor + settle);

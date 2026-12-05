@@ -765,7 +765,7 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       // the reserve's time: a Coy's local counter-attack within 30 min, a Bn's within an hour (IBB S56 para 24 c p 306), a Bde
       // and Div reserve as early as possible within 2-6 h, the check at 2 h (DW pp 26-27) (PlanDoctrine check.reserveMin)
       const want = num(doctrineAt(doc, `check.reserveMin.${recipe.echelon}`), recipe.echelon === '15' ? 30 : recipe.echelon === '16' ? 60 : 120);
-      const wantSrc = recipe.echelon === '15' ? ', IBB p 306: a Coy\'s within 30 min' : recipe.echelon === '16' ? ', IBB p 306: the Bn counter-attack within an hour' : recipe.echelon === '18' || recipe.echelon === '21' ? `, ${recipe.echelon === '18' ? 'Bde' : 'Div'} Res as early as possible within 2-6 h (DW pp 26-27)` : '';
+      const wantSrc = recipe.echelon === '15' ? ', IBB p 306: a Coy\'s counter-attack launched within 30 min; manning the C Pen posn is judged against the En attack in Moves in time' : recipe.echelon === '16' ? ', IBB p 306: the Bn counter-attack launched within an hour; manning the C Pen posn is judged against the En attack in Moves in time' : recipe.echelon === '18' || recipe.echelon === '21' ? `, ${recipe.echelon === '18' ? 'Bde' : 'Div'} Res as early as possible within 2-6 h (DW pp 26-27)` : '';
       // a Bde reserve with no mobile elements takes a C Pen / reinforcing role, not counter-attack (OOW1 s19 p 83)
       const bdeFoot = recipe.echelon === '18' && !mountedRes ? '; a Bde reserve on foot takes a C Pen or reinforcing role rather than a counter-attack (OOW1 p 83)' : '';
       // a recipe's mounted reserve is armour on tracks, or a Div reserve given transport from the Div's pool (GSP 1947 Inf
@@ -786,7 +786,7 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
           ],
           src: 'map geometry only (no ground read)',
           rule: [
-            docRule(doc, `check.reserveMin.${recipe.echelon}`, `The reserve in place within ${want} min${wantSrc ? ` (${wantSrc.replace(/^, /, '')})` : ''}`),
+            docRule(doc, `check.reserveMin.${recipe.echelon}`, `The reserve able to act within ${want} min${wantSrc ? ` (${wantSrc.replace(/^, /, '')})` : ''}`),
             mountedRes ? docRule(doc, 'moves.tankKmh.go', `${kmh} km/h mounted`)
               : opts.reserveKmh ? { t: `${kmh} km/h on foot on this ground (the ground's marching rate)`, ref: 'PlanDoctrine terrain foot rates', b: 'D' } : docRule(doc, 'cpen.footKmPerH', `${kmh} km/h on foot`),
             docRule(doc, 'cpen.settleMin', `${settle} min to settle into the posn`),
@@ -845,7 +845,7 @@ export function solveRecipe(recipe: Recipe, ctx: SolveCtx, opts: SolveOptions = 
       rows.push({ name: 'RR', st: ok ? 'pass' : 'warn', reason: `${rrs.length} RR detachment${rrs.length > 1 ? 's' : ''} in the forward localities (a section of ${perCoy} in each rifle Coy, ${perBn} in the Bn: IBB S8 para 4 p 38, S9 para 1 p 42; ${fmtM(dir)} direct); the defence is built round the RRs and MGs, sited first; by day as close to the infantry as safety permits, by night inside the localities (IBB S8 para 2 e p 41); ${altsOn ? `${paired} of ${rrs.length} with an alternative ${sp[0]}-${sp[1]} m back` : `alternates not drawn (as set): an alternative for every rifle ${sp[0]}-${sp[1]} m away`} covering the same area of fire, a covered approach between (IBB S8 para 2 g p 41; IC p 367)${out ? `; ${out} outside a forward locality` : ''}`,
         ...(ok ? {} : { detail: { head: `${out ? `${out} RR outside the localities` : ''}${out && paired < rrs.length ? '; ' : ''}${paired < rrs.length ? `${rrs.length - paired} RR without an alternative` : ''}`, why: 'Left outside the localities at night the RR is open to infiltrating parties; without an alternative it is lost once its flash gives it away (IBB p 41).', fix: ['Site each RR inside its Coy locality, toward the tank approach', `An alternative ${sp[0]}-${sp[1]} m away for every rifle, covering the same area, with a covered approach to it`] } }) });
     }
-    for (const [n, why] of [['Approaches covered', 'the enemy approaches come from the ground'], ['Fields of fire', 'fields of fire and dead ground in front'], ['Flanks', 'whether each flank rests on an obstacle'], ['Exposure', 'what overlooks the posns'], ['Killing Gr', 'the killing ground sits on the approach\'s chokepoint'], ['Approach responsibility', 'whether the main approach runs through a gap between two forward posns (IC s74 para 4 a (1) p 382)']] as const) {
+    for (const [n, why] of [['Approaches covered', 'the enemy approaches come from the ground'], ['Fields of fire', 'fields of fire and dead ground in front'], ['Flanks', 'whether each flank rests on an obstacle'], ['Dominating Gr', 'what Gr in front dominates the posns'], ['Killing Gr', 'the killing ground sits on the approach\'s chokepoint'], ['Approach responsibility', 'whether the main approach runs through a gap between two forward posns (IC s74 para 4 a (1) p 382)']] as const) {
       if (n === 'Killing Gr' && !dropped.some((d) => d.role === 'killingGr')) continue;
       if (n === 'Approach responsibility' && fwd.length < 2) continue;
       rows.push({ name: n, st: 'unchecked', reason: `${NT}: ${why}` });

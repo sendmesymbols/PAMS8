@@ -818,7 +818,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy to behind the farthest forward posn in 43 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy to behind the farthest forward posn in 43 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -841,7 +841,7 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
@@ -849,6 +849,108 @@
    "moves": [
     {
      "id": "m1",
+     "unit": "u1",
+     "to": [
+      74.4538544,
+      31.5269827
+     ],
+     "label": "A Coy to Alt A",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4614518,
+       31.5331276
+      ],
+      [
+       74.4538544,
+       31.5269827
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m2",
+     "unit": "u2",
+     "to": [
+      74.4530259,
+      31.5195867
+     ],
+     "label": "B Coy to Alt B",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4608928,
+       31.5193896
+      ],
+      [
+       74.4530259,
+       31.5195867
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m3",
+     "unit": "u3",
+     "to": [
+      74.4532509,
+      31.5121597
+     ],
+     "label": "C Coy to Alt C",
+     "trigger": {
+      "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
+      "needBy": {
+       "event": "E2",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
+       ]
+      }
+     },
+     "route": [
+      [
+       74.4603337,
+       31.5056515
+      ],
+      [
+       74.4532509,
+       31.5121597
+      ]
+     ],
+     "mounted": false
+    },
+    {
+     "id": "m4",
      "unit": "u4",
      "to": [
       74.451912,
@@ -857,10 +959,15 @@
      "label": "D Coy to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.451912,
-        31.5241427
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.473968,
+        31.527014
        ]
       }
      },
@@ -877,7 +984,7 @@
      "mounted": false
     },
     {
-     "id": "m2",
+     "id": "m5",
      "unit": "u4",
      "to": [
       74.4593955,
@@ -886,10 +993,15 @@
      "label": "D Coy to C Pen posn",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E3"
+      },
       "needBy": {
-       "enAt": [
-        74.4593955,
-        31.5200333
+       "event": "E4",
+       "apch": "A1",
+       "fdl": [
+        74.4671237,
+        31.5186227
        ]
       }
      },
@@ -1077,7 +1189,7 @@
     {
      "name": "Reserve reach",
      "st": "pass",
-     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); the C Pen posns: a Coy minus at Bn level (IBB p 308), occupied not later than 1.5-2 h after H at Bn, 3 h at Bde (p 310); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
+     "reason": "D Coy to behind the farthest forward posn in 44 min on foot, straight line (wants 60 min); on the straight line only: the route and the going on it are not timed here (Moves in time times the moves on the terrain; else walk or drive the routes and time them); the C Pen posns: a Coy minus at Bn level (IBB p 308), decided not later than 1.5-2 h after the En H at Bn, 3 h at Bde, when Own forward Pls are about to be overrun (p 310 para 11); a Coy that sends troops to one keeps at least a third on its own task (p 311); the oblique depth Coy rather than the one behind (p 313)"
     },
     {
      "name": "Alternates",
@@ -1100,14 +1212,14 @@
      "reason": "needs terrain data"
     },
     {
-     "name": "Exposure",
+     "name": "Dominating Gr",
      "st": "unchecked",
      "reason": "needs terrain data"
     }
    ],
    "moves": [
     {
-     "id": "m3",
+     "id": "m6",
      "unit": "u23",
      "to": [
       74.449356,
@@ -1116,10 +1228,15 @@
      "label": "D Coy to Sup 1",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E1"
+      },
       "needBy": {
-       "enAt": [
-        74.449356,
-        31.52422
+       "event": "E2",
+       "apch": "A2",
+       "fdl": [
+        74.473968,
+        31.527014
        ]
       }
      },
@@ -1136,7 +1253,7 @@
      "mounted": false
     },
     {
-     "id": "m4",
+     "id": "m7",
      "unit": "u23",
      "to": [
       74.464158,
@@ -1145,10 +1262,15 @@
      "label": "D Coy to C Pen posn",
      "trigger": {
       "kind": "decision",
+      "from": {
+       "event": "E3"
+      },
       "needBy": {
-       "enAt": [
-        74.464158,
-        31.519164
+       "event": "E4",
+       "apch": "A1",
+       "fdl": [
+        74.4710779,
+        31.5179009
        ]
       }
      },

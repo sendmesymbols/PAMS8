@@ -111,7 +111,10 @@ const inp = (recipe, g, extra = {}) => ({ recipe, ctx, opts: { alternates: 'visi
   const i = inp(rc, ground(), { threat: null });
   const fl = W.withMoves(F.fitLayout(i), i);
   const words = W.enemyStartWords(fl.whatIf);
-  check('Assumed start: a Coy plan says 3.0 km out (the distance used), not 5 km', fl.whatIf.enemyStartAssumed && /3\.0 km out/.test(words), words);
+  check('Assumed start: nothing marked, the user\'s figure (10 km by default, the user 5 Dec 2026) said as such', fl.whatIf.enemyStartAssumed && /the En start 10 km in front of Own FDL \(your figure: no En marked\)/.test(words), words);
+  const i4 = { ...i, enStartM: 4000 };
+  const w4 = W.enemyStartWords(W.withMoves(F.fitLayout(i4), i4).whatIf);
+  check('...set to 4 km (planBuilder.threat.startKm): the start moves and the words say 4 km', /the En start 4 km in front of Own FDL/.test(w4), w4);
 }
 
 // ── 7. artillery: an attack's gun area clear of the Assy Area; Coy and Bde plans take one too ─────────────────────
