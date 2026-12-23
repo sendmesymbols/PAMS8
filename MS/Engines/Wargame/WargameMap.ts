@@ -59,7 +59,13 @@ const WATER = [60, 150, 200];
 // (blue-green square).
 // Phase 13 (the covering troops' battle): a DL (blue, thick, dash-dot), the BHOL (blue, thick), the En follow-up's way
 // round a DL's open end (red, dash-dot); a KG (orange area, dashed, as a killing area); a passage point as phase 10's.
+// 7 Dec 2026: the styles the service sent with no entry here (they drew in the fallback look): an Own move's way (blue)
+// and the place it must beat the En to (amber diamond: "Beat the En here", "E1 / E2 here"), an En option's way (red,
+// short dash), the narrowest point of an avenue and a shared defile (brown), a sighting (amber circle), a report and
+// its error circle (red, as the Report view draws them), the En's possible reach (as the picture's possible band).
 const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> = {
+  'own-move': { c: OWN, width: 4, dash: 'solid' },
+  'en-way': { c: EN, width: 3, dash: 'short-dash' },
   'wdr-foot': { c: OWN, width: 3, dash: 'dash' },
   'wdr-drive': { c: OWN, width: 4, dash: 'solid' },
   'wdr-en': { c: EN, width: 3, dash: 'short-dash' },
@@ -89,6 +95,11 @@ const LINE_STYLE: Record<string, { c: number[]; width: number; dash: string }> =
   'air-gap': { c: GAP, width: 6, dash: 'solid' },
 };
 const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hollow?: boolean }> = {
+  need: { style: 'diamond', size: 15, c: SEEN },
+  narrows: { style: 'x', size: 15, c: OBST, hollow: true },
+  defile: { style: 'square', size: 14, c: OBST, hollow: true },
+  sighting: { style: 'circle', size: 13, c: SEEN },
+  report: { style: 'diamond', size: 13, c: EN },
   'wdr-ep': { style: 'square', size: 12, c: OWN },
   'wdr-pp': { style: 'circle', size: 13, c: OWN, hollow: true },
   'wdr-br': { style: 'square', size: 13, c: GREY, hollow: true },
@@ -124,6 +135,8 @@ const MARK_STYLE: Record<string, { style: string; size: number; c: number[]; hol
   'ad-en': { style: 'triangle', size: 14, c: EN, hollow: true },
 };
 const POLY_STYLE: Record<string, { c: number[]; fill: number; dash: string }> = {
+  'reach-possible': { c: EN, fill: 0.07, dash: 'dash' },
+  'report-error': { c: EN, fill: 0.08, dash: 'dash' },
   obstacle: { c: OBST, fill: 0.18, dash: 'solid' },
   'killing-area': { c: FIRE, fill: 0.14, dash: 'dash' },
   'sz-kg': { c: FIRE, fill: 0.14, dash: 'dash' },

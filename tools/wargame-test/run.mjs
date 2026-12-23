@@ -203,7 +203,11 @@ check('built plan: roles kept', sc2.units.filter((u) => u.side === 'own' && sc2.
 check('approaches: viable ones only, as [lon, lat] lines', sc2.enOptions.length === 1 && sc2.enOptions[0].avenue.line.length === 3 && sc2.enOptions[0].label === 'Apch 2');
 check('approaches: one width per vertex', sc2.enOptions[0].avenue.widthM.length === 3 && sc2.enOptions[0].avenue.widthM[0] === 1200, String(sc2.enOptions[0].avenue.widthM));
 check('approaches: onto, and every En unit in the force', !!sc2.enOptions[0].onto && sc2.enOptions[0].force.length === built2.counts.en);
-check('approaches: priors not made up, said so', sc2.enOptions[0].prior === undefined && built2.notes.some((x) => x.includes('priors')));
+check('approaches: priors not made up; one option needs none, so nothing is said', sc2.enOptions[0].prior === undefined && !built2.notes.some((x) => x.includes('priors')));
+{ // 7 Dec 2026: the note was the else of the detect test; it is said when two or more options have no priors
+  const b2 = S.buildScenario({ records: plan, check: check1, apchs: { aas: [aa, { ...aa, id: 4 }] }, limits: { delayH: 6 }, options: OPTS });
+  check('approaches: two options with no priors, said so', b2.scenario.enOptions.length === 2 && b2.scenario.enOptions.every((x) => x.prior === undefined) && b2.notes.some((x) => x.includes('priors')), JSON.stringify(b2.notes));
+}
 check('the Aprc delay is a delayFor test', sc2.success.length === 1 && sc2.success[0].kind === 'delayFor' && sc2.success[0].forH === 6);
 check('the area takes the approach in', S.ringAreaKm2(sc2.area.ring) > S.ringAreaKm2(sc.area.ring));
 
@@ -2014,7 +2018,7 @@ if (url) {
       const nDl = S.holdSz(sh, hold);
       const ph = await playZ(sh);
       const t = ph.byId['f-wdr-a-dl1']?.answer.text ?? '';
-      check(`service: ex19 held by ${hold} (wargame.szHold): DL 1 held by that rule, not the book's turn`, nDl === 3 && ph.status === 'done' && (hold === 'outflank' ? /the time the En's follow-up takes to get round its nearer open end/.test(t) : /held only until the En is within its reach \(march only\)/.test(t)), t.slice(0, 240));
+      check(`service: ex19 held by ${hold} (wargame.szHold): DL 1 held by that rule, not the book's turn`, nDl === 3 && ph.status === 'done' && (hold === 'outflank' ? /the time the En's follow-up takes to get round its quicker open end/.test(t) : /held only until the En is within its reach \(march only\)/.test(t)), t.slice(0, 240));
     }
     const s21 = json('MS/Data/Wargame/Examples/ex21-div-def-desert-sz.json');
     const p21 = await playZ(s21);

@@ -37,8 +37,6 @@ export interface WargameOptions {
   /** auto's cap. */
   maxRuns: number;
   seed: number;
-  /** How odds are shown ("n in 10"; the service's own unit). */
-  inTimeShown: string;
   /** The service's dataset keys. */
   dataset: { bundle: string; orbat: string; doctrine: string };
   /** H, local time, when the Aprc gives none. */
@@ -132,7 +130,6 @@ export const DEFAULT_WARGAME_OPTIONS: WargameOptions = {
   runs: 'auto',
   maxRuns: 5000,
   seed: 7,
-  inTimeShown: 'n in 10',
   dataset: { bundle: 'pk', orbat: 'pk', doctrine: 'pams' },
   hLocal: '05:30',
   dDay: '',
@@ -191,6 +188,13 @@ export interface WargamePlanExtra {
   scenario: Scenario | null;
   /** 2 Dec 2026: the bridge classes the planner gave in answer to the Bridges to confirm asks. */
   bridges?: Array<{ at: LonLat; class: number; label?: string }>;
+  /** 7 Dec 2026: what each run was gathered from (the Board says it), by run id. */
+  snaps?: Record<string, { at: number; source: 'map' | 'example'; map: string; label: string }>;
+  /** 7 Dec 2026: each run's clock as it was started (its H and window), by run id. */
+  clocks?: Record<string, Scenario['clock']>;
+  /** 7 Dec 2026: the Compare weights the user set, and whether courses no gate checked are ranked. */
+  weights?: Record<string, number>;
+  rankUnchecked?: boolean;
 }
 
 /** 2 Dec 2026: bridge classes kept only when whole: a [lon, lat] place and a load class from 1 to 150. */
@@ -275,6 +279,8 @@ export default class Wargame {
   private _exampleId: string | null = null;
   /** Part C: the gates the example in play was loaded with, where it has both (geometry only / with the terrain). */
   private _exGates: 'geometry' | 'terrain' | null = null;
+  /** 7 Dec 2026: the Gather in hand, joined by any other asked for meanwhile. */
+  private _gathering: Promise<Built | null> | null = null;
   private _problems: Problem[] | null = null;
   private _runs: 'auto' | number = 'auto';
   private _run: RunStatus | null = null;
@@ -338,6 +344,15 @@ export default class Wargame {
   /** 4 Dec 2026: false once the service says it no longer holds the run's runs (it restarted); null not yet known. */
   private _held: boolean | null = null;
   private _replaying = false;
+  /**
+   * 7 Dec 2026: the run the board is following or about to show. A status, findings or picture answered for any other
+   * run (a resume still in flight when a new run starts) is dropped, never shown as the run on the board.
+   */
+  private _followId: string | null = null;
+  /** 7 Dec 2026: each run's clock (H, zone, window) as it was started, so its findings read on its own H. */
+  private _runClocks = new Map<string, Scenario['clock']>();
+  /** 7 Dec 2026: the run that was on the board when the plan was saved (shown again on opening). */
+  private _savedLast: string | null = null;
 
   private static _emptyDraft(errorM: number): ReportDraft {
     return { who: '', option: '', at: null, errorM, seenAtH: null, confidence: 'likely', text: '', label: '', course: '', orders: [], setOff: [],
@@ -366,7 +381,7 @@ export default class Wargame {
         return b ? (b.grids ?? []).includes('rain') : null;
       },
       current: () => (this._run ? { run: this._run.run, done: this._run.status === 'done' } : null),
-      hLocal: () => this._built?.scenario?.clock.hLocal ?? this._lastScenario?.clock.hLocal ?? this._opts.hLocal,
+      hLocal: () => this._runH(),
       window: () => this._window(),
       render: () => this._render(),
       openRun: (id) => void this.openRun(id),
@@ -526,6 +541,8 @@ export default class Wargame {
         return null;
       }
       const id = r.data.run;
+      const clk = this._runClocks.get(run.run);
+      if (clk) this._runClocks.set(id, clk); // a branch keeps its parent's clock
       this._history.push({ run: id, name: `${run.name} / ${r0.label ?? `branch at ${r0.atH}`}`, createdAt: new Date().toISOString() });
       if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
       if (!req) {
@@ -547,7 +564,12 @@ export default class Wargame {
     const p = this._run?.parent;
     if (!p) return;
     this._startFollowing(null, true);
+    this._map.clear(); // 7 Dec 2026: the branch's ways and areas are not the parent's
     await this._resume(p);
+    if (this._followId === p) {
+      const w = this._window();
+      this._clockH = Math.max(w.fromH, Math.min(w.toH, this._clockH));
+    }
     this._board.setView('board');
   }
 
@@ -564,6 +586,12 @@ export default class Wargame {
   private _startFollowing(id: string | null, branch: boolean): void {
     this._unwatch?.();
     this._unwatch = null;
+    this._followId = id;
+    // a picture still being read is for the last run: drop it when it comes
+    if (this._stateTimer) { clearTimeout(this._stateTimer); this._stateTimer = null; }
+    this._stateSeq++;
+    this._stateInFlight = false;
+    this._stateBusy = false;
     this._held = null;
     this._set = null;
     this._run = null;
@@ -591,7 +619,7 @@ export default class Wargame {
     const fresh = due.filter((d) => !this._alarmed.has(`${d.f.id}@${d.f.decideByH}`));
     if (!fresh.length) return;
     for (const d of fresh) this._alarmed.add(`${d.f.id}@${d.f.decideByH}`);
-    const hLocal = this._lastScenario?.clock.hLocal ?? this._opts.hLocal;
+    const hLocal = this._runH();
     try {
       this._notice ??= new GroundGuideKeyNotice({ zIndex: 2147483000 });
       this._notice.show({ mode: fresh.length > 1 ? `${fresh.length} decisions due` : 'Decision due', text: alarmText(fresh[0], hLocal), warn: true,
@@ -661,6 +689,8 @@ export default class Wargame {
       if (this._history.length > 50) this._history.splice(0, this._history.length - 50);
       const snap = this._runSnaps.get(id);
       if (snap) this._runSnaps.set(nid, snap);
+      const clk = this._runClocks.get(id);
+      if (clk) this._runClocks.set(nid, clk);
       this._clockH = 0;
       this._map.clear();
       this._held = null;
@@ -726,7 +756,7 @@ export default class Wargame {
 
   /** Phase 5: the findings and the comparison as plain text for the Aprc, put on the clipboard; returns the text. */
   async copyForAprc(): Promise<string> {
-    const text = aprcText(this._set, this._run, this._compare.data, this._built?.scenario?.clock.hLocal ?? this._opts.hLocal);
+    const text = aprcText(this._set, this._run, this._compare.data, this._runH());
     if (!text) return '';
     const ok = await this._copy(text);
     // the clipboard refused it (no permission, the page not focused): the board shows the text to copy by hand
@@ -741,7 +771,7 @@ export default class Wargame {
    * Sending again replaces them; his own words stay. Never turns the Aprc on: says so when it is off.
    */
   sendToAprc(): { ok: boolean; ids: string[]; changed: number; why?: string } {
-    const d = aprcDrafts(this._set, this._run, this._compare.data, this._built?.scenario?.clock.hLocal ?? this._opts.hLocal);
+    const d = aprcDrafts(this._set, this._run, this._compare.data, this._runH());
     if (!d) {
       this._showNotice('Nothing to send: no findings yet.');
       return { ok: false, ids: [], changed: 0, why: 'no findings' };
@@ -813,6 +843,12 @@ export default class Wargame {
     next.tracks = next.tracks !== false;
     next.trackTimes = next.trackTimes !== false;
     next.playSpeedH = num(next.playSpeedH, d.playSpeedH, 0.05, 24);
+    // 7 Dec 2026: the window and the chance of wet ground, as the settings widget may give them (strings, empty)
+    const wnum = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : v);
+    next.fromH = num(wnum(next.fromH), d.fromH, -72, 0);
+    next.toH = num(wnum(next.toH), d.toH, 1, 240);
+    const pw = wnum(next.pWet);
+    next.pWet = typeof pw === 'number' && Number.isFinite(pw) && pw >= 0 && pw <= 1 ? pw : null;
     const tracksChanged = next.tracks !== this._opts.tracks || next.trackTimes !== this._opts.trackTimes;
     if (!this._draft.orders.length && !this._draft.at) this._draft.errorM = next.reportErrorM;
     next.bridgeClasses = cleanBridgeClasses(next.bridgeClasses);
@@ -823,8 +859,10 @@ export default class Wargame {
     const r = next.runs as unknown;
     next.runs = r === 'auto' ? 'auto' : typeof r === 'number' && r >= 1 && Number.isFinite(r) ? Math.round(r) : typeof r === 'string' && /^\d+$/.test(r) && Number(r) >= 1 ? Number(r) : 'auto';
     const urlChanged = next.serverUrl !== this._opts.serverUrl || next.apiKey !== this._opts.apiKey;
+    // 7 Dec 2026: only a change of wargame.runs itself replaces the Runs chosen on Start (another setting leaves it)
+    const runsChanged = next.runs !== this._opts.runs;
     this._opts = next;
-    this._runs = next.runs;
+    if (runsChanged) this._runs = next.runs;
     this._client.setConfig(this._clientCfg());
     if (urlChanged && this._enabled) void this.checkService();
     if (tracksChanged) {
@@ -927,7 +965,15 @@ export default class Wargame {
     }
     void this.checkService();
     this._watchStale(true);
-    if (this._history.length && this._history[this._history.length - 1]) void this._resume(this._history[this._history.length - 1].run);
+    const show = this._shownRun();
+    if (show) void this._resume(show);
+  }
+
+  /** 7 Dec 2026: the run to show on opening: the one on the board when the plan was saved, else the newest. */
+  private _shownRun(): string | null {
+    const last = this._savedLast;
+    if (last && this._history.some((h) => h.run === last)) return last;
+    return this._history[this._history.length - 1]?.run ?? null;
   }
 
   disable(): void {
@@ -1291,10 +1337,21 @@ export default class Wargame {
   }
 
   /** Gather the scenario from the map: records, each course's plan check, the Ground Guide's approaches, the Aprc. */
-  async gather(): Promise<Built | null> {
+  /**
+   * Gather the scenario from the map. 7 Dec 2026: a Gather already running is joined, never started twice (two builds
+   * racing to set the scenario and its snapshot).
+   */
+  gather(): Promise<Built | null> {
+    if (!this._enabled) return Promise.resolve(null);
+    this._gathering ??= this._gather().finally(() => { this._gathering = null; });
+    return this._gathering;
+  }
+
+  private async _gather(): Promise<Built | null> {
     if (!this._enabled) return null;
     this._busy = 'gathering';
     this._exampleId = null;
+    this._exGates = null;
     this._problems = null;
     this._render();
     try {
@@ -1406,6 +1463,7 @@ export default class Wargame {
       if (!r.ok) { this._fail(r); return null; }
       const id = r.data.run;
       this._lastScenario = sc;
+      this._runClocks.set(id, sc.clock);
       if (this._snap) {
         const c = this._built?.counts;
         this._runSnaps.set(id, { at: this._snap.at, source: this._snap.source, map: this._snap.map,
@@ -1440,15 +1498,19 @@ export default class Wargame {
   private _follow(id: string): void {
     this._unwatch?.();
     this._mode = null;
-    const refresh = async () => { const s = await this._client.status(id); if (s.ok) { this._run = s.data; this._render(); } };
+    this._followId = id;
+    const mine = () => this._followId === id;
+    const refresh = async () => { const s = await this._client.status(id); if (s.ok && mine()) { this._run = s.data; this._render(); } };
     void refresh();
     this._unwatch = this._client.watch(id, {
       onStage: (e) => {
+        if (!mine()) return;
         if (this._run) this._run = { ...this._run, status: 'running', stage: e.stage, done: e.stage === 'runs' ? e.done : this._run.done };
         else void refresh();
         this._render();
       },
       onFindings: (set) => {
+        if (!mine()) return;
         this._set = set;
         if (this._run) this._run = { ...this._run, basedOn: set.basedOn, steady: set.steady, rev: set.rev };
         this._render();
@@ -1456,20 +1518,23 @@ export default class Wargame {
         if (this._detail && this._board.view === 'finding') void this.openFinding(this._detail.id, false);
         this._checkAlarm();
       },
-      onStatus: (s) => { this._run = s; this._render(); },
-      onEnd: () => { void refresh(); this._unwatch = null; },
-      onMode: (m) => { this._mode = m; this._render(); },
+      onStatus: (s) => { if (!mine()) return; this._run = s; this._render(); },
+      onEnd: () => { if (!mine()) return; void refresh(); this._unwatch = null; },
+      onMode: (m) => { if (!mine()) return; this._mode = m; this._render(); },
     });
   }
 
   /** Pick up a run named in a reopened plan: its status and findings again from the service. */
   private async _resume(id: string): Promise<void> {
+    this._followId = id;
     const s = await this._client.status(id);
-    if (!s.ok) return;
+    // another run was started or opened while this one was asked for: leave the board to it
+    if (!s.ok || this._followId !== id) return;
     this._run = s.data;
     if (s.data.status === 'running' || s.data.status === 'queued') this._follow(id);
     else {
       const f = await this._client.findings(id);
+      if (this._followId !== id) return;
       if (f.ok) this._set = f.data;
       if (this._set) this._readState(0);
     }
@@ -1477,9 +1542,23 @@ export default class Wargame {
     this._checkAlarm();
   }
 
-  /** The clock's window: the scenario's fromH..toH. */
+  /**
+   * 7 Dec 2026: the clock of the run on the board (H, zone, window), else the last run's, else the gathered scenario's.
+   * The findings, the alarm, the Aprc text and the battle clock all read H from here, so they never disagree.
+   */
+  private _runClock(): Scenario['clock'] | null {
+    const id = this._run?.run ?? this._followId;
+    return (id ? this._runClocks.get(id) : undefined) ?? this._lastScenario?.clock ?? this._built?.scenario?.clock ?? null;
+  }
+
+  /** H (local) of the run on the board. */
+  private _runH(): string {
+    return this._runClock()?.hLocal ?? this._opts.hLocal;
+  }
+
+  /** The clock's window: the run's fromH..toH. */
   private _window(): { fromH: number; toH: number } {
-    const c = this._lastScenario?.clock ?? this._built?.scenario?.clock;
+    const c = this._runClock();
     const fromH = Number.isFinite(c?.fromH) ? (c!.fromH as number) : this._opts.fromH;
     const toH = Number.isFinite(c?.toH) ? (c!.toH as number) : this._opts.toH;
     return { fromH, toH: Math.max(fromH + 1, toH) };
@@ -1590,7 +1669,7 @@ export default class Wargame {
     this._stateInFlight = true;
     const r = await this._client.state(id, this._clockH);
     if (seq === this._stateSeq) this._stateInFlight = false;
-    if (seq !== this._stateSeq) return; // a later clock time was asked for
+    if (seq !== this._stateSeq || this._run?.run !== id) return; // a later clock time, or another run, was asked for
     this._stateBusy = false;
     if (r.ok) {
       this._state = r.data;
@@ -1685,8 +1764,18 @@ export default class Wargame {
 
   planExtra(): WargamePlanExtra | null {
     if (!this._history.length && !this._bridgeAnswers.length) return null;
-    const out: WargamePlanExtra = { runs: this._history.slice(), last: this._history[this._history.length - 1]?.run ?? null, scenario: this._lastScenario };
+    // last: the run on the board (an older run opened, or a branch's parent), else the newest
+    const shown = this._run?.run ?? this._followId;
+    const last = shown && this._history.some((h) => h.run === shown) ? shown : this._history[this._history.length - 1]?.run ?? null;
+    const out: WargamePlanExtra = { runs: this._history.slice(), last, scenario: this._lastScenario };
     if (this._bridgeAnswers.length) out.bridges = this._bridgeAnswers.map((b) => ({ ...b, at: [b.at[0], b.at[1]] as LonLat }));
+    const kept = new Set(this._history.map((h) => h.run));
+    const snaps = Object.fromEntries([...this._runSnaps].filter(([id]) => kept.has(id)));
+    if (Object.keys(snaps).length) out.snaps = snaps;
+    const clocks = Object.fromEntries([...this._runClocks].filter(([id]) => kept.has(id)));
+    if (Object.keys(clocks).length) out.clocks = clocks;
+    if (Object.keys(this._compare.weights).length) out.weights = { ...this._compare.weights };
+    if (this._rankUnchecked) out.rankUnchecked = true;
     return out;
   }
 
@@ -1725,7 +1814,24 @@ export default class Wargame {
     this._history = d.runs.filter((r) => r && typeof r.run === 'string' && /^r-\d{4,9}$/.test(r.run)).map((r) => ({ run: r.run, name: String(r.name ?? ''), createdAt: String(r.createdAt ?? '') }));
     this._lastScenario = (d.scenario as Scenario) ?? null;
     this._bridgeAnswers = cleanBridgeClasses(d.bridges);
-    if (this._enabled && this._history.length) void this._resume(this._history[this._history.length - 1].run);
+    const kept = new Set(this._history.map((h) => h.run));
+    this._savedLast = typeof d.last === 'string' && kept.has(d.last) ? d.last : null;
+    this._runSnaps.clear();
+    for (const [id, s] of Object.entries(d.snaps ?? {})) {
+      if (kept.has(id) && s && typeof s.map === 'string' && typeof s.label === 'string' && Number.isFinite(s.at)) {
+        this._runSnaps.set(id, { at: s.at, source: s.source === 'example' ? 'example' : 'map', map: s.map, label: s.label });
+      }
+    }
+    this._runClocks.clear();
+    for (const [id, c] of Object.entries(d.clocks ?? {})) {
+      if (kept.has(id) && c && typeof c.hLocal === 'string' && Number.isFinite(c.fromH) && Number.isFinite(c.toH)) this._runClocks.set(id, c);
+    }
+    const weights: Record<string, number> = {};
+    for (const [m, w] of Object.entries(d.weights ?? {})) if (typeof w === 'number' && Number.isFinite(w)) weights[m] = Math.max(0, Math.min(3, Math.round(w)));
+    this._compare = { ...this._compare, weights };
+    this._rankUnchecked = d.rankUnchecked === true;
+    const show = this._shownRun();
+    if (this._enabled && show) void this._resume(show);
     return true;
   }
 
@@ -1751,7 +1857,7 @@ export default class Wargame {
       set: this._set,
       mode: this._mode,
       error: this._error,
-      hLocal: this._built?.scenario?.clock.hLocal ?? this._opts.hLocal,
+      hLocal: this._runH(),
       stream: this._run?.stream ?? null,
       busy: this._busy,
       guide: !!g?.isEnabled,
@@ -1798,7 +1904,7 @@ export default class Wargame {
   private _alarmState(): BoardState['alarm'] {
     const min = this._opts.alarmMin;
     if (!this._set || !this._run) return null;
-    const hLocal = this._lastScenario?.clock.hLocal ?? this._opts.hLocal;
+    const hLocal = this._runH();
     const { due, passed } = dueSoon(this._set, this._clockH, min > 0 ? min : -1);
     return { due: due.map((d) => ({ id: d.f.id, title: d.f.title, minutes: d.minutes, text: alarmText(d, hLocal) })), passed: passed.map((f) => f.id), alarmMin: min };
   }

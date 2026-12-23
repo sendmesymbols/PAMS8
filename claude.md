@@ -727,7 +727,7 @@ MS/
   its first leg on its drawn route; the plan check's what-if moves left out, said), a Div defence's SZ as its C Tps'
   delay beside the defence (named (L) / (R) facing the En; its Own moves timed against the En held, GeoCore timespace
   `szHeld`). GeoCore `withdraw` holds each DL by **`wargame.szHold`**: `turn` (default, 3 h from contact, SZB p 19 para
-  31 a), `outflank` (his follow-up routed round the DL's nearer end to PlanDoctrine `securityZone.ctps.enShallowDepthM`
+  31 a), `outflank` (his follow-up routed round the DL's quicker open end to PlanDoctrine `securityZone.ctps.enShallowDepthM`
   10-15 km, `sz.flankClearM` 500 m M), `reach` (Phase 10's); a DL's DTG overrides; the En's lead held at the DL's reach
   meanwhile (`sz.holdLead` E); findings `-dl<k>`, `-kg-<opt>`, `-bhol`, `-losses` (own only, LSF p 50) beside Phase
   10's `-g<k>-back` (the mask race) and `-delay-<opt>`. THE C TPS BATTLE in the Aprc text; Start view chips; map `sz-*`.

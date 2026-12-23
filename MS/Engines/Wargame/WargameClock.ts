@@ -73,8 +73,10 @@ const FILL: Record<string, string> = {
   fire: '#e07a3f', air: '#8ec1ea', 'air-hold': '#5b6573', ratio: TONE.slow.fill,
   // 5 Dec 2026: an event of the En attack (E1 contact ... E4), a moment on the En lane
   event: '#f0c24b',
+  // 7 Dec 2026: a withdrawal or delay posn holding (Own lane) and the En held at it (En lane)
+  hold: '#5f7fa3',
 };
-const FG: Record<string, string> = { night: '#c9d6ee', day: '#14181d', deadline: '#fff', 'supply-out': '#fff', 'air-hold': '#f1f3f6' };
+const FG: Record<string, string> = { night: '#c9d6ee', day: '#14181d', deadline: '#fff', 'supply-out': '#fff', 'air-hold': '#f1f3f6', hold: '#fff' };
 
 /** The clock as HTML. */
 export function clockHtml(c: ClockView): string {

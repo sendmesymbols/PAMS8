@@ -293,7 +293,7 @@
   "sz": {
     "note": "Phase 13 (Wargame_Plan.md, 3 Dec 2026): the covering troops' (C Tps) battle in the security zone timed, a delay (phase 10's withdraw model) whose delay lines are held by the rule the user sets (wargame.szHold: turn, the default; outflank; reach). The En's shallow and deep manoeuvres round a DL and the shallow one's depth are read from PlanDoctrine.json securityZone.ctps (SZB p 19 para 31); the casualty rates from casevac.battlePctPerDay and the ineffective mark from combat.breakpoint.ineffectivePct. The figures below are the ones only the wargame adds.",
     "fallBack": {
-      "value": "A CAT falls back from its DL when the En's follow-up is about to outflank it; under the book's turn that is the time his shallow manoeuvre takes, under the outflanking rule when his follow-up force, routed round the DL's nearer open end, is the shallow manoeuvre's depth behind it.",
+      "value": "A CAT falls back from its DL when the En's follow-up is about to outflank it; under the book's turn that is the time his shallow manoeuvre takes, under the outflanking rule when his follow-up force, routed round the quicker of the DL's open ends, is the shallow manoeuvre's depth behind it.",
       "basis": "R",
       "src": "SZB p 20 para 32 f: the CATs are normally ordered to fall back from the DL when there are no reserves left or there is a threat that the CAT will be outflanked by the En's follow-up Regt Gp; p 19 para 31 a: his shallow manoeuvre round the flanks, 10-15 km deep, likely in 3 h.",
       "refs": [
@@ -316,7 +316,7 @@
       "searched": "SZB pp 17-22 paras 28-35 (3 Dec 2026: 'adjacent', 'first', 'before', 'out flanked'): one DL, one fall back; nothing on two En options at once"
     },
     "outflank": {
-      "value": "Under the outflanking rule a DL falls back when the En's follow-up force, routed from where his lead is held round the DL's nearer open end (outside its reach and flankClearM beyond), at his own book rates for his mover on the ground, reaches his own axis the shallow manoeuvre's depth behind the DL.",
+      "value": "Under the outflanking rule a DL falls back when the En's follow-up force, routed from where his lead is held round the quicker of the DL's two open ends (outside its reach and flankClearM beyond), at his own book rates for his mover on the ground, reaches his own axis the shallow manoeuvre's depth behind the DL.",
       "basis": "E",
       "src": "SZB p 19 para 31 a gives the shallow manoeuvre round a DL its depth (10-15 km) and its time (3 h) but not its route. The wargame routes it on the ground: the En's force is his option's own lead, the flank the nearer of the DL's ends as drawn, the depth the middle of the book's 10-15 km. What the force, the flank and the depth are is said in each DL's finding.",
       "decided": "2026-12-03, the user's choice for the wargame's phase 13 (the second hold rule, offered as an option: \"add all others in options\")",

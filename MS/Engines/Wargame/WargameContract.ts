@@ -675,7 +675,8 @@ export interface RunStatus {
   versions: { bundle?: BundleVersion; orbat?: OrbatVersion; doctrine?: DoctrineVersion };
 }
 
-export interface RunListItem { run: string; name: string; kind: string; status: RunStatusWord; createdAt: string; basedOn: number; parent: string | null }
+/** batch: 7 Dec 2026, the analyst batch the run is a variant of (GeoCore RunListItem.batch, phase 8), when it is one. */
+export interface RunListItem { run: string; name: string; kind: string; status: RunStatusWord; createdAt: string; basedOn: number; parent: string | null; batch?: string }
 
 export interface Info {
   service: string;

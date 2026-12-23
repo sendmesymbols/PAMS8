@@ -920,7 +920,7 @@ own course and a Div defence's SZ**; **own losses only**.
   it (SZB p 19 para 31 a; the CATs fall back when his follow-up is about to outflank them, p 20 para 32 f); the deep
   manoeuvre's 6 h given beside as the most a DL can give.
 - *Outflanking routed: a DL holds until the En gets round it.* (`outflank`) his follow-up force is routed from where
-  his lead is held round the DL's nearer open end (`sz.flankClearM` 500 m, M, outside its reach) on the ground at his
+  his lead is held round the quicker of the DL's two open ends (`sz.flankClearM` 500 m, M, outside its reach) on the ground at his
   rates, to the shallow manoeuvre's depth behind it (PlanDoctrine `securityZone.ctps.enShallowDepthM` 10-15 km, SZB p 19
   para 31 a); the DL falls back when it gets there.
 - *March only: a DL holds until the En is within its reach.* (`reach`) Phase 10's rule: the delay is his march.
@@ -1186,6 +1186,32 @@ are not played. The rebuild also takes the Intelligent Deployment check as it st
 time (not checked)"). Played at 200 runs: ex1 nine moves on E1 / E2; ex5's five late in the mountains (moves of 1 h
 46 min and more against the Bn's 60 min quick attack); ex21's at E1 H+10:37, as the C Tps hold the En on the DLs (the
 event clock reads `szHeld`).
+
+## The fixes of 7 Dec 2026
+
+A read of both sides against this chapter and GeoCore's `docs/wargame.md` ("The fixes of 7 Dec 2026" there for the
+service). On the board:
+- A run left behind no longer draws on the board: everything that follows a run (the stream, polling, the picture at a
+  clock time, a resume) checks it is still the run followed. Back to the parent clears the branch's map and keeps the
+  clock inside the parent's window.
+- H, the zone and the window come from the run on the board (its own scenario's clock, kept per run, a replay and a
+  branch taking their source's), not from the setting as it is now: the clock, the alarm, the Aprc text and Send to
+  the Aprc agree with the run.
+- The plan file keeps the run on the board (not always the newest), each kept run's snapshot and clock, and the
+  Compare weights and Rank not checked.
+- A stream that goes quiet after its first event falls back to polling (45 s, or `streamWaitMs` if longer), as one
+  that never answers did.
+- Gather pressed twice runs once; changing Runs no longer resets the runs list on every other setting.
+- `fromH`, `toH` and `pWet` are kept in range; `pWet` is sent only with ground "odds". The Ctrl+K widget gains the
+  window, the odds of wet ground, the area margin, the time-outs and the dataset keys; `inTimeShown` (never read) is
+  gone from Settings.json.
+- "En option priors are not set" is said only when two or more options have none (it was the else of the detect test).
+- Map: Own moves and the En's ways, needs, narrows, defiles, sightings, reports, the possible reach and a report's
+  error each have their own style (several fell back to the default); the clock's hold leg its own colour.
+- The branch block names what was read again (`reprepared`); "Not held by the service" also covers a run the service
+  let go to make room (`held_runs`).
+- The outflanking rule's words: the En's follow-up goes round the quicker of a DL's two open ends (both are routed; the
+  words said "nearer").
 
 ## The plan file
 

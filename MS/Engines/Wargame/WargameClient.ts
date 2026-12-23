@@ -31,6 +31,8 @@ export interface WatchHandlers {
 }
 
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
+/** 7 Dec 2026: three of the service's keep-alive comments (api.Config.KeepAlive, 15 s by default). */
+const STREAM_SILENT_MS = 45000;
 
 export class WargameClient {
   private _cfg: ClientConfig;
@@ -280,6 +282,14 @@ export class WargameClient {
   }
 
   /**
+   * 7 Dec 2026: how long an open stream may stay silent after its first event before polling takes over: three of the
+   * service's keep-alive comments (one every 15 s by default), or streamWaitMs when that is longer.
+   */
+  private _silentMs(): number {
+    return Math.max(STREAM_SILENT_MS, this._cfg.streamWaitMs || 0);
+  }
+
+  /**
    * Follow a game: the cell's stream (its status and entries so far, then each as it comes), and polling of the
    * status when no event comes within streamWaitMs or the stream breaks. Returns a function that stops following.
    */
@@ -307,7 +317,11 @@ export class WargameClient {
       call(() => h.onMode?.('poll'));
       void poll();
     };
-    const wait = setTimeout(toPoll, Math.max(500, this._cfg.streamWaitMs || 5000));
+    // 7 Dec 2026: the first event must come within streamWaitMs; after it, any bytes (keep-alives included) within
+    // the silence limit, else the stream is taken as dead and polling carries on
+    let wait = setTimeout(toPoll, Math.max(500, this._cfg.streamWaitMs || 5000));
+    let gotEvent = false;
+    const rearm = () => { clearTimeout(wait); wait = setTimeout(toPoll, this._silentMs()); };
     void (async () => {
       let resp: Response;
       try {
@@ -328,6 +342,7 @@ export class WargameClient {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
+          if (gotEvent) rearm();
           buf += dec.decode(value, { stream: true });
           let cut: number;
           while ((cut = buf.indexOf('\n\n')) >= 0) {
@@ -339,7 +354,7 @@ export class WargameClient {
               else if (line.startsWith('data: ')) data += line.slice(6);
             }
             if (!event || !data) continue;
-            clearTimeout(wait);
+            if (!gotEvent) { gotEvent = true; rearm(); }
             let obj: any;
             try { obj = JSON.parse(data); } catch { continue; }
             if (event === 'status') call(() => h.onStatus?.(obj));
@@ -408,7 +423,11 @@ export class WargameClient {
       void poll();
     };
 
-    const wait = setTimeout(toPoll, Math.max(500, this._cfg.streamWaitMs || 5000));
+    // 7 Dec 2026: the first event must come within streamWaitMs; after it, any bytes (keep-alives included) within
+    // the silence limit, else the stream is taken as dead and polling carries on
+    let wait = setTimeout(toPoll, Math.max(500, this._cfg.streamWaitMs || 5000));
+    let gotEvent = false;
+    const rearm = () => { clearTimeout(wait); wait = setTimeout(toPoll, this._silentMs()); };
     void (async () => {
       let resp: Response;
       try {
@@ -429,6 +448,7 @@ export class WargameClient {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
+          if (gotEvent) rearm();
           buf += dec.decode(value, { stream: true });
           let cut: number;
           while ((cut = buf.indexOf('\n\n')) >= 0) {
@@ -440,7 +460,7 @@ export class WargameClient {
               else if (line.startsWith('data: ')) data += line.slice(6);
             }
             if (!event || !data) continue;
-            clearTimeout(wait);
+            if (!gotEvent) { gotEvent = true; rearm(); }
             let obj: any;
             try { obj = JSON.parse(data); } catch { continue; }
             if (event === 'stage') { try { h.onStage?.(obj); } catch { /* handler */ } }

@@ -625,11 +625,12 @@ export class WargameBoard {
     return `<div class="ms-wg-f">${k('Z', 'open / close')}${k('Shift Z', 'next view')}${k('Esc', 'close')}<span>Runs, not battles: every finding says what it rests on.</span></div>`;
   }
 
-  /** 4 Dec 2026: the service restarted since the run: what is missing, and the replay from the recorded inputs. */
+  /** 4 Dec 2026: the service restarted since the run (7 Dec: or let its runs go to make room, held_runs): what is
+   * missing, and the replay from the recorded inputs. */
   private _notHeld(s: BoardState, what: string): string {
     if (s.held !== false || !s.run) return '';
     const off = s.service.state === 'unavailable' || s.run.status === 'running' || s.run.status === 'queued';
-    return `<div class="ms-wg-msg ms-warn"><b>Not held by the service</b> It restarted since ${esc(s.run.run)} and keeps its findings and record, not its runs: ${esc(what)} cannot be read.`
+    return `<div class="ms-wg-msg ms-warn"><b>Not held by the service</b> It restarted since ${esc(s.run.run)}, or let its runs go to make room for newer ones, and keeps its findings and record, not its runs: ${esc(what)} cannot be read.`
       + ` A replay plays the recorded scenario, seed and models over the same ${esc(s.run.basedOn)} runs: the same findings, with the runs held.`
       + `<div style="margin-top:6px"><button class="ms-wg-btn" data-act="replay"${off || s.replaying ? ' disabled' : ''}>${s.replaying ? 'Replaying…' : 'Replay from the recorded inputs'}</button></div></div>`;
   }
@@ -969,8 +970,12 @@ export class WargameBoard {
         }).join('')}</div>`);
       }
     }
-    if (b.restated?.length || b.reused?.length) {
-      parts.push(`<div class="ms-wg-meta">Worked out again: ${esc(b.restated.join(', ') || 'none')}. Carried over unchanged: ${esc(b.reused.length)} model${b.reused.length === 1 ? '' : 's'}.</div>`);
+    if (b.restated?.length || b.reused?.length || b.reprepared?.length) {
+      const reused = b.reused ?? [];
+      // 7 Dec 2026: the models whose ways or fields were read again (the change touched what they read) are said too
+      parts.push(`<div class="ms-wg-meta">Worked out again: ${esc((b.restated ?? []).join(', ') || 'none')}.`
+        + (b.reprepared?.length ? ` Ways and fields read again for: ${esc(b.reprepared.join(', '))}.` : '')
+        + ` Carried over unchanged: ${esc(reused.length)} model${reused.length === 1 ? '' : 's'}.</div>`);
     }
     return `<div class="ms-wg-box">${parts.join('')}</div>`;
   }

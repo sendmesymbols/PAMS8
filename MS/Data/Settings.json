@@ -984,7 +984,6 @@
     "runs": "auto",
     "maxRuns": 5000,
     "seed": 7,
-    "inTimeShown": "n in 10",
     "dataset": {
       "bundle": "pk",
       "orbat": "pk",

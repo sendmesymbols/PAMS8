@@ -1953,8 +1953,8 @@ one run and 20 runs). What changed from the plan:
    `-dl<k>`, `-kg-<opt>`, `-bhol` and `-losses`.
 3. **The KGs are timed in `withdraw`**, on the En's held way (the holds inside a KG counted), not in `fires`: the fires
    model reads the approach unheld, and its "does not pass through it" for a KG on another approach stands beside.
-4. **The outflanking rule's figures**: the follow-up goes round the DL's nearer open end `sz.flankClearM` 500 m (M)
-   outside its reach, to the shallow manoeuvre's depth, `PlanDoctrine securityZone.ctps.enShallowDepthM` 10-15 km (D,
+4. **The outflanking rule's figures**: the follow-up goes round the quicker of the DL's two open ends (both are routed; the plan
+   said the nearer) `sz.flankClearM` 500 m (M) outside its reach, to the shallow manoeuvre's depth, `PlanDoctrine securityZone.ctps.enShallowDepthM` 10-15 km (D,
    SZB p 19 para 31 a; added beside `enShallowH`, checked by `verify.py`). Each En option is held at a DL on its own; the
    DL falls back at the soonest (`sz.eachOption`, E); the En's lead is held at the DL's reach (`sz.holdLead`, E).
 5. **A C Tps plan's what-if moves are left out, said**: the plan check reads the C Tps plan as a defence, so its Sup /

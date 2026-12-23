@@ -2314,7 +2314,10 @@ export function buildScenario(input: BuildInput): Built {
   if (sensorsN && !(o.inputs ?? []).some((i) => i.path.startsWith('detect.meanTimeMin'))) {
     notes.push('No mean time to detect is given: the sight findings give the time in view and no odds (add detect.meanTimeMin to wargame.inputs).');
   }
-  else notes.push('En option priors are not set: the options count alike until you give them.');
+  // 7 Dec 2026: said only when it is so (it was the else of the test above)
+  if (options.length > 1 && !options.some((op) => typeof op.prior === 'number')) {
+    notes.push('En option priors are not set: the options count alike until you give them.');
+  }
 
   // ── success: what the Aprc limits say that a test can carry ──
   const success: Success[] = [];
@@ -2422,7 +2425,7 @@ export function buildScenario(input: BuildInput): Built {
     data,
     area: { ring },
     clock,
-    conditions: { ground: o.ground, pWet: o.ground === 'odds' ? (o.pWet ?? null) : (o.pWet ?? null), visibility: o.visibility },
+    conditions: { ground: o.ground, pWet: o.ground === 'odds' ? (o.pWet ?? null) : null, visibility: o.visibility },
     units,
     courses,
     enOptions: options,
